@@ -10,6 +10,10 @@
 
         const notice = document.querySelector('#resized_notice');
         if (notice) notice.style.display = 'none';
+        // (3.19) a Discord report: a post opened in a new tab landed far down the page.
+        // We scroll to the picture while it's still small; when it grows to its fitted
+        // size, the browser's scroll anchoring dragged the page down by the difference.
+        document.documentElement.style.setProperty('overflow-anchor', 'none');
 
         function getBox() {
             if (video) {
@@ -28,7 +32,7 @@
         // Left edge of the content column - the sidebar is only read, never changed
         function getLeftEdge() {
             const column = media.closest('.content') || getBox().parentElement;
-            return column.getBoundingClientRect().left;
+            return column.getBoundingClientRect().left + window.scrollX; // (page coordinates: the same when the page is scrolled sideways - 3.19)
         }
 
         function setSize(el, w, h) {
@@ -44,6 +48,7 @@
         // (Beta 3.7.2) Pictures can also be shown at their real size - a click
         // on the picture switches. Videos are always fitted.
         let realSize = !!img && !video && !CONFIG.fitToScreen;
+        let postZoom = 1; // (3.19) Ctrl + scroll: times the fitted size (not kept - each post opens fitted)
 
         function fit() {
             const { w, h } = getNaturalSize();
@@ -59,9 +64,11 @@
             const availH = window.innerHeight - CONFIG.padding * 2;
 
             let scale = Math.min(availW / w, availH / h);
-            // long strips (comics): fit the width only, the page scrolls
-            if (img && !video && isLongStrip(w, h)) scale = availW / w;
+            // long strips (comics): a reading column, the page scrolls (3.19: not
+            // the whole screen width any more - Ctrl + scroll makes it wider)
+            if (img && !video && isLongStrip(w, h)) scale = stripWidth(availW, availH, w) / w;
             if (!CONFIG.allowUpscale) scale = Math.min(scale, 1);
+            if (img && !video && !isLongStrip(w, h)) scale *= postZoom;
 
             const newW = Math.floor(w * scale);
             const newH = Math.floor(h * scale);
@@ -72,7 +79,7 @@
         }
 
         function scrollIntoPlace() {
-            if (!CONFIG.scrollToMedia) return;
+            if (!CONFIG.scrollToMedia || s34EditFromLink) return;
             const top = getBox().getBoundingClientRect().top + window.scrollY - CONFIG.padding;
             window.scrollTo({ top: Math.max(0, top) });
         }
@@ -90,12 +97,27 @@
                 scrollIntoPlace();
             }
         }
+        // (3.19) Until you scroll (or click / press a key) yourself, the picture stays
+        // where it should be while the page settles: the picture growing to its size, the
+        // tags loading above it. (A tab opened in the background settles once you look.)
+        if (CONFIG.scrollToMedia && typeof ResizeObserver === 'function') {
+            let yours = false, visibleAt = document.visibilityState === 'visible' ? Date.now() : 0;
+            ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, () => { yours = true; }, { passive: true, capture: true }));
+            document.addEventListener('visibilitychange', () => { if (!visibleAt && document.visibilityState === 'visible') visibleAt = Date.now(); });
+            const ro = new ResizeObserver(() => {
+                if (yours || (visibleAt && Date.now() - visibleAt > 5000)) { ro.disconnect(); return; }
+                if (scrolled) scrollIntoPlace();
+            });
+            ro.observe(document.body);
+            ro.observe(getBox());
+        }
 
         if (img) img.addEventListener('load', fitAndScroll);
         if (img && !video) {
             img.addEventListener('click', () => {
                 const { w, h } = getNaturalSize();
                 if (!w || !h) return;
+                if (postZoom !== 1) { postZoom = 1; fit(); showPictureZoom(1); return; } // (zoomed with Ctrl + scroll: a click goes back to fitted)
                 const before = img.getBoundingClientRect();
                 realSize = !realSize;
                 fit();
@@ -109,6 +131,44 @@
         }
         window.addEventListener('resize', fit);
         fitAndScroll();
+
+        // (3.19, #7) Ctrl + scroll on a long strip: wider / narrower, the spot
+        // under the mouse stays put. Ctrl + 0 goes back to the normal width.
+        function onStrip() { const { w, h } = getNaturalSize(); return img && !video && !realSize && isLongStrip(w, h); }
+        function reStrip(clientY, change) {
+            const r = img.getBoundingClientRect();
+            const fy = (clientY - r.top) / Math.max(1, r.height);
+            change();
+            fit();
+            const n = img.getBoundingClientRect();
+            window.scrollBy(0, n.top + fy * n.height - clientY);
+        }
+        if (img && !video) {
+            window.addEventListener('wheel', e => {
+                if (!e.ctrlKey || !img.contains(e.target)) return;
+                e.preventDefault();
+                if (onStrip()) reStrip(e.clientY, () => stepStripZoom(e.deltaY));
+                else zoomPost(e.clientX, e.clientY, wheelZoomFactor(e.deltaY));
+            }, { passive: false });
+            // (3.19) any other picture: zoom, the spot under the mouse stays put
+            function zoomPost(cx, cy, f) {
+                const { w } = getNaturalSize();
+                if (!w) return;
+                const r = img.getBoundingClientRect();
+                const fx = (cx - r.left) / Math.max(1, r.width), fy = (cy - r.top) / Math.max(1, r.height);
+                if (realSize) { realSize = false; postZoom = 1; fit(); postZoom = Math.max(1, r.width / Math.max(1, img.getBoundingClientRect().width)); }
+                postZoom = Math.min(8, Math.max(1, postZoom * f));
+                if (postZoom < 1.02) postZoom = 1;
+                fit();
+                const n = img.getBoundingClientRect();
+                window.scrollBy(n.left + fx * n.width - cx, n.top + fy * n.height - cy);
+                showPictureZoom(postZoom);
+            }
+            postStripReset = () => {
+                if (onStrip()) return stripZoom() !== 1 ? () => reStrip(innerHeight / 2, () => showStripZoom(setStripZoom(1))) : null;
+                return postZoom !== 1 ? () => { postZoom = 1; fit(); showPictureZoom(1); } : null;
+            };
+        }
 
         // ---- Autoplay ----
         if (video && CONFIG.autoplay) {

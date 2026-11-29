@@ -80,6 +80,10 @@
         }
         .s34-follow-row span { color: inherit !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-follow-row:hover { background-color: #2a2a31 !important; }
+        /* (3.19) drag the artists into your own order */
+        .s34-follow-box.s34-fb-sorting { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+        .s34-follow-box.s34-fb-sorting .s34-follow-row { cursor: grabbing !important; }
+        .s34-follow-row.s34-fb-dragging { background-color: rgba(255,179,71,0.16) !important; box-shadow: inset 0 0 0 1px rgba(255,179,71,0.6); }
         .s34-follow-row.s34-on { background-color: rgba(255,179,71,0.12) !important; }
         .s34-follow-row.s34-follow-allrow { color: #ffcf8a !important; }
         /* Saved searches (Beta 3.7): the same box, a disk instead of a bell, plain-coloured rows */

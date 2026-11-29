@@ -176,6 +176,8 @@
         setupResume();         // "Continue at page N" + remembers where you are
         updateTabBadge();      // "(12) rule34" while there are new posts
         if (isPostView) setupPostVideoOptions();
+        if (isPostView) setupPostVideoControls(); // (3.19) Steamy34's video bar
+        if (isPostView) openEditFromHash(); // (3.19) "Edit the post's tags" from the tag menu
         if ((CONFIG.hoverPreview || CONFIG.hoverHighRes) && !isPostView) setupHoverPreview();
         if (CONFIG.blocklistButtons) addBlocklistButtons();
         rememberSearch();

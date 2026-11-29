@@ -50,6 +50,68 @@
     const LONG_STRIP_RATIO = 2.5;
     const isLongStrip = (w, h) => !!w && h / w >= LONG_STRIP_RATIO;
 
+    // (3.19, #7) ...but not the whole width of a big screen - that zoomed in far
+    // too much. They get a reading column: 0.8 x the height there is, times your
+    // own zoom (Ctrl + scroll on a strip, remembered).
+    const STRIP_READ = 0.8;
+    const STRIP_ZOOM_KEY = 'steamy34_stripzoom';
+    let stripZoomCache = null;
+    function stripZoom() {
+        if (stripZoomCache === null) {
+            let v = 1;
+            try { v = parseFloat(GM_getValue(STRIP_ZOOM_KEY, 1)) || 1; } catch (e) {}
+            stripZoomCache = Math.min(3, Math.max(0.35, v));
+        }
+        return stripZoomCache;
+    }
+    let stripZoomTimer = 0;
+    function setStripZoom(v) {
+        stripZoomCache = Math.min(3, Math.max(0.35, v));
+        clearTimeout(stripZoomTimer);
+        stripZoomTimer = setTimeout(() => { try { GM_setValue(STRIP_ZOOM_KEY, Math.round(stripZoomCache * 100) / 100); } catch (e) {} }, 400);
+        return stripZoomCache;
+    }
+    function stripWidth(availW, availH, naturalW) {
+        let W = Math.min(availW, Math.round(availH * STRIP_READ * stripZoom()));
+        if (!CONFIG.allowUpscale) W = Math.min(W, naturalW);
+        return Math.max(120, Math.floor(W));
+    }
+    // Ctrl + scroll: one step wider / narrower, and a short note how wide
+    function showZoomBadge(text) {
+        let el = document.querySelector('.s34-strip-zoom');
+        if (!el) { el = document.createElement('div'); el.className = 's34-strip-zoom'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+        el.textContent = text;
+        el.classList.add('s34-show');
+        clearTimeout(el._s34T);
+        el._s34T = setTimeout(() => el.classList.remove('s34-show'), 1400);
+    }
+    function showStripZoom(z) { showZoomBadge('Strip width ' + Math.round(z * 100) + ' %' + (z === 1 ? '' : ' · Ctrl + 0 resets')); }
+    // (3.19) Ctrl + scroll on any picture: how much one wheel step (or a touchpad pinch) zooms
+    function wheelZoomFactor(deltaY) { return Math.min(1.4, Math.max(0.7, Math.exp(-deltaY * 0.0015))); }
+    function showPictureZoom(z) { showZoomBadge('Zoom ' + Math.round(z * 100) + ' %' + (z === 1 ? '' : ' · Ctrl + 0 resets')); }
+    function stepStripZoom(deltaY) {
+        const z = setStripZoom(stripZoom() * (deltaY < 0 ? 1.1 : 1 / 1.1));
+        showStripZoom(z);
+        return z;
+    }
+    // Ctrl + 0 on a strip: back to the normal width; on a zoomed picture: back to
+    // fitted (when nothing is zoomed, the browser's own Ctrl + 0 does its thing).
+    // The post page sets postStripReset: it gives the reset to do, or null.
+    let s34EditFromLink = false; // (3.19) post opened by the tag menu's "Edit the post's tags": no jump to the picture (14b)
+    let postStripReset = null;
+    document.addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^(Digit0|Numpad0)$/.test(e.code)) return;
+        const st = (typeof popupState !== 'undefined' && popupState) ? popupState.overlay.querySelector('.s34-pv-stage') : null;
+        let fn = null;
+        if (st && st.classList.contains('s34-pv-strip')) fn = stripZoom() !== 1 && st._s34StripReset;
+        else if (st && st.classList.contains('s34-pv-zoomed')) fn = () => { resetZoom(st); showPictureZoom(1); };
+        else if (!st && postStripReset) fn = postStripReset();
+        if (!fn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        fn();
+    }, true);
+
     function getOriginalUrl() {
         const link = Array.from(document.querySelectorAll('a'))
             .find(a => /original\s*image/i.test(a.textContent));

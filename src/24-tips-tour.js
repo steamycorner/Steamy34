@@ -2,7 +2,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 12; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 14; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -33,7 +33,7 @@
         ]];
         const sidebarGroup = ['Sidebar', SLIDERS, [
             [`${k('Steamy')} ${k('Dark')} ${k('White')}`, 'Colour mode – in Settings → Look (also Classic Dark)'],
-            [`${k('Hide viewed')} / ${k('Hide downloaded')}`, 'Only show posts you haven\'t seen / saved yet'],
+            [`${k('Hide viewed')} / ${k('Hide downloaded')}`, `${nu}Only show posts you haven't seen / saved yet – ones you open now grey out instead of vanishing. Settings → Downloads can grey them all out instead of hiding`],
             [`${k('Size')} slider`, 'Make the thumbnails bigger or smaller'],
             [`${k('⬇ Batch download')}`, 'Tick posts (or "Select all new"), then download them – a panel shows progress with Pause / Cancel – or add them to a collection'],
             [`${k('Collections')} · ${k('Stats')}`, 'Your own folders · your top artists, characters & series'],
@@ -56,6 +56,10 @@
                     [`${k(keyLabel(CONFIG.followKey))}`, `${nu}Follow (or unfollow) the post's artist`],
                     ...(CONFIG.browseKeys !== 'arrows' ? [[`${k('W')} ${k('S')}`, `${nu}Scroll to the comments and back`]] : []),
                     [`${k('Click')} the picture`, 'Full size – drag to move around, click again to fit'],
+                    [`${k('Click')} beside the picture`, `${nu}Closes the popup, like ${k('Esc')}`],
+                    [`${k('Ctrl')} + ${k('Scroll')} on a picture`, `${nu}Zoom in / out where the mouse is – ${k('Ctrl')} ${k('0')} goes back`],
+                    [`${k('Ctrl')} + ${k('Scroll')} on a comic strip`, `${nu}Wider / narrower reading column (remembered) – ${k('Ctrl')} ${k('0')} goes back`],
+                    [`${k('Space')} / ${k('K')} · ${k('J')} ${k('.')}`, `${nu}Videos: play / pause · 5 seconds back / on – double click: full screen`],
                     [`${k('▶ Auto next')}`, 'Slideshow – the slider sets the seconds per post; videos play to the end first'],
                     [`${k('Scroll')} down`, 'Read the comments below the picture'],
                     [`${k(THEATER_SVG + ' Theater')}`, 'Hide the sidebar – the picture uses the whole screen'],
@@ -67,6 +71,7 @@
                 ['Browsing', icon('posts'), [
                     [`${k(keyLabel(CONFIG.followingKey))}`, `${nu}The Following window: your artists' newest posts in a grid – ← / → switch artists, Esc closes`],
                     [`${k('Hover')} a thumbnail`, 'Videos play, images load in full quality, score & size show up'],
+                    [`${k('Right click')} a tag`, `${nu}The tag menu: search just it, add / exclude, new tab, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki`],
                     [`${k('+')} / ${k('⊘')} on a tag`, 'Add the tag to your search / blacklist it'],
                     [`${k('Shift')} + ${k('+')}`, 'Exclude the tag from your search (-tag)'],
                     [`${k('⬇')} / ${k(EYE)} in a corner`, 'You already downloaded / viewed this post'],
@@ -205,6 +210,20 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.19', date: '2026-11-29', notify: true, items: [
+            'A menu for every tag: right click a tag (on phones: hold it) – search just it, add or exclude it, open it in a new tab, follow, favourite tag, blacklist, hide for 24 hours or 7 days, blur instead of hiding, edit the post\'s tags, copy, wiki. Settings → Tags & blacklist can make a normal click open it too.',
+            'Video controls in Steamy34\'s look – in the popup and on post pages: a seek bar that shows what\'s loaded, time, volume, speed, loop and full screen; the bar fades while a video plays. Space or K plays / pauses, J and . jump 5 seconds. Prefer the browser\'s own? Settings → Viewing posts.',
+            'Long comic strips open in a reading column instead of filling a wide screen – Ctrl + scroll (or pinch on a touchpad) makes them wider or narrower, and Steamy34 remembers it. Ctrl + 0 goes back.',
+            'Ctrl + scroll (or a touchpad pinch) zooms any picture – in the popup and on post pages – right where the mouse is. Ctrl + 0 or a click goes back to fitted.',
+            'Hide viewed / downloaded / collected, better: a post you open while one is on doesn\'t jump away any more – it greys out in place, blurry, with "Viewed" or "Downloaded" on it (hover to see it clearly).',
+            'New in Settings → Downloads: "The Hide switches in the sidebar" – hide those posts (as before) or grey them all out and keep them in place.',
+            'In the popup, a click beside the picture (the empty space left and right of it) closes the popup, like Esc – a click on the picture itself still zooms. Settings → Viewing posts can turn it off.',
+            'The Download button shows it\'s working: "Downloading… 42 %", filling up as the file loads – then ✓ Downloaded.',
+            'Fixed: a post opened in a new tab (middle click) no longer lands far down the page.',
+            'Fixed: on post pages, the "pinned" next to a pinned Score / Size sat on top of its name.',
+            'Following: drag your artists in the sidebar into your own order – then artists with new posts stay where you put them (Settings → Following → "Order of your artists").',
+            'Batch select: the ♥, 👁 and ⬇ on the thumbnails are back (while hovering) and work again. On a ticked post they act on every ticked post – favourite them all, mark them all viewed (with Undo), download the selection; on an unticked one just that post.'
+        ] },
         { v: 'Beta 3.18', date: '2026-11-28', notify: true, items: [
             'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
             'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (Steamy34\'s default). It gets Steamy34\'s suggestions now.',

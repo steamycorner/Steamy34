@@ -136,7 +136,8 @@
             if (!actEl) return;
             const act = actEl.dataset.act;
             // Only a click on the empty stage area closes, not on the media
-            if (act === 'close' && actEl.classList.contains('s34-pv-stage') && e.target !== actEl) return;
+            // ((3.19) or beside the picture: the empty bands are part of it - setting)
+            if (act === 'close' && actEl.classList.contains('s34-pv-stage') && e.target !== actEl && !besideMedia(e)) return;
             if (act === 'close') closePopup();
             else if (act === 'prev') popupStep(-1);
             else if (act === 'next') popupStep(1);
@@ -305,9 +306,8 @@
             tagsFromPost: false
         }, start);
         overlay.querySelector('.s34-pv-full').href = link.href;
-        if (CONFIG.trackDownloads) {
-            styleDownloadButton(overlay.querySelector('.s34-dl-btn'), isDownloaded(postIdFrom(link.href)));
-        }
+        // (always: a download still running for the last post mustn't show on this one)
+        styleDownloadButton(overlay.querySelector('.s34-dl-btn'), CONFIG.trackDownloads && isDownloaded(postIdFrom(link.href)));
         // Opened in the popup = viewed (the list behind shows it at once)
         if (CONFIG.trackViewed) {
             rememberView(postIdFrom(link.href));
@@ -364,7 +364,7 @@
         const el = isVideo ? document.createElement('video') : new Image();
         el.className = 's34-pv-media s34-pv-loading';
         if (isVideo) {
-            el.controls = true;
+            el.controls = !useSteamyControls(); // (3.19) Steamy34's bar instead
             el.playsInline = true;
             el.autoplay = true;
             applyVideoPrefs(el); // your volume, loop and speed
@@ -415,6 +415,7 @@
         });
         el.addEventListener('error', tryNext);
         stage.appendChild(el);
+        if (isVideo) attachVideoControls(el, stage);
         tryNext();
         }
         if (!typeUnknown) startMedia(isVideo);

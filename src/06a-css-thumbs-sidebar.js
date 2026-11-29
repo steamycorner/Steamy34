@@ -152,12 +152,32 @@
         }
         span.thumb:has(.s34-new-badge) .s34-badge { left: 46px; }
 
-        /* Hide viewed / downloaded (not the ones you opened just now) */
-        html.s34-hide-coll .image-list span.thumb.s34-in-coll:not(.s34-touched-now):not(.s34-coll-justin),
-        html.s34-hide-viewed .image-list span.thumb.s34-was-viewed:not(.s34-touched-now),
-        html.s34-hide-downloaded .image-list span.thumb.s34-was-downloaded:not(.s34-touched-now) {
+        /* Hide viewed / downloaded / collected (not the ones you opened just now) */
+        html.s34-hide-coll:not(.s34-hide-dim) .image-list span.thumb.s34-in-coll:not(.s34-touched-now):not(.s34-coll-justin),
+        html.s34-hide-viewed:not(.s34-hide-dim) .image-list span.thumb.s34-was-viewed:not(.s34-touched-now),
+        html.s34-hide-downloaded:not(.s34-hide-dim) .image-list span.thumb.s34-was-downloaded:not(.s34-touched-now) {
             display: none !important;
         }
+        /* (3.19) ...the ones you opened just now - and all of them with "Grey them
+           out" - stay in place, grey and blurry, with what they are on them.
+           (Later rules win, so "Downloaded" beats "Collected" beats "Viewed".) */
+        ${[['viewed', 's34-hide-viewed', 's34-was-viewed', 'Viewed'],
+           ['coll', 's34-hide-coll', 's34-in-coll', 'Collected'],
+           ['dl', 's34-hide-downloaded', 's34-was-downloaded', 'Downloaded']].map(([k, on, has, label]) => {
+            const sel = `html.${on} .image-list span.thumb.${has}.s34-touched-now, html.${on}.s34-hide-dim .image-list span.thumb.${has}` +
+                (k === 'coll' ? `, html.${on} .image-list span.thumb.${has}.s34-coll-justin` : '');
+            return `
+        html:not(.s34-sfw) :is(${sel}) img { filter: grayscale(1) blur(3px) brightness(.55) !important; transition: filter .2s; }
+        html:not(.s34-sfw) :is(${sel}):hover img { filter: grayscale(.6) brightness(.85) !important; }
+        html:not(.s34-selecting) :is(${sel})::after {
+            content: "${label}"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            z-index: 3; padding: 4px 10px; border-radius: 999px; pointer-events: none;
+            background: rgba(0, 0, 0, .62); color: #fff; border: 1px solid rgba(255, 255, 255, .25);
+            font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: .3px; white-space: nowrap; transition: opacity .15s;
+        }
+        html.s34-tx-below:not(.s34-selecting) :is(${sel})::after { top: calc((100% - var(--s34-strip)) / 2); }
+        html:not(.s34-selecting) :is(${sel}):hover::after { opacity: 0; }`;
+        }).join('')}
 
         /* Sidebar quick controls */
         .s34-quick {
@@ -260,7 +280,15 @@
         html.s34-selecting .image-list span.thumb { cursor: pointer; }
         /* (Beta 3.16.4) nothing on the thumbnails but VID / GIF and the score - the tick box
            moves to the right corner, so it doesn't cover the VID label */
-        html.s34-selecting .image-list span.thumb :is(.s34-tbtns, .s34-fav-btn, .s34-tagbar, .s34-dl-mark, .s34-seen-mark, .s34-new-badge, .s34-var-badge) { display: none !important; }
+        html.s34-selecting .image-list span.thumb :is(.s34-tagbar, .s34-dl-mark, .s34-seen-mark, .s34-new-badge, .s34-var-badge) { display: none !important; }
+        /* (3.19) the ♥ and the buttons come back while hovering - in a column under the tick box */
+        html.s34-selecting .image-list span.thumb:not(:hover) :is(.s34-tbtns, .s34-fav-btn) { display: none !important; }
+        html.s34-selecting .image-list span.thumb .s34-fav-btn { top: 36px !important; bottom: auto !important; right: 6px !important; opacity: .9 !important; visibility: visible !important; }
+        html.s34-selecting .image-list span.thumb .s34-tbtns { top: 36px !important; }
+        html.s34-selecting .image-list span.thumb:has(.s34-fav-btn) .s34-tbtns { top: 64px !important; }
+        html.s34-selecting .image-list span.thumb .s34-tbtn { display: flex; }
+        html.s34-selecting .image-list span.thumb .s34-tseen-wrap { display: flex; }
+        html.s34-selecting .s34-fav-btn.s34-armed { box-shadow: 0 0 0 2px #ff6b7a, 0 1px 4px rgba(0,0,0,0.45); color: #ff6b7a !important; }
         html.s34-selecting .image-list span.thumb::after {
             content: '';
             position: absolute;

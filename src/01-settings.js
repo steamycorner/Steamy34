@@ -28,6 +28,7 @@
         hideViewed: false,       // posts page: hide posts you already viewed (sidebar switch)
         hideDownloaded: false,   // posts page: hide posts you already downloaded (sidebar switch)
         hideInCollections: false, // posts page: hide posts that are in one of your collections (sidebar switch, Beta 3.13)
+        hideStyle: 'hide',       // the Hide switches: 'hide' = gone, 'dim' = greyed out in place (3.19)
         selectKey: 'KeyQ',       // posts page: batch select on / off (Beta 3.13)
         markViewedKey: 'KeyV',   // popup: viewed on / off (Beta 3.13)
         markDlKey: 'KeyM',       // popup: mark as downloaded on / off - no file (Beta 3.13)
@@ -44,6 +45,7 @@
         thumbMarks: true,        // viewed / downloaded marks on thumbnails (tracking goes on either way)
         favButtons: true,        // ♥ favourite button on thumbnails and in the popup
         popupPreload: true,      // popup: load the next post in advance (once you stay on a post for a moment)
+        popupBesideCloses: true, // popup: a click on the empty bands beside the picture closes it, like Esc (3.19)
 
         // Fit to viewport
         padding: 10,             // px gap kept to the window edges
@@ -60,6 +62,7 @@
         blocklistButtons: true,
         postTagChips: true,      // single post page: tags shown as chips like on thumbnails
         addToSearchButtons: true, // "+" next to tags on posts adds them to the current search
+        tagClick: 'search',      // a click on a tag: 'search' it, or open the tag 'menu' (right click always does, 3.19)
         reloadAfterBlock: false, // true -> reload the page so the change applies at once
 
 
@@ -89,12 +92,14 @@
 
         // Following
         followingKey: 'KeyG',    // opens / closes the Following window (Beta 3.6)
+        followOrder: 'new',      // your artists: 'new' (new posts first) or 'own' (your order - drag them in the sidebar) (3.19)
         followButtons: true,     // bell (follow) next to artists (popup, post pages)
         checkFollowing: true,    // count new posts for followed artists & searches (in the background)
         tabBadge: true,          // "(12) rule34" in the browser tab while there are new posts
 
         // Hover preview on the posts page
         hoverPreview: true,      // play videos when hovering their thumbnail
+        videoControls: 'steamy', // video controls: 'steamy' (Steamy34's bar) or 'browser' (3.19)
         hoverDelay: 250,         // ms to hover before loading (avoids loading while just moving the mouse past)
         hoverVideoDelay: 500,    // ms for videos - they're bigger, so a quick mouse pass never starts one
         hoverMuted: true,        // browsers block sound until you click the page, so muted is most reliable
@@ -222,8 +227,10 @@
             ['followKey', 'Follow key', { hotkey: true, hint: 'Follows (or unfollows) the post\'s artist' }],
             ['markViewedKey', 'Viewed key', { hotkey: true, hint: 'In the popup: marks the post as viewed – or not viewed' }],
             ['markDlKey', 'Mark as downloaded key', { hotkey: true, hint: 'In the popup: marks the post as downloaded without downloading it – or takes the mark off' }],
+            ['popupBesideCloses', 'A click beside the picture closes the popup', { hint: 'Like Esc. A click on the picture itself still zooms' }],
             ['popupPreload', 'Load the next post in advance', { hint: 'Once you stay on a post for a moment, the next one is ready when you get there. Off on phones by default (saves mobile data)' }],
             ['autoplay', 'Autoplay videos'],
+            ['videoControls', 'Video controls', { options: { steamy: 'Steamy34\'s (in its look)', browser: 'The browser\'s own' }, hint: 'In the popup and on post pages. Space or K plays / pauses, J and . jump 5 seconds, a double click is full screen' }],
             ['fitToScreen', 'Fit pictures to the screen', { hint: 'On single post pages. Off: pictures open at their real size. Either way, a click on the picture switches between the two' }],
             ['allowUpscale', 'Enlarge small pictures to fit the screen'],
             ['videoServer', 'Video server', { options: { default: 'Default (rule34 picks)', eu: 'EU', cusa: 'Central USA', eusa: 'East USA', wusa: 'West USA', api: 'API-CDN' }, hint: 'Videos stall or won\'t start? Try another server. The same as \"Preferred CDN location\" in rule34\'s Options' }],
@@ -236,6 +243,7 @@
             ['selectKey', 'Batch select key', { hotkey: true, hint: 'On the posts page: "⬇ Batch download" (pick posts) on and off' }],
             ['savedSearchOpen', 'A saved search opens…', { options: { ask: 'Ask each time', page: 'Here, as the posts page', window: 'In the Following window' }, hint: 'When you click a saved search in the sidebar. Ctrl + click always opens the posts page in a new tab' }],
             ['followingKey', 'Following window key', { hotkey: true, hint: 'Opens and closes the Following window – your artists\' newest posts in a grid' }],
+            ['followOrder', 'Order of your artists', { options: { new: 'New posts first', own: 'Your own order' }, hint: 'In the sidebar and the Following window. Drag an artist in the sidebar\'s Following list to sort them – that switches to your own order' }],
             ['followButtons', 'Follow buttons (bell) on artists', { hint: 'Next to artists in the popup and on post pages' }],
             ['checkFollowing', 'Count new posts', { hint: 'For your followed artists – checked quietly in the background, at most every 20 minutes' }],
             ['tabBadge', 'New posts in the browser tab', { hint: 'The tab shows "(12) rule34" while there are new posts – handy when rule34 sits in a background tab' }]
@@ -254,6 +262,7 @@
             ['showDownloadButton', 'Show the Download button'],
             ['trackDownloads', 'Remember downloaded posts', { hint: 'Download mark on thumbnails, green Download button' }],
             ['trackViewed', 'Remember viewed posts', { hint: 'Small eye on thumbnails' }],
+            ['hideStyle', 'The Hide switches in the sidebar', { options: { hide: 'Hide those posts', dim: 'Grey them out (they stay in place)' }, hint: 'For Hide viewed / downloaded / collected. Posts you open on this page never jump away – they grey out with "Viewed" or "Downloaded" on them' }],
             ['confirmRedownload', 'Ask before downloading a post again'],
             ['collectOneClick', 'Collection button: add right away', { options: { one: 'When you have just one collection', last: 'Always to the collection used last', off: 'No – always show the list' }, hint: 'Shift + click (or right click) on the button still shows all your collections' }],
             ['collectionsSync', 'Collections on all your devices', { hint: 'Posts you put into a collection are favourited too, so they\'re on your phone as well (favourites page). Un-favourite one anywhere and it leaves its collections. Needs a rule34 login' }],
@@ -270,6 +279,7 @@
         { id: 'tags', title: 'Tags & blacklist', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4" fill="currentColor"/></svg>', rows: [
             ['blocklistButtons', 'Blacklist buttons (⊘) next to tags'],
             ['addToSearchButtons', '+ / − next to tags', { hint: 'Add a tag to your search or take it out' }],
+            ['tagClick', 'Clicking a tag', { options: { search: 'Searches for it', menu: 'Opens the tag menu' }, hint: 'Right click on a tag (on phones: hold it) always opens the menu – search, add / exclude, follow, favourite, blacklist, hide for a while, blur, copy, wiki. Shift + right click: the browser\'s own menu' }],
             ['postTagChips', 'Tags as bubbles on single posts'],
             ['reloadAfterBlock', 'Reload the page after blocking', { adv: true }]
         ] },

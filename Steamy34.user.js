@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.18-beta
+// @version      3.19-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -148,6 +148,7 @@
         hideViewed: false,       // posts page: hide posts you already viewed (sidebar switch)
         hideDownloaded: false,   // posts page: hide posts you already downloaded (sidebar switch)
         hideInCollections: false, // posts page: hide posts that are in one of your collections (sidebar switch, Beta 3.13)
+        hideStyle: 'hide',       // the Hide switches: 'hide' = gone, 'dim' = greyed out in place (3.19)
         selectKey: 'KeyQ',       // posts page: batch select on / off (Beta 3.13)
         markViewedKey: 'KeyV',   // popup: viewed on / off (Beta 3.13)
         markDlKey: 'KeyM',       // popup: mark as downloaded on / off - no file (Beta 3.13)
@@ -164,6 +165,7 @@
         thumbMarks: true,        // viewed / downloaded marks on thumbnails (tracking goes on either way)
         favButtons: true,        // ♥ favourite button on thumbnails and in the popup
         popupPreload: true,      // popup: load the next post in advance (once you stay on a post for a moment)
+        popupBesideCloses: true, // popup: a click on the empty bands beside the picture closes it, like Esc (3.19)
 
         // Fit to viewport
         padding: 10,             // px gap kept to the window edges
@@ -180,6 +182,7 @@
         blocklistButtons: true,
         postTagChips: true,      // single post page: tags shown as chips like on thumbnails
         addToSearchButtons: true, // "+" next to tags on posts adds them to the current search
+        tagClick: 'search',      // a click on a tag: 'search' it, or open the tag 'menu' (right click always does, 3.19)
         reloadAfterBlock: false, // true -> reload the page so the change applies at once
 
 
@@ -209,12 +212,14 @@
 
         // Following
         followingKey: 'KeyG',    // opens / closes the Following window (Beta 3.6)
+        followOrder: 'new',      // your artists: 'new' (new posts first) or 'own' (your order - drag them in the sidebar) (3.19)
         followButtons: true,     // bell (follow) next to artists (popup, post pages)
         checkFollowing: true,    // count new posts for followed artists & searches (in the background)
         tabBadge: true,          // "(12) rule34" in the browser tab while there are new posts
 
         // Hover preview on the posts page
         hoverPreview: true,      // play videos when hovering their thumbnail
+        videoControls: 'steamy', // video controls: 'steamy' (Steamy34's bar) or 'browser' (3.19)
         hoverDelay: 250,         // ms to hover before loading (avoids loading while just moving the mouse past)
         hoverVideoDelay: 500,    // ms for videos - they're bigger, so a quick mouse pass never starts one
         hoverMuted: true,        // browsers block sound until you click the page, so muted is most reliable
@@ -342,8 +347,10 @@
             ['followKey', 'Follow key', { hotkey: true, hint: 'Follows (or unfollows) the post\'s artist' }],
             ['markViewedKey', 'Viewed key', { hotkey: true, hint: 'In the popup: marks the post as viewed – or not viewed' }],
             ['markDlKey', 'Mark as downloaded key', { hotkey: true, hint: 'In the popup: marks the post as downloaded without downloading it – or takes the mark off' }],
+            ['popupBesideCloses', 'A click beside the picture closes the popup', { hint: 'Like Esc. A click on the picture itself still zooms' }],
             ['popupPreload', 'Load the next post in advance', { hint: 'Once you stay on a post for a moment, the next one is ready when you get there. Off on phones by default (saves mobile data)' }],
             ['autoplay', 'Autoplay videos'],
+            ['videoControls', 'Video controls', { options: { steamy: 'Steamy34\'s (in its look)', browser: 'The browser\'s own' }, hint: 'In the popup and on post pages. Space or K plays / pauses, J and . jump 5 seconds, a double click is full screen' }],
             ['fitToScreen', 'Fit pictures to the screen', { hint: 'On single post pages. Off: pictures open at their real size. Either way, a click on the picture switches between the two' }],
             ['allowUpscale', 'Enlarge small pictures to fit the screen'],
             ['videoServer', 'Video server', { options: { default: 'Default (rule34 picks)', eu: 'EU', cusa: 'Central USA', eusa: 'East USA', wusa: 'West USA', api: 'API-CDN' }, hint: 'Videos stall or won\'t start? Try another server. The same as \"Preferred CDN location\" in rule34\'s Options' }],
@@ -356,6 +363,7 @@
             ['selectKey', 'Batch select key', { hotkey: true, hint: 'On the posts page: "⬇ Batch download" (pick posts) on and off' }],
             ['savedSearchOpen', 'A saved search opens…', { options: { ask: 'Ask each time', page: 'Here, as the posts page', window: 'In the Following window' }, hint: 'When you click a saved search in the sidebar. Ctrl + click always opens the posts page in a new tab' }],
             ['followingKey', 'Following window key', { hotkey: true, hint: 'Opens and closes the Following window – your artists\' newest posts in a grid' }],
+            ['followOrder', 'Order of your artists', { options: { new: 'New posts first', own: 'Your own order' }, hint: 'In the sidebar and the Following window. Drag an artist in the sidebar\'s Following list to sort them – that switches to your own order' }],
             ['followButtons', 'Follow buttons (bell) on artists', { hint: 'Next to artists in the popup and on post pages' }],
             ['checkFollowing', 'Count new posts', { hint: 'For your followed artists – checked quietly in the background, at most every 20 minutes' }],
             ['tabBadge', 'New posts in the browser tab', { hint: 'The tab shows "(12) rule34" while there are new posts – handy when rule34 sits in a background tab' }]
@@ -374,6 +382,7 @@
             ['showDownloadButton', 'Show the Download button'],
             ['trackDownloads', 'Remember downloaded posts', { hint: 'Download mark on thumbnails, green Download button' }],
             ['trackViewed', 'Remember viewed posts', { hint: 'Small eye on thumbnails' }],
+            ['hideStyle', 'The Hide switches in the sidebar', { options: { hide: 'Hide those posts', dim: 'Grey them out (they stay in place)' }, hint: 'For Hide viewed / downloaded / collected. Posts you open on this page never jump away – they grey out with "Viewed" or "Downloaded" on them' }],
             ['confirmRedownload', 'Ask before downloading a post again'],
             ['collectOneClick', 'Collection button: add right away', { options: { one: 'When you have just one collection', last: 'Always to the collection used last', off: 'No – always show the list' }, hint: 'Shift + click (or right click) on the button still shows all your collections' }],
             ['collectionsSync', 'Collections on all your devices', { hint: 'Posts you put into a collection are favourited too, so they\'re on your phone as well (favourites page). Un-favourite one anywhere and it leaves its collections. Needs a rule34 login' }],
@@ -390,6 +399,7 @@
         { id: 'tags', title: 'Tags & blacklist', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4" fill="currentColor"/></svg>', rows: [
             ['blocklistButtons', 'Blacklist buttons (⊘) next to tags'],
             ['addToSearchButtons', '+ / − next to tags', { hint: 'Add a tag to your search or take it out' }],
+            ['tagClick', 'Clicking a tag', { options: { search: 'Searches for it', menu: 'Opens the tag menu' }, hint: 'Right click on a tag (on phones: hold it) always opens the menu – search, add / exclude, follow, favourite, blacklist, hide for a while, blur, copy, wiki. Shift + right click: the browser\'s own menu' }],
             ['postTagChips', 'Tags as bubbles on single posts'],
             ['reloadAfterBlock', 'Reload the page after blocking', { adv: true }]
         ] },
@@ -1590,12 +1600,32 @@
         }
         span.thumb:has(.s34-new-badge) .s34-badge { left: 46px; }
 
-        /* Hide viewed / downloaded (not the ones you opened just now) */
-        html.s34-hide-coll .image-list span.thumb.s34-in-coll:not(.s34-touched-now):not(.s34-coll-justin),
-        html.s34-hide-viewed .image-list span.thumb.s34-was-viewed:not(.s34-touched-now),
-        html.s34-hide-downloaded .image-list span.thumb.s34-was-downloaded:not(.s34-touched-now) {
+        /* Hide viewed / downloaded / collected (not the ones you opened just now) */
+        html.s34-hide-coll:not(.s34-hide-dim) .image-list span.thumb.s34-in-coll:not(.s34-touched-now):not(.s34-coll-justin),
+        html.s34-hide-viewed:not(.s34-hide-dim) .image-list span.thumb.s34-was-viewed:not(.s34-touched-now),
+        html.s34-hide-downloaded:not(.s34-hide-dim) .image-list span.thumb.s34-was-downloaded:not(.s34-touched-now) {
             display: none !important;
         }
+        /* (3.19) ...the ones you opened just now - and all of them with "Grey them
+           out" - stay in place, grey and blurry, with what they are on them.
+           (Later rules win, so "Downloaded" beats "Collected" beats "Viewed".) */
+        ${[['viewed', 's34-hide-viewed', 's34-was-viewed', 'Viewed'],
+           ['coll', 's34-hide-coll', 's34-in-coll', 'Collected'],
+           ['dl', 's34-hide-downloaded', 's34-was-downloaded', 'Downloaded']].map(([k, on, has, label]) => {
+            const sel = `html.${on} .image-list span.thumb.${has}.s34-touched-now, html.${on}.s34-hide-dim .image-list span.thumb.${has}` +
+                (k === 'coll' ? `, html.${on} .image-list span.thumb.${has}.s34-coll-justin` : '');
+            return `
+        html:not(.s34-sfw) :is(${sel}) img { filter: grayscale(1) blur(3px) brightness(.55) !important; transition: filter .2s; }
+        html:not(.s34-sfw) :is(${sel}):hover img { filter: grayscale(.6) brightness(.85) !important; }
+        html:not(.s34-selecting) :is(${sel})::after {
+            content: "${label}"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            z-index: 3; padding: 4px 10px; border-radius: 999px; pointer-events: none;
+            background: rgba(0, 0, 0, .62); color: #fff; border: 1px solid rgba(255, 255, 255, .25);
+            font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: .3px; white-space: nowrap; transition: opacity .15s;
+        }
+        html.s34-tx-below:not(.s34-selecting) :is(${sel})::after { top: calc((100% - var(--s34-strip)) / 2); }
+        html:not(.s34-selecting) :is(${sel}):hover::after { opacity: 0; }`;
+        }).join('')}
 
         /* Sidebar quick controls */
         .s34-quick {
@@ -1698,7 +1728,15 @@
         html.s34-selecting .image-list span.thumb { cursor: pointer; }
         /* (Beta 3.16.4) nothing on the thumbnails but VID / GIF and the score - the tick box
            moves to the right corner, so it doesn't cover the VID label */
-        html.s34-selecting .image-list span.thumb :is(.s34-tbtns, .s34-fav-btn, .s34-tagbar, .s34-dl-mark, .s34-seen-mark, .s34-new-badge, .s34-var-badge) { display: none !important; }
+        html.s34-selecting .image-list span.thumb :is(.s34-tagbar, .s34-dl-mark, .s34-seen-mark, .s34-new-badge, .s34-var-badge) { display: none !important; }
+        /* (3.19) the ♥ and the buttons come back while hovering - in a column under the tick box */
+        html.s34-selecting .image-list span.thumb:not(:hover) :is(.s34-tbtns, .s34-fav-btn) { display: none !important; }
+        html.s34-selecting .image-list span.thumb .s34-fav-btn { top: 36px !important; bottom: auto !important; right: 6px !important; opacity: .9 !important; visibility: visible !important; }
+        html.s34-selecting .image-list span.thumb .s34-tbtns { top: 36px !important; }
+        html.s34-selecting .image-list span.thumb:has(.s34-fav-btn) .s34-tbtns { top: 64px !important; }
+        html.s34-selecting .image-list span.thumb .s34-tbtn { display: flex; }
+        html.s34-selecting .image-list span.thumb .s34-tseen-wrap { display: flex; }
+        html.s34-selecting .s34-fav-btn.s34-armed { box-shadow: 0 0 0 2px #ff6b7a, 0 1px 4px rgba(0,0,0,0.45); color: #ff6b7a !important; }
         html.s34-selecting .image-list span.thumb::after {
             content: '';
             position: absolute;
@@ -3013,6 +3051,22 @@
         .s34-cmenu-item.s34-on .s34-cmenu-check { background-color: #ffb347 !important; border-color: #ffb347 !important; color: #1a1a1a !important; }
         .s34-cmenu-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-cmenu-n { font-size: 11px; opacity: .5; }
+
+        /* (3.19, #11) the tag menu - right click on a tag */
+        .s34-cmenu.s34-tmenu { width: 236px; max-height: calc(100vh - 16px); padding: 6px; gap: 1px; z-index: 2147483600; }
+        .s34-tm-head { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px 7px; }
+        .s34-tm-type { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; opacity: .55; }
+        .s34-tm-tag { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .s34-cmenu .s34-tm-item { padding: 6px 8px !important; text-decoration: none !important; }
+        .s34-cmenu .s34-tm-item:focus-visible { outline: 2px solid #ff3df2; outline-offset: -2px; }
+        .s34-tm-ic { flex: none; width: 18px; display: flex; justify-content: center; opacity: .75; }
+        .s34-tm-ic svg { display: block; }
+        .s34-tm-item.s34-on .s34-tm-ic { color: #ff3df2 !important; opacity: 1; }
+        .s34-cmenu .s34-tm-item.s34-tm-danger:hover { color: #ff6b81 !important; }
+        .s34-tm-note { font-size: 11px; opacity: .55; white-space: nowrap; }
+        .s34-tm-line { height: 1px; margin: 4px 6px; background: rgba(255,255,255,0.09); }
+        .s34-tm-foot { padding: 5px 8px 2px; font-size: 11px; opacity: .45; }
+        @media (hover: none) { .s34-tm-foot { display: none; } .s34-cmenu .s34-tm-item { padding: 9px 8px !important; } }
         .s34-cmenu-new { display: flex; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08) !important; }
         .s34-cmenu-new input, .s34-coll-new input {
             flex: 1;
@@ -3606,6 +3660,7 @@
         /* Popup: zoom */
         .s34-pv-overlay { grid-template-rows: minmax(0, 1fr); }
         .s34-pv-stage img.s34-pv-media:not(.s34-pv-placeholder) { cursor: zoom-in; }
+        .s34-pv-stage.s34-pv-beside .s34-pv-media { cursor: zoom-out !important; }
         .s34-pv-stage.s34-pv-zoomed {
             display: block;
             overflow: auto;
@@ -3632,7 +3687,7 @@
         .s34-pv-overlay .s34-notes { z-index: 5 !important; }
         .s34-pv-overlay.s34-pv-blocked .s34-notes { display: none !important; }
         .s34-notes.s34-notes-draw { pointer-events: auto !important; cursor: crosshair !important; box-shadow: inset 0 0 0 2px var(--s34n-acc) !important; }
-        .s34-pin { position: absolute !important; width: 0 !important; height: 0 !important; }
+        .s34-notes .s34-pin { position: absolute !important; width: 0 !important; height: 0 !important; } /* (3.19: only the notes' pins - the search's 📌 has the same class) */
         .s34-pin-num { position: absolute !important; left: -13px !important; top: -13px !important; width: 26px !important; height: 26px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--s34n-acc) !important; color: var(--s34n-on-acc) !important; border: 2px solid var(--s34n-line) !important; border-radius: 0 !important; font: 800 12px/1 system-ui, sans-serif !important; cursor: pointer !important; pointer-events: auto !important; box-shadow: 0 0 0 1px var(--s34n-hair), 0 6px 16px var(--s34n-shadow) !important; transition: transform .12s !important; user-select: none !important; }
         .s34-pin-num:hover, .s34-pin-num:focus-visible, .s34-pin-editing .s34-pin-num { transform: scale(1.15) !important; outline: none !important; }
         .s34-pin-num:focus-visible, .s34-note-btn:focus-visible, .s34-note-editor textarea:focus-visible { outline: 2px solid #ff3df2 !important; outline-offset: 2px !important; }
@@ -3656,6 +3711,52 @@
         .s34-note-btn.s34-note-save { flex: 1.4 !important; background: var(--s34n-acc) !important; border-color: transparent !important; color: var(--s34n-on-acc) !important; }
         .s34-note-btn.s34-note-del:hover { border-color: var(--s34n-danger) !important; color: var(--s34n-danger) !important; }
         .s34-note-ed-keys { margin-top: 8px !important; color: var(--s34n-muted) !important; font: 11px system-ui, sans-serif !important; }
+        /* (3.19, #19) video controls in Steamy34's look */
+        .s34-vp { position: absolute; z-index: 6; transform: translateY(-100%); box-sizing: border-box; padding: 26px 10px 6px; display: flex; flex-direction: column; gap: 2px;
+            background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .35) 60%, transparent) !important; color: #fff !important;
+            font: 600 12.5px/1 system-ui, -apple-system, Segoe UI, sans-serif; transition: opacity .2s; user-select: none; -webkit-user-select: none; text-align: left; }
+        .s34-vp-host.s34-vp-idle .s34-vp { opacity: 0; pointer-events: none; }
+        .s34-vp-host.s34-vp-idle, .s34-vp-host.s34-vp-idle video { cursor: none !important; }
+        .s34-vp-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+        .s34-vp-gap { flex: 1; }
+        .s34-vp .s34-vp-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; color: #fff !important; background: transparent !important; border: none !important; cursor: pointer; opacity: .9; }
+        .s34-vp .s34-vp-btn:hover { background: rgba(255, 255, 255, .14) !important; opacity: 1; }
+        .s34-vp .s34-vp-btn:focus-visible, .s34-vp-seek:focus-visible { outline: 2px solid #ff3df2; outline-offset: 1px; }
+        .s34-vp .s34-vp-btn.s34-on { color: #ff3df2 !important; opacity: 1; }
+        .s34-vp-rate { font-weight: 700; font-size: 12.5px; }
+        .s34-vp-time { padding: 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .92; }
+        .s34-vp-vol { display: inline-flex; align-items: center; }
+        .s34-vp input.s34-vp-volrange { -webkit-appearance: none; appearance: none; width: 0; opacity: 0; height: 4px; margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 99px; cursor: pointer; transition: width .15s, opacity .15s, margin .15s;
+            background: linear-gradient(to right, #fff var(--s34-vp-v, 100%), rgba(255, 255, 255, .3) var(--s34-vp-v, 100%)) !important; }
+        .s34-vp-vol:hover input.s34-vp-volrange, .s34-vp input.s34-vp-volrange:focus { width: 76px; opacity: 1; margin: 0 6px 0 2px !important; }
+        .s34-vp input.s34-vp-volrange::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+        .s34-vp input.s34-vp-volrange::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+        .s34-vp-seek { position: relative; height: 16px; display: flex; align-items: center; cursor: pointer; touch-action: none; outline: none; }
+        .s34-vp-track { position: relative; width: 100%; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .22) !important; overflow: hidden; transition: height .12s; }
+        .s34-vp-seek:hover .s34-vp-track, .s34-vp-seek.s34-vp-dragging .s34-vp-track { height: 6px; }
+        .s34-vp-buf { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255, 255, 255, .32) !important; }
+        .s34-vp-done { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ff3df2 !important; }
+        .s34-vp-knob { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #ff3df2 !important; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 1px 4px rgba(0, 0, 0, .5); transform: scale(0); transition: transform .12s; pointer-events: none; }
+        .s34-vp-seek:hover .s34-vp-knob, .s34-vp-seek.s34-vp-dragging .s34-vp-knob, .s34-vp-seek:focus-visible .s34-vp-knob { transform: scale(1); }
+        .s34-vp-tip { position: absolute; bottom: 20px; transform: translateX(-50%); padding: 3px 7px; border-radius: 6px; background: rgba(16, 14, 20, .92) !important; color: #fff !important; font-size: 11.5px; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity .1s; }
+        .s34-vp-seek:hover .s34-vp-tip { opacity: 1; }
+        .s34-vp-narrow .s34-vp-loop, .s34-vp-narrow .s34-vp-rate { display: none; }
+        .s34-vp-narrow .s34-vp-time { padding: 0 4px; font-size: 11.5px; }
+        .s34-vp-big { position: absolute; z-index: 5; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: none; align-items: center; justify-content: center; pointer-events: none;
+            background: rgba(0, 0, 0, .55) !important; color: #fff !important; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
+        .s34-vp-big svg { width: 28px; height: 28px; margin-left: 3px; }
+        .s34-vp-host.s34-vp-paused .s34-vp-big { display: flex; }
+        .s34-vp-host:fullscreen { background: #000 !important; display: flex; align-items: center; justify-content: center; }
+        .s34-vp-host:fullscreen video { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: contain; }
+        /* Fluid Player (post pages): its bar and big button make way for ours */
+        .s34-vp-fluid .fluid_controls_container, .s34-vp-fluid .fluid_initial_play, .s34-vp-fluid .fluid_initial_play_button_container, .s34-vp-fluid .fluid_html_on_pause_container, .s34-vp-fluid .fluid_timeline_preview_container { display: none !important; }
+        /* the loop / speed under the video are in the bar now */
+        html.s34-vp-on .s34-vopts .s34-vopt-loop, html.s34-vp-on .s34-vopts .s34-vopt-speed { display: none !important; }
+        @media (hover: none) { .s34-vp .s34-vp-btn { min-width: 40px; height: 40px; } .s34-vp-seek { height: 22px; } .s34-vp-track { height: 5px; } .s34-vp-knob { transform: scale(1); } }
+
+        /* (3.19, #7) "Strip width 120 %" while you Ctrl + scroll a long strip */
+        .s34-strip-zoom { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); z-index: 2147483600; padding: 7px 14px; border-radius: 999px; background: rgba(16, 14, 20, .9) !important; color: #f4f1f8 !important; border: 1px solid rgba(255, 255, 255, .14); font: 600 13px/1.2 system-ui, sans-serif; pointer-events: none; opacity: 0; transition: opacity .15s, transform .15s; }
+        .s34-strip-zoom.s34-show { opacity: 1; transform: translate(-50%, 0); }
         /* the mark on thumbnails of posts with your notes */
         .s34-note-mark { position: absolute; left: 6px; bottom: 6px; z-index: 4; display: inline-flex; align-items: center; gap: 3px; height: 20px; min-width: 20px; padding: 0 5px; box-sizing: border-box; justify-content: center; background: var(--s34n-acc, #ff3df2) !important; color: var(--s34n-on-acc, #fff) !important; border: 1.5px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); font: 800 10px/1 system-ui, sans-serif; pointer-events: auto; cursor: default; transition: opacity .15s; }
         .s34-note-mark svg { display: block; color: inherit !important; }
@@ -4450,6 +4551,10 @@
         }
         .s34-follow-row span { color: inherit !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-follow-row:hover { background-color: #2a2a31 !important; }
+        /* (3.19) drag the artists into your own order */
+        .s34-follow-box.s34-fb-sorting { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+        .s34-follow-box.s34-fb-sorting .s34-follow-row { cursor: grabbing !important; }
+        .s34-follow-row.s34-fb-dragging { background-color: rgba(255,179,71,0.16) !important; box-shadow: inset 0 0 0 1px rgba(255,179,71,0.6); }
         .s34-follow-row.s34-on { background-color: rgba(255,179,71,0.12) !important; }
         .s34-follow-row.s34-follow-allrow { color: #ffcf8a !important; }
         /* Saved searches (Beta 3.7): the same box, a disk instead of a bell, plain-coloured rows */
@@ -5723,6 +5828,21 @@
             color: #fff !important; /* white on the coloured button in every mode */
         }
         .s34-dl-btn:not(.s34-inline) .s34-dl-sub { display: none; } /* floating button stays small */
+        /* (3.19) downloading: the button fills up as the file loads (stripes while the size isn't known) */
+        .s34-dl-btn.s34-dl-busy {
+            background-color: #2f5fbf !important;
+            border-color: #2f5fbf !important;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.26) var(--s34-dl-p, 0%), transparent var(--s34-dl-p, 0%)) !important;
+            cursor: progress;
+            opacity: 1;
+        }
+        .s34-dl-btn.s34-dl-busy.s34-dl-unknown {
+            background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.16) 0 10px, transparent 10px 20px) !important;
+            background-size: 28.28px 28.28px !important;
+            animation: s34-dl-stripes .9s linear infinite;
+        }
+        @keyframes s34-dl-stripes { to { background-position: 28.28px 0; } }
+        @media (prefers-reduced-motion: reduce) { .s34-dl-btn.s34-dl-busy.s34-dl-unknown { animation: none; } }
         /* Already downloaded: green, still clickable to download again */
         .s34-dl-btn.s34-dl-done {
             background-color: #1f7a3e !important;
@@ -6458,6 +6578,68 @@
     const LONG_STRIP_RATIO = 2.5;
     const isLongStrip = (w, h) => !!w && h / w >= LONG_STRIP_RATIO;
 
+    // (3.19, #7) ...but not the whole width of a big screen - that zoomed in far
+    // too much. They get a reading column: 0.8 x the height there is, times your
+    // own zoom (Ctrl + scroll on a strip, remembered).
+    const STRIP_READ = 0.8;
+    const STRIP_ZOOM_KEY = 'steamy34_stripzoom';
+    let stripZoomCache = null;
+    function stripZoom() {
+        if (stripZoomCache === null) {
+            let v = 1;
+            try { v = parseFloat(GM_getValue(STRIP_ZOOM_KEY, 1)) || 1; } catch (e) {}
+            stripZoomCache = Math.min(3, Math.max(0.35, v));
+        }
+        return stripZoomCache;
+    }
+    let stripZoomTimer = 0;
+    function setStripZoom(v) {
+        stripZoomCache = Math.min(3, Math.max(0.35, v));
+        clearTimeout(stripZoomTimer);
+        stripZoomTimer = setTimeout(() => { try { GM_setValue(STRIP_ZOOM_KEY, Math.round(stripZoomCache * 100) / 100); } catch (e) {} }, 400);
+        return stripZoomCache;
+    }
+    function stripWidth(availW, availH, naturalW) {
+        let W = Math.min(availW, Math.round(availH * STRIP_READ * stripZoom()));
+        if (!CONFIG.allowUpscale) W = Math.min(W, naturalW);
+        return Math.max(120, Math.floor(W));
+    }
+    // Ctrl + scroll: one step wider / narrower, and a short note how wide
+    function showZoomBadge(text) {
+        let el = document.querySelector('.s34-strip-zoom');
+        if (!el) { el = document.createElement('div'); el.className = 's34-strip-zoom'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+        el.textContent = text;
+        el.classList.add('s34-show');
+        clearTimeout(el._s34T);
+        el._s34T = setTimeout(() => el.classList.remove('s34-show'), 1400);
+    }
+    function showStripZoom(z) { showZoomBadge('Strip width ' + Math.round(z * 100) + ' %' + (z === 1 ? '' : ' · Ctrl + 0 resets')); }
+    // (3.19) Ctrl + scroll on any picture: how much one wheel step (or a touchpad pinch) zooms
+    function wheelZoomFactor(deltaY) { return Math.min(1.4, Math.max(0.7, Math.exp(-deltaY * 0.0015))); }
+    function showPictureZoom(z) { showZoomBadge('Zoom ' + Math.round(z * 100) + ' %' + (z === 1 ? '' : ' · Ctrl + 0 resets')); }
+    function stepStripZoom(deltaY) {
+        const z = setStripZoom(stripZoom() * (deltaY < 0 ? 1.1 : 1 / 1.1));
+        showStripZoom(z);
+        return z;
+    }
+    // Ctrl + 0 on a strip: back to the normal width; on a zoomed picture: back to
+    // fitted (when nothing is zoomed, the browser's own Ctrl + 0 does its thing).
+    // The post page sets postStripReset: it gives the reset to do, or null.
+    let s34EditFromLink = false; // (3.19) post opened by the tag menu's "Edit the post's tags": no jump to the picture (14b)
+    let postStripReset = null;
+    document.addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^(Digit0|Numpad0)$/.test(e.code)) return;
+        const st = (typeof popupState !== 'undefined' && popupState) ? popupState.overlay.querySelector('.s34-pv-stage') : null;
+        let fn = null;
+        if (st && st.classList.contains('s34-pv-strip')) fn = stripZoom() !== 1 && st._s34StripReset;
+        else if (st && st.classList.contains('s34-pv-zoomed')) fn = () => { resetZoom(st); showPictureZoom(1); };
+        else if (!st && postStripReset) fn = postStripReset();
+        if (!fn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        fn();
+    }, true);
+
     function getOriginalUrl() {
         const link = Array.from(document.querySelectorAll('a'))
             .find(a => /original\s*image/i.test(a.textContent));
@@ -6726,6 +6908,10 @@
 
     function styleDownloadButton(btn, done) {
         if (!btn) return;
+        // (3.19) a download of this post still loading: the button says so
+        const id = String((btn.closest('.s34-pv-overlay') ? popupState && postIdFrom(popupState.postUrl) : params.get('id')) || '');
+        if (id && dlBusy.has(id)) { paintDlBusy(btn, dlBusy.get(id)); return; }
+        btn.classList.remove('s34-dl-busy', 's34-dl-unknown');
         btn.classList.toggle('s34-dl-done', done);
         const main = btn.querySelector('.s34-dl-main');
         const sub = btn.querySelector('.s34-dl-sub');
@@ -6733,6 +6919,29 @@
         if (sub) sub.textContent = done ? 'Click to download the original again' : 'Original file · maximum resolution';
         btn.title = done ? 'Already downloaded – click to download it again'
                          : 'Download the original file in maximum resolution, with tags in the filename';
+    }
+
+    // (3.19) A Discord wish: show that something is downloading. Post id -> how far
+    // (0-100 %, or -1 while the size isn't known); the Download buttons of that post
+    // show "Downloading… 42 %" with a bar filling up.
+    const dlBusy = new Map();
+    function paintDlBusy(btn, p) {
+        btn.classList.add('s34-dl-busy');
+        btn.classList.remove('s34-dl-done');
+        btn.classList.toggle('s34-dl-unknown', !(p >= 0));
+        btn.style.setProperty('--s34-dl-p', (p >= 0 ? p : 0) + '%');
+        const main = btn.querySelector('.s34-dl-main');
+        const sub = btn.querySelector('.s34-dl-sub');
+        if (main) main.textContent = '⬇ Downloading…' + (p >= 0 ? ' ' + p + ' %' : '');
+        if (sub) sub.textContent = 'Loading the original – it saves by itself when done';
+        btn.title = 'Downloading – it saves by itself when it\'s done';
+    }
+    function showDlBusy(id) {
+        id = String(id || '');
+        const btns = [];
+        if (isPostView && String(params.get('id')) === id) btns.push(document.querySelector('.s34-dl-btn:not([data-act])'));
+        if (popupState && String(postIdFrom(popupState.postUrl)) === id) btns.push(popupState.overlay.querySelector('.s34-dl-btn'));
+        btns.forEach(b => b && styleDownloadButton(b, CONFIG.trackDownloads && isDownloaded(id)));
     }
 
     // ---- Viewed posts are remembered too (opened as page or popup) ----
@@ -7084,7 +7293,7 @@
         if (folder) {
             // Ask now, while the key press still counts
             if (await folderAllowed(folder, true)) {
-                const blob = await fetchBlob(url, referer, timeout);
+                const blob = await fetchBlob(url, referer, timeout, opts.onProgress);
                 if (!blob) return false;
                 try {
                     let dir = folder;
@@ -7108,9 +7317,10 @@
                 }, 15000);
             }
         }
-        return saveViaBlob(url, filename, referer, timeout).then(ok => {
+        return saveViaBlob(url, filename, referer, timeout, opts.onProgress).then(ok => {
             if (ok || typeof GM_download !== 'function') return ok;
             console.log('[Steamy34] Trying Tampermonkey\'s downloader instead…');
+            if (opts.onProgress) opts.onProgress(-1);
             return saveViaDownloader(url, filename, referer);
         });
     }
@@ -7178,7 +7388,7 @@
     }
 
     // Load the whole file (resolves the Blob, or null)
-    function fetchBlob(url, referer, timeout) {
+    function fetchBlob(url, referer, timeout, onProgress) {
         return new Promise(resolve => {
             GM_xmlhttpRequest({
                 method: 'GET',
@@ -7186,6 +7396,7 @@
                 responseType: 'blob',
                 headers: { Referer: referer || location.href },
                 timeout: timeout || DL_TIMEOUT_MS,
+                onprogress: onProgress ? e => { try { onProgress(e && e.total > 0 ? Math.min(99, Math.floor(e.loaded / e.total * 100)) : -1); } catch (x) {} } : undefined,
                 onload: res => {
                     if (res.status < 200 || res.status >= 300 || !res.response) {
                         console.error('[Steamy34] Download failed: HTTP ' + res.status, url);
@@ -7206,8 +7417,8 @@
     }
 
     // Load the whole file, then save it under our name (into Downloads)
-    function saveViaBlob(url, filename, referer, timeout) {
-        return fetchBlob(url, referer, timeout).then(blob => {
+    function saveViaBlob(url, filename, referer, timeout, onProgress) {
+        return fetchBlob(url, referer, timeout, onProgress).then(blob => {
             if (!blob) return false;
             try {
                 saveBlob(blob, filename);
@@ -7294,13 +7505,28 @@
             },
             thumb: thumbSrc != null ? thumbSrc : givenUrl ? popupThumbSrc(popupState) : ((document.querySelector('#image') || {}).src || '')
         };
+        const busyKey = String(id || url);
+        if (dlBusy.has(busyKey)) { showToast('Already downloading this one – it saves by itself when it\'s done.'); return; }
         showToast('Downloading ' + filename.slice(0, 80) + (filename.length > 80 ? '…' : ''));
         console.log('[Steamy34] Downloading:', url, '→', filename);
 
         // Same saving as batch downloads: time limit, big files via the downloader
-        const ok = await saveUrlAs(url, filename, location.href, { artist: ((historyInfo.tags || {}).artist || [])[0] });
+        // ((3.19) the Download button shows how far it is)
+        dlBusy.set(busyKey, -1);
+        showDlBusy(busyKey);
+        let lastPaint = 0;
+        const onProgress = p => {
+            if (!dlBusy.has(busyKey) || (p >= 0 && p === dlBusy.get(busyKey)) || (Date.now() - lastPaint < 150 && p > 0 && p < 99)) return;
+            lastPaint = Date.now();
+            dlBusy.set(busyKey, p);
+            showDlBusy(busyKey);
+        };
+        let ok = false;
+        try { ok = await saveUrlAs(url, filename, location.href, { artist: ((historyInfo.tags || {}).artist || [])[0], onProgress }); }
+        finally { dlBusy.delete(busyKey); showDlBusy(busyKey); }
         if (ok) {
             rememberDownload(id, historyInfo);
+            if (!CONFIG.trackDownloads) showToast('Downloaded ✓');
             console.log('[Steamy34] Download complete:', filename);
         } else {
             showToast('Download failed – the server didn\'t answer in time or refused it. Try again in a moment.',
@@ -7672,6 +7898,258 @@
         showToast(hide ? 'Your notes are hidden – N shows them again.' : 'Your notes are shown.');
     }, true);
     // =====================================================================
+    //  2c. VIDEO CONTROLS IN STEAMY'S LOOK (3.19, #19)
+    //  The popup's videos and the post page's (instead of Fluid Player's bar):
+    //  play, a seek bar (with what's loaded), time, volume, speed, loop and
+    //  full screen. The bar fades while a video plays and you don't move the
+    //  mouse. Keys: Space or K play / pause, J and . jump 5 s back / on.
+    //  Settings → Popup & post page → Video controls: Steamy34's or the
+    //  browser's own.
+    // =====================================================================
+
+    const VP_SVG = {
+        play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+        pause: '<rect x="6.5" y="5" width="3.8" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.7" y="5" width="3.8" height="14" rx="1" fill="currentColor" stroke="none"/>',
+        vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+        mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+        loop: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+        full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+        unfull: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'
+    };
+    const vpIcon = k => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + VP_SVG[k] + '</svg>';
+    const VP_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+
+    function vpTime(s) {
+        if (!isFinite(s) || s < 0) s = 0;
+        s = Math.floor(s);
+        const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+        return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+    }
+
+    const useSteamyControls = () => CONFIG.videoControls !== 'browser';
+
+    // host: the element the bar sits in (it is positioned over the video's box)
+    function attachVideoControls(video, host) {
+        if (!video || !host || video._s34Vp) return video && video._s34Vp;
+        if (!useSteamyControls()) { video.controls = true; return null; }
+        video.controls = false;
+        document.documentElement.classList.add('s34-vp-on');
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        host.classList.add('s34-vp-host');
+
+        const bar = document.createElement('div');
+        bar.className = 's34-vp';
+        bar.innerHTML = `
+            <div class="s34-vp-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0">
+                <div class="s34-vp-track"><div class="s34-vp-buf"></div><div class="s34-vp-done"></div></div>
+                <div class="s34-vp-knob"></div>
+                <div class="s34-vp-tip"></div>
+            </div>
+            <div class="s34-vp-row">
+                <span class="s34-vp-btn s34-vp-play" role="button" tabindex="0"></span>
+                <span class="s34-vp-vol">
+                    <span class="s34-vp-btn s34-vp-mute" role="button" tabindex="0"></span>
+                    <input type="range" class="s34-vp-volrange" min="0" max="1" step="0.02" aria-label="Volume">
+                </span>
+                <span class="s34-vp-time">0:00 / 0:00</span>
+                <span class="s34-vp-gap"></span>
+                <span class="s34-vp-btn s34-vp-rate" role="button" tabindex="0" title="Speed – click: faster, Shift + click: slower"></span>
+                <span class="s34-vp-btn s34-vp-loop" role="button" tabindex="0"></span>
+                <span class="s34-vp-btn s34-vp-full" role="button" tabindex="0"></span>
+            </div>`;
+        const big = document.createElement('span');
+        big.className = 's34-vp-big';
+        big.setAttribute('aria-hidden', 'true');
+        big.innerHTML = vpIcon('play');
+        host.appendChild(big);
+        host.appendChild(bar);
+        const $ = s => bar.querySelector(s);
+        const seek = $('.s34-vp-seek'), buf = $('.s34-vp-buf'), done = $('.s34-vp-done'), knob = $('.s34-vp-knob'), tip = $('.s34-vp-tip');
+        const playBtn = $('.s34-vp-play'), muteBtn = $('.s34-vp-mute'), volRange = $('.s34-vp-volrange');
+        const timeEl = $('.s34-vp-time'), rateBtn = $('.s34-vp-rate'), loopBtn = $('.s34-vp-loop'), fullBtn = $('.s34-vp-full');
+
+        // ---- sits on the video's box (the video is fitted inside its host) ----
+        function place() {
+            if (!bar.isConnected) { if (video._s34Vp) video._s34Vp.destroy(); return; }
+            const h = host.getBoundingClientRect(), v = video.getBoundingClientRect();
+            let { left, top, width, height } = { left: v.left - h.left, top: v.top - h.top, width: v.width, height: v.height };
+            // the picture inside the video box (object-fit: contain)
+            const vw = video.videoWidth, vh = video.videoHeight;
+            if (vw && vh && width && height) {
+                const s = Math.min(width / vw, height / vh);
+                const pw = vw * s, ph = vh * s;
+                left += (width - pw) / 2; top += (height - ph) / 2; width = pw; height = ph;
+            }
+            left += host.scrollLeft; top += host.scrollTop;
+            Object.assign(bar.style, { left: left + 'px', top: (top + height) + 'px', width: Math.max(0, width) + 'px' });
+            Object.assign(big.style, { left: (left + width / 2) + 'px', top: (top + height / 2) + 'px' });
+            bar.classList.toggle('s34-vp-narrow', width < 380);
+        }
+        let ro = null;
+        try { ro = new ResizeObserver(place); ro.observe(video); ro.observe(host); } catch (e) {}
+        window.addEventListener('resize', place);
+
+        // ---- state → bar ----
+        function showPlay() {
+            const p = video.paused || video.ended;
+            playBtn.innerHTML = vpIcon(p ? 'play' : 'pause');
+            playBtn.title = (p ? 'Play' : 'Pause') + ' (Space or K)';
+            host.classList.toggle('s34-vp-paused', p);
+        }
+        function showTime() {
+            const d = video.duration, t = video.currentTime;
+            const f = isFinite(d) && d > 0 ? Math.min(1, t / d) : 0;
+            done.style.width = (f * 100) + '%';
+            knob.style.left = (f * 100) + '%';
+            timeEl.textContent = vpTime(t) + ' / ' + vpTime(d);
+            seek.setAttribute('aria-valuemax', String(Math.floor(d || 0)));
+            seek.setAttribute('aria-valuenow', String(Math.floor(t || 0)));
+            let b = 0;
+            try { for (let i = 0; i < video.buffered.length; i++) if (video.buffered.start(i) <= t + 0.5) b = Math.max(b, video.buffered.end(i)); } catch (e) {}
+            buf.style.width = (isFinite(d) && d > 0 ? Math.min(100, b / d * 100) : 0) + '%';
+        }
+        function showVol() {
+            const m = video.muted || video.volume === 0;
+            muteBtn.innerHTML = vpIcon(m ? 'mute' : 'vol');
+            muteBtn.title = m ? 'Sound on' : 'Mute';
+            volRange.value = String(video.muted ? 0 : video.volume);
+            volRange.style.setProperty('--s34-vp-v', (video.muted ? 0 : video.volume) * 100 + '%');
+        }
+        function showRate() { rateBtn.textContent = (video.playbackRate || 1) + '×'; rateBtn.classList.toggle('s34-on', video.playbackRate !== 1); }
+        function showLoop() {
+            loopBtn.innerHTML = vpIcon('loop');
+            loopBtn.classList.toggle('s34-on', video.loop);
+            loopBtn.title = video.loop ? 'Loop: on' : 'Loop: off';
+        }
+        function isFull() { return document.fullscreenElement === host; }
+        function showFull() { fullBtn.innerHTML = vpIcon(isFull() ? 'unfull' : 'full'); fullBtn.title = isFull() ? 'Leave full screen' : 'Full screen (double click)'; }
+        ['play', 'pause', 'ended'].forEach(ev => video.addEventListener(ev, () => { showPlay(); wake(); }));
+        ['timeupdate', 'durationchange', 'progress', 'loadedmetadata', 'seeked'].forEach(ev => video.addEventListener(ev, showTime));
+        video.addEventListener('loadedmetadata', place);
+        video.addEventListener('volumechange', showVol);
+        video.addEventListener('ratechange', showRate);
+        document.addEventListener('fullscreenchange', () => { showFull(); place(); });
+
+        // ---- actions ----
+        function togglePlay() { if (video.paused || video.ended) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } else video.pause(); }
+        function jump(s) { if (isFinite(video.duration)) video.currentTime = Math.min(Math.max(0, video.currentTime + s), video.duration); wake(); }
+        const act = (el, fn) => {
+            el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(e); wake(); });
+            el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); fn(e); } });
+        };
+        act(playBtn, togglePlay);
+        act(muteBtn, () => { if (video.muted || video.volume === 0) { video.muted = false; if (video.volume === 0) video.volume = 0.5; } else video.muted = true; });
+        volRange.addEventListener('input', () => { const v = parseFloat(volRange.value); video.volume = v; video.muted = v === 0; });
+        act(rateBtn, e => {
+            const i = VP_RATES.indexOf(video.playbackRate);
+            const n = VP_RATES[Math.min(VP_RATES.length - 1, Math.max(0, (i < 0 ? 3 : i) + (e.shiftKey ? -1 : 1)))];
+            const next = n === video.playbackRate && !e.shiftKey ? VP_RATES[0] : n; // after 2×: back to the slowest
+            video.playbackRate = next; video.defaultPlaybackRate = next;
+            try { setVideoPrefs({ rate: next }); } catch (x) {}
+        });
+        act(loopBtn, () => { video.loop = !video.loop; try { setVideoPrefs({ loop: video.loop }); } catch (x) {} showLoop(); });
+        act(fullBtn, toggleFull);
+        function toggleFull() {
+            if (isFull()) { document.exitFullscreen().catch(() => {}); return; }
+            if (host.requestFullscreen) host.requestFullscreen().catch(() => {});
+        }
+
+        // seek bar: click / drag, a time above the mouse
+        const fracAt = x => { const r = seek.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / Math.max(1, r.width))); };
+        let dragging = false, wasPlaying = false;
+        seek.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || !isFinite(video.duration)) return;
+            e.preventDefault(); e.stopPropagation();
+            dragging = true; wasPlaying = !video.paused;
+            try { seek.setPointerCapture(e.pointerId); } catch (x) {}
+            video.currentTime = fracAt(e.clientX) * video.duration;
+            seek.classList.add('s34-vp-dragging');
+        });
+        seek.addEventListener('pointermove', e => {
+            const f = fracAt(e.clientX);
+            tip.textContent = vpTime(f * (video.duration || 0));
+            tip.style.left = (f * 100) + '%';
+            if (dragging) { video.currentTime = f * video.duration; showTime(); }
+        });
+        const endDrag = () => { if (!dragging) return; dragging = false; seek.classList.remove('s34-vp-dragging'); if (wasPlaying && video.paused) video.play().catch(() => {}); };
+        seek.addEventListener('pointerup', endDrag);
+        seek.addEventListener('pointercancel', endDrag);
+        seek.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); jump(e.key === 'ArrowLeft' ? -5 : 5); }
+        });
+        bar.addEventListener('click', e => e.stopPropagation());
+        bar.addEventListener('mousedown', e => e.stopPropagation());
+        bar.addEventListener('dblclick', e => e.stopPropagation());
+
+        // a click on the video: play / pause (a tap on a phone first shows the bar)
+        let lastPointer = 'mouse';
+        video.addEventListener('pointerdown', e => { lastPointer = e.pointerType; });
+        video.addEventListener('click', e => {
+            if (besideMedia(e)) return; // ((3.19) beside the video in the popup: that closes it)
+            if (lastPointer === 'touch' && host.classList.contains('s34-vp-idle')) { wake(); return; }
+            // (Fluid Player on post pages plays / pauses on a click itself - then we don't)
+            const before = video.paused;
+            setTimeout(() => { if (video.paused === before) togglePlay(); wake(); }, 60);
+        });
+        video.addEventListener('dblclick', e => { e.preventDefault(); toggleFull(); });
+
+        // ---- the bar fades while playing and the mouse rests ----
+        let idleTimer = 0;
+        function wake() {
+            host.classList.remove('s34-vp-idle');
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (!video.paused && !dragging && !bar.matches(':hover') && !bar.contains(document.activeElement)) host.classList.add('s34-vp-idle');
+            }, 2200);
+        }
+        host.addEventListener('pointermove', wake);
+        host.addEventListener('pointerleave', () => { if (!video.paused) { clearTimeout(idleTimer); idleTimer = setTimeout(() => host.classList.add('s34-vp-idle'), 600); } });
+
+        showPlay(); showTime(); showVol(); showRate(); showLoop(); showFull(); place(); wake();
+        const ctl = { video, host, bar, place, togglePlay, jump,
+            destroy() { try { ro && ro.disconnect(); } catch (e) {} window.removeEventListener('resize', place); bar.remove(); big.remove(); host.classList.remove('s34-vp-host', 's34-vp-idle', 's34-vp-paused'); } };
+        video._s34Vp = ctl;
+        setTimeout(place, 50); setTimeout(place, 400);
+        return ctl;
+    }
+
+    // The keys: for the popup's video when it's open, else the post page's
+    function activeVideoControls() {
+        const pv = document.querySelector('.s34-pv-overlay video.s34-pv-media');
+        if (document.documentElement.classList.contains('s34-pv-open')) return pv && pv._s34Vp || null;
+        const v = document.querySelector('#gelcomVideoPlayer, #content video');
+        return v && v._s34Vp || null;
+    }
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (t && t.closest && t.closest('.s34-vp') && (e.key === ' ' || e.key === 'Enter')) return; // the bar's own buttons
+        if (e.code !== 'Space' && e.code !== 'KeyK' && e.code !== 'KeyJ' && e.code !== 'Period') return;
+        if ([CONFIG.downloadKey, CONFIG.favKey, CONFIG.collectKey, CONFIG.theaterKey, CONFIG.followKey, CONFIG.markViewedKey, CONFIG.markDlKey].includes(e.code)) return; // your own keys win
+        const c = activeVideoControls();
+        if (!c) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.code === 'Space' || e.code === 'KeyK') c.togglePlay();
+        else c.jump(e.code === 'KeyJ' ? -5 : 5);
+    }, true);
+
+    // Post page: Fluid Player's bar → ours (Fluid stays for everything else)
+    function setupPostVideoControls() {
+        if (!useSteamyControls()) return;
+        const video = document.querySelector('#gelcomVideoPlayer, #content video');
+        if (!video || video.tagName !== 'VIDEO') return;
+        const go = () => {
+            const host = video.closest('.fluid_video_wrapper') || video.parentElement;
+            if (host.classList.contains('fluid_video_wrapper')) host.classList.add('s34-vp-fluid');
+            attachVideoControls(video, host);
+        };
+        // Fluid Player builds its wrapper right after the page loads
+        if (video.closest('.fluid_video_wrapper') || !document.querySelector('script[src*="fluidplayer"]')) go();
+        else { let n = 0; const t = setInterval(() => { if (video.closest('.fluid_video_wrapper') || ++n > 20) { clearInterval(t); go(); } }, 150); }
+    }
+    // =====================================================================
     //  2. FIT TO VIEWPORT + 3. AUTOPLAY
     // =====================================================================
 
@@ -7683,6 +8161,10 @@
 
         const notice = document.querySelector('#resized_notice');
         if (notice) notice.style.display = 'none';
+        // (3.19) a Discord report: a post opened in a new tab landed far down the page.
+        // We scroll to the picture while it's still small; when it grows to its fitted
+        // size, the browser's scroll anchoring dragged the page down by the difference.
+        document.documentElement.style.setProperty('overflow-anchor', 'none');
 
         function getBox() {
             if (video) {
@@ -7701,7 +8183,7 @@
         // Left edge of the content column - the sidebar is only read, never changed
         function getLeftEdge() {
             const column = media.closest('.content') || getBox().parentElement;
-            return column.getBoundingClientRect().left;
+            return column.getBoundingClientRect().left + window.scrollX; // (page coordinates: the same when the page is scrolled sideways - 3.19)
         }
 
         function setSize(el, w, h) {
@@ -7717,6 +8199,7 @@
         // (Beta 3.7.2) Pictures can also be shown at their real size - a click
         // on the picture switches. Videos are always fitted.
         let realSize = !!img && !video && !CONFIG.fitToScreen;
+        let postZoom = 1; // (3.19) Ctrl + scroll: times the fitted size (not kept - each post opens fitted)
 
         function fit() {
             const { w, h } = getNaturalSize();
@@ -7732,9 +8215,11 @@
             const availH = window.innerHeight - CONFIG.padding * 2;
 
             let scale = Math.min(availW / w, availH / h);
-            // long strips (comics): fit the width only, the page scrolls
-            if (img && !video && isLongStrip(w, h)) scale = availW / w;
+            // long strips (comics): a reading column, the page scrolls (3.19: not
+            // the whole screen width any more - Ctrl + scroll makes it wider)
+            if (img && !video && isLongStrip(w, h)) scale = stripWidth(availW, availH, w) / w;
             if (!CONFIG.allowUpscale) scale = Math.min(scale, 1);
+            if (img && !video && !isLongStrip(w, h)) scale *= postZoom;
 
             const newW = Math.floor(w * scale);
             const newH = Math.floor(h * scale);
@@ -7745,7 +8230,7 @@
         }
 
         function scrollIntoPlace() {
-            if (!CONFIG.scrollToMedia) return;
+            if (!CONFIG.scrollToMedia || s34EditFromLink) return;
             const top = getBox().getBoundingClientRect().top + window.scrollY - CONFIG.padding;
             window.scrollTo({ top: Math.max(0, top) });
         }
@@ -7763,12 +8248,27 @@
                 scrollIntoPlace();
             }
         }
+        // (3.19) Until you scroll (or click / press a key) yourself, the picture stays
+        // where it should be while the page settles: the picture growing to its size, the
+        // tags loading above it. (A tab opened in the background settles once you look.)
+        if (CONFIG.scrollToMedia && typeof ResizeObserver === 'function') {
+            let yours = false, visibleAt = document.visibilityState === 'visible' ? Date.now() : 0;
+            ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, () => { yours = true; }, { passive: true, capture: true }));
+            document.addEventListener('visibilitychange', () => { if (!visibleAt && document.visibilityState === 'visible') visibleAt = Date.now(); });
+            const ro = new ResizeObserver(() => {
+                if (yours || (visibleAt && Date.now() - visibleAt > 5000)) { ro.disconnect(); return; }
+                if (scrolled) scrollIntoPlace();
+            });
+            ro.observe(document.body);
+            ro.observe(getBox());
+        }
 
         if (img) img.addEventListener('load', fitAndScroll);
         if (img && !video) {
             img.addEventListener('click', () => {
                 const { w, h } = getNaturalSize();
                 if (!w || !h) return;
+                if (postZoom !== 1) { postZoom = 1; fit(); showPictureZoom(1); return; } // (zoomed with Ctrl + scroll: a click goes back to fitted)
                 const before = img.getBoundingClientRect();
                 realSize = !realSize;
                 fit();
@@ -7782,6 +8282,44 @@
         }
         window.addEventListener('resize', fit);
         fitAndScroll();
+
+        // (3.19, #7) Ctrl + scroll on a long strip: wider / narrower, the spot
+        // under the mouse stays put. Ctrl + 0 goes back to the normal width.
+        function onStrip() { const { w, h } = getNaturalSize(); return img && !video && !realSize && isLongStrip(w, h); }
+        function reStrip(clientY, change) {
+            const r = img.getBoundingClientRect();
+            const fy = (clientY - r.top) / Math.max(1, r.height);
+            change();
+            fit();
+            const n = img.getBoundingClientRect();
+            window.scrollBy(0, n.top + fy * n.height - clientY);
+        }
+        if (img && !video) {
+            window.addEventListener('wheel', e => {
+                if (!e.ctrlKey || !img.contains(e.target)) return;
+                e.preventDefault();
+                if (onStrip()) reStrip(e.clientY, () => stepStripZoom(e.deltaY));
+                else zoomPost(e.clientX, e.clientY, wheelZoomFactor(e.deltaY));
+            }, { passive: false });
+            // (3.19) any other picture: zoom, the spot under the mouse stays put
+            function zoomPost(cx, cy, f) {
+                const { w } = getNaturalSize();
+                if (!w) return;
+                const r = img.getBoundingClientRect();
+                const fx = (cx - r.left) / Math.max(1, r.width), fy = (cy - r.top) / Math.max(1, r.height);
+                if (realSize) { realSize = false; postZoom = 1; fit(); postZoom = Math.max(1, r.width / Math.max(1, img.getBoundingClientRect().width)); }
+                postZoom = Math.min(8, Math.max(1, postZoom * f));
+                if (postZoom < 1.02) postZoom = 1;
+                fit();
+                const n = img.getBoundingClientRect();
+                window.scrollBy(n.left + fx * n.width - cx, n.top + fy * n.height - cy);
+                showPictureZoom(postZoom);
+            }
+            postStripReset = () => {
+                if (onStrip()) return stripZoom() !== 1 ? () => reStrip(innerHeight / 2, () => showStripZoom(setStripZoom(1))) : null;
+                return postZoom !== 1 ? () => { postZoom = 1; fit(); showPictureZoom(1); } : null;
+            };
+        }
 
         // ---- Autoplay ----
         if (video && CONFIG.autoplay) {
@@ -7849,6 +8387,336 @@
     if (isPostView) onReady(() => setTimeout(checkPostBlocked, 0)); // (after every part of the script is set up)
     if (isPostView) onReady(setupMedia);
 
+    // =====================================================================
+    //  4c. TAG MENU (3.19, #11)
+    //  Right click (phones: hold) on any tag - the bubbles on thumbnails and
+    //  in the popup, and the tag list on rule34's pages - opens a menu with
+    //  everything you can do with it. Settings → Tags can make a normal
+    //  click open it too. Shift + right click: the browser's own menu.
+    // =====================================================================
+
+    const TM_ICONS = {
+        search: '<path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z"/><path d="M15.5 15.5L20 20"/>',
+        add: '<path d="M12 5v14M5 12h14"/>',
+        minus: '<path d="M5 12h14"/>',
+        tab: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+        star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+        block: '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
+        clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+        blur: '<circle cx="12" cy="12" r="8" stroke-dasharray="2.2 2.6"/><circle cx="12" cy="12" r="3"/>',
+        copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+        wiki: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
+        edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+    };
+    const tmIcon = k => '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TM_ICONS[k] + '</svg>';
+
+    // The tag (and its type) behind an element, or null
+    function tagMenuTarget(el) {
+        if (!el || !el.closest) return null;
+        const name = el.closest('.s34-chip-name');
+        if (name) {
+            const chip = name.closest('.s34-chip');
+            let tag = '';
+            try { tag = new URL(name.href, location.href).searchParams.get('tags') || ''; } catch (e) {}
+            if (!tag) tag = name.textContent.trim().replace(/\s+/g, '_');
+            const type = chip && (/(?:^|\s)s34-chip-(artist|character|copyright|general|metadata|meta)(?:\s|$)/.exec(chip.className) || [])[1];
+            return tag ? { tag, type: type || 'general', anchor: name } : null;
+        }
+        const link = el.closest('#tag-sidebar li[class*="tag-type-"] a[href*="tags="]');
+        if (link && !link.matches('.r34-block-btn, .r34-add-btn, .r34-follow-btn')) {
+            const row = link.closest('li');
+            const tag = getTagFromRow(row);
+            const type = (/tag-type-([a-z]+)/.exec(row.className) || [])[1];
+            return tag ? { tag, type: type || 'general', anchor: link } : null;
+        }
+        return null;
+    }
+
+    function tagListUrl(tag) { return 'index.php?page=post&s=list&tags=' + encodeURIComponent(tag); }
+
+    // (3.19) "Edit the post's tags" - rule34's own edit form (it has its own quick
+    // check, so you send it yourself). On the post page it opens right there with the
+    // tag selected; from the popup / a thumbnail the post opens in a new tab, form open.
+    const EDIT_HASH = '#s34-edit-tags=';
+    // (s34EditFromLink: in 11-helpers - the post page reads it before this part runs)
+    function tagPostUrl(anchor) {
+        if (anchor.closest('.s34-pv-overlay')) return popupState ? popupState.postUrl : '';
+        const thumb = anchor.closest('span.thumb');
+        if (thumb) { const a = thumb.querySelector('a[href*="s=view"]'); return a ? a.href : ''; }
+        if (isPostView && anchor.closest('#tag-sidebar')) return location.href;
+        return '';
+    }
+    function openPostEditForm(tag) {
+        const form = document.getElementById('edit_form');
+        if (!form) { showToast('No tag editing on this page – log in to rule34.xxx to edit a post\'s tags.'); return false; }
+        if (getComputedStyle(form).display === 'none') {
+            const link = document.querySelector('a[onclick*="toggleEditForm"]');
+            if (link) link.click();
+            if (getComputedStyle(form).display === 'none') form.style.display = 'block';
+        }
+        const ta = form.querySelector('textarea[name="tags"]') || form.querySelector('textarea');
+        form.scrollIntoView({ block: 'center' });
+        if (ta) {
+            ta.focus({ preventScroll: true });
+            const m = tag && new RegExp('(^|\\s)(' + tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=\\s|$)', 'i').exec(ta.value);
+            if (m) { const start = m.index + m[1].length; ta.setSelectionRange(start, start + m[2].length); }
+        }
+        return true;
+    }
+    function openEditFromHash() {
+        if (!isPostView || location.hash.indexOf(EDIT_HASH) !== 0) return;
+        let tag = '';
+        try { tag = decodeURIComponent(location.hash.slice(EDIT_HASH.length)); } catch (e) {}
+        s34EditFromLink = true;
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        setTimeout(() => openPostEditForm(tag), 400);
+    }
+
+    // After a blacklist / mute / blur change: every place that shows it
+    function refreshTagMarks() {
+        try { markBlocklisted(); } catch (e) {}
+        const set = new Set(readBlocklist().map(t => t.toLowerCase()));
+        document.querySelectorAll('#tag-sidebar .r34-block-btn').forEach(btn => {
+            const row = btn.closest('li');
+            if (row) styleButton(btn, set.has(getTagFromRow(row).toLowerCase()));
+        });
+        document.querySelectorAll('.s34-chip').forEach(chip => {
+            const t = tagMenuTarget(chip.querySelector('.s34-chip-name'));
+            if (!t) return;
+            const bl = set.has(t.tag.toLowerCase());
+            chip.classList.toggle('s34-chip-blocked', bl);
+            const b = chip.querySelector('.s34-chip-block');
+            if (b) { b.textContent = bl ? '↺' : '⊘'; b.title = (bl ? 'Remove from blacklist: ' : 'Blacklist ') + prettyTag(t.tag); }
+        });
+    }
+
+    function copyText(text) {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text); } catch (e) {}
+        return new Promise((res, rej) => {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+            ok ? res() : rej();
+        });
+    }
+
+    let tagMenuClose = null, tagMenuKey = null;
+    // (one listener, added before the popup's own: Esc in the menu closes only the menu)
+    window.addEventListener('keydown', e => { if (tagMenuKey) tagMenuKey(e); }, true);
+    function closeTagMenu() { if (tagMenuClose) tagMenuClose(); }
+
+    // at: {x, y} (a right click) or nothing (opens under the tag)
+    function openTagMenu(target, at) {
+        closeTagMenu();
+        document.querySelectorAll('.s34-cmenu').forEach(m => m.remove());
+        const { tag, type, anchor } = target;
+        const lower = tag.toLowerCase();
+        const pretty = prettyTag(tag);
+        const menu = document.createElement('div');
+        menu.className = 's34-cmenu s34-tmenu';
+        menu.setAttribute('role', 'menu');
+        const TYPE_NAMES = { artist: 'Artist', character: 'Character', copyright: 'Series', general: 'Tag', metadata: 'Meta', meta: 'Meta' };
+
+        function item(icon, label, act, opts = {}) {
+            const el = document.createElement(opts.href ? 'a' : 'button');
+            if (opts.href) { el.href = opts.href; if (opts.newTab) { el.target = '_blank'; el.rel = 'noopener'; } }
+            else el.type = 'button';
+            el.className = 's34-cmenu-item s34-tm-item' + (opts.on ? ' s34-on' : '') + (opts.danger ? ' s34-tm-danger' : '');
+            el.dataset.tm = opts.id || '';
+            el.setAttribute('role', 'menuitem');
+            el.innerHTML = '<span class="s34-tm-ic">' + tmIcon(icon) + '</span><span class="s34-cmenu-name"></span>' + (opts.note ? '<span class="s34-tm-note"></span>' : '');
+            el.querySelector('.s34-cmenu-name').textContent = label;
+            if (opts.note) el.querySelector('.s34-tm-note').textContent = opts.note;
+            el.addEventListener('click', e => {
+                if (opts.href) { close(); return; } // the link does it (Ctrl / middle click too)
+                e.preventDefault(); e.stopPropagation();
+                close();
+                act();
+            });
+            menu.appendChild(el);
+            return el;
+        }
+        const line = () => { const s = document.createElement('div'); s.className = 's34-tm-line'; menu.appendChild(s); };
+
+        const head = document.createElement('div');
+        head.className = 's34-tm-head';
+        head.innerHTML = '<span class="s34-tm-type"></span><span class="s34-tm-tag"></span>';
+        head.querySelector('.s34-tm-type').textContent = TYPE_NAMES[type] || 'Tag';
+        head.querySelector('.s34-tm-tag').textContent = pretty;
+        head.querySelector('.s34-tm-tag').title = tag;
+        menu.appendChild(head);
+
+        // ---- search ----
+        item('search', 'Search just this', null, { id: 'search', href: tagListUrl(tag) });
+        const state = searchState(tag);
+        if (state === 'in') item('minus', 'Take out of the search', () => toggleTagInSearch(tag), { id: 'add', on: true });
+        else if (state === 'out') item('add', 'Stop excluding it', () => toggleTagInSearch(tag), { id: 'add' });
+        else {
+            item('add', 'Add to the search', () => toggleTagInSearch(tag, false), { id: 'add' });
+            item('minus', 'Exclude from the search', () => toggleTagInSearch(tag, true), { id: 'exclude' });
+        }
+        item('tab', 'Open in a new tab', null, { id: 'newtab', href: tagListUrl(tag), newTab: true });
+        line();
+
+        // ---- yours ----
+        if (type === 'artist' && CONFIG.followButtons) {
+            const on = isFollowed(tag, getFollowing());
+            item('bell', on ? 'Following – unfollow' : 'Follow this artist', () => toggleFollow(tag), { id: 'follow', on });
+        }
+        const favs = getStoredList(FAVTAGS_KEY).filter(t => typeof t === 'string' && t);
+        const isFav = favs.some(t => t.toLowerCase() === lower);
+        item('star', isFav ? 'In your favourite tags – remove' : 'Add to favourite tags', () => {
+            const list = getStoredList(FAVTAGS_KEY).filter(t => typeof t === 'string' && t && t.toLowerCase() !== lower);
+            if (!isFav) list.push(tag);
+            GM_setValue(FAVTAGS_KEY, list);
+            window.dispatchEvent(new CustomEvent('s34-favtags-changed'));
+            showToast(isFav ? `Removed "${pretty}" from your favourite tags.` : `"${pretty}" is in your favourite tags – ★ Tags next to the search.`);
+        }, { id: 'fav', on: isFav });
+        line();
+
+        // ---- hide ----
+        const blocked = isBlocked(tag);
+        const mutes = getMutes();
+        if (blocked) {
+            item('block', 'Blacklisted – remove', () => { toggleFromBar(tag); refreshTagMarks(); }, { id: 'block', on: true });
+            const soft = getSoftTags().has(lower);
+            item('blur', soft ? 'Blurred, not hidden – hide again' : 'Blur instead of hiding', () => {
+                setSoftTag(tag, !soft);
+                refreshTagMarks();
+                showToast(soft ? `Posts with "${pretty}" are hidden again.` : `Posts with "${pretty}" show blurred now, with a Show button.`);
+            }, { id: 'soft', on: soft });
+        } else {
+            item('block', 'Blacklist', () => { toggleFromBar(tag); refreshTagMarks(); }, { id: 'block', danger: true });
+            if (lower in mutes) {
+                const left = mutes[lower] - Date.now();
+                const note = left > 36e5 * 24 ? Math.round(left / (36e5 * 24)) + ' days left' : Math.max(1, Math.round(left / 36e5)) + ' h left';
+                item('clock', 'Muted – show again', () => { unmuteTag(tag); refreshTagMarks(); showToast(`"${pretty}" shows again.`); }, { id: 'mute', on: true, note });
+            } else {
+                const mute = (ms, label) => () => {
+                    muteTags([tag], ms); refreshTagMarks();
+                    showToast(`"${pretty}" is hidden for ${label}.`, 'Undo', () => { unmuteTag(tag); refreshTagMarks(); });
+                };
+                item('clock', 'Hide for 24 hours', mute(864e5, '24 hours'), { id: 'mute24' });
+                item('clock', 'Hide for 7 days', mute(864e5 * 7, '7 days'), { id: 'mute7' });
+            }
+        }
+        line();
+
+        // ---- more ----
+        const postUrl = tagPostUrl(anchor);
+        if (postUrl) {
+            const here = isPostView && !anchor.closest('.s34-pv-overlay') && document.getElementById('edit_form');
+            if (here) item('edit', 'Edit the post\'s tags', () => openPostEditForm(tag), { id: 'edit' });
+            else item('edit', 'Edit the post\'s tags', null, { id: 'edit', href: postUrl.replace(/#.*$/, '') + EDIT_HASH + encodeURIComponent(tag), newTab: true });
+        }
+        item('copy', 'Copy the tag', () => {
+            copyText(tag).then(() => showToast(`Copied "${tag}".`), () => showToast('Copying didn\'t work here.'));
+        }, { id: 'copy' });
+        item('wiki', 'Wiki page', null, { id: 'wiki', href: 'index.php?page=wiki&s=list&search=' + encodeURIComponent(tag), newTab: true });
+
+        const foot = document.createElement('div');
+        foot.className = 's34-tm-foot';
+        foot.textContent = '↑ ↓ and Enter · Esc closes';
+        menu.appendChild(foot);
+
+        function close() {
+            menu.remove();
+            if (tagMenuKey === onKey) tagMenuKey = null;
+            document.removeEventListener('pointerdown', off, true);
+            window.removeEventListener('scroll', onScroll, true);
+            window.removeEventListener('blur', close);
+            if (tagMenuClose === close) tagMenuClose = null;
+        }
+        function items() { return Array.from(menu.querySelectorAll('.s34-tm-item')); }
+        function onKey(e) {
+            if (!menu.isConnected) { close(); return; }
+            if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); try { anchor.focus({ preventScroll: true }); } catch (x) {} return; }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault(); e.stopImmediatePropagation();
+                const list = items(), i = list.indexOf(document.activeElement);
+                const n = e.key === 'ArrowDown' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1);
+                list[n].focus();
+                return;
+            }
+            // other keys (the popup's shortcuts…) are not for the page while the menu is open
+            if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') { e.stopImmediatePropagation(); }
+        }
+        function off(e) { if (!menu.contains(e.target)) close(); }
+        function onScroll(e) { if (!menu.contains(e.target)) close(); }
+
+        document.body.appendChild(menu);
+        // (a Discord report: a scrollbar on a menu that fits - a pixel of rounding at some
+        // zoom levels. It only scrolls when the window is really too short for it)
+        menu.style.overflowY = menu.scrollHeight > menu.clientHeight + 4 ? 'auto' : 'hidden';
+        const mw = menu.offsetWidth, mh = menu.offsetHeight;
+        let left, top;
+        if (at) { left = at.x + 2; top = at.y + 2; if (top + mh > innerHeight - 8) top = at.y - mh - 2; }
+        else {
+            const r = anchor.getBoundingClientRect();
+            left = r.left; top = r.bottom + 6;
+            if (top + mh > innerHeight - 8) top = r.top - mh - 6;
+        }
+        menu.style.left = Math.max(8, Math.min(left, innerWidth - mw - 8)) + 'px';
+        menu.style.top = Math.max(8, Math.min(top, innerHeight - mh - 8)) + 'px';
+        tagMenuKey = onKey;
+        setTimeout(() => {
+            if (!menu.isConnected) return;
+            document.addEventListener('pointerdown', off, true);
+            window.addEventListener('scroll', onScroll, true);
+            window.addEventListener('blur', close);
+        }, 0);
+        tagMenuClose = close;
+        // keyboard users land in the menu
+        if (!at || at.keyboard) { const first = items()[0]; if (first) first.focus({ preventScroll: true }); }
+        return menu;
+    }
+
+    // ---- where it opens ----
+    let tmSkipClick = 0; // a long press on a phone: don't follow the link after it
+    document.addEventListener('contextmenu', e => {
+        if (e.shiftKey) return; // the browser's own menu
+        const t = tagMenuTarget(e.target);
+        if (!t) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openTagMenu(t, { x: e.clientX, y: e.clientY });
+    }, true);
+    window.addEventListener('click', e => {
+        if (tmSkipClick && Date.now() - tmSkipClick < 800) {
+            const t0 = tagMenuTarget(e.target);
+            if (t0) { e.preventDefault(); e.stopPropagation(); tmSkipClick = 0; return; }
+        }
+        if (CONFIG.tagClick !== 'menu' || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const t = tagMenuTarget(e.target);
+        if (!t) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openTagMenu(t, e.detail === 0 ? null : { x: e.clientX, y: e.clientY }); // (detail 0: Enter on the link - under the tag)
+    }, true);
+    // Phones without a context menu event (iPhone): hold a tag for half a second
+    (() => {
+        let timer = 0, start = null;
+        document.addEventListener('touchstart', e => {
+            const t = e.touches.length === 1 && tagMenuTarget(e.target);
+            if (!t) return;
+            start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                tmSkipClick = Date.now();
+                if (!document.querySelector('.s34-tmenu')) openTagMenu(t, start);
+            }, 500);
+        }, { passive: true, capture: true });
+        const cancel = () => clearTimeout(timer);
+        document.addEventListener('touchmove', e => {
+            if (start && e.touches[0] && Math.hypot(e.touches[0].clientX - start.x, e.touches[0].clientY - start.y) > 10) cancel();
+        }, { passive: true, capture: true });
+        document.addEventListener('touchend', cancel, { passive: true, capture: true });
+        document.addEventListener('touchcancel', cancel, { passive: true, capture: true });
+    })();
     // =====================================================================
     //  4. BLOCKLIST BUTTON NEXT TO EVERY TAG
     //  Uses the site's own blacklist (cookie "tag_blacklist", the same list
@@ -9490,6 +10358,7 @@
 
         const getFavTags = () => getStoredList(FAVTAGS_KEY).filter(t => typeof t === 'string' && t);
         const setFavTags = list => GM_setValue(FAVTAGS_KEY, list);
+        window.addEventListener('s34-favtags-changed', () => renderFavTags()); // (3.19) the tag menu's ★
 
         function renderFavTags() {
             const favTags = getFavTags();
@@ -12031,6 +12900,7 @@
         // A row opens the Following window there (Ctrl / middle click: the
         // normal search in a new tab - the rows are real links to it)
         box.addEventListener('click', e => {
+            if (Date.now() < fbDragClickBlock) { e.preventDefault(); e.stopPropagation(); return; } // (that was a drag)
             if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
             const t = e.target.closest('[data-fb]');
             if (!t) return;
@@ -12042,7 +12912,59 @@
             else openFollowPopup(fwKeyArtist(what));
         });
         anchor.before(box);
+        setupFollowBoxDrag(box);
         renderFollowBox();
+    }
+
+    // (3.19) A Discord wish: drag the artists into your own order. The first drag
+    // switches "Order of your artists" to your own - new posts don't jump to the top.
+    let fbDragClickBlock = 0;
+    function setupFollowBoxDrag(box) {
+        let drag = null;
+        const rowsNow = () => Array.from(box.querySelectorAll('.s34-follow-row:not(.s34-follow-allrow)'));
+        box.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.s34-follow-row')) e.preventDefault(); }); // (no dragging the link away)
+        box.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || e.pointerType === 'touch') return; // (phones scroll with that finger)
+            const row = e.target.closest('.s34-follow-row:not(.s34-follow-allrow)');
+            if (row && rowsNow().length > 1) drag = { row, y: e.clientY, on: false };
+        });
+        window.addEventListener('pointermove', e => {
+            if (!drag) return;
+            if (!drag.on) {
+                if (Math.abs(e.clientY - drag.y) < 6) return;
+                drag.on = true;
+                drag.row.classList.add('s34-fb-dragging');
+                box.classList.add('s34-fb-sorting');
+            }
+            e.preventDefault();
+            const others = rowsNow().filter(r => r !== drag.row);
+            const before = others.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+            if (before) { if (drag.row.nextElementSibling !== before) before.before(drag.row); }
+            else if (others.length && others[others.length - 1].nextElementSibling !== drag.row) others[others.length - 1].after(drag.row);
+        });
+        const end = () => {
+            if (!drag) return;
+            const was = drag;
+            drag = null;
+            box.classList.remove('s34-fb-sorting');
+            was.row.classList.remove('s34-fb-dragging');
+            if (!was.on) return;
+            fbDragClickBlock = Date.now() + 400;
+            // what's on screen in its new order, then the rest ("Show all" closed) as they were
+            const shownKeys = rowsNow().map(r => r.dataset.fb);
+            const newOrder = shownKeys.concat((box._s34Order || []).filter(k => !shownKeys.includes(k)));
+            const d = getFollowing();
+            const pos = t => { const i = newOrder.indexOf(t); return i < 0 ? 1e9 : i; };
+            d.artists = d.artists.map((a, i) => [a, i]).sort((x, y) => pos(x[0].tag) - pos(y[0].tag) || x[1] - y[1]).map(x => x[0]);
+            saveFollowing(d);
+            if (CONFIG.followOrder !== 'own') {
+                saveSettingsNow({ followOrder: 'own' });
+                showToast('Your own order now – artists with new posts stay where you put them.', 'New first again', () => { saveSettingsNow({ followOrder: 'new' }); renderFollowBox(); }, 10000);
+            }
+            renderFollowBox(d);
+        };
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
     }
 
     // ---- "(12) rule34" in the browser tab while there are new posts ----
@@ -12103,8 +13025,11 @@
             return;
         }
         // Artists with something new first, then the rest in the order you followed them
+        // ((3.19) or your own order: as you dragged them)
         const items = d.artists.map(a => ({ a }));
-        const order = items.map((x, i) => [x, i]).sort((x, y) => (y[0].a.count || 0) - (x[0].a.count || 0) || x[1] - y[1]).map(x => x[0]);
+        const order = CONFIG.followOrder === 'own' ? items
+            : items.map((x, i) => [x, i]).sort((x, y) => (y[0].a.count || 0) - (x[0].a.count || 0) || x[1] - y[1]).map(x => x[0]);
+        box._s34Order = order.map(x => x.a.tag);
         const shown = followBoxAll ? order : order.slice(0, FOLLOW_BOX_ROWS);
         const tot = followTotals(d);
         const badgeHtml = badge => badge ? `<small class="s34-has-new">${badge}</small>` : '';
@@ -13153,6 +14078,7 @@
         document.documentElement.classList.toggle('s34-hide-viewed', !!CONFIG.hideViewed);
         document.documentElement.classList.toggle('s34-hide-downloaded', !!CONFIG.hideDownloaded);
         document.documentElement.classList.toggle('s34-hide-coll', !!CONFIG.hideInCollections);
+        document.documentElement.classList.toggle('s34-hide-dim', CONFIG.hideStyle === 'dim'); // (3.19)
         setTimeout(() => markCollectionThumbs(), 0); // (after the whole script has started - the collections part comes later)
         window.dispatchEvent(new CustomEvent('s34-layout-changed')); // infinite scroll may need more
     }
@@ -13853,14 +14779,100 @@
         if (!selectMode) return;
         const thumb = e.target.closest('.image-list span.thumb');
         if (!thumb) return;
+        // (3.19) ♥, 👁 and ⬇ on a thumbnail work in select mode too (before, this
+        // click catcher swallowed them). On a ticked post - with more ticked - they
+        // act on the whole selection; otherwise just on that post, and a button
+        // never ticks or unticks it.
+        const collBtn = e.target.closest('.s34-tcoll');
+        const btn = !collBtn && e.target.closest('.s34-tbtn, .s34-fav-btn, .s34-tseen-fly');
+        if (btn) {
+            if (batchRunning) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+            if (!(selected.has(thumb) && selected.size > 1)) return; // (the button's own click: this post)
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            groupAction(btn, e.target);
+            return;
+        }
         e.preventDefault();
         e.stopImmediatePropagation();
         if (batchRunning) return;
         // (Beta 3.16.2) its collection button: save the selection - this post included - instead of unselecting it
-        const collBtn = e.target.closest('.s34-tcoll');
         if (collBtn) { toggleSelected(thumb, true); collectSelected(collBtn, e.shiftKey); return; }
         toggleSelected(thumb);
     }, true);
+
+    // (3.19) A thumbnail button on a ticked post = for every ticked post
+    function groupAction(btn, target) {
+        const list = allThumbs().filter(t => selected.has(t)); // page order
+        const ids = list.map(t => thumbPostId(t)).filter(Boolean);
+        const n = ids.length, posts = n + ' post' + (n === 1 ? '' : 's');
+        if (btn.classList.contains('s34-tdl')) { batchDownload(list); return; }
+        if (btn.classList.contains('s34-fav-btn')) { groupFavourite(list, btn); return; }
+        const pick = btn.classList.contains('s34-tseen') ? btn : target.closest('[data-m]');
+        if (!pick) return;
+        if (pick === btn || pick.dataset.m === 'viewed') {
+            const on = pick === btn ? btn.dataset.seen !== 'true' : !pick.classList.contains('s34-on');
+            const before = ids.map(id => [id, isSeen(id, CONFIG.trackDownloads && isDownloaded(id))]);
+            ids.forEach(id => setThumbViewed(id, on));
+            showDownloadedState(list);
+            showToast(on ? `Marked ${posts} as viewed.` : `${posts} no longer marked as viewed.`, 'Undo', () => {
+                before.forEach(([id, was]) => setThumbViewed(id, was));
+                showDownloadedState(list);
+            });
+        } else if (pick.dataset.m === 'dl') {
+            const on = !pick.classList.contains('s34-on');
+            if (on) markDownloadedOnly(ids); else unmarkDownloaded(ids);
+            showDownloadedState(list);
+            if (typeof updateDownloadsCount === 'function') updateDownloadsCount();
+            showToast(on ? `Marked ${posts} as downloaded – nothing was downloaded.` : `${posts} no longer marked as downloaded.`);
+        }
+    }
+
+    // ♥ for the selection: favourites the ones that aren't yet (Undo takes them
+    // out again). All of them already favourites: ♥ twice unfavourites them.
+    async function groupFavourite(list, btn) {
+        const ids = list.map(t => thumbPostId(t));
+        const add = ids.filter(id => id && !isFav(id));
+        if (!add.length) {
+            if (!btn.classList.contains('s34-armed')) {
+                btn.classList.add('s34-armed');
+                showToast(`All ${ids.length} are favourites – click ♥ again to unfavourite them.`, null, null, 4000);
+                setTimeout(() => btn.classList.remove('s34-armed'), 4000);
+                return;
+            }
+            btn.classList.remove('s34-armed');
+            batchUnfavourite(list, { keep: true });
+            return;
+        }
+        batchRunning = true;
+        batchStop = false;
+        const done = [];
+        for (let i = 0; i < add.length && !batchStop; i++) {
+            batchStatus = `Favouriting ${i + 1} / ${add.length}…`;
+            renderBatchBar();
+            const heart = (list[ids.indexOf(add[i])] || document).querySelector('.s34-fav-btn');
+            setBusy(heart, true);
+            const ok = await addFavourite(add[i], { quiet: true, kind: 'batch' });
+            setBusy(heart, false);
+            if (!ok) break;
+            showFavState(add[i], true);
+            done.push(add[i]);
+        }
+        batchRunning = false;
+        batchStatus = '';
+        renderBatchBar();
+        if (!done.length) return;
+        const p = n => n + ' post' + (n === 1 ? '' : 's');
+        showToast(`Added ${p(done.length)} to your favourites ♥` + (ids.length > add.length ? ` (${ids.length - add.length} already were)` : ''), 'Undo', async () => {
+            let back = 0;
+            for (const id of done) {
+                if (!(await removeFavourite(id, { kind: 'batch' }))) break;
+                showFavState(id, false);
+                back++;
+            }
+            showToast(`${p(back)} taken out of your favourites again.`);
+        }, 15000);
+    }
     // the selected posts, in page order, ready for a collection
     function selectedPosts() {
         return allThumbs().filter(t => selected.has(t)).map(t => {
@@ -15672,7 +16684,8 @@
 
     // Batch "Unfavourite" (favourites page): one after another, gently; Undo
     // puts them back (and into their collections)
-    async function batchUnfavourite(list) {
+    // (opts.keep: from a ♥ on a ticked post - the selection and select mode stay)
+    async function batchUnfavourite(list, opts = {}) {
         batchRunning = true;
         batchStop = false;
         const undone = [];
@@ -15683,12 +16696,11 @@
             if (!(await removeFavourite(id, { kind: 'batch' }))) break;
             showFavState(id, false);
             undone.push({ id, gone: unfavouritedHere(id) });
-            selected.delete(list[i]);
-            list[i].classList.remove('s34-selected');
+            if (!opts.keep) { selected.delete(list[i]); list[i].classList.remove('s34-selected'); }
         }
         batchRunning = false;
         batchStatus = '';
-        setSelectMode(false);
+        if (opts.keep) renderBatchBar(); else setSelectMode(false);
         showCollectionChips();
         if (!undone.length) return;
         showToast(`Unfavourited ${undone.length} post${undone.length === 1 ? '' : 's'}.`, 'Undo', async () => {
@@ -17020,7 +18032,38 @@
     // ---- Popup: click an image to see it at full size, drag to move ----
     function resetZoom(stage) {
         stage.classList.remove('s34-pv-zoomed', 's34-pv-dragging', 's34-pv-strip');
-        stage.querySelectorAll('img.s34-pv-media').forEach(i => { i.style.width = ''; i.style.height = ''; });
+        stage.querySelectorAll('img.s34-pv-media').forEach(i => { i.style.width = ''; i.style.height = ''; i.style.marginTop = ''; });
+        delete stage._s34FitW;
+    }
+
+    // (3.19) Ctrl + scroll (or a touchpad pinch) on any picture in the popup: zoom in /
+    // out step by step, the spot under the mouse stays put. Back at the fitted size it's
+    // the normal view again; Ctrl + 0 or a click goes back too.
+    function wheelZoom(img, e) {
+        const stage = img.closest('.s34-pv-stage');
+        const nw = img.naturalWidth, nh = img.naturalHeight;
+        if (!stage || !nw || !nh) return;
+        const r = img.getBoundingClientRect();
+        let cur, left, top;
+        if (!stage.classList.contains('s34-pv-zoomed')) {
+            const s = Math.min(r.width / nw, r.height / nh);
+            cur = nw * s; left = r.left + (r.width - cur) / 2; top = r.top + (r.height - nh * s) / 2;
+            stage._s34FitW = cur;
+        } else { cur = r.width; left = r.left; top = r.top; }
+        const fitW = stage._s34FitW || cur;
+        const fx = (e.clientX - left) / cur, fy = (e.clientY - top) / (cur * nh / nw);
+        const W = Math.min(cur * wheelZoomFactor(e.deltaY), Math.max(nw * 4, fitW * 6));
+        stage._s34ZoomAt = Date.now();
+        if (W <= fitW * 1.02) { resetZoom(stage); showPictureZoom(1); return; }
+        const H = W * nh / nw;
+        stage.classList.add('s34-pv-zoomed');
+        img.style.width = W + 'px';
+        img.style.height = H + 'px';
+        img.style.marginTop = Math.max(0, (stage.clientHeight - H) / 2) + 'px'; // (still smaller than the window: in the middle)
+        const n = img.getBoundingClientRect();
+        stage.scrollLeft += n.left + fx * W - e.clientX;
+        stage.scrollTop += n.top + fy * H - e.clientY;
+        showPictureZoom(W / fitW);
     }
 
     function toggleZoom(img, e) {
@@ -17055,12 +18098,12 @@
         const fittedW = Math.min(stage.clientWidth / nw, stage.clientHeight / nh) * nw;
         stage.classList.add('s34-pv-zoomed', 's34-pv-strip');
         const size = () => {
-            let W = stage.clientWidth; // (without the scrollbar, once there is one)
-            if (!CONFIG.allowUpscale) W = Math.min(W, nw);
+            const W = stripWidth(stage.clientWidth, stage.clientHeight, nw); // (without the scrollbar, once there is one)
             img.style.width = W + 'px';
             img.style.height = (W * nh / nw) + 'px';
             return W;
         };
+        img._s34StripSize = size;
         size();
         if (size() < fittedW * 1.3) { resetZoom(stage); return false; } // fitted is wide enough already
         stage.scrollTop = 0;
@@ -17068,13 +18111,58 @@
         return true;
     }
 
+    // (3.19) The popup's picture / video fills the stage (object-fit: contain), so the
+    // empty bands beside it are the element too. Is this point on the picture itself?
+    function onMediaContent(el, x, y) {
+        const r = el.getBoundingClientRect();
+        const nw = el.naturalWidth || el.videoWidth, nh = el.naturalHeight || el.videoHeight;
+        if (!nw || !nh || !r.width || !r.height) return true;
+        const s = Math.min(r.width / nw, r.height / nh);
+        const w = nw * s, h = nh * s, left = r.left + (r.width - w) / 2, top = r.top + (r.height - h) / 2;
+        return x >= left - 2 && x <= left + w + 2 && y >= top - 2 && y <= top + h + 2;
+    }
+    // a click there closes the popup (setting) - not while zoomed in or on a long strip
+    function besideMedia(e) {
+        if (!CONFIG.popupBesideCloses) return false;
+        const el = e.target.closest && e.target.closest('.s34-pv-stage .s34-pv-media:not(.s34-pv-placeholder)');
+        const stage = el && el.closest('.s34-pv-stage');
+        if (!el || stage.classList.contains('s34-pv-zoomed') || stage.classList.contains('s34-pv-strip')) return false;
+        if (Date.now() - (stage._s34ZoomAt || 0) < 400) return false; // (this click just zoomed out - it doesn't close too)
+        return !onMediaContent(el, e.clientX, e.clientY);
+    }
+
     function setupPopupZoom(overlay) {
         const stage = overlay.querySelector('.s34-pv-stage');
         let drag = null;
+        // (3.19, #7) Ctrl + scroll (or a pinch on a touchpad) on a long strip:
+        // wider / narrower, the spot under the mouse stays where it is
+        function stripImg() { return stage.classList.contains('s34-pv-strip') && stage.querySelector('img.s34-pv-media:not(.s34-pv-placeholder)'); }
+        function reStrip(img, clientY, change) {
+            const r = stage.getBoundingClientRect();
+            const my = clientY == null ? stage.clientHeight / 2 : clientY - r.top;
+            const fy = (stage.scrollTop + my) / Math.max(1, img.offsetHeight);
+            change();
+            if (img._s34StripSize) img._s34StripSize();
+            stage.scrollTop = fy * img.offsetHeight - my;
+        }
+        stage.addEventListener('wheel', e => {
+            if (!e.ctrlKey) return;
+            const img = stripImg();
+            if (img) { e.preventDefault(); reStrip(img, e.clientY, () => stepStripZoom(e.deltaY)); return; }
+            // (3.19) any other picture: zoom
+            const pic = stage.querySelector('img.s34-pv-media:not(.s34-pv-placeholder):not(.s34-pv-loading)');
+            if (!pic || !pic.naturalWidth) return;
+            e.preventDefault();
+            wheelZoom(pic, e);
+        }, { passive: false });
+        stage._s34StripReset = () => { const img = stripImg(); if (img) reStrip(img, null, () => showStripZoom(setStripZoom(1))); };
+        // the cursor says what a click does: zoom in on the picture, close beside it
+        stage.addEventListener('mousemove', e => { stage.classList.toggle('s34-pv-beside', besideMedia(e)); });
+        stage.addEventListener('mouseleave', () => stage.classList.remove('s34-pv-beside'));
         stage.addEventListener('mousedown', e => {
             if (e.button !== 0) return;
             const img = e.target.closest('img.s34-pv-media:not(.s34-pv-placeholder)');
-            if (!img) return;
+            if (!img || besideMedia(e)) return;
             e.preventDefault(); // no "drag the picture away" ghost
             drag = { x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop, moved: false, img };
         });
@@ -17093,7 +18181,7 @@
             const d = drag;
             drag = null;
             stage.classList.remove('s34-pv-dragging');
-            if (!d.moved && e.type === 'mouseup') toggleZoom(d.img, e);
+            if (!d.moved && e.type === 'mouseup') { stage._s34ZoomAt = Date.now(); toggleZoom(d.img, e); }
         };
         overlay.addEventListener('mouseup', end);
         overlay.addEventListener('mouseleave', end);
@@ -17103,7 +18191,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 12; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 14; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -17134,7 +18222,7 @@
         ]];
         const sidebarGroup = ['Sidebar', SLIDERS, [
             [`${k('Steamy')} ${k('Dark')} ${k('White')}`, 'Colour mode – in Settings → Look (also Classic Dark)'],
-            [`${k('Hide viewed')} / ${k('Hide downloaded')}`, 'Only show posts you haven\'t seen / saved yet'],
+            [`${k('Hide viewed')} / ${k('Hide downloaded')}`, `${nu}Only show posts you haven't seen / saved yet – ones you open now grey out instead of vanishing. Settings → Downloads can grey them all out instead of hiding`],
             [`${k('Size')} slider`, 'Make the thumbnails bigger or smaller'],
             [`${k('⬇ Batch download')}`, 'Tick posts (or "Select all new"), then download them – a panel shows progress with Pause / Cancel – or add them to a collection'],
             [`${k('Collections')} · ${k('Stats')}`, 'Your own folders · your top artists, characters & series'],
@@ -17157,6 +18245,10 @@
                     [`${k(keyLabel(CONFIG.followKey))}`, `${nu}Follow (or unfollow) the post's artist`],
                     ...(CONFIG.browseKeys !== 'arrows' ? [[`${k('W')} ${k('S')}`, `${nu}Scroll to the comments and back`]] : []),
                     [`${k('Click')} the picture`, 'Full size – drag to move around, click again to fit'],
+                    [`${k('Click')} beside the picture`, `${nu}Closes the popup, like ${k('Esc')}`],
+                    [`${k('Ctrl')} + ${k('Scroll')} on a picture`, `${nu}Zoom in / out where the mouse is – ${k('Ctrl')} ${k('0')} goes back`],
+                    [`${k('Ctrl')} + ${k('Scroll')} on a comic strip`, `${nu}Wider / narrower reading column (remembered) – ${k('Ctrl')} ${k('0')} goes back`],
+                    [`${k('Space')} / ${k('K')} · ${k('J')} ${k('.')}`, `${nu}Videos: play / pause · 5 seconds back / on – double click: full screen`],
                     [`${k('▶ Auto next')}`, 'Slideshow – the slider sets the seconds per post; videos play to the end first'],
                     [`${k('Scroll')} down`, 'Read the comments below the picture'],
                     [`${k(THEATER_SVG + ' Theater')}`, 'Hide the sidebar – the picture uses the whole screen'],
@@ -17168,6 +18260,7 @@
                 ['Browsing', icon('posts'), [
                     [`${k(keyLabel(CONFIG.followingKey))}`, `${nu}The Following window: your artists' newest posts in a grid – ← / → switch artists, Esc closes`],
                     [`${k('Hover')} a thumbnail`, 'Videos play, images load in full quality, score & size show up'],
+                    [`${k('Right click')} a tag`, `${nu}The tag menu: search just it, add / exclude, new tab, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki`],
                     [`${k('+')} / ${k('⊘')} on a tag`, 'Add the tag to your search / blacklist it'],
                     [`${k('Shift')} + ${k('+')}`, 'Exclude the tag from your search (-tag)'],
                     [`${k('⬇')} / ${k(EYE)} in a corner`, 'You already downloaded / viewed this post'],
@@ -17306,6 +18399,20 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.19', date: '2026-11-29', notify: true, items: [
+            'A menu for every tag: right click a tag (on phones: hold it) – search just it, add or exclude it, open it in a new tab, follow, favourite tag, blacklist, hide for 24 hours or 7 days, blur instead of hiding, edit the post\'s tags, copy, wiki. Settings → Tags & blacklist can make a normal click open it too.',
+            'Video controls in Steamy34\'s look – in the popup and on post pages: a seek bar that shows what\'s loaded, time, volume, speed, loop and full screen; the bar fades while a video plays. Space or K plays / pauses, J and . jump 5 seconds. Prefer the browser\'s own? Settings → Viewing posts.',
+            'Long comic strips open in a reading column instead of filling a wide screen – Ctrl + scroll (or pinch on a touchpad) makes them wider or narrower, and Steamy34 remembers it. Ctrl + 0 goes back.',
+            'Ctrl + scroll (or a touchpad pinch) zooms any picture – in the popup and on post pages – right where the mouse is. Ctrl + 0 or a click goes back to fitted.',
+            'Hide viewed / downloaded / collected, better: a post you open while one is on doesn\'t jump away any more – it greys out in place, blurry, with "Viewed" or "Downloaded" on it (hover to see it clearly).',
+            'New in Settings → Downloads: "The Hide switches in the sidebar" – hide those posts (as before) or grey them all out and keep them in place.',
+            'In the popup, a click beside the picture (the empty space left and right of it) closes the popup, like Esc – a click on the picture itself still zooms. Settings → Viewing posts can turn it off.',
+            'The Download button shows it\'s working: "Downloading… 42 %", filling up as the file loads – then ✓ Downloaded.',
+            'Fixed: a post opened in a new tab (middle click) no longer lands far down the page.',
+            'Fixed: on post pages, the "pinned" next to a pinned Score / Size sat on top of its name.',
+            'Following: drag your artists in the sidebar into your own order – then artists with new posts stay where you put them (Settings → Following → "Order of your artists").',
+            'Batch select: the ♥, 👁 and ⬇ on the thumbnails are back (while hovering) and work again. On a ticked post they act on every ticked post – favourite them all, mark them all viewed (with Undo), download the selection; on an unticked one just that post.'
+        ] },
         { v: 'Beta 3.18', date: '2026-11-28', notify: true, items: [
             'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
             'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (Steamy34\'s default). It gets Steamy34\'s suggestions now.',
@@ -19086,7 +20193,8 @@
             </div>`;
         // New posts first, then the rest as you followed them
         const items = fwItems(d);
-        const rank = i => (i.kind === 'all' ? 0 : i.kind === 'artist' ? (i.count ? 1 : 2) : (i.count ? 3 : 4));
+        const own = CONFIG.followOrder === 'own'; // ((3.19) your order: new posts don't move them)
+        const rank = i => (i.kind === 'all' ? 0 : i.kind === 'artist' ? (i.count && !own ? 1 : 2) : (i.count && !own ? 3 : 4));
         const order = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0].key);
         fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false };
         const keys = CONFIG.browseKeys === 'wasd' ? '<kbd>A</kbd> <kbd>D</kbd>' : '<kbd>←</kbd> <kbd>→</kbd>';
@@ -20633,7 +21741,8 @@
             if (!actEl) return;
             const act = actEl.dataset.act;
             // Only a click on the empty stage area closes, not on the media
-            if (act === 'close' && actEl.classList.contains('s34-pv-stage') && e.target !== actEl) return;
+            // ((3.19) or beside the picture: the empty bands are part of it - setting)
+            if (act === 'close' && actEl.classList.contains('s34-pv-stage') && e.target !== actEl && !besideMedia(e)) return;
             if (act === 'close') closePopup();
             else if (act === 'prev') popupStep(-1);
             else if (act === 'next') popupStep(1);
@@ -20802,9 +21911,8 @@
             tagsFromPost: false
         }, start);
         overlay.querySelector('.s34-pv-full').href = link.href;
-        if (CONFIG.trackDownloads) {
-            styleDownloadButton(overlay.querySelector('.s34-dl-btn'), isDownloaded(postIdFrom(link.href)));
-        }
+        // (always: a download still running for the last post mustn't show on this one)
+        styleDownloadButton(overlay.querySelector('.s34-dl-btn'), CONFIG.trackDownloads && isDownloaded(postIdFrom(link.href)));
         // Opened in the popup = viewed (the list behind shows it at once)
         if (CONFIG.trackViewed) {
             rememberView(postIdFrom(link.href));
@@ -20861,7 +21969,7 @@
         const el = isVideo ? document.createElement('video') : new Image();
         el.className = 's34-pv-media s34-pv-loading';
         if (isVideo) {
-            el.controls = true;
+            el.controls = !useSteamyControls(); // (3.19) Steamy34's bar instead
             el.playsInline = true;
             el.autoplay = true;
             applyVideoPrefs(el); // your volume, loop and speed
@@ -20912,6 +22020,7 @@
         });
         el.addEventListener('error', tryNext);
         stage.appendChild(el);
+        if (isVideo) attachVideoControls(el, stage);
         tryNext();
         }
         if (!typeUnknown) startMedia(isVideo);
@@ -21353,6 +22462,8 @@
         setupResume();         // "Continue at page N" + remembers where you are
         updateTabBadge();      // "(12) rule34" while there are new posts
         if (isPostView) setupPostVideoOptions();
+        if (isPostView) setupPostVideoControls(); // (3.19) Steamy34's video bar
+        if (isPostView) openEditFromHash(); // (3.19) "Edit the post's tags" from the tag menu
         if ((CONFIG.hoverPreview || CONFIG.hoverHighRes) && !isPostView) setupHoverPreview();
         if (CONFIG.blocklistButtons) addBlocklistButtons();
         rememberSearch();

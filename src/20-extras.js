@@ -474,6 +474,7 @@
         document.documentElement.classList.toggle('s34-hide-viewed', !!CONFIG.hideViewed);
         document.documentElement.classList.toggle('s34-hide-downloaded', !!CONFIG.hideDownloaded);
         document.documentElement.classList.toggle('s34-hide-coll', !!CONFIG.hideInCollections);
+        document.documentElement.classList.toggle('s34-hide-dim', CONFIG.hideStyle === 'dim'); // (3.19)
         setTimeout(() => markCollectionThumbs(), 0); // (after the whole script has started - the collections part comes later)
         window.dispatchEvent(new CustomEvent('s34-layout-changed')); // infinite scroll may need more
     }

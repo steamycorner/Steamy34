@@ -457,6 +457,7 @@
 
         const getFavTags = () => getStoredList(FAVTAGS_KEY).filter(t => typeof t === 'string' && t);
         const setFavTags = list => GM_setValue(FAVTAGS_KEY, list);
+        window.addEventListener('s34-favtags-changed', () => renderFavTags()); // (3.19) the tag menu's ★
 
         function renderFavTags() {
             const favTags = getFavTags();

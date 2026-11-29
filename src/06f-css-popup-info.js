@@ -265,6 +265,7 @@
         /* Popup: zoom */
         .s34-pv-overlay { grid-template-rows: minmax(0, 1fr); }
         .s34-pv-stage img.s34-pv-media:not(.s34-pv-placeholder) { cursor: zoom-in; }
+        .s34-pv-stage.s34-pv-beside .s34-pv-media { cursor: zoom-out !important; }
         .s34-pv-stage.s34-pv-zoomed {
             display: block;
             overflow: auto;

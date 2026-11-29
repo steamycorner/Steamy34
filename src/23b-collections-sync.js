@@ -568,7 +568,8 @@
 
     // Batch "Unfavourite" (favourites page): one after another, gently; Undo
     // puts them back (and into their collections)
-    async function batchUnfavourite(list) {
+    // (opts.keep: from a ♥ on a ticked post - the selection and select mode stay)
+    async function batchUnfavourite(list, opts = {}) {
         batchRunning = true;
         batchStop = false;
         const undone = [];
@@ -579,12 +580,11 @@
             if (!(await removeFavourite(id, { kind: 'batch' }))) break;
             showFavState(id, false);
             undone.push({ id, gone: unfavouritedHere(id) });
-            selected.delete(list[i]);
-            list[i].classList.remove('s34-selected');
+            if (!opts.keep) { selected.delete(list[i]); list[i].classList.remove('s34-selected'); }
         }
         batchRunning = false;
         batchStatus = '';
-        setSelectMode(false);
+        if (opts.keep) renderBatchBar(); else setSelectMode(false);
         showCollectionChips();
         if (!undone.length) return;
         showToast(`Unfavourited ${undone.length} post${undone.length === 1 ? '' : 's'}.`, 'Undo', async () => {

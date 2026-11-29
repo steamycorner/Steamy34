@@ -4,7 +4,7 @@
         .s34-pv-overlay .s34-notes { z-index: 5 !important; }
         .s34-pv-overlay.s34-pv-blocked .s34-notes { display: none !important; }
         .s34-notes.s34-notes-draw { pointer-events: auto !important; cursor: crosshair !important; box-shadow: inset 0 0 0 2px var(--s34n-acc) !important; }
-        .s34-pin { position: absolute !important; width: 0 !important; height: 0 !important; }
+        .s34-notes .s34-pin { position: absolute !important; width: 0 !important; height: 0 !important; } /* (3.19: only the notes' pins - the search's 📌 has the same class) */
         .s34-pin-num { position: absolute !important; left: -13px !important; top: -13px !important; width: 26px !important; height: 26px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--s34n-acc) !important; color: var(--s34n-on-acc) !important; border: 2px solid var(--s34n-line) !important; border-radius: 0 !important; font: 800 12px/1 system-ui, sans-serif !important; cursor: pointer !important; pointer-events: auto !important; box-shadow: 0 0 0 1px var(--s34n-hair), 0 6px 16px var(--s34n-shadow) !important; transition: transform .12s !important; user-select: none !important; }
         .s34-pin-num:hover, .s34-pin-num:focus-visible, .s34-pin-editing .s34-pin-num { transform: scale(1.15) !important; outline: none !important; }
         .s34-pin-num:focus-visible, .s34-note-btn:focus-visible, .s34-note-editor textarea:focus-visible { outline: 2px solid #ff3df2 !important; outline-offset: 2px !important; }
@@ -28,6 +28,52 @@
         .s34-note-btn.s34-note-save { flex: 1.4 !important; background: var(--s34n-acc) !important; border-color: transparent !important; color: var(--s34n-on-acc) !important; }
         .s34-note-btn.s34-note-del:hover { border-color: var(--s34n-danger) !important; color: var(--s34n-danger) !important; }
         .s34-note-ed-keys { margin-top: 8px !important; color: var(--s34n-muted) !important; font: 11px system-ui, sans-serif !important; }
+        /* (3.19, #19) video controls in Steamy34's look */
+        .s34-vp { position: absolute; z-index: 6; transform: translateY(-100%); box-sizing: border-box; padding: 26px 10px 6px; display: flex; flex-direction: column; gap: 2px;
+            background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .35) 60%, transparent) !important; color: #fff !important;
+            font: 600 12.5px/1 system-ui, -apple-system, Segoe UI, sans-serif; transition: opacity .2s; user-select: none; -webkit-user-select: none; text-align: left; }
+        .s34-vp-host.s34-vp-idle .s34-vp { opacity: 0; pointer-events: none; }
+        .s34-vp-host.s34-vp-idle, .s34-vp-host.s34-vp-idle video { cursor: none !important; }
+        .s34-vp-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+        .s34-vp-gap { flex: 1; }
+        .s34-vp .s34-vp-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; color: #fff !important; background: transparent !important; border: none !important; cursor: pointer; opacity: .9; }
+        .s34-vp .s34-vp-btn:hover { background: rgba(255, 255, 255, .14) !important; opacity: 1; }
+        .s34-vp .s34-vp-btn:focus-visible, .s34-vp-seek:focus-visible { outline: 2px solid #ff3df2; outline-offset: 1px; }
+        .s34-vp .s34-vp-btn.s34-on { color: #ff3df2 !important; opacity: 1; }
+        .s34-vp-rate { font-weight: 700; font-size: 12.5px; }
+        .s34-vp-time { padding: 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .92; }
+        .s34-vp-vol { display: inline-flex; align-items: center; }
+        .s34-vp input.s34-vp-volrange { -webkit-appearance: none; appearance: none; width: 0; opacity: 0; height: 4px; margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 99px; cursor: pointer; transition: width .15s, opacity .15s, margin .15s;
+            background: linear-gradient(to right, #fff var(--s34-vp-v, 100%), rgba(255, 255, 255, .3) var(--s34-vp-v, 100%)) !important; }
+        .s34-vp-vol:hover input.s34-vp-volrange, .s34-vp input.s34-vp-volrange:focus { width: 76px; opacity: 1; margin: 0 6px 0 2px !important; }
+        .s34-vp input.s34-vp-volrange::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+        .s34-vp input.s34-vp-volrange::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+        .s34-vp-seek { position: relative; height: 16px; display: flex; align-items: center; cursor: pointer; touch-action: none; outline: none; }
+        .s34-vp-track { position: relative; width: 100%; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .22) !important; overflow: hidden; transition: height .12s; }
+        .s34-vp-seek:hover .s34-vp-track, .s34-vp-seek.s34-vp-dragging .s34-vp-track { height: 6px; }
+        .s34-vp-buf { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255, 255, 255, .32) !important; }
+        .s34-vp-done { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ff3df2 !important; }
+        .s34-vp-knob { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #ff3df2 !important; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 1px 4px rgba(0, 0, 0, .5); transform: scale(0); transition: transform .12s; pointer-events: none; }
+        .s34-vp-seek:hover .s34-vp-knob, .s34-vp-seek.s34-vp-dragging .s34-vp-knob, .s34-vp-seek:focus-visible .s34-vp-knob { transform: scale(1); }
+        .s34-vp-tip { position: absolute; bottom: 20px; transform: translateX(-50%); padding: 3px 7px; border-radius: 6px; background: rgba(16, 14, 20, .92) !important; color: #fff !important; font-size: 11.5px; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity .1s; }
+        .s34-vp-seek:hover .s34-vp-tip { opacity: 1; }
+        .s34-vp-narrow .s34-vp-loop, .s34-vp-narrow .s34-vp-rate { display: none; }
+        .s34-vp-narrow .s34-vp-time { padding: 0 4px; font-size: 11.5px; }
+        .s34-vp-big { position: absolute; z-index: 5; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: none; align-items: center; justify-content: center; pointer-events: none;
+            background: rgba(0, 0, 0, .55) !important; color: #fff !important; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
+        .s34-vp-big svg { width: 28px; height: 28px; margin-left: 3px; }
+        .s34-vp-host.s34-vp-paused .s34-vp-big { display: flex; }
+        .s34-vp-host:fullscreen { background: #000 !important; display: flex; align-items: center; justify-content: center; }
+        .s34-vp-host:fullscreen video { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: contain; }
+        /* Fluid Player (post pages): its bar and big button make way for ours */
+        .s34-vp-fluid .fluid_controls_container, .s34-vp-fluid .fluid_initial_play, .s34-vp-fluid .fluid_initial_play_button_container, .s34-vp-fluid .fluid_html_on_pause_container, .s34-vp-fluid .fluid_timeline_preview_container { display: none !important; }
+        /* the loop / speed under the video are in the bar now */
+        html.s34-vp-on .s34-vopts .s34-vopt-loop, html.s34-vp-on .s34-vopts .s34-vopt-speed { display: none !important; }
+        @media (hover: none) { .s34-vp .s34-vp-btn { min-width: 40px; height: 40px; } .s34-vp-seek { height: 22px; } .s34-vp-track { height: 5px; } .s34-vp-knob { transform: scale(1); } }
+
+        /* (3.19, #7) "Strip width 120 %" while you Ctrl + scroll a long strip */
+        .s34-strip-zoom { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); z-index: 2147483600; padding: 7px 14px; border-radius: 999px; background: rgba(16, 14, 20, .9) !important; color: #f4f1f8 !important; border: 1px solid rgba(255, 255, 255, .14); font: 600 13px/1.2 system-ui, sans-serif; pointer-events: none; opacity: 0; transition: opacity .15s, transform .15s; }
+        .s34-strip-zoom.s34-show { opacity: 1; transform: translate(-50%, 0); }
         /* the mark on thumbnails of posts with your notes */
         .s34-note-mark { position: absolute; left: 6px; bottom: 6px; z-index: 4; display: inline-flex; align-items: center; gap: 3px; height: 20px; min-width: 20px; padding: 0 5px; box-sizing: border-box; justify-content: center; background: var(--s34n-acc, #ff3df2) !important; color: var(--s34n-on-acc, #fff) !important; border: 1.5px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); font: 800 10px/1 system-ui, sans-serif; pointer-events: auto; cursor: default; transition: opacity .15s; }
         .s34-note-mark svg { display: block; color: inherit !important; }

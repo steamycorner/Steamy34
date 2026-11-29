@@ -113,6 +113,22 @@
         .s34-cmenu-item.s34-on .s34-cmenu-check { background-color: #ffb347 !important; border-color: #ffb347 !important; color: #1a1a1a !important; }
         .s34-cmenu-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-cmenu-n { font-size: 11px; opacity: .5; }
+
+        /* (3.19, #11) the tag menu - right click on a tag */
+        .s34-cmenu.s34-tmenu { width: 236px; max-height: calc(100vh - 16px); padding: 6px; gap: 1px; z-index: 2147483600; }
+        .s34-tm-head { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px 7px; }
+        .s34-tm-type { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; opacity: .55; }
+        .s34-tm-tag { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .s34-cmenu .s34-tm-item { padding: 6px 8px !important; text-decoration: none !important; }
+        .s34-cmenu .s34-tm-item:focus-visible { outline: 2px solid #ff3df2; outline-offset: -2px; }
+        .s34-tm-ic { flex: none; width: 18px; display: flex; justify-content: center; opacity: .75; }
+        .s34-tm-ic svg { display: block; }
+        .s34-tm-item.s34-on .s34-tm-ic { color: #ff3df2 !important; opacity: 1; }
+        .s34-cmenu .s34-tm-item.s34-tm-danger:hover { color: #ff6b81 !important; }
+        .s34-tm-note { font-size: 11px; opacity: .55; white-space: nowrap; }
+        .s34-tm-line { height: 1px; margin: 4px 6px; background: rgba(255,255,255,0.09); }
+        .s34-tm-foot { padding: 5px 8px 2px; font-size: 11px; opacity: .45; }
+        @media (hover: none) { .s34-tm-foot { display: none; } .s34-cmenu .s34-tm-item { padding: 9px 8px !important; } }
         .s34-cmenu-new { display: flex; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08) !important; }
         .s34-cmenu-new input, .s34-coll-new input {
             flex: 1;

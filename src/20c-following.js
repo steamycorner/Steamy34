@@ -281,6 +281,7 @@
         // A row opens the Following window there (Ctrl / middle click: the
         // normal search in a new tab - the rows are real links to it)
         box.addEventListener('click', e => {
+            if (Date.now() < fbDragClickBlock) { e.preventDefault(); e.stopPropagation(); return; } // (that was a drag)
             if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
             const t = e.target.closest('[data-fb]');
             if (!t) return;
@@ -292,7 +293,59 @@
             else openFollowPopup(fwKeyArtist(what));
         });
         anchor.before(box);
+        setupFollowBoxDrag(box);
         renderFollowBox();
+    }
+
+    // (3.19) A Discord wish: drag the artists into your own order. The first drag
+    // switches "Order of your artists" to your own - new posts don't jump to the top.
+    let fbDragClickBlock = 0;
+    function setupFollowBoxDrag(box) {
+        let drag = null;
+        const rowsNow = () => Array.from(box.querySelectorAll('.s34-follow-row:not(.s34-follow-allrow)'));
+        box.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.s34-follow-row')) e.preventDefault(); }); // (no dragging the link away)
+        box.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || e.pointerType === 'touch') return; // (phones scroll with that finger)
+            const row = e.target.closest('.s34-follow-row:not(.s34-follow-allrow)');
+            if (row && rowsNow().length > 1) drag = { row, y: e.clientY, on: false };
+        });
+        window.addEventListener('pointermove', e => {
+            if (!drag) return;
+            if (!drag.on) {
+                if (Math.abs(e.clientY - drag.y) < 6) return;
+                drag.on = true;
+                drag.row.classList.add('s34-fb-dragging');
+                box.classList.add('s34-fb-sorting');
+            }
+            e.preventDefault();
+            const others = rowsNow().filter(r => r !== drag.row);
+            const before = others.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+            if (before) { if (drag.row.nextElementSibling !== before) before.before(drag.row); }
+            else if (others.length && others[others.length - 1].nextElementSibling !== drag.row) others[others.length - 1].after(drag.row);
+        });
+        const end = () => {
+            if (!drag) return;
+            const was = drag;
+            drag = null;
+            box.classList.remove('s34-fb-sorting');
+            was.row.classList.remove('s34-fb-dragging');
+            if (!was.on) return;
+            fbDragClickBlock = Date.now() + 400;
+            // what's on screen in its new order, then the rest ("Show all" closed) as they were
+            const shownKeys = rowsNow().map(r => r.dataset.fb);
+            const newOrder = shownKeys.concat((box._s34Order || []).filter(k => !shownKeys.includes(k)));
+            const d = getFollowing();
+            const pos = t => { const i = newOrder.indexOf(t); return i < 0 ? 1e9 : i; };
+            d.artists = d.artists.map((a, i) => [a, i]).sort((x, y) => pos(x[0].tag) - pos(y[0].tag) || x[1] - y[1]).map(x => x[0]);
+            saveFollowing(d);
+            if (CONFIG.followOrder !== 'own') {
+                saveSettingsNow({ followOrder: 'own' });
+                showToast('Your own order now – artists with new posts stay where you put them.', 'New first again', () => { saveSettingsNow({ followOrder: 'new' }); renderFollowBox(); }, 10000);
+            }
+            renderFollowBox(d);
+        };
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
     }
 
     // ---- "(12) rule34" in the browser tab while there are new posts ----
@@ -353,8 +406,11 @@
             return;
         }
         // Artists with something new first, then the rest in the order you followed them
+        // ((3.19) or your own order: as you dragged them)
         const items = d.artists.map(a => ({ a }));
-        const order = items.map((x, i) => [x, i]).sort((x, y) => (y[0].a.count || 0) - (x[0].a.count || 0) || x[1] - y[1]).map(x => x[0]);
+        const order = CONFIG.followOrder === 'own' ? items
+            : items.map((x, i) => [x, i]).sort((x, y) => (y[0].a.count || 0) - (x[0].a.count || 0) || x[1] - y[1]).map(x => x[0]);
+        box._s34Order = order.map(x => x.a.tag);
         const shown = followBoxAll ? order : order.slice(0, FOLLOW_BOX_ROWS);
         const tot = followTotals(d);
         const badgeHtml = badge => badge ? `<small class="s34-has-new">${badge}</small>` : '';

@@ -44,14 +44,100 @@
         if (!selectMode) return;
         const thumb = e.target.closest('.image-list span.thumb');
         if (!thumb) return;
+        // (3.19) ♥, 👁 and ⬇ on a thumbnail work in select mode too (before, this
+        // click catcher swallowed them). On a ticked post - with more ticked - they
+        // act on the whole selection; otherwise just on that post, and a button
+        // never ticks or unticks it.
+        const collBtn = e.target.closest('.s34-tcoll');
+        const btn = !collBtn && e.target.closest('.s34-tbtn, .s34-fav-btn, .s34-tseen-fly');
+        if (btn) {
+            if (batchRunning) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+            if (!(selected.has(thumb) && selected.size > 1)) return; // (the button's own click: this post)
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            groupAction(btn, e.target);
+            return;
+        }
         e.preventDefault();
         e.stopImmediatePropagation();
         if (batchRunning) return;
         // (Beta 3.16.2) its collection button: save the selection - this post included - instead of unselecting it
-        const collBtn = e.target.closest('.s34-tcoll');
         if (collBtn) { toggleSelected(thumb, true); collectSelected(collBtn, e.shiftKey); return; }
         toggleSelected(thumb);
     }, true);
+
+    // (3.19) A thumbnail button on a ticked post = for every ticked post
+    function groupAction(btn, target) {
+        const list = allThumbs().filter(t => selected.has(t)); // page order
+        const ids = list.map(t => thumbPostId(t)).filter(Boolean);
+        const n = ids.length, posts = n + ' post' + (n === 1 ? '' : 's');
+        if (btn.classList.contains('s34-tdl')) { batchDownload(list); return; }
+        if (btn.classList.contains('s34-fav-btn')) { groupFavourite(list, btn); return; }
+        const pick = btn.classList.contains('s34-tseen') ? btn : target.closest('[data-m]');
+        if (!pick) return;
+        if (pick === btn || pick.dataset.m === 'viewed') {
+            const on = pick === btn ? btn.dataset.seen !== 'true' : !pick.classList.contains('s34-on');
+            const before = ids.map(id => [id, isSeen(id, CONFIG.trackDownloads && isDownloaded(id))]);
+            ids.forEach(id => setThumbViewed(id, on));
+            showDownloadedState(list);
+            showToast(on ? `Marked ${posts} as viewed.` : `${posts} no longer marked as viewed.`, 'Undo', () => {
+                before.forEach(([id, was]) => setThumbViewed(id, was));
+                showDownloadedState(list);
+            });
+        } else if (pick.dataset.m === 'dl') {
+            const on = !pick.classList.contains('s34-on');
+            if (on) markDownloadedOnly(ids); else unmarkDownloaded(ids);
+            showDownloadedState(list);
+            if (typeof updateDownloadsCount === 'function') updateDownloadsCount();
+            showToast(on ? `Marked ${posts} as downloaded – nothing was downloaded.` : `${posts} no longer marked as downloaded.`);
+        }
+    }
+
+    // ♥ for the selection: favourites the ones that aren't yet (Undo takes them
+    // out again). All of them already favourites: ♥ twice unfavourites them.
+    async function groupFavourite(list, btn) {
+        const ids = list.map(t => thumbPostId(t));
+        const add = ids.filter(id => id && !isFav(id));
+        if (!add.length) {
+            if (!btn.classList.contains('s34-armed')) {
+                btn.classList.add('s34-armed');
+                showToast(`All ${ids.length} are favourites – click ♥ again to unfavourite them.`, null, null, 4000);
+                setTimeout(() => btn.classList.remove('s34-armed'), 4000);
+                return;
+            }
+            btn.classList.remove('s34-armed');
+            batchUnfavourite(list, { keep: true });
+            return;
+        }
+        batchRunning = true;
+        batchStop = false;
+        const done = [];
+        for (let i = 0; i < add.length && !batchStop; i++) {
+            batchStatus = `Favouriting ${i + 1} / ${add.length}…`;
+            renderBatchBar();
+            const heart = (list[ids.indexOf(add[i])] || document).querySelector('.s34-fav-btn');
+            setBusy(heart, true);
+            const ok = await addFavourite(add[i], { quiet: true, kind: 'batch' });
+            setBusy(heart, false);
+            if (!ok) break;
+            showFavState(add[i], true);
+            done.push(add[i]);
+        }
+        batchRunning = false;
+        batchStatus = '';
+        renderBatchBar();
+        if (!done.length) return;
+        const p = n => n + ' post' + (n === 1 ? '' : 's');
+        showToast(`Added ${p(done.length)} to your favourites ♥` + (ids.length > add.length ? ` (${ids.length - add.length} already were)` : ''), 'Undo', async () => {
+            let back = 0;
+            for (const id of done) {
+                if (!(await removeFavourite(id, { kind: 'batch' }))) break;
+                showFavState(id, false);
+                back++;
+            }
+            showToast(`${p(back)} taken out of your favourites again.`);
+        }, 15000);
+    }
     // the selected posts, in page order, ready for a collection
     function selectedPosts() {
         return allThumbs().filter(t => selected.has(t)).map(t => {

@@ -1015,7 +1015,38 @@
     // ---- Popup: click an image to see it at full size, drag to move ----
     function resetZoom(stage) {
         stage.classList.remove('s34-pv-zoomed', 's34-pv-dragging', 's34-pv-strip');
-        stage.querySelectorAll('img.s34-pv-media').forEach(i => { i.style.width = ''; i.style.height = ''; });
+        stage.querySelectorAll('img.s34-pv-media').forEach(i => { i.style.width = ''; i.style.height = ''; i.style.marginTop = ''; });
+        delete stage._s34FitW;
+    }
+
+    // (3.19) Ctrl + scroll (or a touchpad pinch) on any picture in the popup: zoom in /
+    // out step by step, the spot under the mouse stays put. Back at the fitted size it's
+    // the normal view again; Ctrl + 0 or a click goes back too.
+    function wheelZoom(img, e) {
+        const stage = img.closest('.s34-pv-stage');
+        const nw = img.naturalWidth, nh = img.naturalHeight;
+        if (!stage || !nw || !nh) return;
+        const r = img.getBoundingClientRect();
+        let cur, left, top;
+        if (!stage.classList.contains('s34-pv-zoomed')) {
+            const s = Math.min(r.width / nw, r.height / nh);
+            cur = nw * s; left = r.left + (r.width - cur) / 2; top = r.top + (r.height - nh * s) / 2;
+            stage._s34FitW = cur;
+        } else { cur = r.width; left = r.left; top = r.top; }
+        const fitW = stage._s34FitW || cur;
+        const fx = (e.clientX - left) / cur, fy = (e.clientY - top) / (cur * nh / nw);
+        const W = Math.min(cur * wheelZoomFactor(e.deltaY), Math.max(nw * 4, fitW * 6));
+        stage._s34ZoomAt = Date.now();
+        if (W <= fitW * 1.02) { resetZoom(stage); showPictureZoom(1); return; }
+        const H = W * nh / nw;
+        stage.classList.add('s34-pv-zoomed');
+        img.style.width = W + 'px';
+        img.style.height = H + 'px';
+        img.style.marginTop = Math.max(0, (stage.clientHeight - H) / 2) + 'px'; // (still smaller than the window: in the middle)
+        const n = img.getBoundingClientRect();
+        stage.scrollLeft += n.left + fx * W - e.clientX;
+        stage.scrollTop += n.top + fy * H - e.clientY;
+        showPictureZoom(W / fitW);
     }
 
     function toggleZoom(img, e) {
@@ -1050,12 +1081,12 @@
         const fittedW = Math.min(stage.clientWidth / nw, stage.clientHeight / nh) * nw;
         stage.classList.add('s34-pv-zoomed', 's34-pv-strip');
         const size = () => {
-            let W = stage.clientWidth; // (without the scrollbar, once there is one)
-            if (!CONFIG.allowUpscale) W = Math.min(W, nw);
+            const W = stripWidth(stage.clientWidth, stage.clientHeight, nw); // (without the scrollbar, once there is one)
             img.style.width = W + 'px';
             img.style.height = (W * nh / nw) + 'px';
             return W;
         };
+        img._s34StripSize = size;
         size();
         if (size() < fittedW * 1.3) { resetZoom(stage); return false; } // fitted is wide enough already
         stage.scrollTop = 0;
@@ -1063,13 +1094,58 @@
         return true;
     }
 
+    // (3.19) The popup's picture / video fills the stage (object-fit: contain), so the
+    // empty bands beside it are the element too. Is this point on the picture itself?
+    function onMediaContent(el, x, y) {
+        const r = el.getBoundingClientRect();
+        const nw = el.naturalWidth || el.videoWidth, nh = el.naturalHeight || el.videoHeight;
+        if (!nw || !nh || !r.width || !r.height) return true;
+        const s = Math.min(r.width / nw, r.height / nh);
+        const w = nw * s, h = nh * s, left = r.left + (r.width - w) / 2, top = r.top + (r.height - h) / 2;
+        return x >= left - 2 && x <= left + w + 2 && y >= top - 2 && y <= top + h + 2;
+    }
+    // a click there closes the popup (setting) - not while zoomed in or on a long strip
+    function besideMedia(e) {
+        if (!CONFIG.popupBesideCloses) return false;
+        const el = e.target.closest && e.target.closest('.s34-pv-stage .s34-pv-media:not(.s34-pv-placeholder)');
+        const stage = el && el.closest('.s34-pv-stage');
+        if (!el || stage.classList.contains('s34-pv-zoomed') || stage.classList.contains('s34-pv-strip')) return false;
+        if (Date.now() - (stage._s34ZoomAt || 0) < 400) return false; // (this click just zoomed out - it doesn't close too)
+        return !onMediaContent(el, e.clientX, e.clientY);
+    }
+
     function setupPopupZoom(overlay) {
         const stage = overlay.querySelector('.s34-pv-stage');
         let drag = null;
+        // (3.19, #7) Ctrl + scroll (or a pinch on a touchpad) on a long strip:
+        // wider / narrower, the spot under the mouse stays where it is
+        function stripImg() { return stage.classList.contains('s34-pv-strip') && stage.querySelector('img.s34-pv-media:not(.s34-pv-placeholder)'); }
+        function reStrip(img, clientY, change) {
+            const r = stage.getBoundingClientRect();
+            const my = clientY == null ? stage.clientHeight / 2 : clientY - r.top;
+            const fy = (stage.scrollTop + my) / Math.max(1, img.offsetHeight);
+            change();
+            if (img._s34StripSize) img._s34StripSize();
+            stage.scrollTop = fy * img.offsetHeight - my;
+        }
+        stage.addEventListener('wheel', e => {
+            if (!e.ctrlKey) return;
+            const img = stripImg();
+            if (img) { e.preventDefault(); reStrip(img, e.clientY, () => stepStripZoom(e.deltaY)); return; }
+            // (3.19) any other picture: zoom
+            const pic = stage.querySelector('img.s34-pv-media:not(.s34-pv-placeholder):not(.s34-pv-loading)');
+            if (!pic || !pic.naturalWidth) return;
+            e.preventDefault();
+            wheelZoom(pic, e);
+        }, { passive: false });
+        stage._s34StripReset = () => { const img = stripImg(); if (img) reStrip(img, null, () => showStripZoom(setStripZoom(1))); };
+        // the cursor says what a click does: zoom in on the picture, close beside it
+        stage.addEventListener('mousemove', e => { stage.classList.toggle('s34-pv-beside', besideMedia(e)); });
+        stage.addEventListener('mouseleave', () => stage.classList.remove('s34-pv-beside'));
         stage.addEventListener('mousedown', e => {
             if (e.button !== 0) return;
             const img = e.target.closest('img.s34-pv-media:not(.s34-pv-placeholder)');
-            if (!img) return;
+            if (!img || besideMedia(e)) return;
             e.preventDefault(); // no "drag the picture away" ghost
             drag = { x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop, moved: false, img };
         });
@@ -1088,7 +1164,7 @@
             const d = drag;
             drag = null;
             stage.classList.remove('s34-pv-dragging');
-            if (!d.moved && e.type === 'mouseup') toggleZoom(d.img, e);
+            if (!d.moved && e.type === 'mouseup') { stage._s34ZoomAt = Date.now(); toggleZoom(d.img, e); }
         };
         overlay.addEventListener('mouseup', end);
         overlay.addEventListener('mouseleave', end);

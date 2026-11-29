@@ -40,15 +40,15 @@ Questions, bugs or ideas: join the **Steamy34 channels (#feedback, #new-ideas) o
 - My Account as clean tiles (rule34's pages on top, security below) and Options in tidy groups, with the API field folded away
 
 **Viewing posts**
-- Popup viewer: posts open on top of the list, no new tabs
+- Popup viewer: posts open on top of the list, no new tabs. A click beside the picture closes it, like Esc (new in 3.19)
 - Browse with ← / → or A / D, close with Esc or a middle click – at the end of the list the next page loads by itself
 - Comments (all of them – "More comments" loads the rest), votes, favourites, post info and parent / child / pool links inside the popup
 - ♥ favourites both ways: on thumbnails and in the popup, ♥ again removes a favourite (with Undo) – also right on your favourites page
-- **Viewed / Downloaded** buttons in the popup (keys V and M) – Downloaded follows a real download right away
+- **Viewed / Downloaded** buttons in the popup (keys V and M) – Downloaded follows a real download right away; while a file loads, the Download button shows "Downloading… 42 %" (new in 3.19)
 - Slideshow ("Auto next") with a timer, theater mode, click-to-zoom
-- Video controls in the popup: loop, speed, skip and A–B repeat
+- **Video controls in Steamy34's look** (new in 3.19) – popup and post pages: a seek bar showing what's loaded, time, volume, speed, loop, full screen; the bar fades while playing. Space / K play or pause, J and . jump 5 seconds. Plus skip and A–B repeat under the video. (The browser's own controls: one switch in Settings)
 - Hover previews: videos play and score / resolution show when you hover a thumbnail
-- Post pages: a click on the picture shows it at its real size (or turn "Fit pictures to the screen" off); long comic strips fit the width and read from the top
+- Post pages: a click on the picture shows it at its real size (or turn "Fit pictures to the screen" off); long comic strips open in a reading column from the top – Ctrl + scroll (or a touchpad pinch) makes it wider or narrower, remembered (new in 3.19)
 
 **Search**
 - Tags as bubbles: add, remove or exclude a tag with one click
@@ -58,7 +58,7 @@ Questions, bugs or ideas: join the **Steamy34 channels (#feedback, #new-ideas) o
 
 **Follow artists & save searches**
 - Click the bell next to an artist in a post to follow them
-- The sidebar lists everyone you follow, each with a count of their new posts
+- The sidebar lists everyone you follow, each with a count of their new posts – new ones first, or drag them into your own order (new in 3.19)
 - **Following window** (click one, or press G): your artists as a row of circles – a coloured ring means new posts – and their newest posts in a grid, with NEW on the ones since your last visit, each post in its own shape. It opens on top of the page you're on – "Bigger" makes it nearly full screen
 - Click a post to open it in the popup: ← / → go through that artist's posts and load more at the end. "All" mixes every followed artist
 - Always newest first – "Open as a search" takes you to the normal search with every filter and sort
@@ -76,6 +76,7 @@ Questions, bugs or ideas: join the **Steamy34 channels (#feedback, #new-ideas) o
 **Blacklist**
 - One Blacklist panel – in the sidebar and on rule34's Options page – with tag types, sorting, a filter and your recent tags
 - ⊘ next to any tag blacklists it; posts already on screen are greyed out, with Undo
+- **A menu for every tag** (new in 3.19): right click a tag (on phones: hold it) – search just it, add / exclude, open in a new tab, follow, favourite tag, blacklist, hide for 24 hours / 7 days, blur, edit the post's tags (rule34's own form, opened with the tag selected), copy, wiki. A normal click can open it too (Settings)
 - **As long as you like:** rule34 keeps the blacklist in one browser cookie of about 4,000 characters, so longer lists get lost. Steamy34 keeps the whole list and hides the rest itself, everywhere
 - Your account keeps a copy: tags not on it yet are marked, and Save on Options puts the list there
 - **Blocked stays blocked:** Steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup and the Following window. A blacklisted post you open anyway (a link, a post page) is covered, with "Show anyway" if you really want to see it
@@ -84,11 +85,11 @@ Questions, bugs or ideas: join the **Steamy34 channels (#feedback, #new-ideas) o
 
 **Organising**
 - Download and viewed buttons on the thumbnails: green = downloaded, blue = viewed. Hover the eye to mark a post as viewed – or as downloaded without downloading it. Every thumbnail item (♥, download, viewed, marks, tags) has its own switch
-- Hides viewed, downloaded or **collected** posts if you like
+- Hides viewed, downloaded or **collected** posts if you like – or greys them out in place (new in 3.19). Posts you open meanwhile grey out with "Viewed" / "Downloaded" on them instead of jumping away
 - Collections (your own folders of posts) – with one collection (or "the one used last") the collection button saves straight away, no list. **Watch later** is ready-made, and **"Out once downloaded"** takes posts out of a collection when you download them. Collections – **optionally on all your devices**: their posts are favourited too, so they're on your phone, and your favourites page becomes "Favourites & Collections". Un-favourite a post anywhere and it leaves its collections
 - Collection tools: pick a cover, sort the posts or drag them into your own order, add a note
 - **Private notes** (new in 3.18): click a spot of the picture and type – in the popup (More → ✎ Note) and on post pages. A numbered pin on the picture, hover to read, N hides them. Posts with your notes get a small ✎ mark on their thumbnail. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34
-- **Batch select** (Q, or the button in the sidebar): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go
+- **Batch select** (Q, or the button in the sidebar): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go. The ♥ / 👁 / ⬇ on a ticked thumbnail work for every ticked post (new in 3.19)
 - A Downloads window with every post you downloaded, newest first
 - Stats: your top artists, characters and series
 
@@ -156,6 +157,8 @@ Questions, bugs or ideas: join the **Steamy34 channels (#feedback, #new-ideas) o
 | X | Censored mode: blur every picture, video and comment (anywhere, not just the popup) |
 | G | Open / close the Following window (anywhere; ← / → switch artists there) |
 | Q | Batch select on / off (on the posts page) |
+| Space or K · J / . | Videos: play / pause · 5 seconds back / on |
+| Ctrl + scroll | Zoom a picture where the mouse is; long comic strips: wider / narrower (Ctrl + 0 goes back) |
 
 All keys can be changed in *Settings → Viewing posts*, *Settings → Following* and *Settings → Downloads*.
 

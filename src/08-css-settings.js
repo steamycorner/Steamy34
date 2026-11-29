@@ -120,6 +120,21 @@
             color: #fff !important; /* white on the coloured button in every mode */
         }
         .s34-dl-btn:not(.s34-inline) .s34-dl-sub { display: none; } /* floating button stays small */
+        /* (3.19) downloading: the button fills up as the file loads (stripes while the size isn't known) */
+        .s34-dl-btn.s34-dl-busy {
+            background-color: #2f5fbf !important;
+            border-color: #2f5fbf !important;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.26) var(--s34-dl-p, 0%), transparent var(--s34-dl-p, 0%)) !important;
+            cursor: progress;
+            opacity: 1;
+        }
+        .s34-dl-btn.s34-dl-busy.s34-dl-unknown {
+            background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.16) 0 10px, transparent 10px 20px) !important;
+            background-size: 28.28px 28.28px !important;
+            animation: s34-dl-stripes .9s linear infinite;
+        }
+        @keyframes s34-dl-stripes { to { background-position: 28.28px 0; } }
+        @media (prefers-reduced-motion: reduce) { .s34-dl-btn.s34-dl-busy.s34-dl-unknown { animation: none; } }
         /* Already downloaded: green, still clickable to download again */
         .s34-dl-btn.s34-dl-done {
             background-color: #1f7a3e !important;

@@ -255,6 +255,10 @@
 
     function styleDownloadButton(btn, done) {
         if (!btn) return;
+        // (3.19) a download of this post still loading: the button says so
+        const id = String((btn.closest('.s34-pv-overlay') ? popupState && postIdFrom(popupState.postUrl) : params.get('id')) || '');
+        if (id && dlBusy.has(id)) { paintDlBusy(btn, dlBusy.get(id)); return; }
+        btn.classList.remove('s34-dl-busy', 's34-dl-unknown');
         btn.classList.toggle('s34-dl-done', done);
         const main = btn.querySelector('.s34-dl-main');
         const sub = btn.querySelector('.s34-dl-sub');
@@ -262,6 +266,29 @@
         if (sub) sub.textContent = done ? 'Click to download the original again' : 'Original file · maximum resolution';
         btn.title = done ? 'Already downloaded – click to download it again'
                          : 'Download the original file in maximum resolution, with tags in the filename';
+    }
+
+    // (3.19) A Discord wish: show that something is downloading. Post id -> how far
+    // (0-100 %, or -1 while the size isn't known); the Download buttons of that post
+    // show "Downloading… 42 %" with a bar filling up.
+    const dlBusy = new Map();
+    function paintDlBusy(btn, p) {
+        btn.classList.add('s34-dl-busy');
+        btn.classList.remove('s34-dl-done');
+        btn.classList.toggle('s34-dl-unknown', !(p >= 0));
+        btn.style.setProperty('--s34-dl-p', (p >= 0 ? p : 0) + '%');
+        const main = btn.querySelector('.s34-dl-main');
+        const sub = btn.querySelector('.s34-dl-sub');
+        if (main) main.textContent = '⬇ Downloading…' + (p >= 0 ? ' ' + p + ' %' : '');
+        if (sub) sub.textContent = 'Loading the original – it saves by itself when done';
+        btn.title = 'Downloading – it saves by itself when it\'s done';
+    }
+    function showDlBusy(id) {
+        id = String(id || '');
+        const btns = [];
+        if (isPostView && String(params.get('id')) === id) btns.push(document.querySelector('.s34-dl-btn:not([data-act])'));
+        if (popupState && String(postIdFrom(popupState.postUrl)) === id) btns.push(popupState.overlay.querySelector('.s34-dl-btn'));
+        btns.forEach(b => b && styleDownloadButton(b, CONFIG.trackDownloads && isDownloaded(id)));
     }
 
     // ---- Viewed posts are remembered too (opened as page or popup) ----
@@ -613,7 +640,7 @@
         if (folder) {
             // Ask now, while the key press still counts
             if (await folderAllowed(folder, true)) {
-                const blob = await fetchBlob(url, referer, timeout);
+                const blob = await fetchBlob(url, referer, timeout, opts.onProgress);
                 if (!blob) return false;
                 try {
                     let dir = folder;
@@ -637,9 +664,10 @@
                 }, 15000);
             }
         }
-        return saveViaBlob(url, filename, referer, timeout).then(ok => {
+        return saveViaBlob(url, filename, referer, timeout, opts.onProgress).then(ok => {
             if (ok || typeof GM_download !== 'function') return ok;
             console.log('[Steamy34] Trying Tampermonkey\'s downloader instead…');
+            if (opts.onProgress) opts.onProgress(-1);
             return saveViaDownloader(url, filename, referer);
         });
     }
@@ -707,7 +735,7 @@
     }
 
     // Load the whole file (resolves the Blob, or null)
-    function fetchBlob(url, referer, timeout) {
+    function fetchBlob(url, referer, timeout, onProgress) {
         return new Promise(resolve => {
             GM_xmlhttpRequest({
                 method: 'GET',
@@ -715,6 +743,7 @@
                 responseType: 'blob',
                 headers: { Referer: referer || location.href },
                 timeout: timeout || DL_TIMEOUT_MS,
+                onprogress: onProgress ? e => { try { onProgress(e && e.total > 0 ? Math.min(99, Math.floor(e.loaded / e.total * 100)) : -1); } catch (x) {} } : undefined,
                 onload: res => {
                     if (res.status < 200 || res.status >= 300 || !res.response) {
                         console.error('[Steamy34] Download failed: HTTP ' + res.status, url);
@@ -735,8 +764,8 @@
     }
 
     // Load the whole file, then save it under our name (into Downloads)
-    function saveViaBlob(url, filename, referer, timeout) {
-        return fetchBlob(url, referer, timeout).then(blob => {
+    function saveViaBlob(url, filename, referer, timeout, onProgress) {
+        return fetchBlob(url, referer, timeout, onProgress).then(blob => {
             if (!blob) return false;
             try {
                 saveBlob(blob, filename);
@@ -823,13 +852,28 @@
             },
             thumb: thumbSrc != null ? thumbSrc : givenUrl ? popupThumbSrc(popupState) : ((document.querySelector('#image') || {}).src || '')
         };
+        const busyKey = String(id || url);
+        if (dlBusy.has(busyKey)) { showToast('Already downloading this one – it saves by itself when it\'s done.'); return; }
         showToast('Downloading ' + filename.slice(0, 80) + (filename.length > 80 ? '…' : ''));
         console.log('[Steamy34] Downloading:', url, '→', filename);
 
         // Same saving as batch downloads: time limit, big files via the downloader
-        const ok = await saveUrlAs(url, filename, location.href, { artist: ((historyInfo.tags || {}).artist || [])[0] });
+        // ((3.19) the Download button shows how far it is)
+        dlBusy.set(busyKey, -1);
+        showDlBusy(busyKey);
+        let lastPaint = 0;
+        const onProgress = p => {
+            if (!dlBusy.has(busyKey) || (p >= 0 && p === dlBusy.get(busyKey)) || (Date.now() - lastPaint < 150 && p > 0 && p < 99)) return;
+            lastPaint = Date.now();
+            dlBusy.set(busyKey, p);
+            showDlBusy(busyKey);
+        };
+        let ok = false;
+        try { ok = await saveUrlAs(url, filename, location.href, { artist: ((historyInfo.tags || {}).artist || [])[0], onProgress }); }
+        finally { dlBusy.delete(busyKey); showDlBusy(busyKey); }
         if (ok) {
             rememberDownload(id, historyInfo);
+            if (!CONFIG.trackDownloads) showToast('Downloaded ✓');
             console.log('[Steamy34] Download complete:', filename);
         } else {
             showToast('Download failed – the server didn\'t answer in time or refused it. Try again in a moment.',

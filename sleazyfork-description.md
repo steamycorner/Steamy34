@@ -6,7 +6,9 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** Steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
-> **New in Beta 3.18: private notes.** Click a spot of the picture and type – a numbered pin – in the popup (More → ✎ Note) and on post pages. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. N hides them. Also: tag suggestions when you edit a post's tags, and a new icon.
+> **New in Beta 3.19: a menu for every tag and video controls in Steamy34's look.** Right click any tag: search, add / exclude, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki. Videos get a seek bar, volume, speed, loop and full screen (Space / K, J and .). **Ctrl + scroll zooms** any picture where the mouse is; comic strips open in a reading column. Also: a click beside the popup picture closes it, the Download button shows how far it is, drag your followed artists into your own order, the thumbnail buttons work in batch select (for every ticked post), and Hide viewed / downloaded greys out the posts you open instead of making them vanish.
+>
+> **Since Beta 3.18: private notes.** Click a spot of the picture and type – a numbered pin – in the popup (More → ✎ Note) and on post pages. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. N hides them. Also: tag suggestions when you edit a post's tags, and a new icon.
 
 > **Since Beta 3.16–3.17: Steamy is the new look, and Classic Dark joins.** **Steamy** – clean black with the logo's magenta – is now the default. **Classic Dark** brings rule34's older dark look with mint. **Saved searches** live in the Following window too, with NEW marks and a name of their own. **Your own file names** (`rule34_{id}`, just `{id}`, …). **Viewed / Downloaded** right in the popup (V and M), **Q** for batch select, **"Hide collected"**, **"Out once downloaded"**, one-click collections and a tidier Collections window. Censored mode blurs big pictures harder.
 
@@ -24,22 +26,24 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - My Account as tiles and Options in tidy groups, with the API field folded away
 
 **Viewing posts**
-- Popup viewer: open posts without leaving the page, browse with ← / → or WASD (at the end of the list the next page loads by itself), F / C / T for favourite, collection and theater mode, L to follow the artist, close with Esc or a middle click
+- Popup viewer: open posts without leaving the page, browse with ← / → or WASD (at the end of the list the next page loads by itself), F / C / T for favourite, collection and theater mode, L to follow the artist, close with Esc, a middle click or a click beside the picture
 - Comments (all of them, with "More comments"), votes, favourites, post info and parent / child / pool links inside the popup
 - ♥ favourites both ways: ♥ again removes a favourite (with Undo) – on thumbnails, in the popup and right on your favourites page
 - **Similar** strip in the popup: more posts from the same artist and character, Shift + ← / → to go through it while ← / → stay on the page
 - **Viewed / Downloaded** buttons in the popup (V and M) – Downloaded follows a real download right away
-- Slideshow (auto next post) with a timer, theater mode, zoom – and video controls: loop, speed, skip, A–B repeat
+- Slideshow (auto next post) with a timer, theater mode, zoom – **Ctrl + scroll** (or a touchpad pinch) zooms right where the mouse is, Ctrl + 0 goes back
+- **Video controls in Steamy34's look** – popup and post pages: a seek bar that shows what's loaded, time, volume, speed, loop, full screen; the bar fades while a video plays. Space / K play or pause, J and . jump 5 seconds. Plus skip and A–B repeat
 - Hover previews: videos play and score / resolution show when you hover a thumbnail
-- Post pages: a click on the picture shows it at its real size; long comic strips fit the width and read from the top
+- Post pages: a click on the picture shows it at its real size; long comic strips open in a reading column from the top – Ctrl + scroll makes it wider or narrower, remembered
 - Videos stall? Pick another video server in the settings
 
 **Search, following & saved searches**
 - Tags as bubbles you can add, remove or exclude with one click
+- **A menu for every tag:** right click (on phones: hold) – search just it, add / exclude, open in a new tab, follow, favourite tag, blacklist, hide for 24 hours / 7 days, blur, edit the post's tags, copy, wiki
 - Filter menus for score, size, sort, type and rating
 - Pinned filters that carry over to every new search
 - Recent searches and favourite tags, one click away
-- **Follow artists:** one click on the bell next to an artist – the sidebar lists everyone you follow, each with a count of their new posts
+- **Follow artists:** one click on the bell next to an artist – the sidebar lists everyone you follow, each with a count of their new posts – new ones first, or drag them into your own order
 - **The Following window** (G): your artists as circles, their newest posts in a grid – always newest first, posts since your last visit marked NEW, "Open as a search" for every filter and sort
 - **Saved searches:** the disk button next to Search saves a search with all its filters – under Following in the sidebar and in the Following window, with its new posts, NEW marks and a name of its own. A click asks: open as the posts page, or in the Following window (or set it once)
 
@@ -54,15 +58,15 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 **Organising**
 - Download and viewed buttons on the thumbnails: green = downloaded, blue = viewed. Hover the eye to mark a post as viewed – or as downloaded without downloading it. Every thumbnail item has its own switch
-- Hides viewed, downloaded or **collected** posts if you like
+- Hides viewed, downloaded or **collected** posts if you like – or greys them out in place; a post you open never jumps away
 - Collections: your own folders of posts – optionally on all your devices (their posts are favourited too, so they're on your phone). With one collection (or "the one used last") the button saves straight away. **Watch later** is ready-made; **"Out once downloaded"** takes posts out when you download them
 - Collection tools: pick a cover, sort the posts or drag them into your own order, add a note
-- **Batch select** (Q): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go
+- **Batch select** (Q): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go. The ♥ / 👁 / ⬇ on a ticked thumbnail work for every ticked post
 - A Downloads window with every post you downloaded, newest first
 - Your stats: top artists, characters and series you've downloaded
 
 **Downloads**
-- Press **B** on a post to download it (the key can be changed in the settings) – or the ⬇ on a thumbnail, without opening it
+- Press **B** on a post to download it (the key can be changed in the settings) – or the ⬇ on a thumbnail, without opening it. The Download button shows how far it is ("Downloading… 42 %")
 - Downloads at maximum resolution, named `[character] [series] [artist] #post` (e.g. `[amelie lacroix] [overwatch] [someartist] #101.jpg`), the classic `Character_Series_Artist_Resolution` style – or **your own pattern** like `rule34_{id}` or just `{id}`
 - Optional own download folder – pick any folder once (Chrome, Edge and Brave on computers)
 - Batch download ticked posts or whole collections, with a progress panel (Pause / Cancel)
