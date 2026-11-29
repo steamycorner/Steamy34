@@ -944,6 +944,26 @@
         }
     }
 
+    // (3.18, from a user) rule34's own suggestion list is off by default (it would
+    // show a second list next to Steamy34's in the search box) - but that left the
+    // tag box you edit a post's tags in (and the upload page's) with no
+    // suggestions at all. Those boxes get Steamy34's suggestions now, unless the
+    // site's own list is switched on.
+    function setupTagBoxSuggestions() {
+        if (CONFIG.siteSuggestions || !CONFIG.searchSuggestions) return;
+        const page = (params.get('page') || '').toLowerCase(), s = (params.get('s') || '').toLowerCase();
+        if (page !== 'post' || !['view', 'add'].includes(s)) return;
+        const boxes = s === 'view'
+            ? document.querySelectorAll('#edit_form textarea[name="tags"]')
+            : document.querySelectorAll('form textarea[name="tags"]');
+        boxes.forEach(ta => {
+            if (ta.dataset.s34Ac) return;
+            ta.dataset.s34Ac = '1';
+            ta.spellcheck = false;
+            attachSuggestions(ta);
+        });
+    }
+
     function attachSuggestions(ta) {
         const wrap = document.createElement('div');
         wrap.className = 's34-ac-wrap';

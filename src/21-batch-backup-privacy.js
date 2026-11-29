@@ -391,7 +391,8 @@
             following: getFollowing(),
             savedSearches: getSavedSearches(),
             downloadPictures: getDlThumbs(), // (Beta 3.9: the Downloads window's pictures)
-            notViewed: getUnseen()           // (downloaded posts you switched to "not viewed")
+            notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
+            privateNotes: getAllNotes()      // (3.18) your notes on posts
         };
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         saveBlob(blob, 'Steamy34_backup_' + new Date().toISOString().slice(0, 10) + '.json');
@@ -471,6 +472,20 @@
                 Object.entries(obj(d.downloadPictures)).forEach(([id, src]) => { if (!pics[id] && typeof src === 'string') pics[id] = src; });
                 GM_setValue(DLTHUMBS_KEY, pics);
                 GM_setValue(UNSEEN_KEY, Object.assign({}, obj(d.notViewed), getUnseen()));
+            } catch (e) {}
+            // (3.18) private notes: the file's notes are added, the same note isn't doubled
+            try {
+                const notes = getAllNotes();
+                Object.entries(obj(d.privateNotes)).forEach(([id, list]) => {
+                    const mine = Array.isArray(notes[id]) ? notes[id] : [];
+                    arr(list).forEach(n => {
+                        if (!n || typeof n.text !== 'string' || !n.text.trim()) return;
+                        const same = mine.some(m => m.text === n.text && Math.abs(notePoint(m).x - notePoint(n).x) < 0.01 && Math.abs(notePoint(m).y - notePoint(n).y) < 0.01);
+                        if (!same) { const pt = notePoint(n); mine.push({ x: pt.x, y: pt.y, text: n.text.slice(0, NOTE_MAX), at: +n.at || Date.now() }); }
+                    });
+                    if (mine.length) notes[id] = mine;
+                });
+                GM_setValue(NOTES_KEY, notes);
             } catch (e) {}
 
             const hist = getStoredList(HISTORY_KEY);
@@ -576,6 +591,7 @@
         ['steamy34_viewed', 'Viewed posts', 'Post numbers you opened (for the eye mark)', {}],
         ['steamy34_favs', 'Favourite marks', 'Posts you added to favourites (the ♥ stays filled)', {}],
         ['steamy34_votes', 'Votes', 'Posts you voted for (the ▲ stays green)', {}],
+        ['steamy34_notes', 'Private notes', 'Your own notes on posts (the ✎ boxes on the picture) – only kept here and in your backup', {}],
         ['steamy34_bl_full', 'Full blacklist', 'Your whole blacklist – also the tags that don\'t fit into rule34\'s own list (its cookie holds about 4,000 characters)', []],
         ['steamy34_bl_account', 'Your account\'s blacklist', 'What your account\'s blacklist held the last time Options was open – for the "not on your account yet" marks', {}],
         ['steamy34_bltimes', 'Blacklist dates', 'When you blacklisted each tag', {}],
@@ -701,6 +717,7 @@
                     if (key === 'steamy34_viewed') viewed = null;
                     if (key === 'steamy34_tagtypes') tagTypes.clear();
                     if (key === 'steamy34_downloaded' || key === 'steamy34_viewed') showDownloadedState();
+                    if (key === 'steamy34_notes') { try { markNoteThumbs(); if (activeNotes) activeNotes.refresh(); } catch (e) {} }
                     render();
                     showToast(`Deleted: ${label}.`);
                 });

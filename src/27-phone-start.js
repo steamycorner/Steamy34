@@ -133,6 +133,7 @@
 
     onReady(() => {
         if (isPostView && CONFIG.showDownloadButton) addDownloadButton();
+        if (isPostView) setupPageNotes(); // your private notes on the picture (3.18)
         if (CONFIG.hideListTags && !isPostView) {
             hideListTagsHeading();
             hideSidebarImagesBelowTags();
@@ -148,6 +149,7 @@
         moveFollowedSearchesToRecent(); // followed / saved searches -> Recent (once, Beta 3.6: Following is for artists)
         if (CONFIG.searchChips) setupChipSearch();
         else if (CONFIG.searchMultiline) setupMultilineSearch();
+        setupTagBoxSuggestions(); // the tag box when you edit a post's tags (3.18)
         setupQuickPanel();     // hide viewed / downloaded, size slider, select mode
         addBlacklistButton();  // opens the blacklist window
         addHub();              // Collections · Stats
@@ -200,9 +202,9 @@
     console.log('[Steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
         (isPostView ? ` Press ${keyLabel(CONFIG.downloadKey)} to download.` : ''));
 
-    // Steamy34 icon: a steaming cup (drawn as SVG, embedded so no extra download is needed)
+    // Steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
     function logoData() {
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f8f"/><stop offset="1" stop-color="#8b3dff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".95"><path d="M22 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M31 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M40 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/></g><path d="M14 31h34v7a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" fill="#fff"/><path d="M47.5 34.5h2.5a5.5 5.5 0 0 1 0 11h-4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><rect x="11" y="53" width="40" height="3.4" rx="1.7" fill="#fff" opacity=".9"/></svg>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3df2"/><stop offset="1" stop-color="#9b3bff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 })();

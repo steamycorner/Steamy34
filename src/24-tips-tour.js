@@ -2,7 +2,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 11; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 12; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -61,6 +61,7 @@
                     [`${k(THEATER_SVG + ' Theater')}`, 'Hide the sidebar – the picture uses the whole screen'],
                     [`${k(FOLDER_SVG + ' Collection')}`, 'Save the post in one of your own folders'],
                     [`${k('♥')} / ${k('▲')}`, 'Add to your favourites / vote up (needs a rule34 login)'],
+                    [`${k('✎ Note')} under More`, `${nu}A private note on the picture – click a spot, type, save: a numbered pin. Hover it to read, click to edit; ${k('N')} hides / shows notes. Only you see them`],
                     [`${k('Ctrl')} + ${k('Click')} a thumbnail`, 'Open the full post page instead (new tab)']
                 ]],
                 ['Browsing', icon('posts'), [
@@ -83,6 +84,7 @@
                     [`${k('Scroll')} down`, 'Download, ♥, info, tags – and the comments at the very bottom'],
                     [`${k('Tap')} the picture`, 'Full size – move around with your finger, tap again to fit'],
                     [`${k('▶ Auto next')}`, 'Slideshow – the slider sets the seconds per post; videos play to the end first'],
+                    [`${k('✎ Note')} under More`, `${nu}A private note on the picture – tap a spot, type, save: a numbered pin; tap it to edit. Only you see them`],
                     [`${k('Long-press')} a thumbnail`, 'Your browser\'s menu – e.g. open the full post in a new tab']
                 ]],
                 ['Browsing', icon('posts'), [
@@ -203,6 +205,11 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.18', date: '2026-11-28', notify: true, items: [
+            'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
+            'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (Steamy34\'s default). It gets Steamy34\'s suggestions now.',
+            'A new icon: the steaming cup from the Steamy family look – in Tampermonkey, the settings and the guide.'
+        ] },
         { v: 'Beta 3.17.5', date: '2026-11-28', items: [
             'Fixed: 3.17.4 took normal rule34 pages for a Cloudflare check (they carry the same tick box for comments), so the check window showed the post instead of the check.'
         ] },

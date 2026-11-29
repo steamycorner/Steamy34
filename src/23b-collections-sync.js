@@ -174,6 +174,15 @@
         sim.title = 'Posts with the same artist and character, as a strip along the bottom';
         sim.addEventListener('click', () => openSimilarStrip());
         row.insertBefore(sim, row.firstChild ? row.children[1] || null : null);
+        // (3.18) a private note on the picture
+        const note = document.createElement('button');
+        note.type = 'button';
+        note.className = 's34-pv-morebtn s34-pv-notebtn';
+        const nCount = getNotes(postIdFrom(st.postUrl)).length;
+        note.textContent = nCount ? '✎ Notes · ' + nCount : '✎ Note';
+        note.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        note.addEventListener('click', () => { syncPopupNotes(); if (activeNotes) activeNotes.startDraw(); });
+        row.appendChild(note);
         const rep = document.createElement('button');
         rep.type = 'button';
         rep.className = 's34-pv-morebtn s34-pv-report';
@@ -329,6 +338,7 @@
         const st = popupState;
         if (!st) return;
         try { renderPopupMore(); } catch (e) {}
+        try { syncPopupNotes(); } catch (e) {}
         const id = postIdFrom(st.postUrl);
         const later = st.overlay.querySelector('.s34-pv-later');
         if (later) { const on = inWatchLater(id); later.classList.toggle('s34-on', on); later.title = on ? 'On your Watch later list – click to take it off' : 'Watch later – a list for posts to look at properly later'; }

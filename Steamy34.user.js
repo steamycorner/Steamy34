@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.17.5-beta
+// @version      3.18-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
 // @supportURL   https://sleazyfork.org/en/scripts/606445-steamy34/feedback
-// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjVmOGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjNkZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjk1Ij48cGF0aCBkPSJNMjIgMjZjLTMuMi0zIDMuMi01LjYgMC04LjZzMy4yLTUuNiAwLTguNCIvPjxwYXRoIGQ9Ik0zMSAyNmMtMy4yLTMgMy4yLTUuNiAwLTguNnMzLjItNS42IDAtOC40Ii8+PHBhdGggZD0iTTQwIDI2Yy0zLjItMyAzLjItNS42IDAtOC42czMuMi01LjYgMC04LjQiLz48L2c+PHBhdGggZD0iTTE0IDMxaDM0djdhMTMgMTMgMCAwIDEtMTMgMTNoLThhMTMgMTMgMCAwIDEtMTMtMTN6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTQ3LjUgMzQuNWgyLjVhNS41IDUuNSAwIDAgMSAwIDExaC00IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIxMSIgeT0iNTMiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzLjQiIHJ4PSIxLjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii45Ii8+PC9zdmc+
+// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjNkZjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YjNiZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9InVybCgjZykiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNiAzMGgyOHY4YTEyIDEyIDAgMCAxLTEyIDEyaC00YTEyIDEyIDAgMCAxLTEyLTEyeiIvPjxwYXRoIGQ9Ik00NCAzM2gzYTUgNSAwIDAgMSAwIDEwaC0zIi8+PHBhdGggZD0iTTI2IDI0Yy0yLjYtMi42IDIuNi00LjYgMC03LjJzMi42LTQuNCAwLTYuOCIvPjxwYXRoIGQ9Ik0zNSAyNGMtMi42LTIuNiAyLjYtNC42IDAtNy4yczIuNi00LjQgMC02LjgiLz48L2c+PC9zdmc+
 // @description  All-in-one rule34.xxx upgrade: colour modes, popup viewer, easy tag search with filters, follow artists and save searches with new-post counts, downloads named after the tags (press B), batch downloads, collections on all your devices, download and viewed buttons on thumbnails, blacklists of any length, infinite scroll and a phone layout. Designed by steamycorner, written with AI. A free fan-made hobby project, never monetized.
 // @match        https://rule34.xxx/*
 // @grant        GM_xmlhttpRequest
@@ -94,6 +94,9 @@
  *  Your stuff
  *  - Collections (your own folders), Stats (top artists / characters /
  *    series, last 14 days), backup & restore.
+ *  - Private notes on posts (Beta 3.18): click a spot of the picture
+ *    and type (a numbered pin) - in the popup (More -> Note) and on post pages.
+ *    Only kept in Steamy34 and your backup; N hides / shows them.
  *
  *  Look
  *  - Steamy, Dark, White and Classic Dark colour modes.
@@ -360,7 +363,7 @@
         { id: 'search', title: 'Search', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>', rows: [
             ['searchChips', 'Modern search box', { hint: 'Tag bubbles, filters, favourite tags, and recent searches' }],
             ['searchSuggestions', 'Tag suggestions while typing'],
-            ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – Steamy34\'s suggestions in the search box don\'t need it' }],
+            ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – Steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
             ['suggestionCount', 'Number of suggestions', { min: 3, max: 30, adv: true }],
             ['searchMultiline', 'Simple multi-line box (when the modern one is off)', { adv: true }]
         ] },
@@ -3624,6 +3627,45 @@
     `;
 
     const MISC_CSS = `
+        /* Private notes (3.18) - pins. Colours from variables on the layer (13b-notes - not recoloured); !important where Steamy34's general button / field styles would win */
+        .s34-notes { position: fixed !important; z-index: 60 !important; pointer-events: none !important; font-family: system-ui, -apple-system, Segoe UI, sans-serif !important; }
+        .s34-pv-overlay .s34-notes { z-index: 5 !important; }
+        .s34-pv-overlay.s34-pv-blocked .s34-notes { display: none !important; }
+        .s34-notes.s34-notes-draw { pointer-events: auto !important; cursor: crosshair !important; box-shadow: inset 0 0 0 2px var(--s34n-acc) !important; }
+        .s34-pin { position: absolute !important; width: 0 !important; height: 0 !important; }
+        .s34-pin-num { position: absolute !important; left: -13px !important; top: -13px !important; width: 26px !important; height: 26px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--s34n-acc) !important; color: var(--s34n-on-acc) !important; border: 2px solid var(--s34n-line) !important; border-radius: 0 !important; font: 800 12px/1 system-ui, sans-serif !important; cursor: pointer !important; pointer-events: auto !important; box-shadow: 0 0 0 1px var(--s34n-hair), 0 6px 16px var(--s34n-shadow) !important; transition: transform .12s !important; user-select: none !important; }
+        .s34-pin-num:hover, .s34-pin-num:focus-visible, .s34-pin-editing .s34-pin-num { transform: scale(1.15) !important; outline: none !important; }
+        .s34-pin-num:focus-visible, .s34-note-btn:focus-visible, .s34-note-editor textarea:focus-visible { outline: 2px solid #ff3df2 !important; outline-offset: 2px !important; }
+        .s34-pin-text { position: absolute !important; left: 20px !important; top: -13px !important; z-index: 2 !important; width: max-content !important; min-width: 60px !important; max-width: 280px !important; padding: 6px 11px !important; box-sizing: border-box !important; background: var(--s34n-glass) !important; color: var(--s34n-text) !important; border: 1px solid var(--s34n-edge) !important; border-left: 3px solid var(--s34n-acc) !important; font: 13px/1.45 system-ui, sans-serif !important; white-space: pre-wrap !important; word-break: break-word !important; box-shadow: 0 14px 36px var(--s34n-shadow) !important; -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; pointer-events: none !important; opacity: 0 !important; transform: translateX(-4px) !important; transition: opacity .15s, transform .15s !important; }
+        .s34-pin-left .s34-pin-text { left: auto !important; right: 20px !important; border-left: 1px solid var(--s34n-edge) !important; border-right: 3px solid var(--s34n-acc) !important; transform: translateX(4px) !important; }
+        .s34-pin-num:hover + .s34-pin-text, .s34-pin-num:focus-visible + .s34-pin-text { opacity: 1 !important; transform: none !important; }
+        .s34-pin-editing .s34-pin-text { display: none !important; }
+        .s34-notes-hint { position: absolute !important; left: 50% !important; top: 12px !important; transform: translateX(-50%) !important; padding: 7px 12px !important; background: var(--s34n-glass) !important; color: var(--s34n-text) !important; border: 1px solid var(--s34n-edge) !important; font: 12px system-ui, sans-serif !important; white-space: nowrap !important; pointer-events: none !important; box-shadow: 0 10px 30px var(--s34n-shadow) !important; -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; }
+        .s34-notes-hint b { color: var(--s34n-acc) !important; font-weight: 700 !important; }
+        .s34-note-editor { position: absolute !important; z-index: 3 !important; width: 260px !important; margin: 22px 0 0 -13px !important; padding: 12px !important; box-sizing: border-box !important; background: var(--s34n-glass) !important; border: 1px solid var(--s34n-edge) !important; border-top: 3px solid var(--s34n-acc) !important; box-shadow: 0 24px 70px var(--s34n-shadow) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; pointer-events: auto !important; cursor: auto !important; }
+        .s34-note-editor.s34-ed-left { margin-left: -247px !important; }
+        .s34-note-editor.s34-ed-up { margin-top: 0 !important; transform: translateY(calc(-100% - 22px)) !important; }
+        .s34-note-ed-head { display: flex !important; align-items: baseline !important; justify-content: space-between !important; gap: 8px !important; margin-bottom: 8px !important; color: var(--s34n-text) !important; font: 700 13px system-ui, sans-serif !important; }
+        .s34-note-ed-head span { color: var(--s34n-muted) !important; font: 400 11px system-ui, sans-serif !important; }
+        .s34-note-editor textarea { display: block !important; width: 100% !important; box-sizing: border-box !important; resize: vertical !important; min-height: 64px !important; margin: 0 !important; padding: 8px 10px !important; background: var(--s34n-field) !important; color: var(--s34n-text) !important; border: 1px solid var(--s34n-edge) !important; border-radius: 0 !important; box-shadow: none !important; font: 13px/1.5 system-ui, sans-serif !important; outline: none !important; }
+        .s34-note-editor textarea:focus { border-color: var(--s34n-acc) !important; }
+        .s34-note-editor textarea::placeholder { color: var(--s34n-muted) !important; }
+        .s34-note-ed-row { display: flex !important; gap: 6px !important; margin-top: 10px !important; }
+        .s34-note-btn { flex: 1 !important; padding: 7px 0 !important; text-align: center !important; border: 1px solid var(--s34n-edge) !important; background: var(--s34n-field) !important; color: var(--s34n-text) !important; font: 600 12px system-ui, sans-serif !important; cursor: pointer !important; user-select: none !important; }
+        .s34-note-btn:hover, .s34-note-btn:focus-visible { border-color: var(--s34n-muted) !important; }
+        .s34-note-btn.s34-note-save { flex: 1.4 !important; background: var(--s34n-acc) !important; border-color: transparent !important; color: var(--s34n-on-acc) !important; }
+        .s34-note-btn.s34-note-del:hover { border-color: var(--s34n-danger) !important; color: var(--s34n-danger) !important; }
+        .s34-note-ed-keys { margin-top: 8px !important; color: var(--s34n-muted) !important; font: 11px system-ui, sans-serif !important; }
+        /* the mark on thumbnails of posts with your notes */
+        .s34-note-mark { position: absolute; left: 6px; bottom: 6px; z-index: 4; display: inline-flex; align-items: center; gap: 3px; height: 20px; min-width: 20px; padding: 0 5px; box-sizing: border-box; justify-content: center; background: var(--s34n-acc, #ff3df2) !important; color: var(--s34n-on-acc, #fff) !important; border: 1.5px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); font: 800 10px/1 system-ui, sans-serif; pointer-events: auto; cursor: default; transition: opacity .15s; }
+        .s34-note-mark svg { display: block; color: inherit !important; }
+        .s34-note-mark b { font-weight: 800; color: inherit !important; }
+        span.thumb:hover .s34-note-mark { opacity: 0; pointer-events: none; }
+        html.s34-tx-below span.thumb .s34-note-mark { bottom: calc(var(--s34-strip) + 6px); }
+        html.s34-tx-below span.thumb:hover .s34-note-mark { opacity: 1; }
+        html.s34-selecting .image-list span.thumb .s34-note-mark { display: none !important; }
+        .s34-note-pagebtn { display: block; width: 100%; margin: 6px 0; padding: 7px 10px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .14); border-radius: 0; background: #241d2b; color: #f2eef7; font: 600 12px system-ui, sans-serif; text-align: left; cursor: pointer; }
+        .s34-note-pagebtn:hover { border-color: rgba(255, 61, 242, .6); }
         /* Saved search: "+N new" */
         .s34-sb-new {
             display: inline-block;
@@ -7290,6 +7332,346 @@
     }, true);
 
     // =====================================================================
+    //  PRIVATE NOTES (Beta 3.18)
+    //  Your own notes on a post, as pins: click a spot of the picture, type,
+    //  save. They're kept only in Steamy34 (and in your backup) - nothing is
+    //  sent to rule34, so there's no tick box to solve. Shown on the picture in
+    //  the popup and on the post page as numbered pins; hover a pin to read,
+    //  click it to edit. N hides / shows them. Positions are kept as parts of
+    //  the picture (0-1), so they sit right at any size, zoomed or fitted.
+    //  (Notes from the first 3.18 test builds had boxes - they become a pin in
+    //  the middle of their box.)
+    // =====================================================================
+    const NOTES_KEY = 'steamy34_notes';
+    const NOTES_HIDDEN_KEY = 'steamy34_notes_hidden';
+    const NOTE_MAX = 500;
+
+    function getAllNotes() {
+        try { const v = GM_getValue(NOTES_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+    }
+    function getNotes(postId) {
+        const list = getAllNotes()[String(postId)];
+        return Array.isArray(list) ? list.filter(n => n && typeof n.text === 'string') : [];
+    }
+    // the pin's spot (older notes were boxes: their middle)
+    function notePoint(n) {
+        const x = +n.x || 0, y = +n.y || 0;
+        return n.w ? { x: x + (+n.w) / 2, y: y + (+n.h || 0) / 2 } : { x, y };
+    }
+    function saveNotes(postId, list) {
+        const all = getAllNotes();
+        if (list.length) all[String(postId)] = list; else delete all[String(postId)];
+        try { GM_setValue(NOTES_KEY, all); } catch (e) {}
+        try { markNoteThumbs(); } catch (e) {}
+    }
+
+    // A small pin on thumbnails of posts you have notes on (bottom left; it makes
+    // way for the tag bar while you hover)
+    const NOTE_MARK_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    function markNoteThumbs(thumbs) {
+        const all = getAllNotes();
+        (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(t => {
+            const id = String(t._s34Id || thumbPostId(t) || '');
+            const n = Array.isArray(all[id]) ? all[id].filter(x => x && x.text).length : 0;
+            let mark = t.querySelector(':scope > .s34-note-mark');
+            if (!n) { if (mark) mark.remove(); return; }
+            if (!mark) {
+                mark = document.createElement('span');
+                mark.className = 's34-note-mark';
+                t.appendChild(mark);
+            }
+            const label = n === 1 ? 'You have a note on this post' : 'You have ' + n + ' notes on this post';
+            if (mark.title !== label) {
+                mark.title = label;
+                mark.setAttribute('aria-label', label);
+                mark.innerHTML = NOTE_MARK_SVG + (n > 1 ? '<b>' + n + '</b>' : '');
+            }
+        });
+    }
+    onReady(() => setTimeout(() => {
+        // the thumbnail marks use the pins' exact colours
+        try { const c = noteColours(); ['--s34n-acc', '--s34n-on-acc'].forEach(k => document.documentElement.style.setProperty(k, c[k])); } catch (e) {}
+        try { markNoteThumbs(); } catch (e) {}
+    }, 0));
+    let notesOff = null;
+    function notesHidden() {
+        if (notesOff === null) { try { notesOff = !!GM_getValue(NOTES_HIDDEN_KEY, false); } catch (e) { notesOff = false; } }
+        return notesOff;
+    }
+    function setNotesHidden(v) {
+        notesOff = !!v;
+        try { GM_setValue(NOTES_HIDDEN_KEY, notesOff); } catch (e) {}
+    }
+
+    // The part of the element the picture really fills (the popup's pictures are
+    // "contain"ed in a bigger box; zoom is a transform - the box shows it)
+    function noteMediaRect(el) {
+        const r = el.getBoundingClientRect();
+        const nw = el.naturalWidth || el.videoWidth || 0, nh = el.naturalHeight || el.videoHeight || 0;
+        const fit = getComputedStyle(el).objectFit;
+        if (!nw || !nh || !r.width || !r.height || (fit !== 'contain' && fit !== 'scale-down')) return { left: r.left, top: r.top, width: r.width, height: r.height };
+        let s = Math.min(r.width / nw, r.height / nh);
+        if (fit === 'scale-down') s = Math.min(s, 1);
+        const w = nw * s, h = nh * s;
+        return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+    }
+
+    // The note colours: the colour mode's accent, and a dark glass that reads on
+    // any picture. Set as variables on the layer - written into the CSS, the
+    // colour modes would recolour them (a note sits on the picture, not the page).
+    function noteColours() {
+        let acc = '#ff3df2';
+        try { const m = recolorCss('.x{color:#ff3df2}', CONFIG.theme).match(/#[0-9a-f]{6}/i); if (m) acc = m[0]; } catch (e) {}
+        const rgb = [1, 3, 5].map(i => parseInt(acc.slice(i, i + 2), 16));
+        const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+        return {
+            '--s34n-acc': acc,
+            '--s34n-acc-soft': `rgba(${rgb.join(',')},.16)`,
+            '--s34n-on-acc': lum > 0.62 ? '#0b0a0d' : '#ffffff',
+            '--s34n-line': 'rgba(255,255,255,.95)',
+            '--s34n-hair': 'rgba(0,0,0,.35)',
+            '--s34n-shadow': 'rgba(0,0,0,.45)',
+            '--s34n-glass': 'rgba(16,14,20,.88)',
+            '--s34n-edge': 'rgba(255,255,255,.12)',
+            '--s34n-field': 'rgba(0,0,0,.35)',
+            '--s34n-text': '#f4f1f8',
+            '--s34n-muted': '#a39eb1',
+            '--s34n-dim': 'rgba(0,0,0,.18)',
+            '--s34n-danger': '#ff6b81'
+        };
+    }
+
+    let activeNotes = null; // the one note layer on screen (popup or post page)
+
+    // host: where the layer lives (the popup, or the page); getMedia: the picture / video now
+    function createNoteLayer(host, getMedia, postId, onChange) {
+        const layer = document.createElement('div');
+        layer.className = 's34-notes';
+        layer.setAttribute('aria-label', 'Your notes on this post');
+        Object.entries(noteColours()).forEach(([k, v]) => layer.style.setProperty(k, v));
+        host.appendChild(layer);
+        let raf = 0, last = '', drawing = null, editing = null, dead = false;
+        const ctl = { postId: String(postId), host, layer, refresh, startDraw, destroy, count: () => getNotes(postId).length, apply: () => { last = ''; placeOnce(); } };
+
+        function place() {
+            if (dead) return;
+            placeOnce();
+            if (!dead) raf = requestAnimationFrame(place);
+        }
+        function placeOnce() {
+            if (dead) return;
+            if (!layer.isConnected || !host.isConnected) { destroy(); return; }
+            const m = getMedia();
+            const hide = !m || (notesHidden() && !drawing && !editing);
+            if (hide) { layer.style.display = 'none'; last = ''; }
+            else {
+                const r = noteMediaRect(m);
+                const key = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+                if (key !== last) {
+                    last = key;
+                    Object.assign(layer.style, { display: '', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+                }
+            }
+        }
+
+        function refresh() {
+            layer.querySelectorAll('.s34-pin').forEach(n => n.remove());
+            const notes = getNotes(postId);
+            notes.forEach((n, i) => {
+                const pt = notePoint(n);
+                const pin = document.createElement('div');
+                pin.className = 's34-pin' + (pt.x > 0.62 ? ' s34-pin-left' : '');
+                pin.style.left = (pt.x * 100) + '%';
+                pin.style.top = (pt.y * 100) + '%';
+                const num = document.createElement('span');
+                num.className = 's34-pin-num';
+                num.setAttribute('role', 'button');
+                num.tabIndex = 0;
+                num.textContent = String(i + 1);
+                num.title = 'Your note ' + (i + 1) + ' – click to edit';
+                const open = e => { e.preventDefault(); e.stopPropagation(); openEditor(i); };
+                num.addEventListener('click', open);
+                num.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
+                const text = document.createElement('div');
+                text.className = 's34-pin-text';
+                text.textContent = n.text;
+                pin.append(num, text);
+                layer.appendChild(pin);
+            });
+            if (onChange) try { onChange(notes.length); } catch (e) {}
+        }
+
+        // ---- a new note: click the spot ----
+        function startDraw() {
+            if (drawing || editing) return;
+            if (notesHidden()) setNotesHidden(false);
+            drawing = {};
+            last = ''; placeOnce(); // (on the picture right away - not only on the next frame)
+            layer.classList.add('s34-notes-draw');
+            const hint = document.createElement('div');
+            hint.className = 's34-notes-hint';
+            hint.innerHTML = '<b>New note</b> – click the spot · Esc cancels';
+            layer.appendChild(hint);
+            drawing.hint = hint;
+        }
+        function stopDraw() {
+            if (!drawing) return;
+            if (drawing.hint) drawing.hint.remove();
+            drawing = null;
+            layer.classList.remove('s34-notes-draw');
+        }
+        const frac = e => {
+            const r = layer.getBoundingClientRect();
+            if (!r.width || !r.height) return { x: 0.5, y: 0.5 };
+            return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+        };
+        layer.addEventListener('pointerdown', e => {
+            if (!drawing || e.button !== 0) return;
+            e.preventDefault(); e.stopPropagation();
+            const pt = frac(e);
+            stopDraw();
+            const notes = getNotes(postId);
+            notes.push({ x: +pt.x.toFixed(4), y: +pt.y.toFixed(4), text: '', at: Date.now() });
+            saveNotes(postId, notes);
+            refresh();
+            openEditor(notes.length - 1, true);
+        });
+        // (clicks on the layer never reach the popup's "click beside the picture closes")
+        layer.addEventListener('click', e => { if (layer.classList.contains('s34-notes-draw') || e.target !== layer) e.stopPropagation(); });
+
+        // ---- the editor, next to the pin ----
+        function openEditor(i, isNew) {
+            closeEditor();
+            const notes = getNotes(postId);
+            const n = notes[i];
+            if (!n) return;
+            const pt = notePoint(n);
+            const pin = layer.querySelectorAll('.s34-pin')[i];
+            if (pin) pin.classList.add('s34-pin-editing');
+            const ed = document.createElement('div');
+            ed.className = 's34-note-editor' + (pt.x > 0.62 ? ' s34-ed-left' : '') + (pt.y > 0.6 ? ' s34-ed-up' : '');
+            ed.style.left = (pt.x * 100) + '%';
+            ed.style.top = (pt.y * 100) + '%';
+            ed.innerHTML = `<div class="s34-note-ed-head">Your note ${i + 1}<span>only you see it</span></div>
+                <textarea maxlength="${NOTE_MAX}" rows="3" placeholder="What's here?"></textarea>
+                <div class="s34-note-ed-row"><span role="button" tabindex="0" class="s34-note-btn s34-note-save">Save</span><span role="button" tabindex="0" class="s34-note-btn s34-note-cancel">Cancel</span><span role="button" tabindex="0" class="s34-note-btn s34-note-del">Delete</span></div>
+                <div class="s34-note-ed-keys">Ctrl + Enter saves · Esc cancels</div>`;
+            const ta = ed.querySelector('textarea');
+            ta.value = n.text;
+            ['pointerdown', 'click', 'wheel'].forEach(t => ed.addEventListener(t, e => e.stopPropagation()));
+            ed.addEventListener('keydown', e => {
+                e.stopPropagation(); // (no popup keys while you type)
+                if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+                if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('s34-note-btn')) { e.preventDefault(); e.target.click(); }
+            });
+            const save = () => {
+                const list = getNotes(postId);
+                const t = ta.value.trim().slice(0, NOTE_MAX);
+                if (!t) list.splice(i, 1);
+                else if (list[i]) { const p2 = notePoint(list[i]); list[i] = { x: p2.x, y: p2.y, text: t, at: Date.now() }; }
+                saveNotes(postId, list);
+                closeEditor(); refresh();
+                if (t) showToast(isNew ? 'Note saved – only in Steamy34, nothing goes to rule34.' : 'Note saved.');
+            };
+            const cancel = () => {
+                const list = getNotes(postId);
+                if (list[i] && !list[i].text) { list.splice(i, 1); saveNotes(postId, list); }
+                closeEditor(); refresh();
+            };
+            ed.querySelector('.s34-note-save').addEventListener('click', save);
+            ed.querySelector('.s34-note-cancel').addEventListener('click', cancel);
+            ed.querySelector('.s34-note-del').addEventListener('click', () => {
+                const list = getNotes(postId); list.splice(i, 1); saveNotes(postId, list);
+                closeEditor(); refresh();
+                if (n.text) showToast('Note deleted.');
+            });
+            layer.appendChild(ed);
+            editing = { ed, cancel };
+            setTimeout(() => ta.focus(), 0);
+        }
+        function closeEditor() {
+            if (!editing) return;
+            editing.ed.remove();
+            editing = null;
+            layer.querySelectorAll('.s34-pin-editing').forEach(b => b.classList.remove('s34-pin-editing'));
+        }
+
+        // Esc ends drawing / editing first (before the popup closes)
+        function onKey(e) {
+            if (e.key !== 'Escape') return;
+            if (drawing) { e.preventDefault(); e.stopPropagation(); stopDraw(); }
+            else if (editing) { e.preventDefault(); e.stopPropagation(); editing.cancel(); }
+        }
+        document.addEventListener('keydown', onKey, true);
+
+        function destroy() {
+            if (dead) return;
+            dead = true;
+            cancelAnimationFrame(raf);
+            document.removeEventListener('keydown', onKey, true);
+            layer.remove();
+            if (activeNotes === ctl) activeNotes = null;
+        }
+
+        refresh();
+        place();
+        return ctl;
+    }
+
+    // The popup: a layer for the post shown (called whenever the popup's post changes)
+    function syncPopupNotes() {
+        const st = popupState;
+        if (!st || !st.overlay) return;
+        const id = postIdFrom(st.postUrl);
+        if (!id) return;
+        if (activeNotes && activeNotes.host === st.overlay && activeNotes.postId === String(id)) return;
+        if (activeNotes) activeNotes.destroy();
+        const stage = st.overlay.querySelector('.s34-pv-stage');
+        // the picture as shown: the loaded one, or the thumbnail that stands in while it loads
+        const shown = () => {
+            if (!stage) return null;
+            const all = Array.from(stage.querySelectorAll('.s34-pv-media'));
+            const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+            return all.find(el => !el.classList.contains('s34-pv-placeholder') && visible(el)) || all.find(visible) || null;
+        };
+        activeNotes = createNoteLayer(st.overlay, shown, id, n => {
+            const b = st.overlay.querySelector('.s34-pv-notebtn');
+            if (b) b.textContent = n ? '✎ Notes · ' + n : '✎ Note';
+        });
+    }
+
+    // The post page: the picture / video, and an "Add note" button under the download button
+    function setupPageNotes() {
+        const id = params.get('id');
+        const getMedia = () => document.querySelector('.fluid_video_wrapper, #fluid_video_wrapper_gelcomVideoPlayer, #image, #gelcomVideoPlayer');
+        if (!id || !getMedia()) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 's34-note-pagebtn';
+        btn.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        const label = n => { btn.textContent = n ? '✎ Your notes · ' + n : '✎ Add a private note'; };
+        btn.addEventListener('click', () => { if (activeNotes) activeNotes.startDraw(); });
+        const dl = document.querySelector('.s34-dl-btn');
+        if (dl && dl.parentNode) dl.after(btn); else (getPostSidebarSlot() || document.body).prepend(btn);
+        activeNotes = createNoteLayer(document.body, getMedia, id, label);
+    }
+
+    // N hides / shows your notes (popup and post page)
+    document.addEventListener('keydown', e => {
+        if (e.code !== 'KeyN' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+        if (!activeNotes || !activeNotes.count()) return;
+        if (Object.keys(CONFIG).some(k => /Key$/.test(k) && CONFIG[k] === 'KeyN')) return; // your own key wins
+        e.preventDefault();
+        e.stopPropagation();
+        const hide = !notesHidden();
+        setNotesHidden(hide);
+        activeNotes.apply();
+        showToast(hide ? 'Your notes are hidden – N shows them again.' : 'Your notes are shown.');
+    }, true);
+    // =====================================================================
     //  2. FIT TO VIEWPORT + 3. AUTOPLAY
     // =====================================================================
 
@@ -9595,6 +9977,26 @@
         }
     }
 
+    // (3.18, from a user) rule34's own suggestion list is off by default (it would
+    // show a second list next to Steamy34's in the search box) - but that left the
+    // tag box you edit a post's tags in (and the upload page's) with no
+    // suggestions at all. Those boxes get Steamy34's suggestions now, unless the
+    // site's own list is switched on.
+    function setupTagBoxSuggestions() {
+        if (CONFIG.siteSuggestions || !CONFIG.searchSuggestions) return;
+        const page = (params.get('page') || '').toLowerCase(), s = (params.get('s') || '').toLowerCase();
+        if (page !== 'post' || !['view', 'add'].includes(s)) return;
+        const boxes = s === 'view'
+            ? document.querySelectorAll('#edit_form textarea[name="tags"]')
+            : document.querySelectorAll('form textarea[name="tags"]');
+        boxes.forEach(ta => {
+            if (ta.dataset.s34Ac) return;
+            ta.dataset.s34Ac = '1';
+            ta.spellcheck = false;
+            attachSuggestions(ta);
+        });
+    }
+
     function attachSuggestions(ta) {
         const wrap = document.createElement('div');
         wrap.className = 's34-ac-wrap';
@@ -9998,6 +10400,7 @@
         showCollectionChips(thumbs);
         setupHoverInfo(thumbs);
         markFeedNew(thumbs); // Following feed: NEW on later pages too
+        markNoteThumbs(thumbs);       // (3.18) the pin on posts with your notes
         markCollectionThumbs(thumbs); // (Beta 3.13) for "Hide posts in collections\"
         groupVariants(thumbs).catch(() => {});
     }
@@ -13797,7 +14200,8 @@
             following: getFollowing(),
             savedSearches: getSavedSearches(),
             downloadPictures: getDlThumbs(), // (Beta 3.9: the Downloads window's pictures)
-            notViewed: getUnseen()           // (downloaded posts you switched to "not viewed")
+            notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
+            privateNotes: getAllNotes()      // (3.18) your notes on posts
         };
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         saveBlob(blob, 'Steamy34_backup_' + new Date().toISOString().slice(0, 10) + '.json');
@@ -13877,6 +14281,20 @@
                 Object.entries(obj(d.downloadPictures)).forEach(([id, src]) => { if (!pics[id] && typeof src === 'string') pics[id] = src; });
                 GM_setValue(DLTHUMBS_KEY, pics);
                 GM_setValue(UNSEEN_KEY, Object.assign({}, obj(d.notViewed), getUnseen()));
+            } catch (e) {}
+            // (3.18) private notes: the file's notes are added, the same note isn't doubled
+            try {
+                const notes = getAllNotes();
+                Object.entries(obj(d.privateNotes)).forEach(([id, list]) => {
+                    const mine = Array.isArray(notes[id]) ? notes[id] : [];
+                    arr(list).forEach(n => {
+                        if (!n || typeof n.text !== 'string' || !n.text.trim()) return;
+                        const same = mine.some(m => m.text === n.text && Math.abs(notePoint(m).x - notePoint(n).x) < 0.01 && Math.abs(notePoint(m).y - notePoint(n).y) < 0.01);
+                        if (!same) { const pt = notePoint(n); mine.push({ x: pt.x, y: pt.y, text: n.text.slice(0, NOTE_MAX), at: +n.at || Date.now() }); }
+                    });
+                    if (mine.length) notes[id] = mine;
+                });
+                GM_setValue(NOTES_KEY, notes);
             } catch (e) {}
 
             const hist = getStoredList(HISTORY_KEY);
@@ -13982,6 +14400,7 @@
         ['steamy34_viewed', 'Viewed posts', 'Post numbers you opened (for the eye mark)', {}],
         ['steamy34_favs', 'Favourite marks', 'Posts you added to favourites (the ♥ stays filled)', {}],
         ['steamy34_votes', 'Votes', 'Posts you voted for (the ▲ stays green)', {}],
+        ['steamy34_notes', 'Private notes', 'Your own notes on posts (the ✎ boxes on the picture) – only kept here and in your backup', {}],
         ['steamy34_bl_full', 'Full blacklist', 'Your whole blacklist – also the tags that don\'t fit into rule34\'s own list (its cookie holds about 4,000 characters)', []],
         ['steamy34_bl_account', 'Your account\'s blacklist', 'What your account\'s blacklist held the last time Options was open – for the "not on your account yet" marks', {}],
         ['steamy34_bltimes', 'Blacklist dates', 'When you blacklisted each tag', {}],
@@ -14107,6 +14526,7 @@
                     if (key === 'steamy34_viewed') viewed = null;
                     if (key === 'steamy34_tagtypes') tagTypes.clear();
                     if (key === 'steamy34_downloaded' || key === 'steamy34_viewed') showDownloadedState();
+                    if (key === 'steamy34_notes') { try { markNoteThumbs(); if (activeNotes) activeNotes.refresh(); } catch (e) {} }
                     render();
                     showToast(`Deleted: ${label}.`);
                 });
@@ -14858,6 +15278,15 @@
         sim.title = 'Posts with the same artist and character, as a strip along the bottom';
         sim.addEventListener('click', () => openSimilarStrip());
         row.insertBefore(sim, row.firstChild ? row.children[1] || null : null);
+        // (3.18) a private note on the picture
+        const note = document.createElement('button');
+        note.type = 'button';
+        note.className = 's34-pv-morebtn s34-pv-notebtn';
+        const nCount = getNotes(postIdFrom(st.postUrl)).length;
+        note.textContent = nCount ? '✎ Notes · ' + nCount : '✎ Note';
+        note.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        note.addEventListener('click', () => { syncPopupNotes(); if (activeNotes) activeNotes.startDraw(); });
+        row.appendChild(note);
         const rep = document.createElement('button');
         rep.type = 'button';
         rep.className = 's34-pv-morebtn s34-pv-report';
@@ -15013,6 +15442,7 @@
         const st = popupState;
         if (!st) return;
         try { renderPopupMore(); } catch (e) {}
+        try { syncPopupNotes(); } catch (e) {}
         const id = postIdFrom(st.postUrl);
         const later = st.overlay.querySelector('.s34-pv-later');
         if (later) { const on = inWatchLater(id); later.classList.toggle('s34-on', on); later.title = on ? 'On your Watch later list – click to take it off' : 'Watch later – a list for posts to look at properly later'; }
@@ -16673,7 +17103,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 11; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 12; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -16732,6 +17162,7 @@
                     [`${k(THEATER_SVG + ' Theater')}`, 'Hide the sidebar – the picture uses the whole screen'],
                     [`${k(FOLDER_SVG + ' Collection')}`, 'Save the post in one of your own folders'],
                     [`${k('♥')} / ${k('▲')}`, 'Add to your favourites / vote up (needs a rule34 login)'],
+                    [`${k('✎ Note')} under More`, `${nu}A private note on the picture – click a spot, type, save: a numbered pin. Hover it to read, click to edit; ${k('N')} hides / shows notes. Only you see them`],
                     [`${k('Ctrl')} + ${k('Click')} a thumbnail`, 'Open the full post page instead (new tab)']
                 ]],
                 ['Browsing', icon('posts'), [
@@ -16754,6 +17185,7 @@
                     [`${k('Scroll')} down`, 'Download, ♥, info, tags – and the comments at the very bottom'],
                     [`${k('Tap')} the picture`, 'Full size – move around with your finger, tap again to fit'],
                     [`${k('▶ Auto next')}`, 'Slideshow – the slider sets the seconds per post; videos play to the end first'],
+                    [`${k('✎ Note')} under More`, `${nu}A private note on the picture – tap a spot, type, save: a numbered pin; tap it to edit. Only you see them`],
                     [`${k('Long-press')} a thumbnail`, 'Your browser\'s menu – e.g. open the full post in a new tab']
                 ]],
                 ['Browsing', icon('posts'), [
@@ -16874,6 +17306,11 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.18', date: '2026-11-28', notify: true, items: [
+            'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
+            'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (Steamy34\'s default). It gets Steamy34\'s suggestions now.',
+            'A new icon: the steaming cup from the Steamy family look – in Tampermonkey, the settings and the guide.'
+        ] },
         { v: 'Beta 3.17.5', date: '2026-11-28', items: [
             'Fixed: 3.17.4 took normal rule34 pages for a Cloudflare check (they carry the same tick box for comments), so the check window showed the post instead of the check.'
         ] },
@@ -20873,6 +21310,7 @@
 
     onReady(() => {
         if (isPostView && CONFIG.showDownloadButton) addDownloadButton();
+        if (isPostView) setupPageNotes(); // your private notes on the picture (3.18)
         if (CONFIG.hideListTags && !isPostView) {
             hideListTagsHeading();
             hideSidebarImagesBelowTags();
@@ -20888,6 +21326,7 @@
         moveFollowedSearchesToRecent(); // followed / saved searches -> Recent (once, Beta 3.6: Following is for artists)
         if (CONFIG.searchChips) setupChipSearch();
         else if (CONFIG.searchMultiline) setupMultilineSearch();
+        setupTagBoxSuggestions(); // the tag box when you edit a post's tags (3.18)
         setupQuickPanel();     // hide viewed / downloaded, size slider, select mode
         addBlacklistButton();  // opens the blacklist window
         addHub();              // Collections · Stats
@@ -20940,9 +21379,9 @@
     console.log('[Steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
         (isPostView ? ` Press ${keyLabel(CONFIG.downloadKey)} to download.` : ''));
 
-    // Steamy34 icon: a steaming cup (drawn as SVG, embedded so no extra download is needed)
+    // Steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
     function logoData() {
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f8f"/><stop offset="1" stop-color="#8b3dff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".95"><path d="M22 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M31 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M40 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/></g><path d="M14 31h34v7a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" fill="#fff"/><path d="M47.5 34.5h2.5a5.5 5.5 0 0 1 0 11h-4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><rect x="11" y="53" width="40" height="3.4" rx="1.7" fill="#fff" opacity=".9"/></svg>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3df2"/><stop offset="1" stop-color="#9b3bff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 })();

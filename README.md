@@ -87,6 +87,7 @@ Questions, bugs or ideas: join the **Steamy34 channels (#feedback, #new-ideas) o
 - Hides viewed, downloaded or **collected** posts if you like
 - Collections (your own folders of posts) – with one collection (or "the one used last") the collection button saves straight away, no list. **Watch later** is ready-made, and **"Out once downloaded"** takes posts out of a collection when you download them. Collections – **optionally on all your devices**: their posts are favourited too, so they're on your phone, and your favourites page becomes "Favourites & Collections". Un-favourite a post anywhere and it leaves its collections
 - Collection tools: pick a cover, sort the posts or drag them into your own order, add a note
+- **Private notes** (new in 3.18): click a spot of the picture and type – in the popup (More → ✎ Note) and on post pages. A numbered pin on the picture, hover to read, N hides them. Posts with your notes get a small ✎ mark on their thumbnail. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34
 - **Batch select** (Q, or the button in the sidebar): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go
 - A Downloads window with every post you downloaded, newest first
 - Stats: your top artists, characters and series

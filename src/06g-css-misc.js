@@ -1,4 +1,43 @@
     const MISC_CSS = `
+        /* Private notes (3.18) - pins. Colours from variables on the layer (13b-notes - not recoloured); !important where Steamy34's general button / field styles would win */
+        .s34-notes { position: fixed !important; z-index: 60 !important; pointer-events: none !important; font-family: system-ui, -apple-system, Segoe UI, sans-serif !important; }
+        .s34-pv-overlay .s34-notes { z-index: 5 !important; }
+        .s34-pv-overlay.s34-pv-blocked .s34-notes { display: none !important; }
+        .s34-notes.s34-notes-draw { pointer-events: auto !important; cursor: crosshair !important; box-shadow: inset 0 0 0 2px var(--s34n-acc) !important; }
+        .s34-pin { position: absolute !important; width: 0 !important; height: 0 !important; }
+        .s34-pin-num { position: absolute !important; left: -13px !important; top: -13px !important; width: 26px !important; height: 26px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--s34n-acc) !important; color: var(--s34n-on-acc) !important; border: 2px solid var(--s34n-line) !important; border-radius: 0 !important; font: 800 12px/1 system-ui, sans-serif !important; cursor: pointer !important; pointer-events: auto !important; box-shadow: 0 0 0 1px var(--s34n-hair), 0 6px 16px var(--s34n-shadow) !important; transition: transform .12s !important; user-select: none !important; }
+        .s34-pin-num:hover, .s34-pin-num:focus-visible, .s34-pin-editing .s34-pin-num { transform: scale(1.15) !important; outline: none !important; }
+        .s34-pin-num:focus-visible, .s34-note-btn:focus-visible, .s34-note-editor textarea:focus-visible { outline: 2px solid #ff3df2 !important; outline-offset: 2px !important; }
+        .s34-pin-text { position: absolute !important; left: 20px !important; top: -13px !important; z-index: 2 !important; width: max-content !important; min-width: 60px !important; max-width: 280px !important; padding: 6px 11px !important; box-sizing: border-box !important; background: var(--s34n-glass) !important; color: var(--s34n-text) !important; border: 1px solid var(--s34n-edge) !important; border-left: 3px solid var(--s34n-acc) !important; font: 13px/1.45 system-ui, sans-serif !important; white-space: pre-wrap !important; word-break: break-word !important; box-shadow: 0 14px 36px var(--s34n-shadow) !important; -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; pointer-events: none !important; opacity: 0 !important; transform: translateX(-4px) !important; transition: opacity .15s, transform .15s !important; }
+        .s34-pin-left .s34-pin-text { left: auto !important; right: 20px !important; border-left: 1px solid var(--s34n-edge) !important; border-right: 3px solid var(--s34n-acc) !important; transform: translateX(4px) !important; }
+        .s34-pin-num:hover + .s34-pin-text, .s34-pin-num:focus-visible + .s34-pin-text { opacity: 1 !important; transform: none !important; }
+        .s34-pin-editing .s34-pin-text { display: none !important; }
+        .s34-notes-hint { position: absolute !important; left: 50% !important; top: 12px !important; transform: translateX(-50%) !important; padding: 7px 12px !important; background: var(--s34n-glass) !important; color: var(--s34n-text) !important; border: 1px solid var(--s34n-edge) !important; font: 12px system-ui, sans-serif !important; white-space: nowrap !important; pointer-events: none !important; box-shadow: 0 10px 30px var(--s34n-shadow) !important; -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; }
+        .s34-notes-hint b { color: var(--s34n-acc) !important; font-weight: 700 !important; }
+        .s34-note-editor { position: absolute !important; z-index: 3 !important; width: 260px !important; margin: 22px 0 0 -13px !important; padding: 12px !important; box-sizing: border-box !important; background: var(--s34n-glass) !important; border: 1px solid var(--s34n-edge) !important; border-top: 3px solid var(--s34n-acc) !important; box-shadow: 0 24px 70px var(--s34n-shadow) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; pointer-events: auto !important; cursor: auto !important; }
+        .s34-note-editor.s34-ed-left { margin-left: -247px !important; }
+        .s34-note-editor.s34-ed-up { margin-top: 0 !important; transform: translateY(calc(-100% - 22px)) !important; }
+        .s34-note-ed-head { display: flex !important; align-items: baseline !important; justify-content: space-between !important; gap: 8px !important; margin-bottom: 8px !important; color: var(--s34n-text) !important; font: 700 13px system-ui, sans-serif !important; }
+        .s34-note-ed-head span { color: var(--s34n-muted) !important; font: 400 11px system-ui, sans-serif !important; }
+        .s34-note-editor textarea { display: block !important; width: 100% !important; box-sizing: border-box !important; resize: vertical !important; min-height: 64px !important; margin: 0 !important; padding: 8px 10px !important; background: var(--s34n-field) !important; color: var(--s34n-text) !important; border: 1px solid var(--s34n-edge) !important; border-radius: 0 !important; box-shadow: none !important; font: 13px/1.5 system-ui, sans-serif !important; outline: none !important; }
+        .s34-note-editor textarea:focus { border-color: var(--s34n-acc) !important; }
+        .s34-note-editor textarea::placeholder { color: var(--s34n-muted) !important; }
+        .s34-note-ed-row { display: flex !important; gap: 6px !important; margin-top: 10px !important; }
+        .s34-note-btn { flex: 1 !important; padding: 7px 0 !important; text-align: center !important; border: 1px solid var(--s34n-edge) !important; background: var(--s34n-field) !important; color: var(--s34n-text) !important; font: 600 12px system-ui, sans-serif !important; cursor: pointer !important; user-select: none !important; }
+        .s34-note-btn:hover, .s34-note-btn:focus-visible { border-color: var(--s34n-muted) !important; }
+        .s34-note-btn.s34-note-save { flex: 1.4 !important; background: var(--s34n-acc) !important; border-color: transparent !important; color: var(--s34n-on-acc) !important; }
+        .s34-note-btn.s34-note-del:hover { border-color: var(--s34n-danger) !important; color: var(--s34n-danger) !important; }
+        .s34-note-ed-keys { margin-top: 8px !important; color: var(--s34n-muted) !important; font: 11px system-ui, sans-serif !important; }
+        /* the mark on thumbnails of posts with your notes */
+        .s34-note-mark { position: absolute; left: 6px; bottom: 6px; z-index: 4; display: inline-flex; align-items: center; gap: 3px; height: 20px; min-width: 20px; padding: 0 5px; box-sizing: border-box; justify-content: center; background: var(--s34n-acc, #ff3df2) !important; color: var(--s34n-on-acc, #fff) !important; border: 1.5px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); font: 800 10px/1 system-ui, sans-serif; pointer-events: auto; cursor: default; transition: opacity .15s; }
+        .s34-note-mark svg { display: block; color: inherit !important; }
+        .s34-note-mark b { font-weight: 800; color: inherit !important; }
+        span.thumb:hover .s34-note-mark { opacity: 0; pointer-events: none; }
+        html.s34-tx-below span.thumb .s34-note-mark { bottom: calc(var(--s34-strip) + 6px); }
+        html.s34-tx-below span.thumb:hover .s34-note-mark { opacity: 1; }
+        html.s34-selecting .image-list span.thumb .s34-note-mark { display: none !important; }
+        .s34-note-pagebtn { display: block; width: 100%; margin: 6px 0; padding: 7px 10px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .14); border-radius: 0; background: #241d2b; color: #f2eef7; font: 600 12px system-ui, sans-serif; text-align: left; cursor: pointer; }
+        .s34-note-pagebtn:hover { border-color: rgba(255, 61, 242, .6); }
         /* Saved search: "+N new" */
         .s34-sb-new {
             display: inline-block;

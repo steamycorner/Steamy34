@@ -11,12 +11,18 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # A check running on the release desk tests the current build - building now
 # would change what gets uploaded afterwards. (The desk's own build sets the
-# flag only after building; a flag older than 30 minutes is a closed tab.)
+# flag only after building. The desk rewrites the note every minute while a
+# check runs - no sign of life for 5 minutes is a closed tab; a note without
+# heartbeats, from an older desk page, counts for 90 minutes: full checks take 50+.)
 $busyFile = Join-Path $root 'tests\desk-busy.json'
 if (-not $Force -and (Test-Path $busyFile)) {
     $age = ((Get-Date) - (Get-Item $busyFile).LastWriteTime).TotalMinutes
-    if ($age -lt 30) {
-        throw ('Nothing was built: the release desk is running a check right now (started ' + [int]$age + ' min ago). ' +
+    $limit = 90
+    try { if ((Get-Content $busyFile -Raw | ConvertFrom-Json).beat) { $limit = 5 } } catch {}
+    if ($age -lt $limit) {
+        $started = $age
+        try { $started = ((Get-Date) - [datetime](Get-Content $busyFile -Raw | ConvertFrom-Json).at).TotalMinutes } catch {}
+        throw ('Nothing was built: the release desk is running a check right now (started ' + [int]$started + ' min ago). ' +
                'Wait until it is done - or build with -Force.')
     }
 }
