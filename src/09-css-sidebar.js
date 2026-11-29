@@ -41,7 +41,7 @@
                 const hasForm = sib.matches('form, input, textarea, select') ||
                                 sib.querySelector('form, input, textarea, select');
                 const isContent = sib.matches('.content, .image-list') || sib.querySelector('.image-list');
-                const ours = /(^|\s)s34-/.test(sib.className || ''); // Steamy34's own (e.g. the logo line)
+                const ours = /(^|\s)s34-/.test(sib.className || ''); // steamy34's own (e.g. the logo line)
                 // Never an ad: ad slots (ins / iframe / embed) and pictures that
                 // link to another site stay exactly as the site shows them
                 const adSlot = sib.matches('ins, iframe, object, embed') || sib.querySelector('ins, iframe, object, embed');
@@ -134,7 +134,7 @@
         try { GM_setValue(ADBLOCK_SEEN_KEY, blocked); } catch (e) {}
         if (blocked) {
             cols.forEach(col => col.classList.add('s34-empty-col'));
-            console.log('[Steamy34] Ad blocker detected – the ad spaces (right column, above the posts) were folded away.');
+            console.log('[steamy34] Ad blocker detected – the ad spaces (right column, above the posts) were folded away.');
         }
         root.classList.remove('s34-adcol-early'); // no ad blocker: everything is back as the site shows it
     }

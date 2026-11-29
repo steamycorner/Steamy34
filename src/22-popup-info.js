@@ -272,7 +272,7 @@
         const nextA = Array.from(doc.querySelectorAll('#post-comments #paginator a, #comment-list #paginator a, #paginator a[href*="cursor="]'))
             .find(a => /cursor=/.test(a.getAttribute('href') || '') || /next/i.test(a.textContent));
         const next = nextA ? absUrl(nextA.getAttribute('href')) : '';
-        console.log('[Steamy34] Comments:', comments.length + (total ? ' of ' + total : ''),
+        console.log('[steamy34] Comments:', comments.length + (total ? ' of ' + total : ''),
             root ? '(from #' + (root.id || root.className) + ')' : '(no comment list on the page)');
         return { comments, found: !!root || comments.length > 0, total, next };
     }

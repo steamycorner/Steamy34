@@ -102,18 +102,7 @@
         });
     }
 
-    function copyText(text) {
-        try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text); } catch (e) {}
-        return new Promise((res, rej) => {
-            const ta = document.createElement('textarea');
-            ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-            document.body.appendChild(ta); ta.select();
-            let ok = false;
-            try { ok = document.execCommand('copy'); } catch (e) {}
-            ta.remove();
-            ok ? res() : rej();
-        });
-    }
+    // (copyText: in 20e - it answers true / false)
 
     let tagMenuClose = null, tagMenuKey = null;
     // (one listener, added before the popup's own: Esc in the menu closes only the menu)
@@ -174,9 +163,9 @@
         line();
 
         // ---- yours ----
-        if (type === 'artist' && CONFIG.followButtons) {
+        if (canFollowType(type)) {
             const on = isFollowed(tag, getFollowing());
-            item('bell', on ? 'Following – unfollow' : 'Follow this artist', () => toggleFollow(tag), { id: 'follow', on });
+            item('bell', on ? 'Following – unfollow' : 'Follow this ' + FOLLOW_NOUN[type], () => toggleFollow(tag, type), { id: 'follow', on });
         }
         const favs = getStoredList(FAVTAGS_KEY).filter(t => typeof t === 'string' && t);
         const isFav = favs.some(t => t.toLowerCase() === lower);
@@ -225,7 +214,7 @@
             else item('edit', 'Edit the post\'s tags', null, { id: 'edit', href: postUrl.replace(/#.*$/, '') + EDIT_HASH + encodeURIComponent(tag), newTab: true });
         }
         item('copy', 'Copy the tag', () => {
-            copyText(tag).then(() => showToast(`Copied "${tag}".`), () => showToast('Copying didn\'t work here.'));
+            copyText(tag).then(ok => showToast(ok ? `Copied "${tag}".` : 'Copying didn\'t work here.'));
         }, { id: 'copy' });
         item('wiki', 'Wiki page', null, { id: 'wiki', href: 'index.php?page=wiki&s=list&search=' + encodeURIComponent(tag), newTab: true });
 

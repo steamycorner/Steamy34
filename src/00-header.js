@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.19-beta
+// @version      3.20-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -27,7 +27,7 @@
  * ===========================================================================
  *
  *  A FAN-MADE HOBBY PROJECT
- *  Steamy34 is made for fun by a fan. It is free and will never be
+ *  steamy34 is made for fun by a fan. It is free and will never be
  *  monetized: no ads, no paid features, no data collection. It is not
  *  made by or connected to rule34.xxx.
  *
@@ -35,7 +35,7 @@
  *  Questions, bugs or ideas? Get in touch with steamycorner there.
  *
  *  LICENSE: CC BY-NC-SA 4.0 (since Beta 3.4.1)
- *  You may share and change Steamy34 - as long as you
+ *  You may share and change steamy34 - as long as you
  *    - credit steamycorner (with a link to the original),
  *    - don't use it commercially (no selling, no paywalls, no ads),
  *    - share changed versions under the same license.
@@ -96,19 +96,19 @@
  *    series, last 14 days), backup & restore.
  *  - Private notes on posts (Beta 3.18): click a spot of the picture
  *    and type (a numbered pin) - in the popup (More -> Note) and on post pages.
- *    Only kept in Steamy34 and your backup; N hides / shows them.
+ *    Only kept in steamy34 and your backup; N hides / shows them.
  *
  *  Look
  *  - Steamy, Dark, White and Classic Dark colour modes.
  *
  *  Phones (Firefox for Android + Tampermonkey)
  *  - Picture on top in the popup, swipe to browse, swipe down / Back to
- *    close; one ☰ Menu with Steamy34's tools and the site's pages.
+ *    close; one ☰ Menu with steamy34's tools and the site's pages.
  *
  *  Privacy
  *  - Nothing is collected. Everything stays in your browser's
  *    Tampermonkey storage; Settings -> Privacy & data shows all of it and
- *    deletes it. Steamy34 only talks to rule34.xxx itself.
+ *    deletes it. steamy34 only talks to rule34.xxx itself.
  *
  *  Changelog: the CHANGELOG list further down ("What's new" in the
  *  script shows it once after notable updates).

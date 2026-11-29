@@ -4,7 +4,7 @@
     //  play, a seek bar (with what's loaded), time, volume, speed, loop and
     //  full screen. The bar fades while a video plays and you don't move the
     //  mouse. Keys: Space or K play / pause, J and . jump 5 s back / on.
-    //  Settings → Popup & post page → Video controls: Steamy34's or the
+    //  Settings → Popup & post page → Video controls: steamy34's or the
     //  browser's own.
     // =====================================================================
 

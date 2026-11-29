@@ -1,7 +1,7 @@
     // =====================================================================
     //  PRIVATE NOTES (Beta 3.18)
     //  Your own notes on a post, as pins: click a spot of the picture, type,
-    //  save. They're kept only in Steamy34 (and in your backup) - nothing is
+    //  save. They're kept only in steamy34 (and in your backup) - nothing is
     //  sent to rule34, so there's no tick box to solve. Shown on the picture in
     //  the popup and on the post page as numbered pins; hover a pin to read,
     //  click it to edit. N hides / shows them. Positions are kept as parts of
@@ -239,7 +239,7 @@
                 else if (list[i]) { const p2 = notePoint(list[i]); list[i] = { x: p2.x, y: p2.y, text: t, at: Date.now() }; }
                 saveNotes(postId, list);
                 closeEditor(); refresh();
-                if (t) showToast(isNew ? 'Note saved – only in Steamy34, nothing goes to rule34.' : 'Note saved.');
+                if (t) showToast(isNew ? 'Note saved – only in steamy34, nothing goes to rule34.' : 'Note saved.');
             };
             const cancel = () => {
                 const list = getNotes(postId);
@@ -316,7 +316,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 's34-note-pagebtn';
-        btn.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        btn.title = 'A note only you see – click a spot of the picture and type. Kept in steamy34, nothing goes to rule34. N hides / shows notes.';
         const label = n => { btn.textContent = n ? '✎ Your notes · ' + n : '✎ Add a private note'; };
         btn.addEventListener('click', () => { if (activeNotes) activeNotes.startDraw(); });
         const dl = document.querySelector('.s34-dl-btn');

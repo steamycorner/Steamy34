@@ -1,14 +1,14 @@
     // =====================================================================
-    //  MY ACCOUNT & OPTIONS in Steamy34's look (Beta 3.7)
+    //  MY ACCOUNT & OPTIONS in steamy34's look (Beta 3.7)
     //  My Account: only a redesign - the site's own links as tiles, rule34's
-    //  pages on top, password / two-factor / e-mail below (no Steamy34 extras
+    //  pages on top, password / two-factor / e-mail below (no steamy34 extras
     //  there: the user's wish - it's rule34's page).
     //  Options: the site's form, sorted into four groups with a small menu:
-    //  Filtering (Steamy34's Blacklist panel, inline - see 25), Display, Video
+    //  Filtering (steamy34's Blacklist panel, inline - see 25), Display, Video
     //  server, Account & API. The site's own fields are MOVED into the new
     //  layout (never copied), so its Save button sends exactly what it always
     //  did. Anything the site adds later lands in "More" as it is.
-    //  The API key field stays folded away: Steamy34 never reads it.
+    //  The API key field stays folded away: steamy34 never reads it.
     //  Setting accountPages (Look & feel); off = the site's own pages.
     //
     //  Also here, on every page: rule34's own theme cookie follows the colour
@@ -30,7 +30,7 @@
     };
     const accIcon = name => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACC_SVG[name] || ACC_SVG.link}</svg>`;
 
-    // ---- (Beta 3.9.3) rule34's other pages in Steamy34's look ----
+    // ---- (Beta 3.9.3) rule34's other pages in steamy34's look ----
     // Artists, Wiki, Aliases, iCame Top 100: calmer tables in the colour mode's
     // own colours (so White / Dark / OLED all work), plus a few helpers. Every
     // site link and form stays as it is. Setting sitePages.
@@ -127,13 +127,13 @@
                         }
                     });
                 }
-            } catch (e) { console.warn('[Steamy34] Page look:', e); }
+            } catch (e) { console.warn('[steamy34] Page look:', e); }
         }, 0));
     }
 
     // ---- (Beta 3.9.2) The top menu stays put on your favourites ----
     // rule34 switches to the "My Account" tab there, so the Posts row (Video,
-    // Upload, … My Favorites, Random …) disappears. Steamy34 keeps the Posts
+    // Upload, … My Favorites, Random …) disappears. steamy34 keeps the Posts
     // tab and its row, with My Favorites highlighted. The row is remembered
     // from the last posts page (it has your own favourites link).
     const POSTS_ROW_KEY = 'steamy34_posts_row';
@@ -212,7 +212,7 @@
         wusa: { label: 'West USA', loc: 'West USA', vid: 'https://ahrimp4.rule34.xxx/', img: 'https://wimg.rule34.xxx/', thumb: 'https://us.rule34.xxx/' },
         api:  { label: 'API-CDN', loc: 'API-CDN', vid: 'https://api-cdn-mp4.rule34.xxx/', img: 'https://api-cdn.rule34.xxx/', thumb: 'https://api-cdn.rule34.xxx/' }
     };
-    const VS_APPLIED_KEY = 'steamy34_vserver_applied'; // the server Steamy34 last put in the cookies
+    const VS_APPLIED_KEY = 'steamy34_vserver_applied'; // the server steamy34 last put in the cookies
 
     function videoServerFromCookie() {
         const loc = readSiteCookie('domain_override_location');
@@ -229,8 +229,8 @@
         }
         try { GM_setValue(VS_APPLIED_KEY, key); } catch (e) {}
     }
-    // Changed in Steamy34's settings -> into the cookies. Changed on the site
-    // (its Options) -> Steamy34's setting follows. The first time, Steamy34
+    // Changed in steamy34's settings -> into the cookies. Changed on the site
+    // (its Options) -> steamy34's setting follows. The first time, steamy34
     // takes over whatever the site has.
     function syncVideoServer() {
         let applied;
@@ -257,7 +257,7 @@
         } catch (e) {}
         syncVideoServer();
     }
-    try { syncSiteSwitches(); } catch (e) { console.warn('[Steamy34] Site settings:', e); }
+    try { syncSiteSwitches(); } catch (e) { console.warn('[steamy34] Site settings:', e); }
 
     // =====================================================================
     //  My Account
@@ -367,7 +367,7 @@
     };
     // rule34's Options page says "Max limit 100 tags", but longer lists are
     // saved on the account. What limits the browser: one cookie of about
-    // 4,000 characters - so Steamy34 keeps the full list and hides what
+    // 4,000 characters - so steamy34 keeps the full list and hides what
     // doesn't fit itself (see readBlocklist / blCookieFit in 14-tag-buttons).
 
     function setupOptionsPage() {
@@ -483,12 +483,12 @@
                 used.add(tr);
                 const seg = radioSegment(Array.from(tr.querySelectorAll('input[name="theme"]')), { radThemeLight: 'Light', radThemeDark: 'Dark' });
                 const hint = CONFIG.matchSiteTheme
-                    ? 'Steamy34 keeps this in step with its colour mode, so pages don\'t flash white while loading (Steamy34 Settings → Look & feel → advanced)'
-                    : 'rule34\'s own colours, under Steamy34\'s';
+                    ? 'steamy34 keeps this in step with its colour mode, so pages don\'t flash white while loading (steamy34 Settings → Look & feel → advanced)'
+                    : 'rule34\'s own colours, under steamy34\'s';
                 const r = row(display, 'rule34\'s theme', hint, seg);
                 if (CONFIG.matchSiteTheme) {
                     r.classList.add('s34-opt-auto');
-                    // (the page was made before Steamy34 set the cookie - show what it is now)
+                    // (the page was made before steamy34 set the cookie - show what it is now)
                     seg.s34Draw(readSiteCookie('theme') === 'dark' ? 'radThemeDark' : 'radThemeLight');
                     seg.querySelectorAll('button').forEach(b => { b.disabled = true; });
                 }
@@ -519,7 +519,7 @@
                 used.add(tr);
                 const box = tr.querySelector('#showAutocomplete');
                 box.checked = !!CONFIG.siteSuggestions;
-                box.onchange = null; // (the site's own handler; Steamy34 keeps the setting)
+                box.onchange = null; // (the site's own handler; steamy34 keeps the setting)
                 box.addEventListener('change', () => {
                     saveSettingsNow({ siteSuggestions: box.checked });
                     try { localStorage.setItem('doAutocomplete', box.checked ? 'true' : 'false'); } catch (e) {}
@@ -527,7 +527,7 @@
                 const sw = document.createElement('label');
                 sw.className = 's34-sw';
                 sw.append(box, Object.assign(document.createElement('span'), { className: 's34-sw-track' }));
-                row(display, 'rule34\'s own tag suggestions', 'The site\'s list under tag boxes, e.g. when you edit a post. Steamy34\'s search box has its own', sw);
+                row(display, 'rule34\'s own tag suggestions', 'The site\'s list under tag boxes, e.g. when you edit a post. steamy34\'s search box has its own', sw);
             }
         }
 
@@ -545,11 +545,11 @@
                 const seg = segment(known.map(([k]) => [k, VIDEO_SERVERS[k].label]), on ? on[0] : 'default', k => {
                     const x = known.find(y => y[0] === k);
                     if (x) x[1].click(); // the site's own cookies
-                    writeVideoServer(k);   // (the same - and Steamy34 remembers it)
+                    writeVideoServer(k);   // (the same - and steamy34 remembers it)
                     saveSettingsNow({ videoServer: k });
                 });
-                row(vs, 'Where videos load from', 'Videos stall or won\'t start? Try another server – it applies right away, no need to save. Also in Steamy34 Settings → Viewing posts', seg, true);
-                if (known.length < radios.length) { // a server Steamy34 doesn't know yet: the site's own choice as well
+                row(vs, 'Where videos load from', 'Videos stall or won\'t start? Try another server – it applies right away, no need to save. Also in steamy34 Settings → Viewing posts', seg, true);
+                if (known.length < radios.length) { // a server steamy34 doesn't know yet: the site's own choice as well
                     const extra = document.createElement('div');
                     extra.className = 's34-opt-site';
                     extra.append(...Array.from(tr.cells[1].childNodes));
@@ -604,12 +604,12 @@
                 btn.className = 's34-opt-btn';
                 btn.textContent = 'Unfold';
                 btn.addEventListener('click', () => { fold.hidden = !fold.hidden; btn.textContent = fold.hidden ? 'Unfold' : 'Fold'; });
-                const r = row(account, 'API access', 'For your own scripts and apps. Folded away – Steamy34 never reads this field. (If you like, you can give Steamy34 your key yourself, for fewer Cloudflare checks: Steamy34 Settings → API key.)', btn);
+                const r = row(account, 'API access', 'For your own scripts and apps. Folded away – steamy34 never reads this field. (If you like, you can give steamy34 your key yourself, for fewer Cloudflare checks: steamy34 Settings → API key.)', btn);
                 const why = document.createElement('button');
                 why.type = 'button';
                 why.className = 's34-opt-btn';
-                why.textContent = 'Steamy34 & the API';
-                why.title = 'What Steamy34 can do with a key – optional';
+                why.textContent = 'steamy34 & the API';
+                why.title = 'What steamy34 can do with a key – optional';
                 why.addEventListener('click', () => { try { sessionStorage.setItem(SETTINGS_TAB_KEY, 'api'); } catch (e) {} openSettings(); });
                 btn.after(why);
                 r.classList.add('s34-opt-locked');
@@ -659,7 +659,7 @@
         spy();
     }
 
-    // The blacklist on Options: Steamy34's blacklist panel (the same as the
+    // The blacklist on Options: steamy34's blacklist panel (the same as the
     // window), inline. One list - this browser's - edited right away; the
     // site's (hidden) field always holds it, so Save puts exactly this list
     // on the account. Opening Options takes over the account's tags first.

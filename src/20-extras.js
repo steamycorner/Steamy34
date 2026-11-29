@@ -223,7 +223,7 @@
         if (folder) await folderAllowed(folder, true);
         setBusy(btn, true);
         let ok = false;
-        try { ok = await downloadThumb(thumb, 'popup'); } catch (e) { console.warn('[Steamy34] Thumbnail download failed:', e); }
+        try { ok = await downloadThumb(thumb, 'popup'); } catch (e) { console.warn('[steamy34] Thumbnail download failed:', e); }
         setBusy(btn, false);
         showDownloadedState([thumb]);
         showToast(ok ? 'Downloaded' : 'The download didn\'t work – try it in the popup.');
@@ -536,7 +536,7 @@
         adoptAiFilter(panel);
     }
 
-    // The site's own "Filter AI posts" switch, shown as a Steamy34 switch at
+    // The site's own "Filter AI posts" switch, shown as a steamy34 switch at
     // the top of the sidebar panel. The original stays in the page (hidden)
     // and is clicked for you, so the site handles it exactly as before.
     function findAiFilterBox() {

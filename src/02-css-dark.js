@@ -1,6 +1,6 @@
     // =====================================================================
     //  STYLES (injected immediately so there's no white flash)
-    //  DARK_CSS        the site itself in Steamy34's dark look
+    //  DARK_CSS        the site itself in steamy34's dark look
     //  GRID_CSS        modern thumbnail layout (only when it's switched on)
     //  CORE_CSS        hover previews, tag bars, messages, popup, badges,
     //                  page dividers, Cloudflare window - always loaded
@@ -135,9 +135,9 @@
         ::-webkit-scrollbar-track { background: var(--s34-bg); }
         ::-webkit-scrollbar-thumb { background: #3a3a42; border-radius: 5px; }
 
-        /* rule34's own dark theme (Steamy34 switches it on with the colour mode -
+        /* rule34's own dark theme (steamy34 switches it on with the colour mode -
            matchSiteTheme) draws halos around the header links and a black glow on
-           every link while hovered - not wanted under Steamy34's colours */
+           every link while hovered - not wanted under steamy34's colours */
         #header a, #header li a { text-shadow: none !important; }
         html body a:hover { text-shadow: none; }
     `;

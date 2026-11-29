@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.19-beta
+// @version      3.20-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -27,7 +27,7 @@
  * ===========================================================================
  *
  *  A FAN-MADE HOBBY PROJECT
- *  Steamy34 is made for fun by a fan. It is free and will never be
+ *  steamy34 is made for fun by a fan. It is free and will never be
  *  monetized: no ads, no paid features, no data collection. It is not
  *  made by or connected to rule34.xxx.
  *
@@ -35,7 +35,7 @@
  *  Questions, bugs or ideas? Get in touch with steamycorner there.
  *
  *  LICENSE: CC BY-NC-SA 4.0 (since Beta 3.4.1)
- *  You may share and change Steamy34 - as long as you
+ *  You may share and change steamy34 - as long as you
  *    - credit steamycorner (with a link to the original),
  *    - don't use it commercially (no selling, no paywalls, no ads),
  *    - share changed versions under the same license.
@@ -96,19 +96,19 @@
  *    series, last 14 days), backup & restore.
  *  - Private notes on posts (Beta 3.18): click a spot of the picture
  *    and type (a numbered pin) - in the popup (More -> Note) and on post pages.
- *    Only kept in Steamy34 and your backup; N hides / shows them.
+ *    Only kept in steamy34 and your backup; N hides / shows them.
  *
  *  Look
  *  - Steamy, Dark, White and Classic Dark colour modes.
  *
  *  Phones (Firefox for Android + Tampermonkey)
  *  - Picture on top in the popup, swipe to browse, swipe down / Back to
- *    close; one ☰ Menu with Steamy34's tools and the site's pages.
+ *    close; one ☰ Menu with steamy34's tools and the site's pages.
  *
  *  Privacy
  *  - Nothing is collected. Everything stays in your browser's
  *    Tampermonkey storage; Settings -> Privacy & data shows all of it and
- *    deletes it. Steamy34 only talks to rule34.xxx itself.
+ *    deletes it. steamy34 only talks to rule34.xxx itself.
  *
  *  Changelog: the CHANGELOG list further down ("What's new" in the
  *  script shows it once after notable updates).
@@ -202,24 +202,26 @@
         thumbExtras: 'hover',    // tags, labels and buttons on thumbnails: 'on' the picture,
                                  // only on 'hover', or in a strip 'below' the picture
         roundCorners: false,     // false -> square corners everywhere (thumbnails, sidebar, chips, windows)
-        homePage: true,          // rule34's start page as Steamy34's home (Beta 3.6): search, continue, recent, following
-        accountPages: true,      // My Account and Options in Steamy34's look (Beta 3.7)
-        sitePages: true,         // Artists, Wiki, Aliases, iCame Top 100 in Steamy34's look (Beta 3.9.3)
+        homePage: true,          // rule34's start page as steamy34's home (Beta 3.6): search, continue, recent, following
+        accountPages: true,      // My Account and Options in steamy34's look (Beta 3.7)
+        sitePages: true,         // Artists, Wiki, Aliases, iCame Top 100 in steamy34's look (Beta 3.9.3)
         matchSiteTheme: true,    // keep rule34's own Light / Dark theme in step with the colour mode (no white flash)
         videoServer: 'default',  // rule34's 'Preferred CDN location': default, eu, cusa, eusa, wusa, api
-        siteSuggestions: false,  // rule34's own tag suggestion list (Steamy34 has its own in the search box)
+        siteSuggestions: false,  // rule34's own tag suggestion list (steamy34 has its own in the search box)
         censorComments: true,    // Censored mode (X) also blurs comment texts and names
 
         // Following
         followingKey: 'KeyG',    // opens / closes the Following window (Beta 3.6)
         followOrder: 'new',      // your artists: 'new' (new posts first) or 'own' (your order - drag them in the sidebar) (3.19)
         followButtons: true,     // bell (follow) next to artists (popup, post pages)
+        followMore: true,        // the bell on characters and series too (3.20, 5.2)
+        perfWatch: true,         // say so when a page gets heavy (memory, elements, stalls) (3.20, #9)
         checkFollowing: true,    // count new posts for followed artists & searches (in the background)
         tabBadge: true,          // "(12) rule34" in the browser tab while there are new posts
 
         // Hover preview on the posts page
         hoverPreview: true,      // play videos when hovering their thumbnail
-        videoControls: 'steamy', // video controls: 'steamy' (Steamy34's bar) or 'browser' (3.19)
+        videoControls: 'steamy', // video controls: 'steamy' (steamy34's bar) or 'browser' (3.19)
         hoverDelay: 250,         // ms to hover before loading (avoids loading while just moving the mouse past)
         hoverVideoDelay: 500,    // ms for videos - they're bigger, so a quick mouse pass never starts one
         hoverMuted: true,        // browsers block sound until you click the page, so muted is most reliable
@@ -298,10 +300,10 @@
     const SETTINGS_UI = [
         { id: 'look', title: 'Look & feel', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg>', rows: [
             ['theme', 'Colour mode', { options: { steamy: 'Steamy', dark: 'Dark (graphite)', white: 'White', classicdark: 'Classic Dark (rule34\'s dark look, mint)' } }],
-            ['sitePages', 'Steamy34 look for Artists, Wiki, Aliases and iCame Top 100', { hint: 'Calmer tables, follow bells on Artists, a leaderboard for iCame Top 100' }],
-            ['accountPages', 'Steamy34 look for My Account and Options', { hint: 'Tiles instead of a list of links on My Account, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
+            ['sitePages', 'steamy34 look for Artists, Wiki, Aliases and iCame Top 100', { hint: 'Calmer tables, follow bells on Artists, a leaderboard for iCame Top 100' }],
+            ['accountPages', 'steamy34 look for My Account and Options', { hint: 'Tiles instead of a list of links on My Account, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
             ['matchSiteTheme', 'Match rule34\'s own theme', { adv: true, hint: 'Sets rule34\'s Light / Dark theme (in its Options) to fit your colour mode, so pages don\'t flash white while they load' }],
-            ['homePage', 'Steamy34 start page', { hint: 'rule34\'s start page with your search, where you left off, your recent searches and the newest posts from who you follow – off: the site\'s own start page' }],
+            ['homePage', 'steamy34 start page', { hint: 'rule34\'s start page with your search, where you left off, your recent searches and the newest posts from who you follow – off: the site\'s own start page' }],
             ['thumbGrid', 'Modern thumbnail layout', { hint: 'Clean rows of thumbnails without gaps' }],
             ['thumbLayout', 'Thumbnail shape', { options: { justified: 'Original ratios (rows)', grid: 'Square tiles' } }],
             ['thumbBadges', 'VID / GIF labels on thumbnails', { hint: 'Small labels in the corner of animated posts' }],
@@ -325,7 +327,7 @@
             ['thumbSeenButton', '"Viewed" button on thumbnails', { hint: 'While hovering: mark a post as viewed / not viewed. Computers only' }],
             ['groupVariants', 'Group versions of the same picture', { hint: 'Posts that are versions of each other (parent / child) show as one thumbnail with "+N versions". Needs your API key (Settings → API key) – rule34 only says which posts belong together there' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
-            ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. Steamy34 keeps remembering either way' }],
+            ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],
             ['infiniteScroll', 'Infinite scrolling', { hint: 'The next page loads when you reach the bottom' }],
             ['resumeOffer', 'Offer to continue where you left off', { hint: 'Back on a search you had scrolled deep into? A small "Continue at page N" button takes you back there' }],
             ['pageDividers', '"Page N" dividers'],
@@ -350,7 +352,7 @@
             ['popupBesideCloses', 'A click beside the picture closes the popup', { hint: 'Like Esc. A click on the picture itself still zooms' }],
             ['popupPreload', 'Load the next post in advance', { hint: 'Once you stay on a post for a moment, the next one is ready when you get there. Off on phones by default (saves mobile data)' }],
             ['autoplay', 'Autoplay videos'],
-            ['videoControls', 'Video controls', { options: { steamy: 'Steamy34\'s (in its look)', browser: 'The browser\'s own' }, hint: 'In the popup and on post pages. Space or K plays / pauses, J and . jump 5 seconds, a double click is full screen' }],
+            ['videoControls', 'Video controls', { options: { steamy: 'steamy34\'s (in its look)', browser: 'The browser\'s own' }, hint: 'In the popup and on post pages. Space or K plays / pauses, J and . jump 5 seconds, a double click is full screen' }],
             ['fitToScreen', 'Fit pictures to the screen', { hint: 'On single post pages. Off: pictures open at their real size. Either way, a click on the picture switches between the two' }],
             ['allowUpscale', 'Enlarge small pictures to fit the screen'],
             ['videoServer', 'Video server', { options: { default: 'Default (rule34 picks)', eu: 'EU', cusa: 'Central USA', eusa: 'East USA', wusa: 'West USA', api: 'API-CDN' }, hint: 'Videos stall or won\'t start? Try another server. The same as \"Preferred CDN location\" in rule34\'s Options' }],
@@ -365,20 +367,21 @@
             ['followingKey', 'Following window key', { hotkey: true, hint: 'Opens and closes the Following window – your artists\' newest posts in a grid' }],
             ['followOrder', 'Order of your artists', { options: { new: 'New posts first', own: 'Your own order' }, hint: 'In the sidebar and the Following window. Drag an artist in the sidebar\'s Following list to sort them – that switches to your own order' }],
             ['followButtons', 'Follow buttons (bell) on artists', { hint: 'Next to artists in the popup and on post pages' }],
+            ['followMore', 'Bells on characters and series too', { hint: 'Follow a character or a series like an artist: their new posts show up in the sidebar and the Following window' }],
             ['checkFollowing', 'Count new posts', { hint: 'For your followed artists – checked quietly in the background, at most every 20 minutes' }],
             ['tabBadge', 'New posts in the browser tab', { hint: 'The tab shows "(12) rule34" while there are new posts – handy when rule34 sits in a background tab' }]
         ] },
         { id: 'search', title: 'Search', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>', rows: [
             ['searchChips', 'Modern search box', { hint: 'Tag bubbles, filters, favourite tags, and recent searches' }],
             ['searchSuggestions', 'Tag suggestions while typing'],
-            ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – Steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
+            ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
             ['suggestionCount', 'Number of suggestions', { min: 3, max: 30, adv: true }],
             ['searchMultiline', 'Simple multi-line box (when the modern one is off)', { adv: true }]
         ] },
         { id: 'downloads', title: 'Downloads', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/></svg>', rows: [
             ['downloadKey', 'Download hotkey', { hotkey: true, hint: 'Click the box, then press a key' }],
             ['dlArtistFolders', 'A subfolder per artist', { hint: 'Only with your own download folder: files go into folder / artist / … (posts without an artist: "unknown artist")' }],
-            ['dlFolder', 'Download folder', { folder: true, hint: 'Save straight into any folder – e.g. Eagle\'s watch folder. The browser asks once per session whether Steamy34 may write there' }],
+            ['dlFolder', 'Download folder', { folder: true, hint: 'Save straight into any folder – e.g. Eagle\'s watch folder. The browser asks once per session whether steamy34 may write there' }],
             ['showDownloadButton', 'Show the Download button'],
             ['trackDownloads', 'Remember downloaded posts', { hint: 'Download mark on thumbnails, green Download button' }],
             ['trackViewed', 'Remember viewed posts', { hint: 'Small eye on thumbnails' }],
@@ -406,14 +409,15 @@
         // (Beta 3.16.1, #21) tools for screenshots - Censored mode moved here from the sidebar
         { id: 'dev', title: 'Developer tools', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>', rows: [
             ['censoredMode', 'Censored mode', { instant: true, hint: 'Blurs every picture and video – the bigger it is on screen, the stronger – so screenshots are safe to share. Works right away, no saving needed. Key: X' }],
-            ['censorComments', 'Censored mode also blurs comments', { hint: 'Comment texts and names too' }]
+            ['censorComments', 'Censored mode also blurs comments', { hint: 'Comment texts and names too' }],
+            ['perfWatch', 'Tell me when a page gets heavy', { hint: 'After a long scroll (thousands of posts) a page can get slow. steamy34 then says so once, with a Reload button – "Continue at page N" brings you back. The numbers are also in "Copy info for a bug report"' }]
         ] }
     ];
 
     const params = new URLSearchParams(location.search);
     const isPostView = params.get('page') === 'post' && params.get('s') === 'view';
 
-    // Where people find Steamy34 and talk to steamycorner
+    // Where people find steamy34 and talk to steamycorner
     const SLEAZY_URL = 'https://sleazyfork.org/en/scripts/606445-steamy34';
     const DISCORD_URL = 'https://discord.gg/Udg9sNTBHb';
     // Discord's logo (for the invite button in Settings)
@@ -449,7 +453,7 @@
 
     // =====================================================================
     //  STYLES (injected immediately so there's no white flash)
-    //  DARK_CSS        the site itself in Steamy34's dark look
+    //  DARK_CSS        the site itself in steamy34's dark look
     //  GRID_CSS        modern thumbnail layout (only when it's switched on)
     //  CORE_CSS        hover previews, tag bars, messages, popup, badges,
     //                  page dividers, Cloudflare window - always loaded
@@ -584,9 +588,9 @@
         ::-webkit-scrollbar-track { background: var(--s34-bg); }
         ::-webkit-scrollbar-thumb { background: #3a3a42; border-radius: 5px; }
 
-        /* rule34's own dark theme (Steamy34 switches it on with the colour mode -
+        /* rule34's own dark theme (steamy34 switches it on with the colour mode -
            matchSiteTheme) draws halos around the header links and a black glow on
-           every link while hovered - not wanted under Steamy34's colours */
+           every link while hovered - not wanted under steamy34's colours */
         #header a, #header li a { text-shadow: none !important; }
         html body a:hover { text-shadow: none; }
     `;
@@ -726,7 +730,7 @@
     // window. (Before 15.6 these sat in GRID_CSS, so turning the modern
     // layout off broke the popup.)
     const CORE_CSS = `
-        /* Square corners (setting "Rounded corners" off): everything Steamy34
+        /* Square corners (setting "Rounded corners" off): everything steamy34
            draws and styles - except loading circles, the round pictures in
            the Following window and the video player */
         html.s34-square body *:not(.s34-spin, .s34-fw-av, .fluid_video_wrapper *),
@@ -1168,7 +1172,7 @@
         .s34-pv-placeholder { position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); filter: blur(6px); opacity: .6; }
         .s34-pv-media.s34-pv-loading { opacity: 0; position: absolute; }
 
-        /* Cloudflare check window - same look as the other Steamy34 windows */
+        /* Cloudflare check window - same look as the other steamy34 windows */
         .s34-panel.s34-cf-panel {
             width: min(860px, calc(100vw - 32px));
             border-radius: 18px;
@@ -2452,6 +2456,25 @@
         .s34-confirm-check input { margin: 0; cursor: pointer; accent-color: #2c5fcc; }
         .s34-confirm-foot { display: flex; gap: 8px; justify-content: center; }
         .s34-confirm-foot .s34-btn { min-width: 120px; }
+        /* (3.20) Sync code: left-aligned, the parts as one tidy list */
+        .s34-confirm.s34-sync { width: min(460px, calc(100vw - 32px)); text-align: left; padding: 20px 20px 16px; }
+        .s34-sync-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .s34-sync-head .s34-confirm-icon { margin: 0; width: 36px; height: 36px; font-size: 17px; flex: none; }
+        .s34-sync-head .s34-confirm-title { margin: 0; }
+        .s34-sync .s34-confirm-text { margin-bottom: 14px; }
+        .s34-sync-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; opacity: .55; margin: 0 0 6px 2px; }
+        .s34-sync-parts { display: flex; flex-direction: column; padding: 4px; margin-bottom: 10px; border: 1px solid #33333a !important; border-radius: 10px; background-color: #16161a !important; }
+        .s34-sync-part { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; cursor: pointer; user-select: none; }
+        .s34-sync-part:hover { background-color: rgba(255,255,255,0.05) !important; }
+        .s34-sync-part input { margin: 0; flex: none; cursor: pointer; accent-color: #2c5fcc; }
+        .s34-sync-name { flex: 1; min-width: 0; }
+        .s34-sync-hint { flex: none; font-size: 11px; opacity: .5; white-space: nowrap; }
+        .s34-sync-size { font-size: 12px; opacity: .7; margin: 0 2px 14px; min-height: 17px; }
+        .s34-sync-size.s34-sync-long { color: #ffb347 !important; opacity: 1; }
+        .s34-sync .s34-confirm-foot { justify-content: flex-end; }
+        .s34-sync .s34-confirm-foot .s34-btn { min-width: 100px; }
+        .s34-sync .s34-sync-input { display: block; width: 100%; box-sizing: border-box; min-height: 88px; margin: 0 0 8px; padding: 8px 10px !important; resize: vertical; font: 12px/1.4 ui-monospace, Consolas, monospace !important; word-break: break-all; }
+        @media (max-width: 420px) { .s34-sync-hint { display: none; } }
 
     `;
 
@@ -2696,7 +2719,7 @@
         .s34-set-plain a { color: #8ab4f8 !important; }
         .s34-set-ver { opacity: .45 !important; font-size: 11.5px !important; }
         .s34-set-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        /* (Beta 3.11.2) Steamy34 on other sites? */
+        /* (Beta 3.11.2) steamy34 on other sites? */
         .s34-set input.s34-moresites-other { width: 100%; box-sizing: border-box; height: 34px; padding: 0 12px; border-radius: 9px; margin-bottom: 8px;
             border: 1px solid rgba(255,255,255,0.12) !important; background: rgba(255,255,255,0.03) !important; color: inherit !important; font: 13px system-ui, sans-serif; }
         .s34-set .s34-moresites { margin-top: 12px; }
@@ -3682,7 +3705,7 @@
     `;
 
     const MISC_CSS = `
-        /* Private notes (3.18) - pins. Colours from variables on the layer (13b-notes - not recoloured); !important where Steamy34's general button / field styles would win */
+        /* Private notes (3.18) - pins. Colours from variables on the layer (13b-notes - not recoloured); !important where steamy34's general button / field styles would win */
         .s34-notes { position: fixed !important; z-index: 60 !important; pointer-events: none !important; font-family: system-ui, -apple-system, Segoe UI, sans-serif !important; }
         .s34-pv-overlay .s34-notes { z-index: 5 !important; }
         .s34-pv-overlay.s34-pv-blocked .s34-notes { display: none !important; }
@@ -3711,7 +3734,7 @@
         .s34-note-btn.s34-note-save { flex: 1.4 !important; background: var(--s34n-acc) !important; border-color: transparent !important; color: var(--s34n-on-acc) !important; }
         .s34-note-btn.s34-note-del:hover { border-color: var(--s34n-danger) !important; color: var(--s34n-danger) !important; }
         .s34-note-ed-keys { margin-top: 8px !important; color: var(--s34n-muted) !important; font: 11px system-ui, sans-serif !important; }
-        /* (3.19, #19) video controls in Steamy34's look */
+        /* (3.19, #19) video controls in steamy34's look */
         .s34-vp { position: absolute; z-index: 6; transform: translateY(-100%); box-sizing: border-box; padding: 26px 10px 6px; display: flex; flex-direction: column; gap: 2px;
             background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .35) 60%, transparent) !important; color: #fff !important;
             font: 600 12.5px/1 system-ui, -apple-system, Segoe UI, sans-serif; transition: opacity .2s; user-select: none; -webkit-user-select: none; text-align: left; }
@@ -3780,7 +3803,7 @@
             line-height: 16px;
         }
 
-        /* Censored mode (X): every picture and video blurred - Steamy34's
+        /* Censored mode (X): every picture and video blurred - steamy34's
            own little icons (data: pictures) stay sharp. clip-path keeps the
            blur inside each picture's box. --s34-blur grows with the size on
            screen (20d-screenshot-mode.js) - 24px until it's measured. */
@@ -3937,7 +3960,7 @@
         }
         .s34-menu-btn svg { display: block; color: inherit !important; }
         .s34-menu-btn.s34-menu-btn-fixed { position: fixed; top: 10px; right: 10px; z-index: 9990; }
-        /* Steamy34's own tools: hidden, shown inside the menu panel */
+        /* steamy34's own tools: hidden, shown inside the menu panel */
         .s34-menu-tools { display: none; }
         .s34-menu .s34-menu-tools { display: flex; flex-direction: column; gap: 8px; }
         .s34-menu .s34-menu-tools > * { margin: 0 !important; }
@@ -4116,7 +4139,7 @@
             .s34-pv-chips .s34-chip .s34-chip-add, .s34-pv-chips .s34-chip .s34-chip-block { padding: 0 8px 0 4px !important; font-size: 15px; }
         }
 
-        /* "Steamy34 on your phone" announcement + Android guide */
+        /* "steamy34 on your phone" announcement + Android guide */
         .s34-mob-hero {
             position: relative;
             display: flex;
@@ -4551,6 +4574,9 @@
         }
         .s34-follow-row span { color: inherit !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-follow-row:hover { background-color: #2a2a31 !important; }
+        /* (3.20, 5.2) followed characters and series in their tag colours */
+        .s34-follow-box a.s34-follow-row.s34-follow-t-character:is(:link, :visited), .s34-follow-chip.s34-follow-t-character a { color: #7ee07e !important; }
+        .s34-follow-box a.s34-follow-row.s34-follow-t-copyright:is(:link, :visited), .s34-follow-chip.s34-follow-t-copyright a { color: #d68cff !important; }
         /* (3.19) drag the artists into your own order */
         .s34-follow-box.s34-fb-sorting { user-select: none; -webkit-user-select: none; cursor: grabbing; }
         .s34-follow-box.s34-fb-sorting .s34-follow-row { cursor: grabbing !important; }
@@ -4782,6 +4808,19 @@
         .s34-fw-title b { color: #f2f2f5 !important; }
         .s34-fw-title svg { width: 16px; height: 16px; color: #ffb347 !important; }
         .s34-fw-checked { flex: 1; min-width: 0; font-size: 11.5px; color: #8e8e9a !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* (3.20) Score / Size in the Following window, with their own pins */
+        .s34-fw-row.s34-fw-filters { margin-top: 6px; flex-wrap: wrap; gap: 6px; }
+        .s34-fw-filter { display: inline-flex; align-items: center; height: 30px; border-radius: 8px; border: 1px solid #3a3a44 !important; background-color: #24242a !important; overflow: hidden; }
+        .s34-fw-filter select { height: 28px; margin: 0 !important; padding: 0 4px 0 10px !important; border: none !important; background: transparent !important; color: #e8e8ee !important; font: 600 12.5px system-ui, -apple-system, Segoe UI, sans-serif; cursor: pointer; }
+        .s34-fw-filter select option { background-color: #1c1c22; color: #e8e8ee; }
+        .s34-fw-filter.s34-on { border-color: #6b6f7a !important; }
+        .s34-fw-filter.s34-pinned { border-color: #c98a2e !important; }
+        .s34-fw-filter.s34-pinned select { color: #ffcf8a !important; }
+        .s34-fw-filter .s34-fw-pin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 28px; padding: 0 !important; border: none !important; border-left: 1px solid #3a3a44 !important; background: transparent !important; color: #9a9aa3 !important; cursor: pointer; opacity: .6; }
+        .s34-fw-filter .s34-fw-pin svg { transform: rotate(35deg); }
+        .s34-fw-filter .s34-fw-pin:hover { opacity: 1; color: #8ab4f8 !important; }
+        .s34-fw-filter .s34-fw-pin.s34-on { opacity: 1; color: #ffb347 !important; }
+        .s34-fw-filter .s34-fw-pin.s34-on svg { fill: currentColor; transform: none; }
         .s34-fw-btn {
             display: inline-flex;
             align-items: center;
@@ -5247,7 +5286,7 @@
         .s34-opt-seg button:disabled { cursor: default; }
         .s34-opt-seg button:focus-visible { outline: 2px solid #ff5f8f; }
 
-        /* the blacklist: Steamy34's Blacklist panel, inline (styles in 06b) */
+        /* the blacklist: steamy34's Blacklist panel, inline (styles in 06b) */
         .s34-opt-bl { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
         .s34-opt-picked[hidden] { display: none; }
         .s34-opt-picked {
@@ -5265,7 +5304,7 @@
         .s34-opt-save {
             position: sticky; bottom: 0; z-index: 5;
             display: flex; align-items: center; justify-content: flex-end; gap: 10px;
-            padding: 12px 64px 12px 14px; /* (room for the Steamy34 button in the corner) */
+            padding: 12px 64px 12px 14px; /* (room for the steamy34 button in the corner) */
             /* (Beta 3.17) solid, in the page colour, with a thin line - the fade into black laid a heavy band over the settings */
             background: var(--s34-bg) !important;
             border-top: 1px solid rgba(255,255,255,0.08) !important;
@@ -5391,6 +5430,23 @@
             gap: 6px;
         }
         .s34-sb-filter { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0 !important; }
+        /* (3.20, #12) More filters: a full-width button under the filters, a panel like Recent / Tags */
+        .s34-sb .s34-sb-filters .s34-sb-morebtn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; }
+        .s34-sb .s34-sb-morebtn svg { flex: none; opacity: .75; }
+        .s34-sb .s34-sb-morebtn.s34-sb-open svg { opacity: 1; color: #8ab4f8 !important; }
+        .s34-more .s34-more-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 2px; border-top: 1px solid rgba(255,255,255,0.07); }
+        .s34-more .s34-more-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; opacity: .6; }
+        .s34-more .s34-more-fields { display: flex; gap: 5px; min-width: 0; }
+        .s34-more .s34-more-fields select, .s34-more .s34-more-fields input { flex: 1; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 6px !important; }
+        .s34-more .s34-more-date select.s34-more-when { flex: 0 0 auto; }
+        .s34-more .s34-more-add { flex: none; height: 28px; padding: 0 10px !important; }
+        .s34-more .s34-more-note { font-size: 11.5px; opacity: .8; min-height: 0; }
+        .s34-more .s34-more-note:empty { display: none; }
+        .s34-more .s34-more-note.s34-more-bad { color: #ff8a80 !important; opacity: 1; }
+        .s34-more .s34-more-tricks { margin-top: 4px; padding: 8px 2px 2px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; line-height: 1.55; opacity: .85; }
+        .s34-more .s34-more-tricks code { padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,0.08) !important; font-size: 11px; }
+        /* "a or b" bubbles */
+        .s34-pill.s34-pill-or { border-style: dashed !important; }
         .s34-sb-filter-top { display: flex; align-items: center; justify-content: space-between; min-height: 16px; }
         .s34-sb-filter-top > span {
             font-size: 9.5px;
@@ -5590,7 +5646,7 @@
             border: 1px solid #3a3a44 !important;
         }
         /* The site's "search options" gear (phone layout): hidden - it
-           covered the Steamy34 search box and only unfolded a heading */
+           covered the steamy34 search box and only unfolded a heading */
         #displayOptsLink { display: none !important; }
         .s34-sb .s34-sb-btn:hover { border-color: #3a6fd4 !important; }
         .s34-sb-caret { display: inline-block; width: 11px; opacity: .7; }
@@ -6043,7 +6099,7 @@
                 const hasForm = sib.matches('form, input, textarea, select') ||
                                 sib.querySelector('form, input, textarea, select');
                 const isContent = sib.matches('.content, .image-list') || sib.querySelector('.image-list');
-                const ours = /(^|\s)s34-/.test(sib.className || ''); // Steamy34's own (e.g. the logo line)
+                const ours = /(^|\s)s34-/.test(sib.className || ''); // steamy34's own (e.g. the logo line)
                 // Never an ad: ad slots (ins / iframe / embed) and pictures that
                 // link to another site stay exactly as the site shows them
                 const adSlot = sib.matches('ins, iframe, object, embed') || sib.querySelector('ins, iframe, object, embed');
@@ -6136,7 +6192,7 @@
         try { GM_setValue(ADBLOCK_SEEN_KEY, blocked); } catch (e) {}
         if (blocked) {
             cols.forEach(col => col.classList.add('s34-empty-col'));
-            console.log('[Steamy34] Ad blocker detected – the ad spaces (right column, above the posts) were folded away.');
+            console.log('[steamy34] Ad blocker detected – the ad spaces (right column, above the posts) were folded away.');
         }
         root.classList.remove('s34-adcol-early'); // no ad blocker: everything is back as the site shows it
     }
@@ -6790,7 +6846,7 @@
         ['artist', 'artist(s)', 'artist name'],
         ['character', 'character(s)', 'lara croft'],
         ['series', 'series', 'tomb raider'],
-        ['tags', 'Steamy34\'s usual name', '[lara croft] [tomb raider] [artist name]'],
+        ['tags', 'steamy34\'s usual name', '[lara croft] [tomb raider] [artist name]'],
         ['size', 'resolution', '1920x1080'],
         ['date', 'today', '2026-11-28'],
         ['hash', 'rule34\'s own file name', 'a1b2c3d4e5f6']
@@ -7143,12 +7199,12 @@
     const DL_BIG_TIMEOUT_MS = 10 * 60000;  // videos (big files take a while)
 
     // ---- Own download folder (Settings → Downloads → "Choose folder…") ----
-    // The browser's folder picker (File System Access) lets Steamy34 write
+    // The browser's folder picker (File System Access) lets steamy34 write
     // straight into any folder you pick – e.g. Eagle's watch folder. Works in
     // Chrome / Edge / Brave on computers (Brave: brave://flags/#file-system-access-api).
     // The folder itself is kept in this site's IndexedDB (the browser can't
     // store it anywhere else); its name in Tampermonkey (FOLDER_NAME_KEY).
-    // The browser asks once per session whether Steamy34 may write there.
+    // The browser asks once per session whether steamy34 may write there.
     const FOLDER_NAME_KEY = 'steamy34_dlfolder';
     let folderHandle;   // undefined = not loaded yet, null = none
 
@@ -7302,24 +7358,24 @@
                         dir = await folder.getDirectoryHandle(sub, { create: true });
                     }
                     const name = await writeToFolder(dir, filename, blob);
-                    console.log('[Steamy34] Saved into folder "' + folder.name + '":', name);
+                    console.log('[steamy34] Saved into folder "' + folder.name + '":', name);
                     return true;
                 } catch (e) {
-                    console.error('[Steamy34] Writing into the folder failed:', e);
+                    console.error('[steamy34] Writing into the folder failed:', e);
                     showToast('Couldn\'t write into the folder "' + folder.name + '" (' + (e && e.message || e) + ') – saved to Downloads instead.');
                     try { saveBlob(blob, filename); return true; } catch (e2) { return false; }
                 }
             }
             if (!folderAskShown || Date.now() - folderAskShown > 60000) {   // (3.16.4: not just once per page)
                 folderAskShown = Date.now();
-                showToast('Steamy34 may not write into "' + folder.name + '" yet – this one went to Downloads.', 'Allow folder', () => {
+                showToast('steamy34 may not write into "' + folder.name + '" yet – this one went to Downloads.', 'Allow folder', () => {
                     folderAllowed(folder, true).then(ok => showToast(ok ? 'Folder allowed – the next downloads go into "' + folder.name + '".' : 'Not allowed – downloads keep going to Downloads.'));
                 }, 15000);
             }
         }
         return saveViaBlob(url, filename, referer, timeout, opts.onProgress).then(ok => {
             if (ok || typeof GM_download !== 'function') return ok;
-            console.log('[Steamy34] Trying Tampermonkey\'s downloader instead…');
+            console.log('[steamy34] Trying Tampermonkey\'s downloader instead…');
             if (opts.onProgress) opts.onProgress(-1);
             return saveViaDownloader(url, filename, referer);
         });
@@ -7334,7 +7390,7 @@
                 if (done) return;
                 done = true;
                 clearTimeout(timer);
-                if (!ok) console.error('[Steamy34] Tampermonkey\'s downloader failed (' + why + '):', filename, url);
+                if (!ok) console.error('[steamy34] Tampermonkey\'s downloader failed (' + why + '):', filename, url);
                 resolve(ok);
             };
             const timer = setTimeout(() => {
@@ -7370,10 +7426,10 @@
     function explainBlockedDownload(kind) {
         if (blockedExplained) return;
         blockedExplained = true;
-        showToast(kind === 'ext' ? 'Tampermonkey blocked this file type – it needs one setting.' : 'Tampermonkey blocked the download – Steamy34 needs your OK for rule34\'s picture server.', 'How to fix', () => {
+        showToast(kind === 'ext' ? 'Tampermonkey blocked this file type – it needs one setting.' : 'Tampermonkey blocked the download – steamy34 needs your OK for rule34\'s picture server.', 'How to fix', () => {
             const steps = kind === 'ext'
                 ? ['Open the Tampermonkey menu → Dashboard → the Settings tab.', 'Set "Config mode" (at the top) to Advanced.', 'Find "Downloads BETA" → "Whitelisted File Extensions" and add the type (e.g. .jpg .jpeg .png .gif .webp .mp4 .webm), one per line.', 'Save, reload rule34 – done.']
-                : ['Next time Tampermonkey asks "A userscript wants to access a cross-origin resource", choose "Always allow domain" (or "Always allow all domains").', 'Said no before? Tampermonkey menu → Dashboard → Steamy34 → its Settings tab → "XHR Security": take rule34.xxx out of the blacklist, or add *.rule34.xxx to "User domain whitelist".', 'Save, reload rule34 – downloads work again.'];
+                : ['Next time Tampermonkey asks "A userscript wants to access a cross-origin resource", choose "Always allow domain" (or "Always allow all domains").', 'Said no before? Tampermonkey menu → Dashboard → steamy34 → its Settings tab → "XHR Security": take rule34.xxx out of the blacklist, or add *.rule34.xxx to "User domain whitelist".', 'Save, reload rule34 – downloads work again.'];
             const overlay = document.createElement('div');
             overlay.className = 's34-overlay s34-confirm-overlay';
             overlay.innerHTML = `<div class="s34-confirm" role="dialog" aria-modal="true"><div class="s34-confirm-icon">⬇</div>
@@ -7399,7 +7455,7 @@
                 onprogress: onProgress ? e => { try { onProgress(e && e.total > 0 ? Math.min(99, Math.floor(e.loaded / e.total * 100)) : -1); } catch (x) {} } : undefined,
                 onload: res => {
                     if (res.status < 200 || res.status >= 300 || !res.response) {
-                        console.error('[Steamy34] Download failed: HTTP ' + res.status, url);
+                        console.error('[steamy34] Download failed: HTTP ' + res.status, url);
                         resolve(null);
                         return;
                     }
@@ -7407,11 +7463,11 @@
                 },
                 onerror: res => {
                     const why = String((res && (res.error || res.statusText || res.responseText)) || '');
-                    console.error('[Steamy34] Download failed: no answer', url, why);
+                    console.error('[steamy34] Download failed: no answer', url, why);
                     if (/refused|blacklist|not a part of the @connect|not permitted|forbidden|not allowed/i.test(why)) explainBlockedDownload('connect');
                     resolve(null);
                 },
-                ontimeout: () => { console.error('[Steamy34] Download failed: took too long', url); resolve(null); }
+                ontimeout: () => { console.error('[steamy34] Download failed: took too long', url); resolve(null); }
             });
         });
     }
@@ -7424,7 +7480,7 @@
                 saveBlob(blob, filename);
                 return true;
             } catch (e) {
-                console.error('[Steamy34] Saving the file failed:', e);
+                console.error('[steamy34] Saving the file failed:', e);
                 return false;
             }
         });
@@ -7508,7 +7564,7 @@
         const busyKey = String(id || url);
         if (dlBusy.has(busyKey)) { showToast('Already downloading this one – it saves by itself when it\'s done.'); return; }
         showToast('Downloading ' + filename.slice(0, 80) + (filename.length > 80 ? '…' : ''));
-        console.log('[Steamy34] Downloading:', url, '→', filename);
+        console.log('[steamy34] Downloading:', url, '→', filename);
 
         // Same saving as batch downloads: time limit, big files via the downloader
         // ((3.19) the Download button shows how far it is)
@@ -7527,7 +7583,7 @@
         if (ok) {
             rememberDownload(id, historyInfo);
             if (!CONFIG.trackDownloads) showToast('Downloaded ✓');
-            console.log('[Steamy34] Download complete:', filename);
+            console.log('[steamy34] Download complete:', filename);
         } else {
             showToast('Download failed – the server didn\'t answer in time or refused it. Try again in a moment.',
                       'Retry', () => downloadOriginal(url, historyInfo.tags, id, true, size, historyInfo.thumb), 12000);
@@ -7560,7 +7616,7 @@
     // =====================================================================
     //  PRIVATE NOTES (Beta 3.18)
     //  Your own notes on a post, as pins: click a spot of the picture, type,
-    //  save. They're kept only in Steamy34 (and in your backup) - nothing is
+    //  save. They're kept only in steamy34 (and in your backup) - nothing is
     //  sent to rule34, so there's no tick box to solve. Shown on the picture in
     //  the popup and on the post page as numbered pins; hover a pin to read,
     //  click it to edit. N hides / shows them. Positions are kept as parts of
@@ -7798,7 +7854,7 @@
                 else if (list[i]) { const p2 = notePoint(list[i]); list[i] = { x: p2.x, y: p2.y, text: t, at: Date.now() }; }
                 saveNotes(postId, list);
                 closeEditor(); refresh();
-                if (t) showToast(isNew ? 'Note saved – only in Steamy34, nothing goes to rule34.' : 'Note saved.');
+                if (t) showToast(isNew ? 'Note saved – only in steamy34, nothing goes to rule34.' : 'Note saved.');
             };
             const cancel = () => {
                 const list = getNotes(postId);
@@ -7875,7 +7931,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 's34-note-pagebtn';
-        btn.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        btn.title = 'A note only you see – click a spot of the picture and type. Kept in steamy34, nothing goes to rule34. N hides / shows notes.';
         const label = n => { btn.textContent = n ? '✎ Your notes · ' + n : '✎ Add a private note'; };
         btn.addEventListener('click', () => { if (activeNotes) activeNotes.startDraw(); });
         const dl = document.querySelector('.s34-dl-btn');
@@ -7903,7 +7959,7 @@
     //  play, a seek bar (with what's loaded), time, volume, speed, loop and
     //  full screen. The bar fades while a video plays and you don't move the
     //  mouse. Keys: Space or K play / pause, J and . jump 5 s back / on.
-    //  Settings → Popup & post page → Video controls: Steamy34's or the
+    //  Settings → Popup & post page → Video controls: steamy34's or the
     //  browser's own.
     // =====================================================================
 
@@ -8335,9 +8391,9 @@
                 if (p && p.catch) {
                     p.catch(err => {
                         if (err.name === 'NotAllowedError' && CONFIG.muteIfBlocked && !video.muted) {
-                            console.log('[Steamy34] Autoplay with sound blocked, playing muted.');
+                            console.log('[steamy34] Autoplay with sound blocked, playing muted.');
                             autoMute(video);
-                            video.play().catch(e => console.warn('[Steamy34] Autoplay failed:', e));
+                            video.play().catch(e => console.warn('[steamy34] Autoplay failed:', e));
                         }
                     });
                 }
@@ -8491,18 +8547,7 @@
         });
     }
 
-    function copyText(text) {
-        try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text); } catch (e) {}
-        return new Promise((res, rej) => {
-            const ta = document.createElement('textarea');
-            ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-            document.body.appendChild(ta); ta.select();
-            let ok = false;
-            try { ok = document.execCommand('copy'); } catch (e) {}
-            ta.remove();
-            ok ? res() : rej();
-        });
-    }
+    // (copyText: in 20e - it answers true / false)
 
     let tagMenuClose = null, tagMenuKey = null;
     // (one listener, added before the popup's own: Esc in the menu closes only the menu)
@@ -8563,9 +8608,9 @@
         line();
 
         // ---- yours ----
-        if (type === 'artist' && CONFIG.followButtons) {
+        if (canFollowType(type)) {
             const on = isFollowed(tag, getFollowing());
-            item('bell', on ? 'Following – unfollow' : 'Follow this artist', () => toggleFollow(tag), { id: 'follow', on });
+            item('bell', on ? 'Following – unfollow' : 'Follow this ' + FOLLOW_NOUN[type], () => toggleFollow(tag, type), { id: 'follow', on });
         }
         const favs = getStoredList(FAVTAGS_KEY).filter(t => typeof t === 'string' && t);
         const isFav = favs.some(t => t.toLowerCase() === lower);
@@ -8614,7 +8659,7 @@
             else item('edit', 'Edit the post\'s tags', null, { id: 'edit', href: postUrl.replace(/#.*$/, '') + EDIT_HASH + encodeURIComponent(tag), newTab: true });
         }
         item('copy', 'Copy the tag', () => {
-            copyText(tag).then(() => showToast(`Copied "${tag}".`), () => showToast('Copying didn\'t work here.'));
+            copyText(tag).then(ok => showToast(ok ? `Copied "${tag}".` : 'Copying didn\'t work here.'));
         }, { id: 'copy' });
         item('wiki', 'Wiki page', null, { id: 'wiki', href: 'index.php?page=wiki&s=list&search=' + encodeURIComponent(tag), newTab: true });
 
@@ -8745,10 +8790,10 @@
 
     // Beta 3.7: a blacklist as long as you like. rule34 keeps it in ONE
     // cookie, and browsers refuse cookies over about 4,000 characters - so
-    // the full list lives in Steamy34's storage, the cookie gets as many
-    // tags as fit (rule34 hides those itself), and Steamy34 hides the rest
+    // the full list lives in steamy34's storage, the cookie gets as many
+    // tags as fit (rule34 hides those itself), and steamy34 hides the rest
     // (hideExtraBlocklisted - since 3.8 every blacklisted tag - on rule34's own pages, hideBlocklisted on every
-    // page Steamy34 loads). readBlocklist = the full list + anything the
+    // page steamy34 loads). readBlocklist = the full list + anything the
     // site put in the cookie on its own (e.g. after saving Options).
     const BL_FULL_KEY = 'steamy34_bl_full';
     const BL_COOKIE_MAX = 4000; // characters, name included (browsers allow 4096)
@@ -8779,7 +8824,7 @@
     const RATING_LONG = { e: 'explicit', q: 'questionable', s: 'safe', g: 'general' };
 
     // (Beta 3.9.1) Muted tags: hidden like blacklisted ones, but only until a
-    // time - then they come back by themselves. Steamy34 hides them itself
+    // time - then they come back by themselves. steamy34 hides them itself
     // (they never go into rule34's cookie).
     // (Beta 3.10) Soft block: blacklisted tags you'd rather see blurred (with
     // a Show button) than hidden. A post is only blurred when ALL its
@@ -8864,7 +8909,7 @@
         return blMergeList.slice();
     }
 
-    // The tags that fit into rule34's cookie (the rest: Steamy34 hides them)
+    // The tags that fit into rule34's cookie (the rest: steamy34 hides them)
     const blCookieValue = list => encodeURIComponent(list.map(escapeHtml).join('%20'));
     function blCookieFit(list) {
         const fit = [];
@@ -8904,7 +8949,7 @@
     // quiet: tags taken over from elsewhere (the account) - no "blacklisted now" date
     function writeBlocklist(list, quiet) {
         const before = new Set(readBlocklist().map(t => t.toLowerCase()));
-        // The full list in Steamy34's storage, what fits into the cookie -
+        // The full list in steamy34's storage, what fits into the cookie -
         // in the same format the site itself writes (see readBlocklist)
         const seen = new Set();
         list = list.map(t => unescapeHtml(String(t || ''))).filter(t => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
@@ -8932,14 +8977,14 @@
     // (Beta 3.8.3) rule34 now uses the blacklist cookie on its server, inside
     // every search - a damaged cookie made searches come back empty ("Nobody
     // here but us chickens!"), seen on a phone after reloading during a
-    // Cloudflare check. On every page Steamy34 compares the cookie with the
+    // Cloudflare check. On every page steamy34 compares the cookie with the
     // list and writes it fresh when it's damaged, missing or out of step.
     let blCookieRepaired = '';
     function repairBlacklistCookie() {
         let stored = null;
         try { stored = GM_getValue(BL_FULL_KEY, null); } catch (e) {}
         if (Array.isArray(stored) && stored.some(t => typeof t === 'string' && /&(#0*39|#x0*27|amp|quot|lt|gt);/i.test(t))) {
-            console.log('[Steamy34] Blacklist: tag names with "&#039;" cleaned up.');
+            console.log('[steamy34] Blacklist: tag names with "&#039;" cleaned up.');
             writeBlocklist(stored, true); // (writeBlocklist stores the real names)
         }
         const full = readFullBlocklist();
@@ -8953,7 +8998,7 @@
         const want = blCookieValue(blCookieFit(merged));
         if (raw === want) return;
         blCookieRepaired = raw === null ? 'missing' : damaged ? 'damaged' : 'out of step';
-        console.log('[Steamy34] rule34\'s blacklist cookie was ' + blCookieRepaired + ' – written fresh.');
+        console.log('[steamy34] rule34\'s blacklist cookie was ' + blCookieRepaired + ' – written fresh.');
         writeBlocklist(merged, true);
     }
 
@@ -8972,7 +9017,7 @@
             list.push(tag);
         }
         writeBlocklist(list);
-        console.log(`[Steamy34] ${blocked ? 'Removed from the blacklist' : 'Blacklisted'}: ${tag}`);
+        console.log(`[steamy34] ${blocked ? 'Removed from the blacklist' : 'Blacklisted'}: ${tag}`);
         return !blocked;
     }
 
@@ -9219,7 +9264,7 @@
         return Date.now() < cfPausedUntil;
     }
 
-    // (Beta 3.17.3, #3) Some checks only hit Steamy34's background loading: the
+    // (Beta 3.17.3, #3) Some checks only hit steamy34's background loading: the
     // same page opened in a tab (or the check window) comes straight through,
     // so there's nothing to solve. Then pages load the way the browser loads
     // them - in a hidden frame without the page's scripts, removed as soon as
@@ -9262,7 +9307,7 @@
 
     let cfCheckUrl = location.href; // a page that showed the check
 
-    // ---- One line for every page Steamy34 loads from rule34 (Beta 3.5) ----
+    // ---- One line for every page steamy34 loads from rule34 (Beta 3.5) ----
     // Cloudflare asks for a check when one browser loads many pages in a
     // short time. Before 3.5 the popup, preloads, hover sizes, artist
     // lookups, scrolling and the Following check all loaded at once, in
@@ -9394,7 +9439,7 @@
                     const viaFrame = await loadViaFrame(job.url, job.ms).catch(() => null);
                     if (viaFrame && !isCloudflareCheck(200, viaFrame)) {
                         cfFrameUntil = Date.now() + CF_FRAME_MS;
-                        console.warn('[Steamy34] Cloudflare turned down a background load, but the page comes through in a frame - loading pages that way for 15 minutes.');
+                        console.warn('[steamy34] Cloudflare turned down a background load, but the page comes through in a frame - loading pages that way for 15 minutes.');
                         html = viaFrame; status = 200; ok = true; url = job.url;
                     }
                 }
@@ -9430,7 +9475,7 @@
         if (!wasPaused) {
             try { GM_setValue(CF_LAST_KEY, { at: Date.now(), kind, before: recentPages(120000) }); } catch (e) {}
         }
-        console.warn('[Steamy34] Cloudflare check (' + pageKind(kind).label + ') - background loading paused.');
+        console.warn('[steamy34] Cloudflare check (' + pageKind(kind).label + ') - background loading paused.');
         showCloudflarePill(isUserKind(kind));
     }
 
@@ -9466,7 +9511,7 @@
             pill.setAttribute('role', 'status');
             pill.innerHTML = `<span class="s34-cf-pill-icon">${CF_SHIELD_SVG}</span>
                 <span class="s34-cf-pill-text"><b>Quick check needed</b><small>Nothing new loads until it's solved<span class="s34-cf-key"> · press <kbd>R</kbd></span></small></span>
-                <span class="s34-cf-why" tabindex="0" role="button" aria-label="Why is this needed?">?<span class="s34-cf-why-pop" role="tooltip"><b>Why is this needed?</b>rule34 is protected by Cloudflare, which now and then asks for a quick check that a real person is browsing. Until it's solved, rule34 turns down every request: no new pages, no post info in the popup, no hover previews, no Following updates. Steamy34 pauses its loading meanwhile, so it doesn't make things worse. <b>Solve</b> opens the check right here – afterwards everything carries on.</span></span>
+                <span class="s34-cf-why" tabindex="0" role="button" aria-label="Why is this needed?">?<span class="s34-cf-why-pop" role="tooltip"><b>Why is this needed?</b>rule34 is protected by Cloudflare, which now and then asks for a quick check that a real person is browsing. Until it's solved, rule34 turns down every request: no new pages, no post info in the popup, no hover previews, no Following updates. steamy34 pauses its loading meanwhile, so it doesn't make things worse. <b>Solve</b> opens the check right here – afterwards everything carries on.</span></span>
                 <button type="button" class="s34-cf-pill-solve">Solve</button>
                 <button type="button" class="s34-cf-pill-x" title="Hide – loading stays paused until the check is solved" aria-label="Hide">✕</button>`;
             pill.querySelector('.s34-cf-pill-solve').addEventListener('click', openCloudflarePanel);
@@ -9485,7 +9530,7 @@
             pill.querySelector('.s34-cf-pill-x').addEventListener('click', () => { cfPillHidden = true; hideCloudflarePill(); });
             document.body.appendChild(pill);
         }
-        pill.title = 'rule34 (Cloudflare) wants to confirm you\'re human. Steamy34 pauses its extra loading until then.';
+        pill.title = 'rule34 (Cloudflare) wants to confirm you\'re human. steamy34 pauses its extra loading until then.';
         // Something you asked for is blocked: a few pulses of the glow
         if (loud) {
             pill.classList.remove('s34-cf-pulse');
@@ -9543,7 +9588,7 @@
     function cloudflarePassed() {
         cfPausedUntil = 0;
         cfPillHidden = false;
-        console.log('[Steamy34] Cloudflare check passed - resuming.');
+        console.log('[steamy34] Cloudflare check passed - resuming.');
         hideCloudflarePill();
         // Drop "loading stays paused…" reminders
         document.querySelectorAll('.s34-toasts .s34-toast').forEach(t => {
@@ -9573,11 +9618,11 @@
             </div>
             <div class="s34-cf-note">
                 Confirm below that you're not a robot. This window closes by itself
-                once the check is passed, and Steamy34 continues where it stopped.
+                once the check is passed, and steamy34 continues where it stopped.
             </div>
             <iframe class="s34-cf-frame" referrerpolicy="same-origin"></iframe>
             ${hasApiKey() ? '' : `<div class="s34-cf-api">
-                <span><b>Fewer checks?</b> With your own rule34 API key, Steamy34 gets new-post counts and hover previews from rule34's API instead of its pages, so these checks come up less often. Optional: Steamy34 works fine without it.</span>
+                <span><b>Fewer checks?</b> With your own rule34 API key, steamy34 gets new-post counts and hover previews from rule34's API instead of its pages, so these checks come up less often. Optional: steamy34 works fine without it.</span>
                 <button class="s34-btn" data-act="api">About the API key</button>
             </div>`}
             <div class="s34-panel-foot">
@@ -9619,12 +9664,12 @@
         note.textContent = 'Loading the check…';
         // (3.17.3) On the real site the first round is often Cloudflare's invisible
         // check: it solves itself in a blink, the frame shows a normal page, but
-        // the pass isn't in effect for Steamy34's loading yet - the tick box only
+        // the pass isn't in effect for steamy34's loading yet - the tick box only
         // comes on the next try. So: test again after a moment, then load the
         // check again (still blank until a real check shows) - up to 3 rounds
         // before the "open it in a new tab" note.
         // (3.17.3) The page came straight through (no check in sight)? Then there's
-        // nothing to solve - only Steamy34's background loading was turned down.
+        // nothing to solve - only steamy34's background loading was turned down.
         // Pages load the browser's way for a while (frame mode) and everything goes on.
         let sawCheck = false;
         const poll = setInterval(() => {
@@ -9638,7 +9683,7 @@
             close();
             if (!sawCheck) cfFrameUntil = Date.now() + CF_FRAME_MS;
             cloudflarePassed();
-            showToast(sawCheck ? 'Cloudflare check passed – continuing.' : 'Nothing to solve – rule34 only turned down Steamy34\'s background loading. Continuing.');
+            showToast(sawCheck ? 'Cloudflare check passed – continuing.' : 'Nothing to solve – rule34 only turned down steamy34\'s background loading. Continuing.');
         }, 1000);
 
         panel.addEventListener('click', e => {
@@ -9679,7 +9724,7 @@
                 return doc;
             })
             .catch(err => {
-                if (!err.cancelled && !err.paused) console.warn('[Steamy34] Could not read post', postUrl, err.message || err);
+                if (!err.cancelled && !err.paused) console.warn('[steamy34] Could not read post', postUrl, err.message || err);
                 postDocCache.delete(postUrl); // allow a retry later
                 return null;
             });
@@ -9724,7 +9769,7 @@
                     return result;
                 })
                 .catch(err => {
-                    console.warn('[Steamy34] Could not read post', postUrl, err);
+                    console.warn('[steamy34] Could not read post', postUrl, err);
                     mediaCache.delete(postUrl); // allow a retry later
                     return null;
                 })); // (the API's answer, or else the page's)
@@ -9900,13 +9945,231 @@
     }
 
     // =====================================================================
+    //  4d. SEARCH SYNTAX (3.20, #12 + #12.1)
+    //  rule34's whole search language, made easy:
+    //  - "( a ~ b )" either / or - one bubble "a or b" (type "a ~ b")
+    //  - readable bubbles for the special words: uploaded by, source, versions
+    //    of a post, md5, shape, width / height, similar spelling (night~)
+    //  - every sort, both ways (the Sort menu) and a Shape filter (16-search)
+    //  - the More panel: uploader, source site, versions, md5 - and the date
+    //  - #12.1 search by date: ids only go up, so "before Feb 2018" is
+    //    id:<N with N the first post of Feb 2018. steamy34 finds N once with
+    //    a few lookups of upload dates, then remembers it.
+    // =====================================================================
+
+    // The words of a search - "( a ~ b )" (spaces around the braces) stays one
+    function splitQuery(q) {
+        const words = String(q || '').trim().split(/\s+/).filter(Boolean);
+        const out = [];
+        for (let i = 0; i < words.length; i++) {
+            if (words[i] === '(') {
+                const j = words.indexOf(')', i + 1);
+                if (j > i) { const g = orGroup(words.slice(i + 1, j)); if (g) out.push(g); i = j; continue; }
+            }
+            out.push(words[i]);
+        }
+        return out;
+    }
+    // "( a ~ b ~ c )" from its words (the ~ between them are added / tidied)
+    function orGroup(words) {
+        const tags = words.filter(w => w && w !== '~' && w !== '(' && w !== ')').map(w => w.replace(/^~/, ''));
+        if (!tags.length) return '';
+        return tags.length === 1 ? tags[0] : '( ' + tags.join(' ~ ') + ' )';
+    }
+    function isOrGroup(t) { return /^\( .+ \)$/.test(t || ''); }
+    function orGroupTags(t) { return isOrGroup(t) ? t.slice(2, -2).split(' ~ ').filter(Boolean) : [t]; }
+
+    // rule34 takes each special word once (a second user: doesn't work) - its kind
+    function metaKind(t) {
+        const m = /^-?(user|md5|parent|sourcedomains?|aspectratiof?|id):/i.exec(t || '');
+        return m ? m[1].toLowerCase().replace(/^sourcedomain$/, 'sourcedomains').replace(/^aspectratiof$/, 'aspectratio') : '';
+    }
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const OPS = { '>=': '≥', '<=': '≤', '>': '>', '<': '<', '=': '=' };
+
+    // A bubble's text for the special words - null: a normal tag
+    function termLabel(term) {
+        const not = /^-/.test(term) ? 'not ' : '';
+        const t = String(term || '').replace(/^-/, '');
+        let m;
+        if (isOrGroup(t)) return orGroupTags(t).map(x => x.replace(/_/g, ' ')).join(' or ');
+        if ((m = /^user:(.+)$/i.exec(t))) return not + 'uploaded by ' + m[1];
+        if ((m = /^sourcedomains?:(.+)$/i.exec(t))) return not + 'source ' + m[1];
+        if ((m = /^parent:(\d+)$/i.exec(t))) return not + 'versions of #' + m[1];
+        if ((m = /^md5:(.+)$/i.exec(t))) return not + 'md5 ' + m[1].slice(0, 10) + (m[1].length > 10 ? '…' : '');
+        if ((m = /^aspectratiof?:(.+)$/i.exec(t))) return not + 'shape ' + m[1];
+        if ((m = /^(width|height):(>=|<=|>|<|=)?(\d+)$/i.exec(t))) return not + m[1].toLowerCase() + ' ' + OPS[m[2] || '='] + ' ' + m[3];
+        if ((m = /^id:(<=|>=|<|>)(\d+)$/i.exec(t))) {
+            const before = m[1][0] === '<', month = monthOfId(+m[2] + (m[1] === '<=' ? 1 : m[1] === '>' ? 1 : 0));
+            if (month) return (before ? 'before ' : 'from ') + month;
+            return (before ? 'older than #' : 'newer than #') + m[2];
+        }
+        if (/^[^*~:]+~$/.test(t)) return not + '≈ ' + t.slice(0, -1).replace(/_/g, ' ');
+        return null;
+    }
+
+    // ---- #12.1 Search by date ----
+    const DATE_IDS_KEY = 'steamy34_dateids';       // { '2018-02': first post id of that month }
+    const DATE_PROBES_KEY = 'steamy34_dateprobes'; // [[post id, upload time], …] - every lookup so far
+    const RULE34_START = Date.UTC(2007, 0, 1);
+    function getDateIds() { try { const v = GM_getValue(DATE_IDS_KEY, {}); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+    function getProbes() { try { const v = GM_getValue(DATE_PROBES_KEY, []); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function rememberProbe(p) {
+        const list = getProbes().filter(x => x[0] !== p.id);
+        list.push([p.id, p.ts]);
+        list.sort((a, b) => a[0] - b[0]);
+        try { GM_setValue(DATE_PROBES_KEY, list.slice(-400)); } catch (e) {}
+    }
+    function monthKey(y, mo) { return y + '-' + String(mo + 1).padStart(2, '0'); }
+    function monthOfId(id) {
+        const d = getDateIds();
+        const k = Object.keys(d).find(x => d[x] === id);
+        if (!k) return '';
+        const [y, mo] = k.split('-');
+        return MONTH_NAMES[+mo - 1] + ' ' + y;
+    }
+    function postedTime(doc) {
+        const li = Array.from(doc.querySelectorAll('#stats li, li')).find(l => /^\s*Posted:/i.test(l.textContent));
+        const m = li && /Posted:\s*(\d{4})-(\d\d)-(\d\d)(?:\s+(\d\d):(\d\d):(\d\d))?/.exec(li.textContent);
+        return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) : 0;
+    }
+    function firstThumbId(html) { const m = /id="s(\d+)"/.exec(html || ''); return m ? +m[1] : 0; }
+    // The upload time of post id - or of the next post that still exists: { id, ts } or null
+    async function probePostDate(id) {
+        if (typeof hasApiKey === 'function' && hasApiKey()) {
+            try { const p = (await apiPosts('id:>=' + id + ' sort:id:asc', 1))[0]; if (p && p.created) return { id: p.id, ts: p.created }; } catch (e) {}
+        }
+        const view = async n => { const doc = await fetchPostDoc('index.php?page=post&s=view&id=' + n, 'action').catch(() => null); return doc ? postedTime(doc) : 0; };
+        let at = id, ts = await view(id);
+        if (!ts) { // (deleted - the next one that's there)
+            const page = await loadPage('index.php?page=post&s=list&tags=' + encodeURIComponent('id:>=' + id + ' sort:id:asc'), 'action').catch(() => null);
+            at = page && page.ok ? firstThumbId(page.html) : 0;
+            if (!at) return null;
+            ts = await view(at);
+        }
+        return ts ? { id: at, ts } : null;
+    }
+    let newestPostCache = null;
+    async function newestPost() {
+        if (newestPostCache) return newestPostCache;
+        const page = await loadPage('index.php?page=post&s=list&tags=all', 'action').catch(() => null);
+        const id = page && page.ok ? firstThumbId(page.html) : 0;
+        return id ? (newestPostCache = { id, ts: Date.now() }) : null;
+    }
+    // The first post id of a month - found once (a handful of lookups), then remembered.
+    // Ids only go up with time, so the search narrows in on it.
+    async function firstIdOfMonth(y, mo, onStep) {
+        const key = monthKey(y, mo);
+        const known = getDateIds();
+        if (known[key]) return known[key];
+        const T = Date.UTC(y, mo, 1);
+        if (T <= RULE34_START) return 1;
+        if (T > Date.now()) throw new Error('That month hasn\'t happened yet.');
+        let lo = { id: 0, ts: RULE34_START }, hi = null;
+        getProbes().forEach(([id, ts]) => { if (ts < T && id > lo.id) lo = { id, ts }; if (ts >= T && (!hi || id < hi.id)) hi = { id, ts }; });
+        if (!hi) {
+            const top = await newestPost();
+            if (!top) throw new Error('rule34 didn\'t answer – try again in a moment.');
+            hi = { id: top.id + 1, ts: top.ts };
+        }
+        for (let n = 0; n < 18 && hi.id - lo.id > 1 && hi.ts - lo.ts > 6 * 36e5; n++) {
+            let guess = lo.id + (hi.id - lo.id) * (T - lo.ts) / Math.max(1, hi.ts - lo.ts);
+            if (n % 3 === 2) guess = (lo.id + hi.id) / 2; // (every third: the middle - safe when the posting speed changed a lot)
+            guess = Math.min(hi.id - 1, Math.max(lo.id + 1, Math.round(guess)));
+            if (onStep) onStep(n + 1);
+            const p = await probePostDate(guess);
+            if (!p) throw new Error('rule34 didn\'t answer – try again in a moment.');
+            rememberProbe(p);
+            if (p.ts < T) lo = { id: p.id, ts: p.ts };
+            else hi = { id: guess, ts: p.ts }; // (nothing older from here on)
+        }
+        const all = getDateIds();
+        all[key] = hi.id;
+        try { GM_setValue(DATE_IDS_KEY, all); } catch (e) {}
+        return hi.id;
+    }
+
+    // ---- The More panel (opens next to the search like Recent / Tags) ----
+    // api: { addTerms(words), hasKind(kind) }
+    function buildMorePanel(el, api) {
+        const now = new Date();
+        const years = [];
+        for (let y = now.getFullYear(); y >= 2007; y--) years.push(y);
+        el.innerHTML = `
+            <div class="s34-sb-menu-head">More filters</div>
+            <div class="s34-more-row s34-more-date">
+                <span class="s34-more-label">Posted</span>
+                <div class="s34-more-fields">
+                    <select class="s34-more-when" aria-label="Before or from"><option value="before">before</option><option value="from">from</option></select>
+                    <select class="s34-more-month" aria-label="Month">${MONTH_NAMES.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select>
+                    <select class="s34-more-year" aria-label="Year">${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select>
+                    <button type="button" class="s34-sb-btn s34-more-add" data-more="date">Add</button>
+                </div>
+                <div class="s34-more-note" role="status"></div>
+            </div>
+            ${[['user', 'Uploaded by', 'user name', 'user:'], ['source', 'Source site', 'e.g. pixiv.net', 'sourcedomains:'], ['parent', 'Versions of post', 'post number', 'parent:'], ['md5', 'File md5', 'md5 (a * at the end works)', 'md5:']].map(([id, label, ph, pre]) => `
+            <div class="s34-more-row">
+                <span class="s34-more-label">${label}</span>
+                <div class="s34-more-fields">
+                    <input type="text" class="s34-more-input" data-pre="${pre}" placeholder="${ph}" autocomplete="off" spellcheck="false" aria-label="${label}">
+                    <button type="button" class="s34-sb-btn s34-more-add" data-more="${id}">Add</button>
+                </div>
+            </div>`).join('')}
+            <div class="s34-more-tricks">
+                <b>Search tricks</b> – type them in the search box:
+                <div><code>a ~ b</code> either one (one bubble: "a or b")</div>
+                <div><code>-tag</code> without it · a click on a bubble does that too</div>
+                <div><code>ta*</code> any ending (wildcard)</div>
+                <div><code>night~</code> similar spelling</div>
+                <div>rule34 takes each special word (uploaded by, source, date …) once per search</div>
+            </div>`;
+        const note = el.querySelector('.s34-more-note');
+        const month = el.querySelector('.s34-more-month');
+        month.value = String(now.getMonth());
+        el.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || !e.target.matches('.s34-more-input')) return;
+            e.preventDefault();
+            e.target.parentElement.querySelector('.s34-more-add').click();
+        });
+        el.addEventListener('click', async e => {
+            const b = e.target.closest('[data-more]');
+            if (!b) return;
+            if (b.dataset.more !== 'date') {
+                const input = b.parentElement.querySelector('input');
+                let v = input.value.trim().replace(/\s+/g, '_');
+                if (b.dataset.more === 'parent') v = v.replace(/^#/, '');
+                if (!v || (b.dataset.more === 'parent' && !/^\d+$/.test(v))) { input.focus(); return; }
+                if (b.dataset.more === 'source') v = v.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '');
+                api.addTerms([input.dataset.pre + v]);
+                input.value = '';
+                return;
+            }
+            const y = +el.querySelector('.s34-more-year').value, mo = +month.value, from = el.querySelector('.s34-more-when').value === 'from';
+            const name = MONTH_NAMES[mo] + ' ' + y;
+            b.disabled = true;
+            note.classList.remove('s34-more-bad');
+            note.textContent = getDateIds()[monthKey(y, mo)] ? '' : 'Finding the first post of ' + name + '…';
+            try {
+                const id = await firstIdOfMonth(y, mo, n => { note.textContent = 'Finding the first post of ' + name + '… (lookup ' + n + ')'; });
+                note.textContent = '';
+                if (from && id <= 1) { showToast('That\'s before rule34 began – every post counts.'); return; }
+                api.addTerms([from ? 'id:>=' + id : 'id:<' + id]);
+                showToast((from ? 'From ' : 'Before ') + name + ' – posts ' + (from ? 'from #' + id + ' on.' : 'older than #' + id + '.'));
+            } catch (err) {
+                note.textContent = err.message || String(err);
+                note.classList.add('s34-more-bad');
+            } finally { b.disabled = false; }
+        });
+    }
+    // =====================================================================
     //  6. MULTI-LINE SEARCH BOX
     //  Swaps the one-line search field for a textarea that wraps and grows
     //  in height, so every tag stays visible. Width stays the same, so the
     //  sidebar is not affected. Enter still searches.
     // =====================================================================
 
-    // (Beta 3.9.3) Steamy34's search box only where you search for posts. On
+    // (Beta 3.9.3) steamy34's search box only where you search for posts. On
     // Tags (and other lists) the "tags" field searches tag names - the bubbles
     // and pinned filters (e.g. 1080p+) made it find nothing there.
     const POST_SEARCH_PAGE = ['', 'post', 'favorites', 'pool'].includes((params.get('page') || '').toLowerCase());
@@ -10027,14 +10290,19 @@
         { key: 'res', label: 'Size', options: [
             ['', 'Any'], ['720', '720p+'], ['1080', '1080p+'], ['1440', '1440p+'],
             ['2160', '4K'], ['custom', 'Custom…']] },
-        { key: 'sort', label: 'Sort', options: [
+        { key: 'sort', label: 'Sort', options: [ // ((3.20, #12) every sort rule34 has, both ways)
             ['', 'Newest'], ['sort:score:desc', 'Top score'], ['sort:id:asc', 'Oldest'],
-            ['sort:random', 'Random']] },
+            ['sort:random', 'Random'], ['sort:score:asc', 'Lowest score'], ['sort:updated:desc', 'Recently changed'],
+            ['sort:width:desc', 'Widest'], ['sort:height:desc', 'Tallest'], ['sort:width:asc', 'Narrowest'],
+            ['sort:height:asc', 'Shortest'], ['sort:user:asc', 'Uploader A–Z'], ['sort:user:desc', 'Uploader Z–A']] },
         { key: 'type', label: 'Type', options: [
             ['', 'All'], ['video', 'Videos'], ['animated', 'Animated'], ['image', 'Images']] },
         { key: 'rating', label: 'Rating', options: [
             ['', 'Any'], ['rating:safe', 'Safe'], ['rating:questionable', 'Questionable'],
-            ['rating:explicit', 'Explicit'], ['-rating:explicit', 'Not explicit']] }
+            ['rating:explicit', 'Explicit'], ['-rating:explicit', 'Not explicit']] },
+        { key: 'shape', label: 'Shape', options: [ // ((3.20, #12) rule34's aspectratio: - 3 % either way)
+            ['', 'Any'], ['aspectratio:16:9', '16:9 wide'], ['aspectratio:9:16', '9:16 tall'], ['aspectratio:4:3', '4:3'],
+            ['aspectratio:3:4', '3:4'], ['aspectratio:1:1', 'Square'], ['aspectratio:21:9', '21:9 ultrawide'], ['custom', 'Custom…']] }
     ];
 
     const TYPE_FILTER_TERMS = {
@@ -10045,12 +10313,13 @@
 
     // Split a search into tag chips and filter settings
     function parseQuery(q) {
-        const f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '' };
+        const f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '', shape: '' };
         let rest = [];
         let h = null, w = null;
-        for (const word of (q || '').split(/\s+/).filter(Boolean)) {
+        for (const word of splitQuery(q)) { // ((3.20) "( a ~ b )" stays one word)
             const lw = word.toLowerCase();
             let m;
+            if (!f.shape && /^aspectratio:\d+:\d+$/.test(lw)) { f.shape = lw; continue; }
             if (!f.score && (m = lw.match(/^score:(>=?)(\d+)$/))) { f.scoreOp = m[1]; f.score = m[2]; continue; }
             if (!f.sort && lw.startsWith('sort:')) { f.sort = lw; continue; }
             if (!f.rating && /^-?rating:[a-z]+$/.test(lw)) { f.rating = lw; continue; }
@@ -10084,6 +10353,7 @@
         if (f.sort) out.push(f.sort);
         if (f.type) out.push(...TYPE_FILTER_TERMS[f.type]);
         if (f.rating) out.push(f.rating);
+        if (f.shape) out.push(f.shape);
         return out;
     }
 
@@ -10158,7 +10428,7 @@
         );
         if (!input || input.dataset.s34Multi) return;
 
-        // The site's "(Supports wildcard *)" note would hang under Steamy34's
+        // The site's "(Supports wildcard *)" note would hang under steamy34's
         // search box on its own (* still works in a tag bubble)
         const searchArea = input.closest('.tag-search');
         const hint = searchArea && searchArea.querySelector(':scope > small');
@@ -10194,6 +10464,7 @@
                 <button type="button" class="s34-sb-btn" data-act="tags"></button>
             </div>
             <div class="s34-sb-menu" hidden></div>
+            <div class="s34-sb-menu s34-more" hidden></div>
             <div class="s34-ft" hidden>
                 <div class="s34-ft-head">
                     <span>Favourite tags</span>
@@ -10259,7 +10530,10 @@
             def.options.forEach(([v, t]) => sel.add(new Option(t, v)));
             sel.addEventListener('change', () => {
                 let v = sel.value;
-                if (v === 'custom') {
+                if (v === 'custom' && def.key === 'shape') {
+                    const m = /^\s*(\d+)\s*[:x×/]\s*(\d+)\s*$/i.exec(prompt('Shape as width : height, e.g. 3:2', (f.shape || '').replace('aspectratio:', '')) || '');
+                    v = m && +m[1] && +m[2] ? 'aspectratio:' + m[1] + ':' + m[2] : f.shape;
+                } else if (v === 'custom') {
                     const ask = def.key === 'score' ? 'Minimum score:' : 'Minimum width and height in pixels:';
                     const n = parseInt(prompt(ask, f[def.key] || ''), 10);
                     v = n > 0 ? String(n) : f[def.key];
@@ -10295,6 +10569,7 @@
                 if (v && !Array.from(sel.options).some(o => o.value === v)) {
                     const text = def.key === 'score' ? (f.scoreOp === '>' ? '> ' : '≥ ') + v
                                : def.key === 'res' ? '≥ ' + v + ' px'
+                               : def.key === 'shape' ? v.replace(/^aspectratio:/, '')
                                : v.replace(/^sort:/, '');
                     const o = new Option(text, v);
                     o.dataset.extra = '1';
@@ -10313,6 +10588,7 @@
 
         // ---- tag chips ----
         function termType(term) {
+            if (isOrGroup(term)) return 'or';
             const base = term.replace(/^[-~]+/, '').toLowerCase();
             return tagTypes.get(base) || (base.includes(':') ? 'metadata' : 'general');
         }
@@ -10325,11 +10601,14 @@
                 pill.className = 's34-pill s34-pill-' + termType(term) + (ex ? ' s34-pill-ex' : '');
                 const text = document.createElement('span');
                 text.className = 's34-pill-text';
-                text.textContent = term.replace(/_/g, ' ');
-                text.title = term.startsWith('~') ? term
-                    : ex ? 'Excluded - click to include it again' : 'Click to exclude it (-tag)';
+                // ((3.20, #12) the special words read like words: "uploaded by bob", "a or b", "before Feb 2018")
+                const label = termLabel(term);
+                const group = isOrGroup(term);
+                text.textContent = label || term.replace(/_/g, ' ');
+                text.title = group ? 'Either one: ' + term : term.startsWith('~') ? term
+                    : (label ? term + ' – ' : '') + (ex ? 'Excluded - click to include it again' : 'Click to exclude it (-tag)');
                 text.addEventListener('click', () => {
-                    if (term.startsWith('~')) return;
+                    if (term.startsWith('~') || group) return;
                     terms[i] = ex ? term.slice(1) : '-' + term;
                     sync();
                 });
@@ -10460,8 +10739,23 @@
             if (save && save._s34Update) save._s34Update(); // filled when this search is saved
         }
 
+        let orNext = false; // ((3.20) a "~" was typed: the next word joins the last bubble as "or")
         function addTerms(words) {
             words.filter(Boolean).forEach(word => {
+                if (word === '~') { orNext = terms.length > 0 && !terms[terms.length - 1].startsWith('-'); return; }
+                if (orNext) {
+                    orNext = false;
+                    if (!word.startsWith('-') && !metaKind(word) && !parseQuery(word).terms.every(t => t !== word)) {
+                        const last = terms.pop();
+                        terms.push(orGroup(orGroupTags(last).concat(orGroupTags(word))));
+                        return;
+                    }
+                }
+                const kind = metaKind(word);
+                if (kind && terms.some(t => metaKind(t) === kind)) {
+                    terms = terms.filter(t => metaKind(t) !== kind);
+                    showToast('Replaced the one before – rule34 takes each of these once per search.');
+                }
                 const lw = word.toLowerCase();
                 // Filter words typed by hand go to their filter instead
                 const parsed = parseQuery(word);
@@ -10481,9 +10775,12 @@
         // Turn finished words into chips
         function commitField(all) {
             const v = field.value;
+            // ((3.20) "( a ~ b … )" - waits for the closing brace; Enter closes it)
+            const opens = (v.match(/(^|\s)\((?=\s|$)/g) || []).length, closes = (v.match(/(^|\s)\)(?=\s|$)/g) || []).length;
+            if (opens > closes && !all) return;
             const parts = v.split(/\s+/);
             const keep = all || /\s$/.test(v) ? '' : parts.pop();
-            const done = parts.filter(Boolean);
+            const done = splitQuery(parts.join(' ') + (opens > closes ? ' )' : ''));
             if (done.length) addTerms(done);
             field.value = keep;
         }
@@ -10525,7 +10822,7 @@
 
         root.querySelector('.s34-sb-clear').addEventListener('click', () => {
             terms = [];
-            f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '' };
+            f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '', shape: '' };
             field.value = '';
             sync();
             field.focus();
@@ -10608,7 +10905,15 @@
         const tagsBtn = root.querySelector('[data-act="tags"]');
         recentBtn.innerHTML = CLOCK_SVG + '<span>Recent</span>';
         tagsBtn.innerHTML = STAR_SVG_S + '<span>Tags</span>';
-        const POPS = { recent: { el: menu, btn: recentBtn }, tags: { el: ft, btn: tagsBtn } };
+        // ((3.20, #12) "More filters": uploader, source site, versions, md5 and the date)
+        const morePanel = root.querySelector('.s34-more');
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 's34-sb-btn s34-sb-morebtn';
+        moreBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>More filters</span>';
+        filtersEl.appendChild(moreBtn);
+        buildMorePanel(morePanel, { addTerms });
+        const POPS = { recent: { el: menu, btn: recentBtn }, tags: { el: ft, btn: tagsBtn }, more: { el: morePanel, btn: moreBtn } };
         let openPop = '';
         let sheetBackdrop = null, sheetHistory = false;
         const asSheet = () => isPhoneLayout();
@@ -10676,6 +10981,7 @@
         }
         setupSheetSwipe(menu);
         setupSheetSwipe(ft);
+        setupSheetSwipe(morePanel);
 
         function showPanel(which) {
             const was = openPop;
@@ -10689,6 +10995,7 @@
             });
             recentBtn.title = which === 'recent' ? 'Close your recent searches' : 'Your recent searches';
             tagsBtn.title = which === 'tags' ? 'Close your favourite tags' : 'Your favourite tags – one click puts one in the search';
+            moreBtn.title = which === 'more' ? 'Close More filters' : 'Uploader, source site, versions of a post, md5 – and the date (posted before / from a month)';
             document.removeEventListener('keydown', onPopKey, true);
             document.removeEventListener('pointerdown', offPop, true);
             window.removeEventListener('scroll', offPopScroll, true);
@@ -10700,7 +11007,7 @@
                 try { if (history.state && history.state.s34sheet) history.back(); } catch (e) {}
             }
             if (!which) return;
-            if (which === 'recent') renderMenu(); else renderFavTags();
+            if (which === 'recent') renderMenu(); else if (which === 'tags') renderFavTags();
             placePop();
             document.addEventListener('keydown', onPopKey, true);
             document.addEventListener('pointerdown', offPop, true);
@@ -10720,6 +11027,7 @@
         window.addEventListener('popstate', () => { if (sheetHistory && !(history.state && history.state.s34sheet)) onSheetBack(); });
         recentBtn.addEventListener('click', () => showPanel(openPop === 'recent' ? '' : 'recent'));
         tagsBtn.addEventListener('click', () => showPanel(openPop === 'tags' ? '' : 'tags'));
+        moreBtn.addEventListener('click', () => showPanel(openPop === 'more' ? '' : 'more'));
         // (Recent and Tags only open when you click them - small menus since Beta 3.6)
 
         // ---- outside changes (the + / − buttons on posts) ----
@@ -10732,11 +11040,11 @@
         root.after(ta, mirror);
 
         // The site's phone layout has a "search options" gear next to its
-        // small search field. With the Steamy34 search box it covered the
+        // small search field. With the steamy34 search box it covered the
         // tags and only unfolded a heading, so it's hidden (see SEARCH_CSS).
 
         // Move the site's Search button right under the filters and style it.
-        // The site's phone layout has none (or hides it) - then Steamy34 adds its own.
+        // The site's phone layout has none (or hides it) - then steamy34 adds its own.
         let submitBtn = ta.form && ta.form.querySelector('input[type="submit"], button[type="submit"]');
         if (!submitBtn) {
             submitBtn = document.createElement('button');
@@ -10827,7 +11135,7 @@
                 const list = parseSuggestions(await gmGet(acUrl(base, term)));
                 if (!acWorking) {
                     acWorking = base;
-                    console.log('[Steamy34] Using suggestions from', base);
+                    console.log('[steamy34] Using suggestions from', base);
                 }
                 return list;
             } catch (e) {
@@ -10841,15 +11149,15 @@
         try {
             return await acQuery(term);
         } catch (e) {
-            console.warn('[Steamy34] No tag-suggestion endpoint answered.', acEndpoints);
+            console.warn('[steamy34] No tag-suggestion endpoint answered.', acEndpoints);
             return [];
         }
     }
 
     // (3.18, from a user) rule34's own suggestion list is off by default (it would
-    // show a second list next to Steamy34's in the search box) - but that left the
+    // show a second list next to steamy34's in the search box) - but that left the
     // tag box you edit a post's tags in (and the upload page's) with no
-    // suggestions at all. Those boxes get Steamy34's suggestions now, unless the
+    // suggestions at all. Those boxes get steamy34's suggestions now, unless the
     // site's own list is switched on.
     function setupTagBoxSuggestions() {
         if (CONFIG.siteSuggestions || !CONFIG.searchSuggestions) return;
@@ -11110,7 +11418,7 @@
         document.addEventListener('DOMContentLoaded', () => { mo.disconnect(); all(); }, { once: true });
     }
     // rule34's "Hidden" link (in its sidebar) shows the hidden posts - also the
-    // ones Steamy34 hid; a second click hides them again
+    // ones steamy34 hid; a second click hides them again
     let siteHiddenWatched = false;
     function watchSiteHiddenLink() {
         if (siteHiddenWatched) return;
@@ -11124,7 +11432,7 @@
             });
         }, true);
     }
-    try { repairBlacklistCookie(); } catch (e) { console.warn('[Steamy34] Blacklist cookie:', e); }
+    try { repairBlacklistCookie(); } catch (e) { console.warn('[steamy34] Blacklist cookie:', e); }
 
     // (Beta 3.9.1) Blocked stays blocked on the comments page too. Each post
     // there carries its tags in a small script (posts.tags[id] = '…'); posts
@@ -11200,7 +11508,7 @@
         const note = document.createElement('div');
         note.className = 's34-empty-note';
         const why = blCookieRepaired
-            ? 'Your blacklist cookie was damaged – Steamy34 just repaired it. Reload and the posts should be back.'
+            ? 'Your blacklist cookie was damaged – steamy34 just repaired it. Reload and the posts should be back.'
             : !tags || tags === 'all'
                 ? 'This list is never really empty – rule34 sent an empty page. ' + (recentCheck ? 'That happens for a little while after a Cloudflare check.' : 'That usually passes in a minute or two.')
                 : recentCheck
@@ -11212,7 +11520,7 @@
         content.prepend(note);
     }
     onReady(() => setTimeout(() => { try { explainEmptyPage(); } catch (e) {} }, 0));
-    try { hideExtraBlocklisted(); } catch (e) { console.warn('[Steamy34] Blacklist:', e); }
+    try { hideExtraBlocklisted(); } catch (e) { console.warn('[steamy34] Blacklist:', e); }
 
     // (Beta 3.9.4) Versions of one picture (parent / child) as one thumbnail:
     // the first one stays, the others fold into "+N versions". Only rule34's
@@ -11238,21 +11546,34 @@
         Object.entries(groups).forEach(([key, members]) => {
             members = members.filter(t => !t.classList.contains('s34-bl-hidden'));
             if (members.length < 2) return;
-            const [first, ...rest] = members;
-            if (first.querySelector('.s34-var-badge')) return;
-            rest.forEach(t => t.classList.add('s34-var-hidden'));
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 's34-var-badge';
-            b.textContent = '+' + rest.length + (rest.length === 1 ? ' version' : ' versions');
-            b.title = 'Other versions of this picture – click to show them';
-            b.addEventListener('click', e => {
-                e.preventDefault(); e.stopPropagation();
-                const open = first.classList.toggle('s34-var-open');
-                rest.forEach(t => t.classList.toggle('s34-var-open', open));
-                b.textContent = open ? 'Hide versions' : '+' + rest.length + (rest.length === 1 ? ' version' : ' versions');
-            });
-            first.appendChild(b);
+            const first = members[0];
+            // (3.20) Discord bug "Show versions sometimes shows nothing": the versions
+            // stayed where rule34 had them - often far away, or pages later - so
+            // they opened out of sight. Now they move right behind the first one,
+            // and versions arriving with a later page join the group.
+            let g = first._s34Var;
+            if (!g) {
+                g = first._s34Var = { rest: [], badge: document.createElement('button') };
+                const bt = g.badge;
+                bt.type = 'button';
+                bt.className = 's34-var-badge';
+                bt.title = 'Other versions of this picture – click to show them';
+                bt.addEventListener('click', e => {
+                    e.preventDefault(); e.stopPropagation();
+                    const open = first.classList.toggle('s34-var-open');
+                    g.rest.forEach(t => t.classList.toggle('s34-var-open', open));
+                    g.label();
+                });
+                g.label = () => { bt.textContent = first.classList.contains('s34-var-open') ? 'Hide versions' : '+' + g.rest.length + (g.rest.length === 1 ? ' version' : ' versions'); };
+                first.appendChild(bt);
+            }
+            const fresh = members.slice(1).filter(t => !g.rest.includes(t));
+            if (!fresh.length) return;
+            const open = first.classList.contains('s34-var-open');
+            const anchor = g.rest.length ? g.rest[g.rest.length - 1] : first;
+            fresh.forEach(t => { t.classList.add('s34-var-hidden'); t.classList.toggle('s34-var-open', open); g.rest.push(t); });
+            anchor.after(...fresh);
+            g.label();
         });
     }
     onReady(() => setTimeout(() => groupVariants(Array.from(document.querySelectorAll('.image-list span.thumb'))).catch(() => {}), 300));
@@ -11562,7 +11883,7 @@
                         lookupProgressAt = Date.now();
                         if (myRun !== lookupRunId) { lookupQueue.push(thumb); break; }
                         if (!doc && !cloudflarePaused() && !acOk) {
-                            console.log('[Steamy34] Tags: post', postId, '→ could not load tags');
+                            console.log('[steamy34] Tags: post', postId, '→ could not load tags');
                             unqueue(thumb); // retried when it comes into view again
                             continue;
                         }
@@ -11570,7 +11891,7 @@
 
                     thumb.dataset.s34Lookup = 'done';
                     result = renderTagBar(thumb);
-                    console.log('[Steamy34] Tags: post', postId, '→',
+                    console.log('[steamy34] Tags: post', postId, '→',
                         result.hasArtist ? 'artist found' : 'no artist tag found',
                         usedPostPage ? '(via post page)' : '(via suggestions)');
 
@@ -11579,7 +11900,7 @@
                     continue;
                 } catch (err) {
                     // One bad thumbnail must never stop the whole queue
-                    console.warn('[Steamy34] Tag lookup error:', err);
+                    console.warn('[steamy34] Tag lookup error:', err);
                     unqueue(thumb);
                 }
                 await new Promise(r => setTimeout(r, 1200));
@@ -11607,7 +11928,7 @@
 
         // Watchdog: queue has work but isn't running, or hasn't moved in 30s -> restart it
         if (lookupQueue.length && (!lookupRunning || Date.now() - lookupProgressAt > 30000)) {
-            if (lookupRunning) console.warn('[Steamy34] Tag lookups were stuck - restarting.');
+            if (lookupRunning) console.warn('[steamy34] Tag lookups were stuck - restarting.');
             lookupRunning = false;
             runLookups();
         }
@@ -11878,7 +12199,7 @@
         function finish(reason) {
             done = true;
             showEndCard(status);
-            console.log('[Steamy34] Infinite scroll finished:', reason);
+            console.log('[steamy34] Infinite scroll finished:', reason);
         }
 
         const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -11950,7 +12271,7 @@
                     return;
                 }
                 failures++;
-                console.warn('[Steamy34] Could not load', nextUrl, '-', err.message || err, '(attempt ' + failures + ')');
+                console.warn('[steamy34] Could not load', nextUrl, '-', err.message || err, '(attempt ' + failures + ')');
                 const reason = String(err.message || err).slice(0, 60);
                 if (failures <= 3) {
                     // Wait a bit longer each time, then try again by itself
@@ -12022,11 +12343,11 @@
             <aside class="s34-set-nav">
                 <div class="s34-set-brand">
                     <img src="${logoData()}" alt="">
-                    <div><b>Steamy34</b><span>Settings · ${CURRENT_VERSION}</span></div>
+                    <div><b>steamy34</b><span>Settings · ${CURRENT_VERSION}</span></div>
                 </div>
                 <nav></nav>
                 <div class="s34-set-safe">${LOCK_SVG}<span>Nothing is collected – everything stays on this computer.</span></div>
-                <a class="s34-set-discord" href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer" title="Join the steamycorner Discord – #feedback and #new-ideas for Steamy34">${DISCORD_SVG}<span><b>Join the Discord</b><small>Ideas, bugs, news</small></span></a>
+                <a class="s34-set-discord" href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer" title="Join the steamycorner Discord – #feedback and #new-ideas for steamy34">${DISCORD_SVG}<span><b>Join the Discord</b><small>Ideas, bugs, news</small></span></a>
             </aside>
             <section class="s34-set-main">
                 <div class="s34-set-head">
@@ -12036,7 +12357,7 @@
                 </div>
                 <div class="s34-set-body"></div>
                 <div class="s34-set-foot">
-                    <button type="button" class="s34-set-btn s34-set-tourbtn" data-act="welcome" title="Everything Steamy34 can do, with all keys and gestures">✨ Welcome guide</button>
+                    <button type="button" class="s34-set-btn s34-set-tourbtn" data-act="welcome" title="Everything steamy34 can do, with all keys and gestures">✨ Welcome guide</button>
                     <span class="s34-set-dirty" hidden>Unsaved changes</span>
                     <button type="button" class="s34-set-btn" data-act="cancel">Cancel</button>
                     <button type="button" class="s34-set-btn s34-set-primary" data-act="save">Save &amp; reload</button>
@@ -12249,11 +12570,17 @@
             backup.className = 's34-set-card s34-set-plain';
             backup.innerHTML = `
                 <div class="s34-set-cardhead">Backup</div>
-                <p>Settings, searches, favourite tags, collections, downloaded / viewed posts, favourites, votes and your blacklist in one file. Steamy34 keeps all of it <b>in this browser only</b> – it works best on one device.</p>
+                <p>Settings, searches, favourite tags, collections, downloaded / viewed posts, favourites, votes and your blacklist in one file. steamy34 keeps all of it <b>in this browser only</b> – it works best on one device.</p>
                 <p><b>Using two devices?</b> Export here, import there: importing <b>combines</b> – nothing is removed, settings stay each device's own. Do it again in the other direction now and then, and both stay in step.</p>
                 <div class="s34-set-actions">
                     <button type="button" class="s34-set-btn" data-act="export">⬇ Export backup</button>
                     <button type="button" class="s34-set-btn" data-act="import">⬆ Import backup</button>
+                </div>
+                <div class="s34-set-cardhead">Sync code</div>
+                <p><b>No file needed:</b> copy a code here, send it to yourself (a note, a message …) and paste it on your other device. You pick what goes in – e.g. just Watch later and your collections, for "download this when I'm at the computer". It's added there, nothing is removed.</p>
+                <div class="s34-set-actions">
+                    <button type="button" class="s34-set-btn" data-act="synccopy">⧉ Copy sync code</button>
+                    <button type="button" class="s34-set-btn" data-act="syncpaste">⎘ Paste sync code</button>
                 </div>
                 <div class="s34-set-cardhead">Reset</div>
                 <p>Puts every setting back to how it was at the start. Your searches, collections and so on stay.</p>
@@ -12273,7 +12600,7 @@
         }
 
         // ---- Help ----
-        // (Beta 3.11.2) "Steamy34 on other sites?" - tick the sites you'd use. Steamy34
+        // (Beta 3.11.2) "steamy34 on other sites?" - tick the sites you'd use. steamy34
         // can't send anything itself (it only talks to rule34), so the answer is
         // copied and Discord / Sleazy Fork's feedback opens to paste it.
         {
@@ -12281,8 +12608,8 @@
             page.className = 's34-set-page';
             page.innerHTML = `
                 <div class="s34-set-card s34-set-plain">
-                    <div class="s34-set-cardhead">About Steamy34</div>
-                    <p><b>A fan-made hobby project.</b> Steamy34 is made for fun by steamycorner. It's free and will
+                    <div class="s34-set-cardhead">About steamy34</div>
+                    <p><b>A fan-made hobby project.</b> steamy34 is made for fun by steamycorner. It's free and will
                        never be monetized – no ads, no paid features, no data collection. It isn't made by or
                        connected to rule34.xxx.</p>
                     <div class="s34-set-cardhead">Getting around</div>
@@ -12295,8 +12622,8 @@
                     </div>
                     <div class="s34-set-cardhead">Questions, bugs or ideas?</div>
                     <div class="s34-set-actions"><button type="button" class="s34-set-btn" data-act="debug" title="Shows what would be shared, then copies it – no searches, tags or artists">🐞 Copy info for a bug report</button></div>
-                    <p>Join the Steamy34 channels (#feedback, #new-ideas) on steamycorner's <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – or write in the <a href="${SLEAZY_URL}/feedback" target="_blank" rel="noopener noreferrer">Feedback tab on Sleazy Fork</a>. More from steamycorner: <a href="https://linktr.ee/steamycorner" target="_blank" rel="noopener noreferrer">linktr.ee/steamycorner</a></p>
-                    <p class="s34-set-ver">Steamy34 ${CURRENT_VERSION}</p>
+                    <p>Join the steamy34 channels (#feedback, #new-ideas) on steamycorner's <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – or write in the <a href="${SLEAZY_URL}/feedback" target="_blank" rel="noopener noreferrer">Feedback tab on Sleazy Fork</a>. More from steamycorner: <a href="https://linktr.ee/steamycorner" target="_blank" rel="noopener noreferrer">linktr.ee/steamycorner</a></p>
+                    <p class="s34-set-ver">steamy34 ${CURRENT_VERSION}</p>
                 </div>`;
             page.appendChild(buildMoreSitesCard());
             pages.help = page;
@@ -12336,15 +12663,15 @@
         }));
         [
             ['api', 'API key (optional)', 'Your rule34 API key – fewer Cloudflare checks, faster new-post counts and hover previews – private, only sent to rule34'],
-            ['privacy', 'What is stored', 'See and delete everything Steamy34 keeps – privacy, data, storage'],
+            ['privacy', 'What is stored', 'See and delete everything steamy34 keeps – privacy, data, storage'],
             ['privacy', 'Export / import backup', 'Move everything to another browser or your phone – backup, restore, save'],
             ['privacy', 'Reset all settings', 'Back to how it was at the start – default'],
             ['help', 'Welcome guide', 'Every feature in chapters, keys and touch controls – intro, introduction, tour, first start, shortcuts, gestures'],
             ['help', 'Shortcuts & quick tips', 'All keys and gestures – keyboard, hotkeys, help'],
             ['help', 'What\'s new', 'The changelog – updates, version'],
             ['help', 'On your phone', 'Android guide – mobile, install'],
-            ['help', 'About Steamy34', 'Fan project, contact, feedback, bugs'],
-            ['help', 'Steamy34 on other sites?', 'Tell us where else you\'d use it – other boorus, more sites, similar websites']
+            ['help', 'About steamy34', 'Fan project, contact, feedback, bugs'],
+            ['help', 'steamy34 on other sites?', 'Tell us where else you\'d use it – other boorus, more sites, similar websites']
         ].forEach(([sec, label, hint]) => searchIndex.push({ sec, key: null, label, hint, adv: false, text: (label + ' ' + hint + ' ' + sec).toLowerCase() }));
 
         const searchBox = panel.querySelector('.s34-set-search');
@@ -12464,8 +12791,12 @@
                 exportBackup();
             } else if (act === 'import') {
                 importBackup();
+            } else if (act === 'synccopy') {
+                openSyncCopy();
+            } else if (act === 'syncpaste') {
+                openSyncPaste();
             } else if (act === 'reset') {
-                if (confirm('Reset all Steamy34 settings to how they were at the start?')) {
+                if (confirm('Reset all steamy34 settings to how they were at the start?')) {
                     GM_setValue(SETTINGS_KEY, {});
                     location.reload();
                 }
@@ -12495,17 +12826,17 @@
     const GEAR_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
     function addSettingsButton() {
-        // (Beta 3.8) In rule34's top menu on every page: "Steamy34 Settings".
+        // (Beta 3.8) In rule34's top menu on every page: "steamy34 Settings".
         // The sidebar button is still made (other parts are placed next to
         // it) but stays hidden while the top menu has it.
         const inNav = addNavSettings();
         const gear = document.createElement('div');
         gear.className = 's34-gear';
-        gear.title = 'Steamy34 Settings · ' + CURRENT_VERSION;
-        makeKeyClickable(gear, 'Steamy34 Settings');
+        gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
+        makeKeyClickable(gear, 'steamy34 Settings');
         const icon = new Image();
         icon.src = logoData();
-        icon.alt = 'Steamy34 Settings';
+        icon.alt = 'steamy34 Settings';
         gear.appendChild(icon);
         gear.addEventListener('click', openSettings);
 
@@ -12585,7 +12916,7 @@
         return slot;
     }
 
-    // ---- (Beta 3.11.2) Settings → Help: "Steamy34 on other sites?" ----
+    // ---- (Beta 3.11.2) Settings → Help: "steamy34 on other sites?" ----
     const MORE_SITES_KEY = 'steamy34_more_sites';
     function getMoreSites() {
         try { const v = GM_getValue(MORE_SITES_KEY, null); return { other: String((v && v.other) || '') }; }
@@ -12595,10 +12926,10 @@
         const card = document.createElement('div');
         card.className = 's34-set-card s34-set-plain s34-moresites';
         card.innerHTML = `
-            <div class="s34-set-cardhead">Steamy34 on other sites?</div>
-            <p>Steamy34 only works on rule34.xxx for now. Would you like it on other, similar sites too? Tell us which ones.</p>
+            <div class="s34-set-cardhead">steamy34 on other sites?</div>
+            <p>steamy34 only works on rule34.xxx for now. Would you like it on other, similar sites too? Tell us which ones.</p>
             <input type="text" class="s34-moresites-other" maxlength="200" placeholder="The sites you'd use it on…">
-            <p class="s34-set-hint">Steamy34 can't send anything itself – it only ever talks to rule34. The buttons copy your answer and open the place to paste it.</p>
+            <p class="s34-set-hint">steamy34 can't send anything itself – it only ever talks to rule34. The buttons copy your answer and open the place to paste it.</p>
             <div class="s34-set-actions">
                 <button type="button" class="s34-set-btn s34-set-primary" data-ms="discord">Copy &amp; open Discord</button>
                 <button type="button" class="s34-set-btn" data-ms="sleazy">Copy &amp; open Sleazy Fork feedback</button>
@@ -12610,7 +12941,7 @@
         field.addEventListener('keydown', e => e.stopPropagation()); // (typing doesn't trigger hotkeys)
         card.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', async () => {
             if (!st.other) { showToast('Type the sites you\'d use it on first.'); field.focus(); return; }
-            const text = 'Steamy34 on other sites – I\'d use it on: ' + st.other + ' (Steamy34 ' + CURRENT_VERSION + ')';
+            const text = 'steamy34 on other sites – I\'d use it on: ' + st.other + ' (steamy34 ' + CURRENT_VERSION + ')';
             const ok = await copyText(text);
             window.open(b.dataset.ms === 'discord' ? DISCORD_URL : SLEAZY_URL + '/feedback', '_blank', 'noopener');
             showToast(ok ? 'Copied – paste it into your message. Thank you!' : 'Couldn\'t copy – please write the sites in your message.', null, null, 8000);
@@ -12618,7 +12949,8 @@
         return card;
     }
     // =====================================================================
-    //  FOLLOWING: artists (only artists since Beta 3.6)
+    //  FOLLOWING: artists - and (3.20, 5.2) characters and series: each entry
+    //  has a type ('artist' when there's none), the bell is on all three
     //  The bell next to an artist (popup, post pages) follows them. The
     //  sidebar lists everyone you follow, each with its own "N new" - click
     //  one and their newest posts open in the Following window
@@ -12645,6 +12977,19 @@
     let fwState = null;
     const FW_ALL = 'all';
     const fwKeyArtist = tag => 'a:' + String(tag).toLowerCase();
+    // (3.20, 5.2) what can be followed, and what to call it
+    const FOLLOW_TYPES = ['artist', 'character', 'copyright'];
+    const FOLLOW_NOUN = { artist: 'artist', character: 'character', copyright: 'series' };
+    const followType = a => (a && FOLLOW_TYPES.includes(a.type) ? a.type : 'artist');
+    function canFollowType(type) { return CONFIG.followButtons && (type === 'artist' || (CONFIG.followMore && (type === 'character' || type === 'copyright'))); }
+    // "3 artists · 2 characters · 1 series"
+    function followCountText(d) {
+        const n = { artist: 0, character: 0, copyright: 0 };
+        d.artists.forEach(a => { n[followType(a)]++; });
+        return FOLLOW_TYPES.filter(t => n[t]).map(t => n[t] + ' ' + FOLLOW_NOUN[t] + (n[t] === 1 || t === 'copyright' ? '' : 's')).join(' · ');
+    }
+    // "All artists" - or "All" once characters / series are in
+    const followAllLabel = d => (d.artists.every(a => followType(a) === 'artist') ? 'All artists' : 'All');
 
     function getFollowing() {
         let v = {};
@@ -12655,7 +13000,7 @@
         // pic: the newest post's thumbnail (the circle in the Following window).
         // The filters of Beta 3.4 (a.filter, v.filter) and the followed
         // searches (v.searches) are left out - the next save drops them.
-        const noFilter = a => { const x = Object.assign({ seen: 0, latest: 0, count: 0, more: false, pic: '' }, a); delete x.filter; return x; };
+        const noFilter = a => { const x = Object.assign({ seen: 0, latest: 0, count: 0, more: false, pic: '' }, a); delete x.filter; if (!FOLLOW_TYPES.includes(x.type)) delete x.type; return x; };
         return {
             artists: (artists || []).filter(a => a && a.tag).map(noFilter),
             checkedAt: v.checkedAt || 0
@@ -12675,7 +13020,7 @@
         queries.reverse().forEach(addToHistory); // (the first one ends up on top)
         if (v && 'searches' in v) saveFollowing(getFollowing());
         try { GM_deleteValue(SAVED_KEY); } catch (e) {}
-        if (queries.length) console.log('[Steamy34] Following is for artists only now - ' + queries.length + ' followed search(es) moved to Recent.');
+        if (queries.length) console.log('[steamy34] Following is for artists only now - ' + queries.length + ' followed search(es) moved to Recent.');
     }
 
     // "panam_palmer score:>=50 height:>=1080 width:>=1080" -> "panam palmer
@@ -12793,8 +13138,9 @@
     }
 
     // ---- Follow / unfollow ----
-    function toggleFollow(tag) {
+    function toggleFollow(tag, type) {
         tag = String(tag).toLowerCase().trim().replace(/\s+/g, '_');
+        if (!FOLLOW_TYPES.includes(type)) { try { type = tagTypes.get(tag); } catch (e) {} }
         if (!tag) return false;
         const d = getFollowing();
         const was = d.artists.findIndex(a => a.tag === tag);
@@ -12808,7 +13154,9 @@
             });
         } else {
             // Counting starts from now: the next check sets where "new" begins
-            d.artists.push({ tag, added: Date.now(), seen: 0, latest: 0, count: 0, more: false });
+            const entry = { tag, added: Date.now(), seen: 0, latest: 0, count: 0, more: false };
+            if (type === 'character' || type === 'copyright') entry.type = type; // ((3.20) artists stay as they were)
+            d.artists.push(entry);
             d.checkedAt = 0;
             saveFollowing(d);
             showToast('Following ' + prettyTag(tag) + ' – their new posts show up in the sidebar.', 'Show posts', () => openFollowPopup(fwKeyArtist(tag)));
@@ -12826,7 +13174,7 @@
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
-    function makeFollowButton(tag, className, d) {
+    function makeFollowButton(tag, className, d, type) {
         const btn = document.createElement(className === 'r34-follow-btn' ? 'a' : 'button');
         if (btn.tagName === 'A') btn.href = '#'; else btn.type = 'button';
         btn.className = className;
@@ -12835,7 +13183,7 @@
         btn.addEventListener('click', e => {
             e.preventDefault();
             e.stopPropagation();
-            toggleFollow(tag);
+            toggleFollow(tag, type);
         });
         return btn;
     }
@@ -12859,16 +13207,20 @@
         const words = (tagsFromUrl(location.href) || '').split(/\s+/).filter(w => w && !w.includes(':') && !/^[-~]/.test(w));
         if (words.length !== 1) return;
         const tag = words[0].toLowerCase();
-        let isArtist = false;
-        try { isArtist = tagTypes.get(tag) === 'artist'; } catch (e) {}
-        if (!isArtist) isArtist = Array.from(document.querySelectorAll('#tag-sidebar li[class*="tag-type-artist"]')).some(li => getTagFromRow(li).toLowerCase() === tag);
+        // ((3.20) characters and series get the bar too)
+        let type = '';
+        try { type = tagTypes.get(tag) || ''; } catch (e) {}
+        if (!canFollowType(type)) {
+            const row = Array.from(document.querySelectorAll('#tag-sidebar li[class*="tag-type-"]')).find(li => getTagFromRow(li).toLowerCase() === tag);
+            type = row ? ((/tag-type-([a-z]+)/.exec(row.className) || [])[1] || '') : '';
+        }
         const list = document.querySelector('.image-list');
-        if (!isArtist || !list) return;
+        if (!canFollowType(type) || !list) return;
         const bar = document.createElement('div');
-        bar.className = 's34-artist-bar';
+        bar.className = 's34-artist-bar s34-ab-' + type;
         bar.innerHTML = '<span class="s34-ab-name"></span><span class="s34-ab-hint" role="button" tabindex="-1"></span>';
         bar.querySelector('.s34-ab-name').textContent = prettyTag(tag);
-        const btn = makeFollowButton(tag, 's34-ab-follow', getFollowing());
+        const btn = makeFollowButton(tag, 's34-ab-follow', getFollowing(), type);
         bar.insertBefore(btn, bar.querySelector('.s34-ab-hint'));
         bar.querySelector('.s34-ab-hint').addEventListener('click', () => btn.click());
         list.parentNode.insertBefore(bar, list);
@@ -12878,11 +13230,12 @@
     function addFollowButtonsToRows() {
         if (!CONFIG.followButtons) return;
         const d = getFollowing();
-        document.querySelectorAll('#tag-sidebar li.tag-type-artist, #tag-sidebar li[class*="tag-type-artist"]').forEach(row => {
-            if (row.querySelector('.r34-follow-btn')) return;
+        document.querySelectorAll('#tag-sidebar li[class*="tag-type-"]').forEach(row => {
+            const type = (/tag-type-([a-z]+)/.exec(row.className) || [])[1];
+            if (!canFollowType(type) || row.querySelector('.r34-follow-btn')) return; // ((3.20) characters and series too)
             const tag = getTagFromRow(row);
             if (!tag) return;
-            const btn = makeFollowButton(tag, 'r34-follow-btn', d);
+            const btn = makeFollowButton(tag, 'r34-follow-btn', d, type);
             const before = row.querySelector('.r34-add-btn, .r34-block-btn');
             if (before) before.before(btn); else row.appendChild(btn);
         });
@@ -13021,7 +13374,7 @@
         const open = fwState ? fwState.key : ''; // what the Following window shows
         const head = `<div class="s34-follow-head">${BELL_SVG}<b>Following</b><a href="#" data-fb="manage">Manage</a></div>`;
         if (!d.artists.length) {
-            box.innerHTML = head + `<div class="s34-follow-none">Follow an artist with the ${BELL_TEXT} next to their name in a post. Their new posts show up here.</div>`;
+            box.innerHTML = head + `<div class="s34-follow-none">Follow an artist${CONFIG.followMore ? ', a character or a series' : ''} with the ${BELL_TEXT} next to their name in a post. Their new posts show up here.</div>`;
             return;
         }
         // Artists with something new first, then the rest in the order you followed them
@@ -13036,8 +13389,8 @@
         const row = (key, label, badge, cls, href) =>
             `<a href="${escapeHtml(href)}" class="s34-follow-row ${cls}${open === (key === 'all' ? FW_ALL : fwKeyArtist(key)) ? ' s34-on' : ''}" data-fb="${escapeHtml(key)}"><span>${label}</span>${badgeHtml(badge)}</a>`;
         box.innerHTML = head +
-            (d.artists.length > 1 ? row('all', 'All artists', tot.text, 's34-follow-allrow', plainSearchUrl(groupQuery(followGroups(d)[0]))) : '') +
-            shown.map(x => row(x.a.tag, escapeHtml(prettyTag(x.a.tag)), newText(x.a), '', plainSearchUrl(x.a.tag))).join('') +
+            (d.artists.length > 1 ? row('all', followAllLabel(d), tot.text, 's34-follow-allrow', plainSearchUrl(groupQuery(followGroups(d)[0]))) : '') +
+            shown.map(x => row(x.a.tag, escapeHtml(prettyTag(x.a.tag)), newText(x.a), 's34-follow-t-' + followType(x.a), plainSearchUrl(x.a.tag))).join('') +
             (order.length > FOLLOW_BOX_ROWS ? `<a href="#" class="s34-follow-more" data-fb="more">${followBoxAll ? 'Show less' : 'Show all ' + order.length}</a>` : '');
     }
 
@@ -13196,7 +13549,7 @@
         const w = openWindow({ cls: 's34-follow-win', icon: BELL_SVG, title: 'Following', width: 540 });
         w.body.innerHTML = `
             <div class="s34-follow-addrow">
-                <input type="text" class="s34-follow-input" placeholder="Follow an artist by name, e.g. someartist" autocomplete="off" spellcheck="false">
+                <input type="text" class="s34-follow-input" placeholder="Follow by name, e.g. someartist" autocomplete="off" spellcheck="false">
                 <button type="button" class="s34-follow-addbtn">${BELL_SVG} Follow</button>
             </div>
             <div class="s34-follow-list"></div>
@@ -13213,14 +13566,14 @@
             const tot = followTotals(d, true);
             const nA = d.artists.length;
             const parts = [];
-            if (nA) parts.push(`${nA} artist${nA === 1 ? '' : 's'}`);
+            if (nA) parts.push(followCountText(d));
             w.setSub(parts.length ? parts.join(' · ') + (tot.n ? ` · ${tot.text}` : '') +
                 (d.checkedAt ? ` · checked ${timeAgo(d.checkedAt)}` : '') : 'Nothing followed yet');
             listEl.replaceChildren();
             if (!nA) {
                 const empty = document.createElement('div');
                 empty.className = 's34-follow-empty';
-                empty.innerHTML = `Follow an artist with the ${BELL_TEXT} next to their name in a post (popup or post page) – or type their name above. Everyone you follow shows up in the sidebar, with a count of their new posts.`;
+                empty.innerHTML = `Follow an artist${CONFIG.followMore ? ', a character or a series' : ''} with the ${BELL_TEXT} next to their name in a post (popup or post page) – or type the name above. Everything you follow shows up in the sidebar, with a count of its new posts.`;
                 listEl.appendChild(empty);
             }
             // A chip: the name opens its posts in the Following window
@@ -13259,7 +13612,7 @@
                 chips.forEach(c => wrap.appendChild(c));
                 listEl.appendChild(wrap);
             };
-            group(d.artists.map(a => chip('s34-feed-artist', prettyTag(a.tag), fwKeyArtist(a.tag), plainSearchUrl(a.tag), 'Show ' + prettyTag(a.tag) + '\'s newest posts', a, () => toggleFollow(a.tag))));
+            group(d.artists.map(a => chip('s34-feed-artist s34-follow-t-' + followType(a), prettyTag(a.tag), fwKeyArtist(a.tag), plainSearchUrl(a.tag), 'Show ' + prettyTag(a.tag) + '\'s newest posts', a, () => toggleFollow(a.tag))));
             const saved = getSavedSearches(); // (not listed here - the sidebar has them; Check now and the counts include them)
             w.body.querySelectorAll('.s34-follow-act').forEach(b => { b.disabled = !nA && !saved.length; });
             w.body.querySelector('[data-a="open"]').hidden = !nA; // (the Following window: artists)
@@ -13411,7 +13764,7 @@
     //  - "Copy info for a bug report" (Settings → Help): version, browser,
     //    layout, changed settings, counts and the last problems - no
     //    searches, tags, artists or post numbers, so it's safe to share.
-    //  - Site check: if rule34's page doesn't look like Steamy34 expects
+    //  - Site check: if rule34's page doesn't look like steamy34 expects
     //    (the site changed its layout), a calm one-time message instead of
     //    half-working features.
     //  - Rating nudge: once ever, after a week of use.
@@ -13423,7 +13776,7 @@
         PROBLEMS.push(line);
         if (PROBLEMS.length > 12) PROBLEMS.shift();
     }
-    // Errors that come from Steamy34's own code (or mention it)
+    // Errors that come from steamy34's own code (or mention it)
     window.addEventListener('error', e => {
         const where = (e.filename || '') + ' ' + ((e.error && e.error.stack) || '');
         if (/steamy34|userscript|tampermonkey|violentmonkey|user\.js/i.test(where + ' ' + e.message)) noteProblem('Error: ' + e.message);
@@ -13433,6 +13786,56 @@
         const text = (r.stack || r.message || String(r));
         if (/steamy34|userscript|user\.js/i.test(text)) noteProblem('Unhandled: ' + (r.message || String(r)));
     });
+
+    // ---- (3.20, #9) Memory & performance watch ----
+    // Once a minute: memory (Chromium browsers tell it), how many elements the
+    // page has, posts on it, and stalls (moments the page froze for 50 ms+).
+    // A page that gets heavy says so once, with Reload. The numbers go into
+    // "Copy info for a bug report" either way.
+    const perf = { longTasks: 0, longest: 0, recent: [], openedAt: Date.now(), warned: false, peakHeap: 0 };
+    try {
+        if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) {
+            new PerformanceObserver(list => list.getEntries().forEach(e => {
+                perf.longTasks++;
+                perf.longest = Math.max(perf.longest, Math.round(e.duration));
+                perf.recent.push(Date.now());
+                if (perf.recent.length > 200) perf.recent.shift();
+            })).observe({ type: 'longtask', buffered: true });
+        }
+    } catch (e) {}
+    const PERF_HEAP_WARN = 1.2e9, PERF_NODES_WARN = 150000, PERF_STALLS_WARN = 30;
+    function perfSnapshot() {
+        let heap = 0;
+        try { heap = (performance.memory && performance.memory.usedJSHeapSize) || 0; } catch (e) {}
+        const now = Date.now();
+        perf.recent = perf.recent.filter(t => now - t < 120000);
+        if (heap > perf.peakHeap) perf.peakHeap = heap;
+        return {
+            heap, peak: perf.peakHeap,
+            nodes: document.getElementsByTagName('*').length,
+            posts: document.querySelectorAll('.image-list span.thumb').length,
+            stalls: perf.recent.length, longTasks: perf.longTasks, longest: perf.longest,
+            minutes: Math.round((now - perf.openedAt) / 60000)
+        };
+    }
+    function perfLine(s) {
+        const mb = n => Math.round(n / 1048576) + ' MB';
+        return (s.heap ? 'memory ' + mb(s.heap) + (s.peak > s.heap * 1.1 ? ' (peak ' + mb(s.peak) + ')' : '') + ' · ' : 'memory ? · ') +
+            s.nodes.toLocaleString('en') + ' page elements · ' + s.posts + ' posts on the page · ' +
+            s.stalls + ' stalls in 2 min (' + s.longTasks + ' since opening, longest ' + s.longest + ' ms) · open ' + s.minutes + ' min';
+    }
+    function perfCheck() {
+        const s = perfSnapshot();
+        const why = s.heap > PERF_HEAP_WARN ? 'memory' : s.nodes > PERF_NODES_WARN ? 'elements' : s.stalls >= PERF_STALLS_WARN ? 'stalls' : '';
+        if (!why || perf.warned || !CONFIG.perfWatch || document.hidden) return s;
+        perf.warned = true; // (once per page)
+        noteProblem('Heavy page (' + why + '): ' + perfLine(s));
+        const what = why === 'stalls' ? 'keeps freezing for a moment' : 'is getting heavy' + (s.posts > 200 ? ' – ' + s.posts.toLocaleString('en') + ' posts loaded' : '') + (why === 'memory' ? ' (' + Math.round(s.heap / 1048576) + ' MB)' : '');
+        showToast('This page ' + what + '. Reloading makes it quick again' + (params.get('page') === 'post' && params.get('s') === 'list' ? ' – "Continue at page N" brings you back.' : '.'), 'Reload', () => location.reload(), 20000);
+        return s;
+    }
+    setInterval(perfCheck, 60000);
+    window.addEventListener('s34-perf-check', () => perfCheck()); // (the test suite asks for a look right away)
 
     function browserName() {
         const ua = navigator.userAgent;
@@ -13459,7 +13862,7 @@
         const lines = [];
         let manager = '?';
         try { if (typeof GM_info !== 'undefined') manager = (GM_info.scriptHandler || 'userscript manager') + ' ' + (GM_info.version || ''); } catch (e) {}
-        lines.push('Steamy34 ' + CURRENT_VERSION + ' · ' + browserName() + ' · ' + systemName() + ' · ' + manager.trim());
+        lines.push('steamy34 ' + CURRENT_VERSION + ' · ' + browserName() + ' · ' + systemName() + ' · ' + manager.trim());
         const page = isPostView ? 'single post' : fwState ? 'Following window' : (params.get('page') === 'post' ? 'posts page' : (params.get('page') || 'start page'));
         lines.push('Page: ' + page + ' · ' + (isPhoneLayout() ? 'phone layout' : 'computer layout') + ' · window ' + innerWidth + '×' + innerHeight +
                    (NO_HOVER ? ' · touch' : '') + (sfwOn() ? ' · censored mode on' : ''));
@@ -13470,7 +13873,7 @@
         let f = { artists: [], searches: [] };
         try { f = getFollowing(); } catch (e) {}
         const count = o => { try { return Object.keys(o || {}).length; } catch (e) { return '?'; } };
-        lines.push('Data: following ' + f.artists.length + ' artists · viewed ' + count(loadViewed()) +
+        lines.push('Data: following ' + f.artists.length + ' (artists, characters, series) · viewed ' + count(loadViewed()) +
                    ' · downloaded ' + count(loadDownloaded()) + ' · blacklist ' + readBlocklist().length + ' tags · collections ' + getCollections().length +
                    ' · saved searches ' + getSavedSearches().length + ' · API key ' + (hasApiKey() ? 'yes (used ' + apiStats.uses + 'x this page' + (apiStats.lastError ? ', last problem: ' + apiStats.lastError.replace(/[A-Za-z0-9]{24,}/g, '…') : '') + ')' : 'no')); // (never the key itself)
         lines.push('Blacklist cookie: ' + readCookieBlocklist().length + ' tags' + (blCookieRepaired ? ' (was ' + blCookieRepaired + ' on this page – written fresh)' : ' · OK'));
@@ -13488,6 +13891,7 @@
         }
         const now = recentPages(600000);
         lines.push('Page loads, last 10 min: ' + (Object.keys(now).map(k => pageKind(k).label + ' ' + now[k]).join(', ') || 'none'));
+        lines.push('Performance: ' + perfLine(perfSnapshot()));
         lines.push('Recent problems:' + (PROBLEMS.length ? '\n  ' + PROBLEMS.join('\n  ') : ' none'));
         return lines.join('\n');
     }
@@ -13524,7 +13928,7 @@
     }
 
     // ---- Site check ----
-    // What Steamy34 relies on, per page type ([] = everything there)
+    // What steamy34 relies on, per page type ([] = everything there)
     function siteShapeProblems() {
         if (params.get('page') !== 'post') return [];
         const missing = [];
@@ -13545,12 +13949,12 @@
         const missing = siteShapeProblems();
         if (!missing.length) return;
         noteProblem('Site check: missing ' + missing.join(', '));
-        console.warn('[Steamy34] rule34 looks different than expected – missing:', missing.join(', '));
+        console.warn('[steamy34] rule34 looks different than expected – missing:', missing.join(', '));
         let last = 0;
         try { last = GM_getValue(SITE_WARN_KEY, 0) || 0; } catch (e) {}
         if (Date.now() - last < 24 * 3600 * 1000) return; // at most once a day
         try { GM_setValue(SITE_WARN_KEY, Date.now()); } catch (e) {}
-        showToast('rule34\'s page looks different than usual – some Steamy34 parts may not work right now. If it stays like this, please tell steamycorner.',
+        showToast('rule34\'s page looks different than usual – some steamy34 parts may not work right now. If it stays like this, please tell steamycorner.',
                   'Copy info', openDebugInfo, 15000);
     }
 
@@ -13571,7 +13975,7 @@
             const box = document.createElement('div');
             box.className = 's34-fb-nudge';
             box.setAttribute('role', 'status');
-            box.innerHTML = '<b>How is Steamy34 working for you?</b><span>Ideas, bugs or something you miss – a short note helps.</span>'
+            box.innerHTML = '<b>How is steamy34 working for you?</b><span>Ideas, bugs or something you miss – a short note helps.</span>'
                 + '<div class="s34-fb-row"><a class="s34-fb-go" target="_blank" rel="noopener noreferrer">Give feedback</a><button type="button" class="s34-fb-x" aria-label="Close">✕</button></div>'
                 + '<i class="s34-fb-time"></i>';
             box.querySelector('.s34-fb-go').href = SLEAZY_URL + '/feedback#post-discussion';
@@ -13598,7 +14002,7 @@
         setTimeout(() => {
             if (document.querySelector('.s34-overlay')) return; // try again another time
             try { GM_setValue(RATE_ASKED_KEY, true); } catch (e) {}
-            showToast('Enjoying Steamy34? A rating on Sleazy Fork helps others find it – thank you! 💜', 'Rate it',
+            showToast('Enjoying steamy34? A rating on Sleazy Fork helps others find it – thank you! 💜', 'Rate it',
                       () => window.open(SLEAZY_URL + '/feedback', '_blank', 'noopener'), 15000);
         }, 8000);
     }
@@ -13827,7 +14231,7 @@
         if (folder) await folderAllowed(folder, true);
         setBusy(btn, true);
         let ok = false;
-        try { ok = await downloadThumb(thumb, 'popup'); } catch (e) { console.warn('[Steamy34] Thumbnail download failed:', e); }
+        try { ok = await downloadThumb(thumb, 'popup'); } catch (e) { console.warn('[steamy34] Thumbnail download failed:', e); }
         setBusy(btn, false);
         showDownloadedState([thumb]);
         showToast(ok ? 'Downloaded' : 'The download didn\'t work – try it in the popup.');
@@ -14140,7 +14544,7 @@
         adoptAiFilter(panel);
     }
 
-    // The site's own "Filter AI posts" switch, shown as a Steamy34 switch at
+    // The site's own "Filter AI posts" switch, shown as a steamy34 switch at
     // the top of the sidebar panel. The original stays in the page (hidden)
     // and is clicked for you, so the site handles it exactly as before.
     function findAiFilterBox() {
@@ -14186,7 +14590,7 @@
 
     // =====================================================================
     //  CONTINUE WHERE YOU LEFT OFF
-    //  While you scroll a search, Steamy34 notes which page you're on (and
+    //  While you scroll a search, steamy34 notes which page you're on (and
     //  the post at the top of the screen). Come back to the same search -
     //  reload, click it again, open it tomorrow - and a small message offers
     //  "Continue" at that page. Kept on this device for 24 hours, per search
@@ -14251,7 +14655,7 @@
         }
         // Note the spot while scrolling (calmly - at most every 1.5 s). Only
         // real scrolling counts: just opening or leaving a page saves nothing.
-        // (Steamy34's own jump to your post doesn't count - only your wheel,
+        // (steamy34's own jump to your post doesn't count - only your wheel,
         // finger, keys or scrollbar)
         let timer = null, scrolled = false, userActive = false;
         ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, () => { userActive = true; }, { passive: true, capture: true }));
@@ -14533,7 +14937,7 @@
     //  YOUR rule34 API KEY - strictly optional (Beta 3.7)
     //  rule34's API answers searches with plain data instead of whole web
     //  pages. With a key the person pasted in Settings → API key themselves,
-    //  Steamy34 uses it for background work: new-post counts (Following,
+    //  steamy34 uses it for background work: new-post counts (Following,
     //  saved searches) and hover previews (finding the file). Anything that
     //  fails falls back to the normal pages. (Batch downloads still read
     //  each post page - the file name needs its tag types.)
@@ -14543,7 +14947,7 @@
     //     those requests carry no login cookies (anonymous)
     //   - it's stored on its own (steamy34_api), NOT in the settings - so it
     //     is never in a backup or in "Copy info for a bug report"
-    //   - Steamy34 never reads it from rule34's Options page
+    //   - steamy34 never reads it from rule34's Options page
     //   - "Remove key" deletes it at once
     //  Without a key nothing changes - everything works as it always did.
     //  rule34's API terms: one key per person, no ads / paywalls (none here).
@@ -14633,7 +15037,8 @@
             preview: String(p.preview_url || ''),
             sample: String(p.sample_url || ''),
             file: String(p.file_url || ''),
-            parent: parseInt(p.parent_id, 10) || 0
+            parent: parseInt(p.parent_id, 10) || 0,
+            created: Date.parse(p.created_at) || 0 // ((3.20) the date search)
         })).filter(p => p.id);
     }
 
@@ -14661,26 +15066,26 @@
         wrap.innerHTML = `
             <div class="s34-api-hero">
                 <div class="s34-api-icon">${KEY_SVG}</div>
-                <div><b>Optional.</b> Steamy34 works fully without it – nothing is missing if you leave this empty.</div>
+                <div><b>Optional.</b> steamy34 works fully without it – nothing is missing if you leave this empty.</div>
             </div>
             <div class="s34-set-cardhead">What it's for</div>
-            <p>rule34 offers an API: the same posts as plain data instead of whole web pages. With your key, Steamy34 uses it for the work it does in the background:</p>
+            <p>rule34 offers an API: the same posts as plain data instead of whole web pages. With your key, steamy34 uses it for the work it does in the background:</p>
             <ul class="s34-api-list">
                 <li>counting new posts of the artists you follow and your saved searches</li>
                 <li>finding the file for hover previews</li>
                 <li>pictures for older downloads in your Downloads window</li>
             </ul>
             <p>That's far less for rule34 to send – so Cloudflare checks come less often, and these things get quicker. Anything that doesn't work through the API simply uses the normal pages.</p>
-            <div class="s34-set-cardhead">What Steamy34 promises</div>
+            <div class="s34-set-cardhead">What steamy34 promises</div>
             <ul class="s34-api-promises">
-                <li>Your key is only ever sent to rule34's own API (api.rule34.xxx) – nowhere else. Steamy34 has no server of its own.</li>
+                <li>Your key is only ever sent to rule34's own API (api.rule34.xxx) – nowhere else. steamy34 has no server of its own.</li>
                 <li>It stays in this browser: it isn't in backups and isn't in "Copy info for a bug report".</li>
-                <li>Steamy34 never reads it from your Options page – it's only here if you paste it here yourself.</li>
+                <li>steamy34 never reads it from your Options page – it's only here if you paste it here yourself.</li>
                 <li>"Remove key" deletes it right away, and everything works as before.</li>
             </ul>
             <p class="s34-api-ask">Not sure about it? Ask steamycorner on the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – happy to explain.</p>
             <div class="s34-set-cardhead">Your key</div>
-            <p>On rule34: <b>My Account → Options → API access</b> (Steamy34 folds it away there – click "Unfold"). Copy the whole line – it starts with <code>&amp;api_key=</code> – and paste it here.</p>
+            <p>On rule34: <b>My Account → Options → API access</b> (steamy34 folds it away there – click "Unfold"). Copy the whole line – it starts with <code>&amp;api_key=</code> – and paste it here.</p>
             <div class="s34-api-row">
                 <input type="password" class="s34-api-input" placeholder="&amp;api_key=…&amp;user_id=…" autocomplete="off" spellcheck="false" aria-label="Your rule34 API key line">
                 <button type="button" class="s34-set-btn s34-set-primary" data-api="save">Save key</button>
@@ -14690,7 +15095,7 @@
                 <button type="button" class="s34-set-btn" data-api="test">Test the key</button>
                 <button type="button" class="s34-set-btn s34-set-danger" data-api="remove">Remove key</button>
             </div>
-            <p class="s34-api-terms">rule34's API rules: one key per person, and no ads or paywalls with its content – Steamy34 has neither.</p>`;
+            <p class="s34-api-terms">rule34's API rules: one key per person, and no ads or paywalls with its content – steamy34 has neither.</p>`;
         const input = wrap.querySelector('.s34-api-input');
         const status = wrap.querySelector('.s34-api-status');
         const say = (text, kind) => { status.textContent = text; status.className = 's34-api-status' + (kind ? ' s34-api-' + kind : ''); };
@@ -14700,7 +15105,7 @@
             wrap.querySelector('[data-api="test"]').disabled = !on;
             wrap.querySelector('[data-api="remove"]').disabled = !on;
             if (on) say('✓ A key is saved in this browser. In use for new-post counts and hover previews.', 'ok');
-            else say('No key – Steamy34 uses the normal pages, as always.', '');
+            else say('No key – steamy34 uses the normal pages, as always.', '');
         };
         wrap.addEventListener('click', async e => {
             const b = e.target.closest('[data-api]');
@@ -14716,7 +15121,7 @@
             } else if (what === 'remove') {
                 removeApiKey();
                 draw();
-                say('Key removed. Steamy34 uses the normal pages again.', '');
+                say('Key removed. steamy34 uses the normal pages again.', '');
             } else if (what === 'test') {
                 b.disabled = true;
                 say('Asking rule34…', '');
@@ -15187,9 +15592,9 @@
         if (slot) slot.appendChild(makeVideoOptions(() => video));
     }
 
-    // ---- Backup: everything Steamy34 remembers, in one file ----
-    function exportBackup() {
-        const data = {
+    // ---- Backup: everything steamy34 remembers, in one file ----
+    function collectBackupData() {
+        return {
             app: 'Steamy34',
             exported: new Date().toISOString(),
             settings: GM_getValue(SETTINGS_KEY, {}),
@@ -15215,8 +15620,11 @@
             notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
             privateNotes: getAllNotes()      // (3.18) your notes on posts
         };
+    }
+    function exportBackup() {
+        const data = collectBackupData();
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-        saveBlob(blob, 'Steamy34_backup_' + new Date().toISOString().slice(0, 10) + '.json');
+        saveBlob(blob, 'steamy34_backup_' + new Date().toISOString().slice(0, 10) + '.json');
         showToast('Backup saved to your downloads.');
     }
 
@@ -15234,7 +15642,7 @@
     }
 
     // The import question: combine (this device keeps its settings) or also take over the settings
-    function askImportMode(d) {
+    function askImportMode(d, what = 'backup') {
         return new Promise(resolve => {
             const when = d.exported ? new Date(d.exported).toLocaleDateString() : 'an unknown date';
             const overlay = document.createElement('div');
@@ -15242,9 +15650,9 @@
             overlay.innerHTML = `
                 <div class="s34-confirm" role="dialog" aria-modal="true">
                     <div class="s34-confirm-icon">⇄</div>
-                    <div class="s34-confirm-title">Combine this backup?</div>
-                    <div class="s34-confirm-text">From ${when}. Everything in it – searches, follows, saved searches, collections, viewed / downloaded marks, favourites and the blacklist – is <b>added</b> to what's here. Nothing here is removed, so you can go back and forth between two devices.</div>
-                    <label class="s34-confirm-check"><input type="checkbox"> Also use the backup's settings (look, keys, switches) – otherwise this device keeps its own</label>
+                    <div class="s34-confirm-title">Combine this ${what}?</div>
+                    <div class="s34-confirm-text">From ${when}. Everything in it – ${what === 'backup' ? 'searches, follows, saved searches, collections, viewed / downloaded marks, favourites and the blacklist' : syncPartsText(d)} – is <b>added</b> to what's here. Nothing here is removed, so you can go back and forth between two devices.</div>
+                    ${d.settings ? `<label class="s34-confirm-check"><input type="checkbox"> Also use the ${what}'s settings (look, keys, switches) – otherwise this device keeps its own</label>` : ''}
                     <div class="s34-confirm-foot">
                         <button type="button" class="s34-btn" data-act="no">Cancel</button>
                         <button type="button" class="s34-btn s34-primary" data-act="yes">Combine</button>
@@ -15255,7 +15663,7 @@
             const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } };
             overlay.addEventListener('click', e => {
                 const act = e.target.closest('[data-act]');
-                if (act) done(act.dataset.act === 'yes' ? (check.checked ? 'settings' : 'combine') : null);
+                if (act) done(act.dataset.act === 'yes' ? (check && check.checked ? 'settings' : 'combine') : null);
                 else if (e.target === overlay) done(null);
             });
             document.addEventListener('keydown', onKey, true);
@@ -15274,7 +15682,7 @@
             let d;
             try { d = JSON.parse(await file.text()); } catch (e) { d = null; }
             if (!d || d.app !== 'Steamy34') {
-                showToast('That file isn\'t a Steamy34 backup – pick the "Steamy34_backup_….json" file.', null, null, 9000);
+                showToast('That file isn\'t a steamy34 backup – pick the "steamy34_backup_….json" file.', null, null, 9000);
                 return;
             }
             // (Beta 3.9) Importing combines: the file is added to what's here, so two
@@ -15283,79 +15691,89 @@
             const choice = await askImportMode(d);
             if (!choice) return;
 
-            const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
-            const arr = x => Array.isArray(x) ? x : [];
+            mergeBackupData(d, choice);
+        });
+        input.click();
+    }
 
-            const takeSettings = choice === 'settings';
-            if (d.settings && takeSettings) GM_setValue(SETTINGS_KEY, obj(d.settings));
-            try {
-                const pics = getDlThumbs();
-                Object.entries(obj(d.downloadPictures)).forEach(([id, src]) => { if (!pics[id] && typeof src === 'string') pics[id] = src; });
-                GM_setValue(DLTHUMBS_KEY, pics);
-                GM_setValue(UNSEEN_KEY, Object.assign({}, obj(d.notViewed), getUnseen()));
-            } catch (e) {}
-            // (3.18) private notes: the file's notes are added, the same note isn't doubled
-            try {
-                const notes = getAllNotes();
-                Object.entries(obj(d.privateNotes)).forEach(([id, list]) => {
-                    const mine = Array.isArray(notes[id]) ? notes[id] : [];
-                    arr(list).forEach(n => {
-                        if (!n || typeof n.text !== 'string' || !n.text.trim()) return;
-                        const same = mine.some(m => m.text === n.text && Math.abs(notePoint(m).x - notePoint(n).x) < 0.01 && Math.abs(notePoint(m).y - notePoint(n).y) < 0.01);
-                        if (!same) { const pt = notePoint(n); mine.push({ x: pt.x, y: pt.y, text: n.text.slice(0, NOTE_MAX), at: +n.at || Date.now() }); }
-                    });
-                    if (mine.length) notes[id] = mine;
+
+    // Adds a backup (a file or a sync code) to what's here - nothing is removed.
+    // choice: 'combine' or 'settings' (also take over its settings). Reloads the page.
+    function mergeBackupData(d, choice, what = 'Backup') {
+        const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+        const arr = x => Array.isArray(x) ? x : [];
+
+        const takeSettings = choice === 'settings';
+        if (d.settings && takeSettings) GM_setValue(SETTINGS_KEY, obj(d.settings));
+        try {
+            const pics = getDlThumbs();
+            Object.entries(obj(d.downloadPictures)).forEach(([id, src]) => { if (!pics[id] && typeof src === 'string') pics[id] = src; });
+            GM_setValue(DLTHUMBS_KEY, pics);
+            GM_setValue(UNSEEN_KEY, Object.assign({}, obj(d.notViewed), getUnseen()));
+        } catch (e) {}
+        // (3.18) private notes: the file's notes are added, the same note isn't doubled
+        try {
+            const notes = getAllNotes();
+            Object.entries(obj(d.privateNotes)).forEach(([id, list]) => {
+                const mine = Array.isArray(notes[id]) ? notes[id] : [];
+                arr(list).forEach(n => {
+                    if (!n || typeof n.text !== 'string' || !n.text.trim()) return;
+                    const same = mine.some(m => m.text === n.text && Math.abs(notePoint(m).x - notePoint(n).x) < 0.01 && Math.abs(notePoint(m).y - notePoint(n).y) < 0.01);
+                    if (!same) { const pt = notePoint(n); mine.push({ x: pt.x, y: pt.y, text: n.text.slice(0, NOTE_MAX), at: +n.at || Date.now() }); }
                 });
-                GM_setValue(NOTES_KEY, notes);
-            } catch (e) {}
-
-            const hist = getStoredList(HISTORY_KEY);
-            arr(d.history).forEach(q => { if (typeof q === 'string' && !hist.includes(q)) hist.push(q); });
-            GM_setValue(HISTORY_KEY, hist.slice(0, HISTORY_MAX));
-
-            const favTags = getStoredList(FAVTAGS_KEY);
-            const favLower = new Set(favTags.map(t => String(t).toLowerCase()));
-            arr(d.favTags).forEach(t => {
-                if (typeof t === 'string' && t && !favLower.has(t.toLowerCase())) { favTags.push(t); favLower.add(t.toLowerCase()); }
+                if (mine.length) notes[id] = mine;
             });
-            GM_setValue(FAVTAGS_KEY, favTags);
-            if (d.pinnedFilters) setPins(obj(d.pinnedFilters));
+            GM_setValue(NOTES_KEY, notes);
+        } catch (e) {}
 
-            // Collections: add the ones you don't have; same name -> posts merged
-            // (their note, cover and order come along - this device's win if it has one)
-            const colls = getCollections();
-            const extras = c => { const x = {}; if (typeof c.note === 'string' && c.note) x.note = c.note.slice(0, 500); if (c.cover) x.cover = c.cover; if (typeof c.sort === 'string') x.sort = c.sort; return x; };
-            arr(d.collections).forEach(c => {
-                if (!c || !c.name || !Array.isArray(c.posts)) return;
-                const same = colls.find(x => x.name === c.name);
-                if (same) {
-                    c.posts.forEach(p => { if (p && p.id && !same.posts.some(q => q.id === p.id)) same.posts.push(p); });
-                    Object.entries(extras(c)).forEach(([k, v]) => { if (same[k] == null || same[k] === '') same[k] = v; });
-                } else colls.push(Object.assign({ id: c.id || 'c' + Date.now().toString(36) + colls.length, name: c.name, created: c.created || Date.now(), posts: c.posts.filter(p => p && p.id) }, extras(c)));
-            });
-            GM_setValue(COLL_KEY, colls);
+        const hist = getStoredList(HISTORY_KEY);
+        arr(d.history).forEach(q => { if (typeof q === 'string' && !hist.includes(q)) hist.push(q); });
+        GM_setValue(HISTORY_KEY, hist.slice(0, HISTORY_MAX));
 
-            const dlHist = getDlHistory();
-            const have = new Set(dlHist.map(h => h.id));
-            arr(d.downloadHistory).forEach(h => { if (h && h.id && !have.has(h.id)) dlHist.push(h); });
-            dlHist.sort((a, b) => (b.time || 0) - (a.time || 0));
-            GM_setValue(DLHIST_KEY, dlHist.slice(0, DLHIST_LIMIT));
+        const favTags = getStoredList(FAVTAGS_KEY);
+        const favLower = new Set(favTags.map(t => String(t).toLowerCase()));
+        arr(d.favTags).forEach(t => {
+            if (typeof t === 'string' && t && !favLower.has(t.toLowerCase())) { favTags.push(t); favLower.add(t.toLowerCase()); }
+        });
+        GM_setValue(FAVTAGS_KEY, favTags);
+        if (d.pinnedFilters) setPins(obj(d.pinnedFilters));
 
-            GM_setValue(DOWNLOADED_KEY, Object.assign({}, obj(d.downloaded), loadDownloaded()));
-            GM_setValue(VIEWED_KEY, Object.assign({}, obj(d.viewed), loadViewed()));
-            GM_setValue(FAVS_KEY, Object.assign({}, obj(d.favs), getFavs()));
-            GM_setValue(VOTES_KEY, Object.assign({}, obj(d.votes), GM_getValue(VOTES_KEY, {}) || {}));
-            // (Beta 3.11.1) video options, the Auto next timer and theater mode are
-            // settings too: only taken over when you ticked that box
-            if (takeSettings) {
-                if (d.video) GM_setValue(VIDEO_KEY, obj(d.video));
-                if (d.autoNext) GM_setValue(AUTO_KEY, obj(d.autoNext));
-                if (typeof d.theater === 'boolean') GM_setValue(THEATER_KEY, d.theater);
-            }
-            try {
-                GM_setValue(TAGTYPE_KEY, Object.assign({}, obj(d.tagTypes), GM_getValue(TAGTYPE_KEY, {}) || {}));
-            } catch (e) {}
+        // Collections: add the ones you don't have; same name -> posts merged
+        // (their note, cover and order come along - this device's win if it has one)
+        const colls = getCollections();
+        const extras = c => { const x = {}; if (typeof c.note === 'string' && c.note) x.note = c.note.slice(0, 500); if (c.cover) x.cover = c.cover; if (typeof c.sort === 'string') x.sort = c.sort; return x; };
+        arr(d.collections).forEach(c => {
+            if (!c || !c.name || !Array.isArray(c.posts)) return;
+            const same = colls.find(x => x.name === c.name);
+            if (same) {
+                c.posts.forEach(p => { if (p && p.id && !same.posts.some(q => q.id === p.id)) same.posts.push(p); });
+                Object.entries(extras(c)).forEach(([k, v]) => { if (same[k] == null || same[k] === '') same[k] = v; });
+            } else colls.push(Object.assign({ id: c.id || 'c' + Date.now().toString(36) + colls.length, name: c.name, created: c.created || Date.now(), posts: c.posts.filter(p => p && p.id) }, extras(c)));
+        });
+        GM_setValue(COLL_KEY, colls);
 
+        const dlHist = getDlHistory();
+        const have = new Set(dlHist.map(h => h.id));
+        arr(d.downloadHistory).forEach(h => { if (h && h.id && !have.has(h.id)) dlHist.push(h); });
+        dlHist.sort((a, b) => (b.time || 0) - (a.time || 0));
+        GM_setValue(DLHIST_KEY, dlHist.slice(0, DLHIST_LIMIT));
+
+        GM_setValue(DOWNLOADED_KEY, Object.assign({}, obj(d.downloaded), loadDownloaded()));
+        GM_setValue(VIEWED_KEY, Object.assign({}, obj(d.viewed), loadViewed()));
+        GM_setValue(FAVS_KEY, Object.assign({}, obj(d.favs), getFavs()));
+        GM_setValue(VOTES_KEY, Object.assign({}, obj(d.votes), GM_getValue(VOTES_KEY, {}) || {}));
+        // (Beta 3.11.1) video options, the Auto next timer and theater mode are
+        // settings too: only taken over when you ticked that box
+        if (takeSettings) {
+            if (d.video) GM_setValue(VIDEO_KEY, obj(d.video));
+            if (d.autoNext) GM_setValue(AUTO_KEY, obj(d.autoNext));
+            if (typeof d.theater === 'boolean') GM_setValue(THEATER_KEY, d.theater);
+        }
+        try {
+            GM_setValue(TAGTYPE_KEY, Object.assign({}, obj(d.tagTypes), GM_getValue(TAGTYPE_KEY, {}) || {}));
+        } catch (e) {}
+
+        if (Array.isArray(d.blacklist) || Array.isArray(d.blurTags)) { // ((3.19) a sync code may leave it out)
             const bl = readBlocklist();
             const lower = new Set(bl.map(t => t.toLowerCase()));
             arr(d.blacklist).forEach(t => {
@@ -15365,34 +15783,194 @@
             // Restore the real "blacklisted on" dates (writeBlocklist just stamped them "now")
             GM_setValue(BL_TIMES_KEY, Object.assign(getBlTimes(), obj(d.blacklistDates)));
             arr(d.blurTags).forEach(t => { if (typeof t === 'string' && t) setSoftTag(t, true); });
+        }
 
-            // Following: add the artists you don't follow yet. Searches from older
-            // backups (followed searches, "saved" searches) go into Recent - since
-            // Beta 3.6 only artists are followed
-            const inArtists = d.following && (Array.isArray(d.following.artists) ? d.following.artists
-                : Array.isArray(d.following.tags) ? d.following.tags.filter(t => t && (!t.type || t.type === 'artist')) : null);
-            if (inArtists) {
-                const fol = getFollowing();
-                inArtists.forEach(t => {
-                    if (t && typeof t.tag === 'string' && t.tag && !isFollowed(t.tag, fol)) {
-                        fol.artists.push({ tag: t.tag.toLowerCase(), added: t.added || Date.now(), seen: 0, latest: 0, count: 0, more: false });
-                    }
-                });
-                saveFollowing(fol);
-            }
-            // Saved searches (Beta 3.7): add the ones you don't have yet
-            const savedNow = getSavedSearches();
-            arr(d.savedSearches).forEach(s => {
-                if (s && typeof s.query === 'string' && normQuery(s.query) && !isSavedSearch(s.query, savedNow)) savedNow.push(Object.assign({}, s, { query: normQuery(s.query), count: 0, more: false }));
+        // Following: add the artists you don't follow yet. Searches from older
+        // backups (followed searches, "saved" searches) go into Recent - since
+        // Beta 3.6 only artists are followed
+        const inArtists = d.following && (Array.isArray(d.following.artists) ? d.following.artists
+            : Array.isArray(d.following.tags) ? d.following.tags.filter(t => t && (!t.type || t.type === 'artist')) : null);
+        if (inArtists) {
+            const fol = getFollowing();
+            inArtists.forEach(t => {
+                if (t && typeof t.tag === 'string' && t.tag && !isFollowed(t.tag, fol)) {
+                    const entry = { tag: t.tag.toLowerCase(), added: t.added || Date.now(), seen: 0, latest: 0, count: 0, more: false };
+                    if (t.type === 'character' || t.type === 'copyright') entry.type = t.type; // ((3.20) characters / series)
+                    fol.artists.push(entry);
+                }
             });
-            saveSavedSearches(savedNow);
-            arr(d.following && d.following.searches).concat(arr(d.saved))
-                .map(s => s && typeof s.query === 'string' ? s.query : '').filter(Boolean).reverse().forEach(addToHistory);
-            reloadWithMessage(choice === 'settings'
-                ? 'Backup combined – its settings are used here now, and everything else was added to what you had.'
-                : 'Backup combined – searches, follows, collections, marks and the blacklist from the file were added. Your settings here stayed as they were.');
+            saveFollowing(fol);
+        }
+        // Saved searches (Beta 3.7): add the ones you don't have yet
+        const savedNow = getSavedSearches();
+        arr(d.savedSearches).forEach(s => {
+            if (s && typeof s.query === 'string' && normQuery(s.query) && !isSavedSearch(s.query, savedNow)) savedNow.push(Object.assign({}, s, { query: normQuery(s.query), count: 0, more: false }));
         });
-        input.click();
+        saveSavedSearches(savedNow);
+        arr(d.following && d.following.searches).concat(arr(d.saved))
+            .map(s => s && typeof s.query === 'string' ? s.query : '').filter(Boolean).reverse().forEach(addToHistory);
+        reloadWithMessage(choice === 'settings'
+            ? what + ' combined – its settings are used here now, and everything else was added to what you had.'
+            : what + ' combined – what was in it was added to what you had. Your settings here stayed as they were.');
+    }
+
+    // =====================================================================
+    //  SYNC CODE (3.19.x, a Discord wish: "a string of data I swap between
+    //  phone and browser"). A backup as text: copy it here, send it to
+    //  yourself any way you like, paste it on the other device - it's added
+    //  to what's there, like importing a backup. Nothing goes anywhere but
+    //  your clipboard. Packed small (deflate + base64url); you pick the parts.
+    // =====================================================================
+    const SYNC_PREFIX = 'STEAMY34-SYNC:';
+    const SYNC_PARTS = [
+        // [id, label, keys in the backup, on by default, a short hint]
+        ['coll', 'Collections and Watch later', ['collections'], true, ''],
+        ['follow', 'Following and saved searches', ['following', 'savedSearches'], true, ''],
+        ['search', 'Recent searches, favourite tags, pins', ['history', 'favTags', 'pinnedFilters'], true, ''],
+        ['bl', 'Blacklist', ['blacklist', 'blacklistDates', 'blurTags'], true, 'with blur tags'],
+        ['notes', 'Private notes', ['privateNotes'], true, ''],
+        ['marks', 'Viewed / downloaded marks, favourites, votes', ['downloaded', 'viewed', 'notViewed', 'downloadHistory', 'downloadPictures', 'favs', 'votes', 'tagTypes'], false, 'makes it long'],
+        ['settings', 'Settings', ['settings', 'video', 'autoNext', 'theater'], false, 'each device has its own']
+    ];
+    function syncPartsText(d) {
+        const names = SYNC_PARTS.filter(p => p[2].some(k => k in d)).map(p => p[1].toLowerCase());
+        return names.length ? names.join(', ') : 'nothing';
+    }
+    function bytesToB64url(u8) {
+        let s = '';
+        for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64urlToBytes(t) {
+        t = t.replace(/-/g, '+').replace(/_/g, '/');
+        while (t.length % 4) t += '=';
+        const s = atob(t), u = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+        return u;
+    }
+    async function packStream(bytes, Kind) {
+        return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Kind('deflate'))).arrayBuffer());
+    }
+    // STEAMY34-SYNC:1:<deflated, base64url>  (0 = not packed, when the browser can't)
+    async function makeSyncCode(parts) {
+        const all = collectBackupData();
+        const d = { app: 'Steamy34', exported: all.exported, sync: 1 };
+        SYNC_PARTS.forEach(p => { if (parts.includes(p[0])) p[2].forEach(k => { d[k] = all[k]; }); });
+        const bytes = new TextEncoder().encode(JSON.stringify(d));
+        if (typeof CompressionStream === 'function') {
+            try { return SYNC_PREFIX + '1:' + bytesToB64url(await packStream(bytes, CompressionStream)); } catch (e) {}
+        }
+        return SYNC_PREFIX + '0:' + bytesToB64url(bytes);
+    }
+    // (spaces / line breaks a chat app put in are fine)
+    async function readSyncCode(text) {
+        const m = /STEAMY34-SYNC:([01]):([A-Za-z0-9_\-\s]+)/.exec(String(text || ''));
+        if (!m) throw new Error('That isn\'t a steamy34 sync code – it starts with "STEAMY34-SYNC:".');
+        let u;
+        try { u = b64urlToBytes(m[2].replace(/\s+/g, '')); } catch (e) { throw new Error('The code is broken – copy it again, all of it.'); }
+        if (m[1] === '1') {
+            if (typeof DecompressionStream !== 'function') throw new Error('This browser can\'t unpack the code – update it, or use Export / Import backup.');
+            try { u = await packStream(u, DecompressionStream); } catch (e) { throw new Error('The code is cut off or broken – copy it again, all of it.'); }
+        }
+        let d = null;
+        try { d = JSON.parse(new TextDecoder().decode(u)); } catch (e) {}
+        if (!d || d.app !== 'Steamy34') throw new Error('The code is cut off or broken – copy it again, all of it.');
+        return d;
+    }
+    const SYNC_PICK_KEY = 'steamy34_sync_parts';
+    function syncSize(n) { return n < 1024 ? n + ' characters' : (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB'; }
+
+    function openSyncCopy() {
+        if (document.querySelector('.s34-sync-overlay')) return;
+        let picked = null;
+        try { picked = GM_getValue(SYNC_PICK_KEY, null); } catch (e) {}
+        if (!Array.isArray(picked)) picked = SYNC_PARTS.filter(p => p[3]).map(p => p[0]);
+        const overlay = document.createElement('div');
+        overlay.className = 's34-overlay s34-confirm-overlay s34-sync-overlay';
+        overlay.innerHTML = `
+            <div class="s34-confirm s34-sync" role="dialog" aria-modal="true" aria-label="Copy a sync code">
+                <div class="s34-sync-head"><div class="s34-confirm-icon">⇄</div><div class="s34-confirm-title">Copy a sync code</div></div>
+                <div class="s34-confirm-text">Your steamy34 stuff as one line of text. Send it to yourself, then on the other device: Settings → Privacy &amp; data → <b>Paste sync code</b>. It's added there – nothing is removed.</div>
+                <div class="s34-sync-label">What goes in</div>
+                <div class="s34-sync-parts">${SYNC_PARTS.map(p => `<label class="s34-sync-part"><input type="checkbox" value="${p[0]}"${picked.includes(p[0]) ? ' checked' : ''}><span class="s34-sync-name">${escapeHtml(p[1])}</span>${p[4] ? `<span class="s34-sync-hint">${escapeHtml(p[4])}</span>` : ''}</label>`).join('')}</div>
+                <div class="s34-sync-size" role="status"></div>
+                <div class="s34-confirm-foot">
+                    <button type="button" class="s34-btn" data-act="no">Close</button>
+                    <button type="button" class="s34-btn s34-primary" data-act="copy">Copy code</button>
+                </div>
+            </div>`;
+        const sizeEl = overlay.querySelector('.s34-sync-size');
+        const copyBtn = overlay.querySelector('[data-act="copy"]');
+        let code = '', turn = 0;
+        const parts = () => Array.from(overlay.querySelectorAll('.s34-sync-parts input:checked')).map(i => i.value);
+        async function update() {
+            const mine = ++turn, list = parts();
+            copyBtn.disabled = !list.length;
+            if (!list.length) { code = ''; sizeEl.textContent = 'Pick at least one part.'; return; }
+            sizeEl.textContent = 'Packing…';
+            const c = await makeSyncCode(list);
+            if (mine !== turn) return;
+            code = c;
+            sizeEl.textContent = 'About ' + syncSize(c.length) + (c.length > 60000 ? ' – long: chat apps may cut it. A note or an e-mail to yourself works.' : ' · it only goes to your clipboard');
+            sizeEl.classList.toggle('s34-sync-long', c.length > 60000);
+        }
+        const done = () => { document.removeEventListener('keydown', onKey, true); overlay.remove(); };
+        const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } };
+        overlay.addEventListener('change', e => {
+            if (!e.target.closest('.s34-sync-parts')) return;
+            try { GM_setValue(SYNC_PICK_KEY, parts()); } catch (x) {}
+            update();
+        });
+        overlay.addEventListener('click', async e => {
+            const act = e.target.closest('[data-act]');
+            if (!act) { if (e.target === overlay) done(); return; }
+            if (act.dataset.act === 'no') { done(); return; }
+            if (!code) await update();
+            if (!code) return;
+            copyText(code).then(ok => {
+                if (!ok) { showToast('Copying didn\'t work here – try again, or use Export backup.'); return; }
+                done();
+                showToast(`Sync code copied (${syncSize(code.length)}) – paste it on your other device: Settings → Privacy & data → Paste sync code.`, null, null, 9000);
+            });
+        });
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(overlay);
+        update();
+        copyBtn.focus();
+    }
+
+    function openSyncPaste() {
+        if (document.querySelector('.s34-sync-overlay')) return;
+        const overlay = document.createElement('div');
+        overlay.className = 's34-overlay s34-confirm-overlay s34-sync-overlay';
+        overlay.innerHTML = `
+            <div class="s34-confirm s34-sync" role="dialog" aria-modal="true" aria-label="Paste a sync code">
+                <div class="s34-sync-head"><div class="s34-confirm-icon">⇄</div><div class="s34-confirm-title">Paste a sync code</div></div>
+                <div class="s34-confirm-text">The code from your other device (Settings → Privacy &amp; data → Copy sync code). What's in it is <b>added</b> here – nothing is removed.</div>
+                <textarea class="s34-sync-input" rows="4" spellcheck="false" placeholder="STEAMY34-SYNC:…" aria-label="Sync code"></textarea>
+                <div class="s34-sync-size" role="status"></div>
+                <div class="s34-confirm-foot">
+                    <button type="button" class="s34-btn" data-act="no">Cancel</button>
+                    <button type="button" class="s34-btn s34-primary" data-act="go">Combine</button>
+                </div>
+            </div>`;
+        const ta = overlay.querySelector('textarea'), msg = overlay.querySelector('.s34-sync-size');
+        const done = () => { document.removeEventListener('keydown', onKey, true); overlay.remove(); };
+        const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } };
+        overlay.addEventListener('click', async e => {
+            const act = e.target.closest('[data-act]');
+            if (!act) { if (e.target === overlay) done(); return; }
+            if (act.dataset.act === 'no') { done(); return; }
+            let d;
+            try { d = await readSyncCode(ta.value); }
+            catch (err) { msg.textContent = err.message; msg.classList.add('s34-sync-long'); ta.focus(); return; }
+            done();
+            const choice = await askImportMode(d, 'sync code');
+            if (choice) mergeBackupData(d, choice, 'Sync code');
+        });
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(overlay);
+        ta.focus();
     }
 
     // ---- Settings: "Privacy & your data" - what is stored, and removing it ----
@@ -15416,7 +15994,7 @@
         ['steamy34_bl_full', 'Full blacklist', 'Your whole blacklist – also the tags that don\'t fit into rule34\'s own list (its cookie holds about 4,000 characters)', []],
         ['steamy34_bl_account', 'Your account\'s blacklist', 'What your account\'s blacklist held the last time Options was open – for the "not on your account yet" marks', {}],
         ['steamy34_bltimes', 'Blacklist dates', 'When you blacklisted each tag', {}],
-        ['steamy34_more_sites', 'Other sites you\'d use', 'What you typed under Help → "Steamy34 on other sites?" (only kept here – nothing is sent)', {}],
+        ['steamy34_more_sites', 'Other sites you\'d use', 'What you typed under Help → "steamy34 on other sites?" (only kept here – nothing is sent)', {}],
         ['steamy34_collfav_failed', 'Collections → favourites pause', 'When adding collection posts to your favourites last failed (it waits a few hours before trying again)', 0],
         ['steamy34_bl_soft', 'Blurred blacklist tags', 'Blacklisted tags whose posts are blurred with a Show button instead of hidden', []],
         ['steamy34_video', 'Video options', 'Volume, mute, loop and speed', {}],
@@ -15424,9 +16002,13 @@
         ['steamy34_theater', 'Theater mode', 'Whether the popup opens without its sidebar', false],
         ['steamy34_tagtypes', 'Tag types', 'Which tags are artists / characters / … (makes tag bars faster)', {}],
         ['steamy34_mediahosts', 'Media servers', 'Which file servers worked (faster previews)', {}],
-        ['steamy34_cf_last', 'Last Cloudflare check', 'When the last check came and what Steamy34 was loading just before (for bug reports)', {}],
+        ['steamy34_cf_last', 'Last Cloudflare check', 'When the last check came and what steamy34 was loading just before (for bug reports)', {}],
         ['steamy34_lastsearch', 'Last search', 'The search you came from (for the + buttons)', ''],
         ['steamy34_dlfolder', 'Download folder', 'The name of the folder you picked for downloads (the browser keeps the access to it)', ''],
+        ['steamy34_fw_pins', 'Following window pins', 'Score / Size / Sort you pinned in the Following window, per artist, character or series (apart from the posts page pins)', {}],
+        ['steamy34_dateids', 'Search by date', 'The first post of each month you searched by date (found once, then remembered)', {}],
+        ['steamy34_dateprobes', 'Search by date: lookups', 'Upload dates of the posts looked up for it - they make the next date search quicker', []],
+        ['steamy34_sync_parts', 'Sync code choice', 'Which parts you put into a sync code last time', null],
         ['steamy34_sbmenu_open', 'Small preferences', 'Whether lists are folded, sort order, which tips / news / guides you\'ve seen, whether an ad blocker was found', null],
         ['steamy34_blsort', null, null, null]
     ];
@@ -15462,7 +16044,7 @@
                 <div class="s34-privacy-icon">${LOCK_SVG}</div>
                 <div>
                     <b>No data is collected.</b>
-                    Steamy34 has no tracking, no analytics and no server of its own. Everything it
+                    steamy34 has no tracking, no analytics and no server of its own. Everything it
                     remembers is stored <b>only on this computer</b>, inside your browser's Tampermonkey
                     storage – nothing is uploaded or shared.
                 </div>
@@ -15471,7 +16053,7 @@
                 The script only talks to rule34.xxx itself (loading pages, pictures and tag
                 suggestions – just like browsing), and only sends something to your account when you
                 use ♥ Favourite or ▲ Vote. Your blacklist is kept here in full and, as far as it fits,
-                in rule34's own cookie; your account gets a copy when you save it in Options. Steamy34 also
+                in rule34's own cookie; your account gets a copy when you save it in Options. steamy34 also
                 sets a few of rule34's own preferences the way its Options page does (theme, video server,
                 its suggestion list) – see Settings.
             </div>
@@ -15482,12 +16064,12 @@
             <div class="s34-privacy-list"></div>
             <div class="s34-privacy-actions">
                 <button type="button" class="s34-btn" data-pv="export">⬇ Export a backup first</button>
-                <button type="button" class="s34-btn s34-danger" data-pv="all">Delete all Steamy34 data</button>
+                <button type="button" class="s34-btn s34-danger" data-pv="all">Delete all steamy34 data</button>
             </div>
             <div class="s34-privacy-note">
-                Other ways to remove everything: uninstalling Steamy34 in Tampermonkey deletes all of it,
-                or open the Tampermonkey dashboard → Steamy34 → <i>Storage</i> tab.
-                Downloaded files are normal files in your downloads folder – Steamy34 never touches them.
+                Other ways to remove everything: uninstalling steamy34 in Tampermonkey deletes all of it,
+                or open the Tampermonkey dashboard → steamy34 → <i>Storage</i> tab.
+                Downloaded files are normal files in your downloads folder – steamy34 never touches them.
             </div>`;
 
         const list = wrap.querySelector('.s34-privacy-list');
@@ -15553,7 +16135,7 @@
             if (!act) return;
             if (act.dataset.pv === 'export') exportBackup();
             else if (act.dataset.pv === 'all') {
-                if (!confirm('Delete ALL Steamy34 data from this computer?\n\nSettings, saved & recent searches, favourite tags, ' +
+                if (!confirm('Delete ALL steamy34 data from this computer?\n\nSettings, saved & recent searches, favourite tags, ' +
                              'downloaded / viewed marks and everything else listed here will be gone. This can\'t be undone.\n\n' +
                              'Your blacklist (kept by rule34.xxx) and your downloaded files are not touched.')) return;
                 const keys = typeof GM_listValues === 'function'
@@ -15563,7 +16145,7 @@
                     const def = STORED_DATA.find(d => d[0] === k);
                     deleteStored(k, def ? def[3] : null);
                 });
-                reloadWithMessage('All Steamy34 data was deleted from this device.');
+                reloadWithMessage('All steamy34 data was deleted from this device.');
             }
         });
 
@@ -15845,7 +16427,7 @@
         const nextA = Array.from(doc.querySelectorAll('#post-comments #paginator a, #comment-list #paginator a, #paginator a[href*="cursor="]'))
             .find(a => /cursor=/.test(a.getAttribute('href') || '') || /next/i.test(a.textContent));
         const next = nextA ? absUrl(nextA.getAttribute('href')) : '';
-        console.log('[Steamy34] Comments:', comments.length + (total ? ' of ' + total : ''),
+        console.log('[steamy34] Comments:', comments.length + (total ? ' of ' + total : ''),
             root ? '(from #' + (root.id || root.className) + ')' : '(no comment list on the page)');
         return { comments, found: !!root || comments.length > 0, total, next };
     }
@@ -16123,7 +16705,7 @@
     // Collections"). The folder names stay on the device that made them.
     // Un-favourite a post - here or anywhere else - and it leaves its
     // collections too: here right away; from another device the next time
-    // Steamy34 reads your favourites list (at most every few hours, gently).
+    // steamy34 reads your favourites list (at most every few hours, gently).
     // Collection entries remember fav: true once they're known favourites -
     // only those can be taken out when they go missing from the list.
     const COLLSYNC_ASKED_KEY = 'steamy34_collsync_asked';
@@ -16252,7 +16834,7 @@
     }
     // (Beta 3.9.3) A "More" row: Find source (SauceNAO), Similar (iqdb), Upscale
     // (Waifu2x) - rule34's own links from the post page, opened in a new tab
-    // (Steamy34 itself only ever talks to rule34) - and Report.
+    // (steamy34 itself only ever talks to rule34) - and Report.
     function renderPopupMore() {
         const st = popupState;
         if (!st) return;
@@ -16296,7 +16878,7 @@
         note.className = 's34-pv-morebtn s34-pv-notebtn';
         const nCount = getNotes(postIdFrom(st.postUrl)).length;
         note.textContent = nCount ? '✎ Notes · ' + nCount : '✎ Note';
-        note.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        note.title = 'A note only you see – click a spot of the picture and type. Kept in steamy34, nothing goes to rule34. N hides / shows notes.';
         note.addEventListener('click', () => { syncPopupNotes(); if (activeNotes) activeNotes.startDraw(); });
         row.appendChild(note);
         const rep = document.createElement('button');
@@ -16575,7 +17157,7 @@
         collSyncChecking = true;
         let ids;
         try { ids = await readMyFavouriteIds(uid); }
-        catch (e) { console.log('[Steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.'); collSyncChecking = false; return; }
+        catch (e) { console.log('[steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.'); collSyncChecking = false; return; }
         collSyncChecking = false;
         try { GM_setValue(COLLSYNC_LAST_KEY, Date.now()); } catch (e) {}
         if (!ids.size) return; // never trust an empty list
@@ -16739,7 +17321,7 @@
         card.className = 's34-collsync-card';
         card.innerHTML = `
             <b>New: your collections on all your devices</b>
-            <p>Steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they show up on your phone too, on your favourites page (then called "Favourites &amp; Collections"). Take a post out of your favourites anywhere, and it leaves its collections as well.</p>
+            <p>steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they show up on your phone too, on your favourites page (then called "Favourites &amp; Collections"). Take a post out of your favourites anywhere, and it leaves its collections as well.</p>
             <p class="s34-collsync-small">Optional – collections work just like before without it. The folder names stay on this device. ${n.size ? `Turning it on favourites the ${n.size} post${n.size === 1 ? '' : 's'} already in your collections (in the background).` : ''} Needs a rule34 login. Change it any time in Settings → Downloads.</p>
             <div class="s34-collsync-btns">
                 <button type="button" class="s34-btn" data-a="local">Keep them on this device</button>
@@ -16776,7 +17358,7 @@
     //  DOWNLOADS WINDOW (Beta 3.8) - every post you downloaded, newest first
     // =====================================================================
     // The sidebar tile where Settings used to be (Settings moved into the top
-    // menu: "Steamy34 Settings", on every page). Pictures: kept with each new
+    // menu: "steamy34 Settings", on every page). Pictures: kept with each new
     // download (DLTHUMBS_KEY); older downloads didn't keep one - with an API
     // key the picture is looked up through the API (only for tiles you can
     // see), without one they show their number.
@@ -16990,7 +17572,7 @@
         render();
     }
 
-    // Settings in rule34's top menu ("Steamy34 Settings"), on every page with
+    // Settings in rule34's top menu ("steamy34 Settings"), on every page with
     // that menu (computers - on phones it folds into ☰, which has Settings).
     // Resolves true when it's there.
     function addNavSettings() {
@@ -17000,13 +17582,13 @@
         if (nav.querySelector('.s34-nav-steamy')) return true;
         const gear = document.createElement('div');
         gear.className = 's34-gear s34-gear-nav';
-        gear.title = 'Steamy34 Settings · ' + CURRENT_VERSION;
-        makeKeyClickable(gear, 'Steamy34 Settings');
+        gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
+        makeKeyClickable(gear, 'steamy34 Settings');
         const icon = new Image();
         icon.src = logoData();
         icon.alt = '';
         const label = document.createElement('span');
-        label.textContent = 'Steamy34 Settings';
+        label.textContent = 'steamy34 Settings';
         gear.append(icon, label);
         gear.addEventListener('click', openSettings);
         const li = document.createElement('li');
@@ -18191,7 +18773,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 14; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 15; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -18215,7 +18797,9 @@
             [`${k('Enter')} on an empty box`, 'Search'],
             [`Tap / click a tag bubble`, `Exclude it ${pill('lara croft', true)} – again to include it`],
             [`${k('×')} on a tag bubble`, 'Remove it from the search'],
-            [`${k('Pin')} next to a filter`, 'Keep that filter (Score, Size, Sort, Type, Rating) for every new search'],
+            [`${k('Pin')} next to a filter`, 'Keep that filter (Score, Size, Sort, Type, Rating, Shape) for every new search'],
+            [`a ${k('~')} b`, `${nu}Either one – one bubble "a or b"`],
+            [`${k('More filters')}`, `${nu}Posted before / from a month, uploaded by, source site, versions of a post, md5 – and the search tricks`],
             [`${k('★ Tags')}`, 'Your favourite tags – one tap puts one in the search'],
             [`${k('Recent')}`, 'Run your earlier searches again'],
             [`${k(DISK_SVG.replace('width="16" height="16"', 'width="13" height="13"'))} next to Search`, 'Save the search with its filters – it shows up under Saved searches, with its new posts']
@@ -18237,7 +18821,7 @@
             computer: [
                 ['Popup viewer', icon('viewing'), [
                     [`${k(MOUSE_MIDDLE + ' Middle click')}`, 'Close the post – anywhere in the popup'],
-                    [`${k('Esc')}`, 'Close the post (or any Steamy34 window)'],
+                    [`${k('Esc')}`, 'Close the post (or any steamy34 window)'],
                     [CONFIG.browseKeys === 'wasd' ? `${k('A')} ${k('D')}` : CONFIG.browseKeys === 'both' ? `${k('←')} ${k('→')} / ${k('A')} ${k('D')}` : `${k('←')} ${k('→')}`,
                         `${nu}Previous / next post – arrow keys or WASD in Settings → Viewing posts`],
                     [`${k(key)}`, 'Download the original in maximum resolution'],
@@ -18282,7 +18866,7 @@
                     [`${k('Long-press')} a thumbnail`, 'Your browser\'s menu – e.g. open the full post in a new tab']
                 ]],
                 ['Browsing', icon('posts'), [
-                    [`${k(MENU_SVG.replace('width="20" height="20"', 'width="13" height="13"') + ' Menu')} top right`, `${nu}Steamy34's tools (switches, Settings, Blacklist, tips) and all of rule34's pages`],
+                    [`${k(MENU_SVG.replace('width="20" height="20"', 'width="13" height="13"') + ' Menu')} top right`, `${nu}steamy34's tools (switches, Settings, Blacklist, tips) and all of rule34's pages`],
                     [`${k('+')} / ${k('⊘')} on a tag`, `${nu}Add the tag to your search / blacklist it – always shown on phones`],
                     [`Following in the ${k('Menu')}`, `${nu}Your artists' newest posts in a full-screen grid – tap a circle to switch, Back closes`],
                     [`${k('♥')} on a thumbnail`, 'Add the post to your favourites (needs a rule34 login)'],
@@ -18303,7 +18887,7 @@
                     <img src="${logoData()}" alt="">
                     <div>
                         <div class="s34-tips-title">Quick tips</div>
-                        <div class="s34-tips-sub">The handiest keys, clicks &amp; gestures in Steamy34</div>
+                        <div class="s34-tips-sub">The handiest keys, clicks &amp; gestures in steamy34</div>
                     </div>
                     <button type="button" class="s34-tips-close" title="Close (Esc)">✕</button>
                 </div>
@@ -18314,7 +18898,7 @@
                 <div class="s34-tips-body"></div>
                 <div class="s34-tips-foot">
                     <span>Open this again with <span class="s34-qmark">?</span> in the popup or under the ⚙ Settings button – on phones in the ☰ Menu.
-                        <small class="s34-tips-hobby">Steamy34 is a free fan-made hobby project by steamycorner – never monetized.</small></span>
+                        <small class="s34-tips-hobby">steamy34 is a free fan-made hobby project by steamycorner – never monetized.</small></span>
                     <button type="button" class="s34-tips-ok">Got it</button>
                 </div>
             </div>`;
@@ -18363,7 +18947,7 @@
         overlay.querySelector('.s34-tips-ok').focus({ preventScroll: true });
     }
 
-    // Small "? Shortcuts & tips" link right under the Steamy34 Settings button
+    // Small "? Shortcuts & tips" link right under the steamy34 Settings button
     // (posts page and single posts)
     function addTipsLink() {
         if (document.querySelector('.s34-tipslink')) return;
@@ -18387,8 +18971,8 @@
         // Logo + installed version, small and quiet under the links
         const brand = document.createElement('div');
         brand.className = 's34-brand';
-        brand.title = 'Steamy34 ' + CURRENT_VERSION;
-        brand.innerHTML = `<img src="${logoData()}" alt=""><span>Steamy34</span><small class="s34-brand-ver"></small>`;
+        brand.title = 'steamy34 ' + CURRENT_VERSION;
+        brand.innerHTML = `<img src="${logoData()}" alt=""><span>steamy34</span><small class="s34-brand-ver"></small>`;
         brand.querySelector('small').textContent = CURRENT_VERSION;
         row.after(brand);
     }
@@ -18399,10 +18983,20 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.20', date: '2026-11-29', notify: true, items: [
+            'Follow characters and series, not only artists: the bell is on them too – in the popup, on post pages, on their search page and in the tag menu. Their new posts show up in the sidebar (in their tag colour) and the Following window, like an artist\'s. Don\'t want the extra bells? Settings → Following.',
+            'The Following window has Score, Size and Sort (every sort the posts page has) now – next to "Open as a search", for an artist, character, series or All. Pin them and that artist, character or series (or All) always opens with them – each has its own pins, apart from the posts page pins.',
+            'A page that gets heavy after a long scroll (thousands of posts) now says so once, with a Reload button – "Continue at page N" brings you back. The numbers are in "Copy info for a bug report" too. (Settings → Developer tools can switch the message off.)',
+            'Fixed: "Copy the tag" in the tag menu said "Copied" even when the browser didn\'t allow copying.',
+            'All of rule34\'s search tricks, made easy: type "a ~ b" for either one – one bubble "a or b". The special words read like words ("uploaded by bob", "source pixiv.net", "versions of #1234"). Every sort, both ways – Lowest score, Widest, Tallest, Recently changed, Uploader A–Z … – and a new Shape filter (16:9, 9:16, square, 21:9 …).',
+            'Fix: "+N versions" sometimes showed nothing – the versions opened where rule34 had them, often out of sight. Now they sit right behind the first one, and versions on later pages join the group.',
+            'Search by date: More filters (under the filters) → Posted before / from a month – e.g. everything up to Feb 2018. steamy34 finds that month\'s first post once with a few lookups, then remembers it. More filters also has Uploaded by, Source site, Versions of a post and File md5, plus a list of the search tricks.',
+            '💬 Sync code: copy a code on one device, paste it on the other – no file needed. Settings → Privacy & data → Copy sync code; you pick what goes in (e.g. just Watch later and your collections, for "download this when I\'m at the computer"). On the other device: Paste sync code – it\'s added, nothing is removed. Nothing goes anywhere but your clipboard.'
+        ] },
         { v: 'Beta 3.19', date: '2026-11-29', notify: true, items: [
             'A menu for every tag: right click a tag (on phones: hold it) – search just it, add or exclude it, open it in a new tab, follow, favourite tag, blacklist, hide for 24 hours or 7 days, blur instead of hiding, edit the post\'s tags, copy, wiki. Settings → Tags & blacklist can make a normal click open it too.',
-            'Video controls in Steamy34\'s look – in the popup and on post pages: a seek bar that shows what\'s loaded, time, volume, speed, loop and full screen; the bar fades while a video plays. Space or K plays / pauses, J and . jump 5 seconds. Prefer the browser\'s own? Settings → Viewing posts.',
-            'Long comic strips open in a reading column instead of filling a wide screen – Ctrl + scroll (or pinch on a touchpad) makes them wider or narrower, and Steamy34 remembers it. Ctrl + 0 goes back.',
+            'Video controls in steamy34\'s look – in the popup and on post pages: a seek bar that shows what\'s loaded, time, volume, speed, loop and full screen; the bar fades while a video plays. Space or K plays / pauses, J and . jump 5 seconds. Prefer the browser\'s own? Settings → Viewing posts.',
+            'Long comic strips open in a reading column instead of filling a wide screen – Ctrl + scroll (or pinch on a touchpad) makes them wider or narrower, and steamy34 remembers it. Ctrl + 0 goes back.',
             'Ctrl + scroll (or a touchpad pinch) zooms any picture – in the popup and on post pages – right where the mouse is. Ctrl + 0 or a click goes back to fitted.',
             'Hide viewed / downloaded / collected, better: a post you open while one is on doesn\'t jump away any more – it greys out in place, blurry, with "Viewed" or "Downloaded" on it (hover to see it clearly).',
             'New in Settings → Downloads: "The Hide switches in the sidebar" – hide those posts (as before) or grey them all out and keep them in place.',
@@ -18414,18 +19008,18 @@
             'Batch select: the ♥, 👁 and ⬇ on the thumbnails are back (while hovering) and work again. On a ticked post they act on every ticked post – favourite them all, mark them all viewed (with Undo), download the selection; on an unticked one just that post.'
         ] },
         { v: 'Beta 3.18', date: '2026-11-28', notify: true, items: [
-            'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
-            'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (Steamy34\'s default). It gets Steamy34\'s suggestions now.',
+            'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
+            'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (steamy34\'s default). It gets steamy34\'s suggestions now.',
             'A new icon: the steaming cup from the Steamy family look – in Tampermonkey, the settings and the guide.'
         ] },
         { v: 'Beta 3.17.5', date: '2026-11-28', items: [
             'Fixed: 3.17.4 took normal rule34 pages for a Cloudflare check (they carry the same tick box for comments), so the check window showed the post instead of the check.'
         ] },
         { v: 'Beta 3.17.4', date: '2026-11-28', items: [
-            'Fixed: when rule34 showed its Cloudflare check in your browser\'s language (not English), Steamy34 didn\'t recognise it – it kept saying "Site is busy… retrying" instead of asking you to solve the check. Now the check is recognised in any language.'
+            'Fixed: when rule34 showed its Cloudflare check in your browser\'s language (not English), steamy34 didn\'t recognise it – it kept saying "Site is busy… retrying" instead of asking you to solve the check. Now the check is recognised in any language.'
         ] },
         { v: 'Beta 3.17.3', date: '2026-11-28', items: [
-            'Fixed: sometimes rule34 turned down only Steamy34\'s background loading, while the same page opened normally – there was nothing to solve, but the Cloudflare notice and window came up anyway. Now Steamy34 then loads pages the way the browser does for a while, and no notice shows. Only a real check brings it up.'
+            'Fixed: sometimes rule34 turned down only steamy34\'s background loading, while the same page opened normally – there was nothing to solve, but the Cloudflare notice and window came up anyway. Now steamy34 then loads pages the way the browser does for a while, and no notice shows. Only a real check brings it up.'
         ] },
         { v: 'Beta 3.17.2', date: '2026-11-28', items: [
             'The Cloudflare notice gets louder the longer it waits, and R opens the check (the notice says so).',
@@ -18484,14 +19078,14 @@
             'Q switches batch select on and off on the posts page.',
             'Just one collection? The collection button (and C) now adds straight to it – Shift + click, right click or Shift + C shows them all. Settings → Downloads can also make it "always the collection used last".',
             'Collections can let go of posts once you download them: tick "Out once downloaded" in a collection – great for a "Download later" list. "Remove the N downloaded" clears old ones.',
-            'When Tampermonkey blocks a download, Steamy34 now says exactly which setting to change.'
+            'When Tampermonkey blocks a download, steamy34 now says exactly which setting to change.'
         ] },
         { v: 'Beta 3.12', date: '2026-11-27', notify: true, items: [
             'New colour mode: Steamy – clean and black, with the magenta of the Steamycorner logo as the accent. Settings → Look → Colour mode, or in the welcome guide.',
             'The end of a search is a proper card now – "End of results", how many posts you saw, Save this search, Back to the top.'
         ] },
         { v: 'Beta 3.11.2', date: '2026-11-24', items: [
-            'Settings → Help → "Steamy34 on other sites?": would you like Steamy34 on other, similar sites too? Type which ones – the button copies your answer and opens Discord or Sleazy Fork feedback to paste it.'
+            'Settings → Help → "steamy34 on other sites?": would you like steamy34 on other, similar sites too? Type which ones – the button copies your answer and opens Discord or Sleazy Fork feedback to paste it.'
         ] },
         { v: 'Beta 3.11.1', date: '2026-11-24', items: [
             'Blacklist: muted tags, rating:e and tags with an apostrophe no longer come back on screen when you blacklist another tag with ⊘.',
@@ -18529,7 +19123,7 @@
         { v: 'Beta 3.9.3', date: '2026-11-23', items: [
             'Popup: a "More" row – Find source (SauceNAO), Similar (iqdb) and Upscale (Waifu2x) open in a new tab with the post, and Report sends rule34\'s own report with a reason.',
             'Videos: frame by frame (⏮ ⏭ or the , and . keys) and A–B – loop just a part of a video.',
-            'Artists, Wiki, Aliases and iCame Top 100 in Steamy34\'s look: calmer tables, a follow bell next to every artist, a leaderboard with medals and bars for iCame (Settings → Look & feel to switch it off).'
+            'Artists, Wiki, Aliases and iCame Top 100 in steamy34\'s look: calmer tables, a follow bell next to every artist, a leaderboard with medals and bars for iCame (Settings → Look & feel to switch it off).'
         ] },
         { v: 'Beta 3.9.2', date: '2026-11-23', items: [
             'Thumbnails: a collection button next to ♥ / 👁 / ⬇ – amber and always there when the post is in a collection (own switch in Settings → Posts page).',
@@ -18545,7 +19139,7 @@
         ] },
         { v: 'Beta 3.9', date: '2026-11-23', notify: true, items: [
             'Backups combine now: importing adds everything from the file (follows, saved searches, collections, viewed / downloaded marks, blacklist) to what you have – nothing is removed, and this device keeps its own settings unless you choose to take them over. Export and import now and then, both ways, and two devices stay in step.',
-            'Steamy34 keeps its data in each browser – it works best on one device. Settings → Privacy & data explains how to bring a second one along.',
+            'steamy34 keeps its data in each browser – it works best on one device. Settings → Privacy & data explains how to bring a second one along.',
             'Blacklist: "Save to account" right in the Options blacklist, one click – your other devices take the tags over when they open Options.',
             'Cloudflare checks explained: the welcome tour, the quick tips and the phone guide say what to do – and the first time a check comes up, the notice explains itself. (Solve, tick the box, done – until then rule34 loads nothing new.)',
             'An empty posts page ("Nobody here but us chickens!") now says what\'s going on – e.g. rule34 sends empty pages for a while after a Cloudflare check – with a Reload button.'
@@ -18557,20 +19151,20 @@
             'Fixed: Options kept saying some tags were "not on your account yet" even after Save – tags with an apostrophe that were blacklisted before 3.8.1 were stored in a coded form. They\'re cleaned up by themselves now.'
         ] },
         { v: 'Beta 3.8.3', date: '2026-11-23', items: [
-            'Fixed: searches could suddenly come back empty ("Nobody here but us chickens!") – rule34 now uses your blacklist cookie inside every search, and a damaged cookie (seen after reloading during a Cloudflare check) broke them. Steamy34 now checks the cookie on every page and writes it fresh when needed.'
+            'Fixed: searches could suddenly come back empty ("Nobody here but us chickens!") – rule34 now uses your blacklist cookie inside every search, and a damaged cookie (seen after reloading during a Cloudflare check) broke them. steamy34 now checks the cookie on every page and writes it fresh when needed.'
         ] },
         { v: 'Beta 3.8.2', date: '2026-11-22', items: [
-            'After a small update like this one, a short note says so once: "Steamy34 updated to …" with a What\'s new button. Big updates still open the What\'s new window.'
+            'After a small update like this one, a short note says so once: "steamy34 updated to …" with a What\'s new button. Big updates still open the What\'s new window.'
         ] },
         { v: 'Beta 3.8.1', date: '2026-11-22', items: [
             'Blacklist: tags with an apostrophe (like five_nights_at_freddy\'s) now hide their posts – rule34 writes the apostrophe in a coded form that never matched. Their names show properly too, without "&#039;".',
-            'Blacklisted posts are now hidden by Steamy34 as well, not only by rule34 – a post with a blacklisted tag could still show up. rule34\'s "Hidden" link still shows them on request.',
+            'Blacklisted posts are now hidden by steamy34 as well, not only by rule34 – a post with a blacklisted tag could still show up. rule34\'s "Hidden" link still shows them on request.',
             'Blocked stays blocked: a post with a blacklisted tag that you open anyway (a link, a post page) is covered – "Show anyway" if you really want to see it. Also hidden on other pages (pools…), short ratings like rating:e work, and posts you blacklist while they\'re on screen are blurred completely.'
         ] },
         { v: 'Beta 3.8', date: '2026-11-22', notify: true, items: [
-            'Settings moved into rule34\'s top menu – "Steamy34 Settings", on every page. Its place in the sidebar is now Downloads: every post you downloaded, newest first (older downloads show their number – with an API key, their picture too).',
+            'Settings moved into rule34\'s top menu – "steamy34 Settings", on every page. Its place in the sidebar is now Downloads: every post you downloaded, newest first (older downloads show their number – with an API key, their picture too).',
             'Your favourites page has buttons now: mark all favourites as viewed or as downloaded (only the mark – nothing downloads), and Select… to download, put into a collection or unfavourite several at once.',
-            'Collections on all your devices (optional): Steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they\'re on your phone too. Your favourites page becomes "Favourites & Collections" and shows which collection each post is in. Take a post out of your favourites anywhere and it leaves its collections too. You\'re asked once when you open Collections; Settings → Downloads to change it.',
+            'Collections on all your devices (optional): steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they\'re on your phone too. Your favourites page becomes "Favourites & Collections" and shows which collection each post is in. Take a post out of your favourites anywhere and it leaves its collections too. You\'re asked once when you open Collections; Settings → Downloads to change it.',
             'Thumbnails: next to the ♥ there are now a download button and a "viewed" button while you hover – download a post without opening it, or mark it as viewed / not viewed. They show what you did: green = downloaded, blue = viewed – and stay there without hovering. Hover the eye for a small menu: mark a post as viewed, or as downloaded without downloading it. Settings → Posts page has a switch for each thing on a thumbnail: ♥, download, viewed, the viewed / downloaded marks and the tags.'
         ] },
         { v: 'Beta 3.7.3', date: '2026-11-22', items: [
@@ -18578,31 +19172,31 @@
             'The Cloudflare check window mentions the optional API key, which makes these checks come up less often – with a button to its page in Settings.'
         ] },
         { v: 'Beta 3.7.2', date: '2026-11-22', items: [
-            'Single post pages: click the picture to see it at its real size, click again to fit it to the window. With "Fit pictures to the screen" off (Steamy34 Settings → Viewing posts), pictures open at their real size.'
+            'Single post pages: click the picture to see it at its real size, click again to fit it to the window. With "Fit pictures to the screen" off (steamy34 Settings → Viewing posts), pictures open at their real size.'
         ] },
         { v: 'Beta 3.7.1', date: '2026-11-22', items: [
             'Phones: thumbnails are back to their earlier size (as on computers). The Size slider in the ☰ Menu still changes them on their own.'
         ] },
         { v: 'Beta 3.7', date: '2026-11-21', notify: true, items: [
-            'My Account in Steamy34\'s look: rule34\'s own links as clean tiles – its pages on top, password, two-factor and e-mail below.',
-            'Blacklists as long as you like: rule34 keeps the blacklist in one browser cookie, which holds about 4,000 characters – longer lists used to get lost in the browser. Steamy34 now keeps the whole list and hides the tags that don\'t fit itself, everywhere.',
+            'My Account in steamy34\'s look: rule34\'s own links as clean tiles – its pages on top, password, two-factor and e-mail below.',
+            'Blacklists as long as you like: rule34 keeps the blacklist in one browser cookie, which holds about 4,000 characters – longer lists used to get lost in the browser. steamy34 now keeps the whole list and hides the tags that don\'t fit itself, everywhere.',
             'Options is sorted into four groups with a small menu: Filtering, Display, Video server, Account & API.',
             'One blacklist: the Blacklist window and the Filtering part of Options are the same panel (types, sorting, filter, recent tags) and edit the same list – changes apply right away. Your account keeps a copy: tags not on it yet get a dashed amber outline, and Save on Options puts the list there (the window links to it). Opening Options takes over every tag already on your account.',
-            'Video server ("Preferred CDN location") is now also in Steamy34 Settings → Viewing posts – for when videos stall or won\'t start.',
-            'rule34\'s own theme now follows Steamy34\'s colour mode, so pages don\'t flash white while they load. rule34\'s own tag suggestion list is off (Steamy34\'s search box has its own) – both can be changed in Settings.',
+            'Video server ("Preferred CDN location") is now also in steamy34 Settings → Viewing posts – for when videos stall or won\'t start.',
+            'rule34\'s own theme now follows steamy34\'s colour mode, so pages don\'t flash white while they load. rule34\'s own tag suggestion list is off (steamy34\'s search box has its own) – both can be changed in Settings.',
             'Saved searches are back – with filters: the square disk button next to Search saves what the search box holds (tags, score, size, sort, type, rating). They sit under Following in the sidebar, each with its new posts – a click opens that search, with NEW on what came out since your last visit. Click the disk again to remove one.',
-            'Optional: your rule34 API key (Settings → API key). rule34\'s API sends plain data instead of whole pages – with your key, Steamy34 uses it for new-post counts and hover previews, so Cloudflare checks come less often. The page explains what it does and what Steamy34 promises: the key only goes to rule34\'s own API, stays in this browser, isn\'t in backups. Without it, everything works as before.',
+            'Optional: your rule34 API key (Settings → API key). rule34\'s API sends plain data instead of whole pages – with your key, steamy34 uses it for new-post counts and hover previews, so Cloudflare checks come less often. The page explains what it does and what steamy34 promises: the key only goes to rule34\'s own API, stays in this browser, isn\'t in backups. Without it, everything works as before.',
             'White and OLED have depth now: in White, cards and panels sit lighter on a soft grey page, with darker borders and real shadows; in OLED the page stays true black while panels keep visible steps above it. (Dark stays as it was.)',
             'Fixed: "N new" for followed artists also counted posts with blacklisted tags – which the Following window (rightly) hides. The counts now match the NEW marks.',
             'Favourites both ways: ♥ (or F in the popup) on a post that\'s already a favourite removes it – with Undo. On your favourites page every ♥ is filled and removes the post right there, and the posts sit in the normal grid.',
-            'On pages without the sidebar (your favourites, My Account, Options…), Steamy34 is an item in rule34\'s top menu now, instead of a button in the corner. And a list that fits on one page no longer shows a lone page number.',
-            'The API key field in Options stays folded away – Steamy34 never reads it.'
+            'On pages without the sidebar (your favourites, My Account, Options…), steamy34 is an item in rule34\'s top menu now, instead of a button in the corner. And a list that fits on one page no longer shows a lone page number.',
+            'The API key field in Options stays folded away – steamy34 never reads it.'
         ] },
         { v: 'Beta 3.6', date: '2026-11-21', notify: true, items: [
             'New Following window: everything you follow in one window on top of the page you\'re on. Your artists sit in a row of circles at the top (a coloured ring = new posts), their newest posts in a grid below, with NEW on the ones since your last visit.',
             'Click a post and it opens in the popup as usual – ← / → go through that artist\'s posts and load more at the end. Close it and you\'re back in the grid; close the window and you\'re back on your page.',
             'Open it with the sidebar\'s Following box or the G key (changeable in Settings → Following). ← / → switch between artists, Esc closes. "Bigger" in its bottom right corner makes it nearly as big as the screen. On phones it fills the screen and Back closes it.',
-            'New start page: rule34\'s start page becomes a small home. Your search, "Continue" where you left off, your recent searches and favourite tags on the left (the post count as plain text), the newest posts from who you follow on the right – click a circle to see just that artist. New to Steamy34? It shows three first steps instead. Settings → Look & feel brings back the site\'s own.',
+            'New start page: rule34\'s start page becomes a small home. Your search, "Continue" where you left off, your recent searches and favourite tags on the left (the post count as plain text), the newest posts from who you follow on the right – click a circle to see just that artist. New to steamy34? It shows three first steps instead. Settings → Look & feel brings back the site\'s own.',
             'Collections: a post opens in the popup viewer on top of the collection – ← / → go through the collection, Esc brings you back. (Ctrl + click still opens the post page in a new tab.)',
             'Video previews on hover no longer turn the thumbnail dark: they start a little into the clip and only appear once the first picture is there.',
             'Settings has a Discord button – ideas, bugs and news in the steamycorner Discord.',
@@ -18621,7 +19215,7 @@
             'Sidebar: "Shortcuts & tips" and "What\'s new" no longer stick out of the site\'s narrow sidebar.'
         ] },
         { v: 'Beta 3.5', date: '2026-11-21', notify: true, items: [
-            'Far fewer Cloudflare checks: everything Steamy34 loads from rule34 now waits in one line and is spaced out – what you asked for (the popup, scrolling) goes first, the extras after it. After a check, it all runs slower for a while.',
+            'Far fewer Cloudflare checks: everything steamy34 loads from rule34 now waits in one line and is spaced out – what you asked for (the popup, scrolling) goes first, the extras after it. After a check, it all runs slower for a while.',
             'Fewer page loads: the popup loads only the next post in advance (its picture straight from the image server), the size on hover waits a full second, and the Following check waits until you stop clicking around.',
             'When a check does come, it no longer covers the top of the page: a small glowing "Quick check needed" sits in the corner, and "Solve check" shows up right where something stopped – at the end of the list or in the popup\'s tags.',
             '"Copy info for a bug report" now says what set off the last check, so we can find out what causes them.'
@@ -18630,7 +19224,7 @@
             'On a followed artist\'s page (and "All artists"), the search box now stays on that page: a filter like Size 1440p+ or an extra tag only narrows that artist\'s posts instead of starting a new search over everything. "✕ Remove filters" in the bar at the top brings the full page back, and "Search all posts instead" in the sidebar searches everything.'
         ] },
         { v: 'Beta 3.4.1', date: '2026-11-20', items: [
-            'New license: CC BY-NC-SA 4.0 – Steamy34 stays free to share and change, with credit to steamycorner, never commercially, and changed versions under the same license.'
+            'New license: CC BY-NC-SA 4.0 – steamy34 stays free to share and change, with credit to steamycorner, never commercially, and changed versions under the same license.'
         ] },
         { v: 'Beta 3.4', date: '2026-11-20', notify: true, items: [
             'Continue where you left off: back on a search you had scrolled deep into, a small message offers "Continue at page N".',
@@ -18643,10 +19237,10 @@
             'With an ad blocker on, the ad column on the right is now always folded away – also when an ad slipped through your blocker (that happened mostly on the first visit). Without an ad blocker nothing changes.'
         ] },
         { v: 'Beta 3.3.4', date: '2026-11-20', items: [
-            'Steamy34 has its own channels on steamycorner\'s Discord: #feedback and #new-ideas – the link is in Settings → Help and in the welcome tour.'
+            'steamy34 has its own channels on steamycorner\'s Discord: #feedback and #new-ideas – the link is in Settings → Help and in the welcome tour.'
         ] },
         { v: 'Beta 3.3.3', date: '2026-11-20', items: [
-            'Steamy34 now has its own page on Sleazy Fork – the script\'s homepage and feedback links (Tampermonkey dashboard) point there.'
+            'steamy34 now has its own page on Sleazy Fork – the script\'s homepage and feedback links (Tampermonkey dashboard) point there.'
         ] },
         { v: 'Beta 3.3.2', date: '2026-11-20', items: [
             'Phones: with "Only on hover", the tags and ♥ on thumbnails are now always shown – there\'s no hovering on a touch screen.',
@@ -18666,14 +19260,14 @@
             'On the pages of your followed artists and searches, a short note now explains why your pinned filters show "Any": they are paused there so you see everything new. Your pins stay as they are for every other search.'
         ] },
         { v: 'Beta 3.1.1', date: '2026-11-20', items: [
-            'Fairer to rule34.xxx: your ad blocker always acts first. Steamy34 no longer hides the right-hand ad column early – only once the page has loaded and the column stayed empty, and it comes back the moment anything loads in it. Ad spaces in the sidebar are never tidied away.'
+            'Fairer to rule34.xxx: your ad blocker always acts first. steamy34 no longer hides the right-hand ad column early – only once the page has loaded and the column stayed empty, and it comes back the moment anything loads in it. Ad spaces in the sidebar are never tidied away.'
         ] },
         { v: 'Beta 3.1', date: '2026-11-20', notify: true, items: [
             'Saved searches and followed artists are now one thing: "Following" in the sidebar. The bell under the search box follows any search (e.g. a character with a score filter) – it gets its own "N new" count and NEW on its new posts, just like an artist.',
             'Your saved searches moved over automatically, with their counts. "Recent & saved" is now simply "Recent".'
         ] },
         { v: 'Beta 3.0.2', date: '2026-11-20', items: [
-            'Your viewed and downloaded posts are even safer: if the storage ever hiccups while reading them, Steamy34 no longer saves over your history.',
+            'Your viewed and downloaded posts are even safer: if the storage ever hiccups while reading them, steamy34 no longer saves over your history.',
             'Followed artists → Manage: "Mark everything as seen" is now "Clear new counts", and only shows up when there is something new.'
         ] },
         { v: 'Beta 3.0.1', date: '2026-11-20', items: [
@@ -18690,11 +19284,11 @@
             'Little tips at the right moment: a small bubble the first time you open a post, search, pick a filter or download. Each one only once – "No more tips" switches them off.'
         ] },
         { v: 'Beta 2.4', date: '2026-11-20', items: [
-            'Behind the scenes: Steamy34 is now built from 36 tidy parts instead of one giant file – easier to fix and safer to change. Old leftover styles were removed. Nothing changes for you.',
+            'Behind the scenes: steamy34 is now built from 36 tidy parts instead of one giant file – easier to fix and safer to change. Old leftover styles were removed. Nothing changes for you.',
             'Clearer hints for the file name settings.'
         ] },
         { v: 'Beta 2.3', date: '2026-11-20', notify: true, items: [
-            'A tidier sidebar: a slim "⚙ Settings" button, and Steamy34\'s logo with the installed version in a small line below it.'
+            'A tidier sidebar: a slim "⚙ Settings" button, and steamy34\'s logo with the installed version in a small line below it.'
         ] },
         { v: 'Beta 2.2.5', date: '2026-11-19', items: [
             '♥, viewed and downloaded icons on the thumbnails are all the same size now.',
@@ -18712,12 +19306,12 @@
             'Favourited hearts are a soft red now.'
         ] },
         { v: 'Beta 2.0.2', date: '2026-11-19', items: [
-            'The "Steamy34 Settings" button shows which version is running.',
+            'The "steamy34 Settings" button shows which version is running.',
             'Tidier sidebar: no stray bullet left by the AI filter switch, no leftover "(Supports wildcard *)" note.',
             'Videos always get their ▶ VIDEO label, even when a post is missing the "video" tag.'
         ] },
         { v: 'Beta 2.0',date: '2026-11-19', notify: true, items: [
-            'Welcome to Beta 2.0! 🎉 New: a welcome tour that shows the best of Steamy34 in under a minute – popup viewer, search, downloads, organising and your colour mode. It opens by itself the first time you use Steamy34; you can take it any time with the "Welcome tour" button below or in Settings → Help.',
+            'Welcome to Beta 2.0! 🎉 New: a welcome tour that shows the best of steamy34 in under a minute – popup viewer, search, downloads, organising and your colour mode. It opens by itself the first time you use steamy34; you can take it any time with the "Welcome tour" button below or in Settings → Help.',
             'Beta 2.0 is a calm, steady version – time to enjoy it for a while. Found something odd? Tell steamycorner (Settings → Help).'
         ] },
         { v: 'Beta 1.9', date: '2026-11-19', notify: true, items: [
@@ -18733,7 +19327,7 @@
             'File names end with the post number, e.g. "[tracer] [overwatch] [someartist] #1234567.jpg" – so you can always find the post again. Switch it off under Settings → Downloads → "Add the post number to file names".'
         ] },
         { v: 'Beta 1.6', date: '2026-11-19', notify: true, items: [
-            'Own download folder: Settings → Downloads → "Choose folder…" – pick any folder (e.g. Eagle\'s watch folder) and downloads are written straight into it, with their names. Works in Chrome, Edge and Brave on computers (Brave: turn on brave://flags/#file-system-access-api first). The browser asks once per session whether Steamy34 may write there.',
+            'Own download folder: Settings → Downloads → "Choose folder…" – pick any folder (e.g. Eagle\'s watch folder) and downloads are written straight into it, with their names. Works in Chrome, Edge and Brave on computers (Brave: turn on brave://flags/#file-system-access-api first). The browser asks once per session whether steamy34 may write there.',
             'The download folder attempt of Beta 1.4 / 1.5 (via Tampermonkey\'s downloader) is gone – it lost the file names.'
         ] },
         { v: 'Beta 1.4', date: '2026-11-19', notify: true, items: [
@@ -18744,10 +19338,10 @@
             'Prefer the old names? Settings → Downloads → File names → Character_Series_Artist_Resolution.'
         ] },
         { v: 'Beta 1.2', date: '2026-11-18', items: [
-            'The Android guide shows how to install Steamy34 on the phone: Tampermonkey dashboard → Utilities → Import from file.'
+            'The Android guide shows how to install steamy34 on the phone: Tampermonkey dashboard → Utilities → Import from file.'
         ] },
         { v: 'Beta 1.0', date: '2026-11-18', notify: true, items: [
-            'Steamy34 is now in beta! Everything before this was the alpha – thanks for testing. From here on it\'s about polish and fixes.',
+            'steamy34 is now in beta! Everything before this was the alpha – thanks for testing. From here on it\'s about polish and fixes.',
             'Settings texts always wrap instead of running past the switches.',
             'Tidier under the hood: leftovers removed and styles sorted. Fixed: with "Modern thumbnail layout" switched off, the popup and messages lost their look.',
             'Backups now also include your votes, the auto-next timer and theater mode, and Settings → Privacy & data lists every stored item.'
@@ -18757,13 +19351,13 @@
             'White mode: messages at the bottom and the phone ☰ Menu button are light now too.'
         ] },
         { v: 'Alpha 15.4', date: '2026-11-18', notify: true, items: [
-            'Steamy34 on your phone: the popup shows the picture on top – swipe left / right to browse, swipe down or press Back to close.',
-            'One ☰ Menu on phones with Steamy34\'s tools (switches, Collections · Stats, Blacklist, Settings, tips) and all of rule34\'s pages, in your colour mode.',
+            'steamy34 on your phone: the popup shows the picture on top – swipe left / right to browse, swipe down or press Back to close.',
+            'One ☰ Menu on phones with steamy34\'s tools (switches, Collections · Stats, Blacklist, Settings, tips) and all of rule34\'s pages, in your colour mode.',
             'Touch-friendly: tag buttons and ♥ are always visible, no hover previews, the sidebar doesn\'t stick, "Recent & saved" starts folded and the next post isn\'t preloaded (saves mobile data).',
             'Redesigned quick tips with a Computer / Phone switch.',
             'Downloads give up after a while and offer Retry instead of hanging; long file names wrap in messages.',
             'Popup buttons, Settings, Blacklist and Download work with the keyboard (Tab, Enter).',
-            'Steamy34 is a free fan-made hobby project – it will never be monetized (Settings → Help → About).'
+            'steamy34 is a free fan-made hobby project – it will never be monetized (Settings → Help → About).'
         ] },
         { v: 'Alpha 14.3', date: '2026-11-18', items: [
             'A step-by-step guide for Android (Settings → Help → "On your phone").',
@@ -18821,7 +19415,7 @@
 
     function openChangelog(sinceVersion) {
         if (document.querySelector('.s34-cl-overlay')) return;
-        const w = openWindow({ cls: 's34-cl-overlay', icon: SPARKLE_SVG, title: 'What\'s new in Steamy34', width: 600 });
+        const w = openWindow({ cls: 's34-cl-overlay', icon: SPARKLE_SVG, title: 'What\'s new in steamy34', width: 600 });
         w.setSub(CURRENT_VERSION);
         const list = document.createElement('div');
         list.className = 's34-cl-list';
@@ -18872,13 +19466,13 @@
         w.body.scrollTop = 0;
     }
 
-    // ---- Announcement: "Steamy34 on your phone" + Android guide ----
-    // Shown once to people using Steamy34 on a computer; reopen it from
+    // ---- Announcement: "steamy34 on your phone" + Android guide ----
+    // Shown once to people using steamy34 on a computer; reopen it from
     // Settings → Help. Raise MOBILE_ANNOUNCE_VERSION to show it once more.
     const MOBILE_ANNOUNCE_KEY = 'steamy34_mobile_seen';
     const MOBILE_ANNOUNCE_VERSION = 1;
     const PHONE_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
-    // Phone with the Steamy34 cup on its screen
+    // Phone with the steamy34 cup on its screen
     const PHONE_ART = '<svg class="s34-mob-phone" viewBox="0 0 80 140" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="74" height="134" rx="14" fill="#16151c" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><rect x="9" y="14" width="62" height="108" rx="6" fill="#1f1d27"/><rect x="31" y="7" width="18" height="3" rx="1.5" fill="#fff" opacity=".5"/><g transform="translate(22 46) scale(.56)"><rect width="64" height="64" rx="15" fill="#ff5f8f"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M22 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M31 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M40 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/></g><path d="M14 31h34v7a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" fill="#fff"/><path d="M47.5 34.5h2.5a5.5 5.5 0 0 1 0 11h-4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g><rect x="17" y="94" width="46" height="5" rx="2.5" fill="#fff" opacity=".22"/><rect x="23" y="104" width="34" height="5" rx="2.5" fill="#fff" opacity=".14"/><rect x="32" y="128" width="16" height="3" rx="1.5" fill="#fff" opacity=".5"/></svg>';
 
     const onTouchDevice = () => {
@@ -18887,14 +19481,14 @@
 
     function openMobileGuide() {
         if (document.querySelector('.s34-mob-overlay')) return;
-        const w = openWindow({ cls: 's34-mob-overlay', icon: PHONE_SVG, title: 'Steamy34 on Android', width: 600 });
+        const w = openWindow({ cls: 's34-mob-overlay', icon: PHONE_SVG, title: 'steamy34 on Android', width: 600 });
         w.setSub('Take your setup with you – step by step');
         w.body.innerHTML = `
             <div class="s34-mob-hero">
                 ${PHONE_ART}
                 <div class="s34-mob-hero-text">
                     <span class="s34-mob-badge">New · Beta</span>
-                    <h3>Steamy34, now in your pocket</h3>
+                    <h3>steamy34, now in your pocket</h3>
                     <p>Popup viewer, smart search, collections and tag-named downloads – on your Android phone too.
                        Setup takes about two minutes.</p>
                 </div>
@@ -18910,8 +19504,8 @@
                           → <em>Add</em>. Violentmonkey works too.</span>
                 </div></div>
                 <div class="s34-mob-step"><div>
-                    <b>Install Steamy34</b>
-                    <span>Put the Steamy34 file (<em>Steamy34_….user.js</em>) on your phone – e.g. send it to yourself
+                    <b>Install steamy34</b>
+                    <span>Put the steamy34 file (<em>Steamy34_….user.js</em>) on your phone – e.g. send it to yourself
                           and download it. Then open the <em>Tampermonkey dashboard</em> → <em>Utilities</em> tab →
                           <em>Import from file</em> → <em>Browse…</em>, pick the file and confirm the install.</span>
                 </div></div>
@@ -18920,18 +19514,19 @@
                     <span>Here on the computer: <em>Export backup</em> (button below). Send the file to your phone
                           (e.g. e-mail it to yourself). On the phone: <em>☰ Menu</em> → <em>⚙ Settings</em> → <em>Privacy &amp; data</em>
                           → <em>Import backup</em>. Searches, favourite tags, collections and marks come along.
-                          Steamy34 keeps its data per browser – importing <em>combines</em>, so do it again now and then (both ways) to keep the two in step.</span>
+                          steamy34 keeps its data per browser – importing <em>combines</em>, so do it again now and then (both ways) to keep the two in step.
+                          <em>No file?</em> Settings → Privacy &amp; data → <em>Copy sync code</em> here, send it to yourself, and <em>Paste sync code</em> on the phone.</span>
                 </div></div>
                 <div class="s34-mob-step"><div>
                     <b>Open rule34.xxx in Firefox</b>
-                    <span>That's it – Steamy34 starts by itself.</span>
+                    <span>That's it – steamy34 starts by itself.</span>
                 </div></div>
             </div>
             <div class="s34-mob-note">
-                <b>Good to know – Steamy34 is in beta.</b> It was made for mouse and keyboard first, so on a phone:
+                <b>Good to know – steamy34 is in beta.</b> It was made for mouse and keyboard first, so on a phone:
                 <ul>
                     <li>Tap a post to open it – swipe left / right on the picture to browse, swipe down or press <b>Back</b> to close.</li>
-                    <li>Steamy34's switches, Settings, Blacklist and the quick tips (with a <b>Phone</b> tab for all gestures) are in the <b>☰ Menu</b> at the top right.</li>
+                    <li>steamy34's switches, Settings, Blacklist and the quick tips (with a <b>Phone</b> tab for all gestures) are in the <b>☰ Menu</b> at the top right.</li>
                     <li>Hover previews need a mouse, so they're off on phones.</li>
                     <li><b>Now and then rule34 asks for a quick Cloudflare check</b> – a pulsing notice at the bottom. Tap <b>Solve</b>, tick the box, and everything carries on. Until then nothing new loads.</li>
                     <li>Something awkward or broken? Tell steamycorner in #feedback on the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – it helps make the touch version better.</li>
@@ -18948,7 +19543,7 @@
         w.body.scrollTop = 0;
     }
 
-    // ---- Welcome guide: everything Steamy34 can do, chapter by chapter ----
+    // ---- Welcome guide: everything steamy34 can do, chapter by chapter ----
     // Opens by itself on the very first start (instead of the quick tips);
     // later from Settings → Help → Welcome tour or the "What's new" window.
     // Picking a colour mode reloads the page - the tour then comes back on
@@ -18999,7 +19594,7 @@
         return `<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">${g}</svg>`;
     }
 
-    // Every key Steamy34 uses (with your own keys from the settings), in groups
+    // Every key steamy34 uses (with your own keys from the settings), in groups
     function controlGroups(dev) {
         const k = t => `<kbd>${t}</kbd>`;
         const wasd = CONFIG.browseKeys !== 'arrows', arrows = CONFIG.browseKeys !== 'wasd';
@@ -19010,7 +19605,7 @@
                 ['Posts', '#ff5f8f', [
                     ['tap', 'Tap a thumbnail', 'Opens the post in the popup – picture on top, everything else below.'],
                     ['hold', 'Hold a thumbnail', 'Its buttons slide up: ♥ favourite, ⬇ download, 👁 viewed, 📁 collection, 🕒 Watch later.'],
-                    ['menu', '☰ Menu, top right', 'Steamy34\'s switches, Settings, Blacklist, Following, tips – and all of rule34\'s pages.']
+                    ['menu', '☰ Menu, top right', 'steamy34\'s switches, Settings, Blacklist, Following, tips – and all of rule34\'s pages.']
                 ]],
                 ['In the popup', '#a77bff', [
                     ['left', 'Swipe left', 'The next post (at the end of the list, more load by themselves).'],
@@ -19023,7 +19618,7 @@
                 ['Everywhere else', '#4fa3ff', [
                     ['drag', 'Hold, then drag', 'Collections → "My order": hold a post for a moment, then drag it to its new place.'],
                     ['tap', 'Tap a tag bubble', 'In the search: excludes the tag, tap again to bring it back.'],
-                    ['hold', 'Hold a picture in a list', 'Never your browser\'s menu on thumbnails – Steamy34\'s buttons instead.']
+                    ['hold', 'Hold a picture in a list', 'Never your browser\'s menu on thumbnails – steamy34\'s buttons instead.']
                 ]]
             ];
         }
@@ -19049,7 +19644,7 @@
                 [k(L(CONFIG.followingKey)), 'The Following window – your artists\' newest posts', [CONFIG.followingKey], 'Follow­ing'],
                 [k(L(CONFIG.selectKey)), 'Posts page: batch select on / off – pick posts, download them all', [CONFIG.selectKey], 'Select'],
                 ...(ownKeys.includes('KeyX') ? [] : [[k('X'), 'Censored mode – blurs every picture and video (safe screenshots)', ['KeyX'], 'Censor']]),
-                [k('Esc'), 'Close any Steamy34 window', ['Escape'], 'Close'],
+                [k('Esc'), 'Close any steamy34 window', ['Escape'], 'Close'],
                 [`${k('Ctrl')} + click`, 'A thumbnail: the post page in a new tab instead of the popup', ['ControlLeft'], 'New tab']
             ]],
             ['Search box', '#4fa3ff', [
@@ -19103,17 +19698,17 @@
         const chapters = [
             {
                 id: 'welcome', nav: 'Welcome', art: `<img src="${logoData()}" alt="">`, step: 'Welcome',
-                title: 'Hi! This is Steamy34',
+                title: 'Hi! This is steamy34',
                 text: 'rule34.xxx, upgraded. A cleaner look, a popup viewer, a much easier search, artists you follow, tidy downloads, collections and a blacklist that really keeps things away – ' + (phone ? 'made for your phone too.' : 'on your computer and your phone.') + ' This guide shows everything, chapter by chapter – jump around as you like.',
                 promise: ['🎁 Free, always', '🚫 No ads, no tracking', '🔒 Everything stays on your device', '💜 A fan-made hobby project'],
                 overview: true,
-                note: 'Steamy34 isn\'t made by or connected to rule34.xxx.'
+                note: 'steamy34 isn\'t made by or connected to rule34.xxx.'
             },
             {
                 id: 'controls', nav: phone ? 'Touch controls' : 'Keys & mouse', art: phone ? HAND_SVG : KEYS_SVG, step: phone ? 'Controls · Phone' : 'Controls · Computer',
                 title: phone ? 'Everything is a tap, a hold or a swipe' : 'Your keyboard, explained',
-                text: phone ? 'No keys needed – these are all the gestures Steamy34 knows.'
-                    : 'The lit keys do something in Steamy34 (yours, as set in Settings → Viewing posts). Hover one, or press it now to see what it does.',
+                text: phone ? 'No keys needed – these are all the gestures steamy34 knows.'
+                    : 'The lit keys do something in steamy34 (yours, as set in Settings → Viewing posts). Hover one, or press it now to see what it does.',
                 controls: true
             },
             {
@@ -19141,7 +19736,7 @@
                 cards: [
                     ['🏷️', 'Tag bubbles', phone ? 'Type a tag and pick a suggestion.' : `${k('Space')} or ${k('Enter')} turns a word into a bubble – with suggestions while you type.`],
                     ['⊘', 'Exclude', tap + ' a bubble to exclude it, again to bring it back.'],
-                    ['🎚️', 'Filters', 'Score, size, sort, type and rating – pin one to keep it for every search.'],
+                    ['🎚️', 'Filters', 'Score, size, sort, type, rating and shape – pin one to keep it for every search. More filters: a date, the uploader, the source site.'],
                     ['★', 'Favourite tags', 'Your go-to tags, one ' + tapl + ' away.'],
                     ['🕘', 'Recent searches', tap + ' Recent – one ' + tapl + ' runs an earlier search again.'],
                     [DISK_SVG, 'Saved searches', 'Save a search with its filters – it shows its new posts.'],
@@ -19182,7 +19777,7 @@
                     ['⬇', 'Batch download', 'Tick posts or take a whole collection – with progress, Pause and Cancel.'],
                     ...(phone ? [] : [['📁', 'Your own folder', 'Settings → Downloads → Choose folder… – even a subfolder per artist.']]),
                     ['🗂️', 'Downloads window', 'Everything you saved – filter by artist, character or post number.'],
-                    ['✓', 'Never twice', 'Downloaded posts get a mark, and Steamy34 asks before saving one again.']
+                    ['✓', 'Never twice', 'Downloaded posts get a mark, and steamy34 asks before saving one again.']
                 ]
             },
             {
@@ -19201,9 +19796,9 @@
             {
                 id: 'blacklist', nav: 'Blacklist', art: BLOCK_SVG, step: 'Blacklist',
                 title: 'Blocked stays blocked',
-                text: 'Steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup, in Collections and Downloads.',
+                text: 'steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup, in Collections and Downloads.',
                 cards: [
-                    ['∞', 'As long as you like', 'rule34 only keeps about 4,000 characters – Steamy34 keeps the whole list.'],
+                    ['∞', 'As long as you like', 'rule34 only keeps about 4,000 characters – steamy34 keeps the whole list.'],
                     ['⊘', 'One ' + tapl, '⊘ next to any tag blacklists it – posts already on screen go grey, with Undo.'],
                     ['◐', 'Blur instead of hide', 'Per tag: its posts show blurred with a Show button. Any other blacklisted tag still hides them.'],
                     ['⏱', 'Mute for a while', 'Hide a tag for 24 hours or 7 days – it comes back by itself.'],
@@ -19216,8 +19811,8 @@
                 title: 'Now and then: a quick check',
                 text: 'rule34 is protected by Cloudflare, which now and then asks you to confirm you\'re a person. A pulsing notice appears at the bottom – ' + tapl + ' Solve, tick the box, and everything carries on.',
                 cards: [
-                    ['⏸', 'Until then, nothing new loads', 'No new pages, previews or post info. Steamy34 pauses meanwhile, so it doesn\'t make things worse.'],
-                    ['✓', 'Solve it right there', 'The check opens where you are – Steamy34 continues where it stopped.'],
+                    ['⏸', 'Until then, nothing new loads', 'No new pages, previews or post info. steamy34 pauses meanwhile, so it doesn\'t make things worse.'],
+                    ['✓', 'Solve it right there', 'The check opens where you are – steamy34 continues where it stopped.'],
                     ['🔑', 'Fewer checks', 'Optional: your rule34 API key makes them come up less often (Settings → API key).'],
                     ['💻', 'One device works best', 'Everything is kept in this browser. Using two? A backup combines them (Settings → Privacy & data).']
                 ]
@@ -19252,9 +19847,9 @@
                     ['⚙', 'Settings', 'Every option in one place, with a search field' + (phone ? ' – in the ☰ Menu.' : ' – the ⚙ button in the sidebar.')],
                     ['?', 'Shortcuts & tips', 'A compact list of every key and gesture – ? in the popup or under Settings.'],
                     ['✨', 'What\'s new', 'Each update, in plain words – and this guide again: Settings → Help → Welcome guide.'],
-                    phone ? ['☰', 'The Menu', 'Steamy34\'s switches, Settings and tips are in the ☰ Menu at the top right.']
+                    phone ? ['☰', 'The Menu', 'steamy34\'s switches, Settings and tips are in the ☰ Menu at the top right.']
                           : [PHONE_SVG, 'On your phone too', 'Works on Android with Firefox – Settings → Help → On your phone.'],
-                    ['💌', 'Say hi', `Ideas or bugs? Come to the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Steamy34 Discord channels</a> – every report helps.`],
+                    ['💌', 'Say hi', `Ideas or bugs? Come to the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">steamy34 Discord channels</a> – every report helps.`],
                     ['💜', 'A hobby project', 'Made for fun by steamycorner – free, and never monetized.']
                 ]
             }
@@ -19266,7 +19861,7 @@
         if (document.querySelector('.s34-wel-overlay')) return;
         let dev = isPhoneLayout() || onTouchDevice() ? 'phone' : 'computer';
         let chapters = welcomeChapters(dev);
-        const w = openWindow({ cls: 's34-wel-overlay s34-wel-big', icon: SPARKLE_SVG, title: 'Welcome to Steamy34', width: 1120 });
+        const w = openWindow({ cls: 's34-wel-overlay s34-wel-big', icon: SPARKLE_SVG, title: 'Welcome to steamy34', width: 1120 });
         w.setSub(CURRENT_VERSION + ' · everything it can do');
         let idx = Math.min(Math.max(parseInt(startAt, 10) || 0, 0), chapters.length - 1);
 
@@ -19422,7 +20017,7 @@
                 keyEl.classList.add('s34-kb-press');
                 const label = keyEl.querySelector('b').textContent;
                 out.innerHTML = keyEl.classList.contains('s34-kb-lit')
-                    ? `<kbd></kbd><span></span>` : `<kbd></kbd><span class="s34-kb-none">does nothing in Steamy34 – rule34 and your browser keep it</span>`;
+                    ? `<kbd></kbd><span></span>` : `<kbd></kbd><span class="s34-kb-none">does nothing in steamy34 – rule34 and your browser keep it</span>`;
                 out.querySelector('kbd').textContent = label;
                 if (keyEl.classList.contains('s34-kb-lit')) out.querySelector('span').textContent = keyEl.title;
                 clearTimeout(tryTimer);
@@ -19480,7 +20075,7 @@
             show = () => openWelcome(0);               // brand new: the welcome tour
             GM_setValue(CHANGELOG_SEEN_KEY, CURRENT_VERSION);
         } else {
-            const since = clSeen || '12.2';            // used Steamy34 before the changelog existed
+            const since = clSeen || '12.2';            // used steamy34 before the changelog existed
             const unseen = CHANGELOG.filter(e => compareVersions(e.v, since) > 0);
             if (unseen.some(e => e.notify)) {
                 show = () => openChangelog(since);
@@ -19490,7 +20085,7 @@
                     GM_setValue(CHANGELOG_SEEN_KEY, CURRENT_VERSION);
                     // (Beta 3.8.2) A small update: no window, but a short note
                     // once, so you know something changed
-                    setTimeout(() => showToast(`Steamy34 updated to ${CURRENT_VERSION}`, 'What\'s new', () => openChangelog(since), 9000), 1200);
+                    setTimeout(() => showToast(`steamy34 updated to ${CURRENT_VERSION}`, 'What\'s new', () => openChangelog(since), 9000), 1200);
                 }
                 if (tipsSeen < TIPS_VERSION) show = () => openQuickTips();
             }
@@ -19563,9 +20158,9 @@
     }
 
     // ---- The account's copy (Beta 3.7) ----
-    // One blacklist: the one in this browser (Steamy34's full list - see
+    // One blacklist: the one in this browser (steamy34's full list - see
     // readBlocklist). The account holds a copy, saved with rule34's Options
-    // form. Steamy34 remembers what the account had the last time Options
+    // form. steamy34 remembers what the account had the last time Options
     // was open (or saved), so the panel can say what isn't on it yet.
     const BL_ACCOUNT_KEY = 'steamy34_bl_account';
     const BL_OPTIONS_URL = '/index.php?page=account&s=options#s34-blacklist';
@@ -19771,7 +20366,7 @@
                 m.textContent = '◐';
                 chip.insertBefore(m, chip.firstChild);
             }
-            chip.title = [typeName, soft ? 'posts blurred (with Show), not hidden' : '', when ? 'blacklisted ' + timeAgo(when) : 'blacklisted before Steamy34 tracked dates', unsaved ? 'not on your account yet' : '']
+            chip.title = [typeName, soft ? 'posts blurred (with Show), not hidden' : '', when ? 'blacklisted ' + timeAgo(when) : 'blacklisted before steamy34 tracked dates', unsaved ? 'not on your account yet' : '']
                 .filter(Boolean).join(' · ') + '\nClick to set its type, or to blur instead of hide';
             chip.querySelector('.s34-blm-name').addEventListener('click', () => openTypeMenu(chip, tag));
             const x = document.createElement('button');
@@ -19835,11 +20430,11 @@
                 : 'Nothing blacklisted yet';
             renderAccount(list);
 
-            // How much of it rule34 holds itself (its cookie) - Steamy34 hides the rest
+            // How much of it rule34 holds itself (its cookie) - steamy34 hides the rest
             const fit = blCookieFit(list).length;
             $('.s34-blm-room').textContent = !list.length ? 'Uses rule34\'s own blacklist, with no limit on its length.'
                 : fit === list.length ? 'All in rule34\'s own blacklist – it hides them itself.'
-                : `rule34's own blacklist holds ${fit} of them (its cookie fits about ${BL_COOKIE_MAX.toLocaleString('en')} characters) – Steamy34 hides the other ${list.length - fit} itself.`;
+                : `rule34's own blacklist holds ${fit} of them (its cookie fits about ${BL_COOKIE_MAX.toLocaleString('en')} characters) – steamy34 hides the other ${list.length - fit} itself.`;
 
             // Why some tags have no date
             const undated = list.filter(t => !when(t)).length;
@@ -19847,7 +20442,7 @@
             datesEl.hidden = !undated;
             datesEl.textContent = undated
                 ? `${undated === list.length ? 'These tags were' : undated + (undated === 1 ? ' tag was' : ' tags were')} ` +
-                  'blacklisted before Steamy34 started remembering dates (or came from your account), ' +
+                  'blacklisted before steamy34 started remembering dates (or came from your account), ' +
                   'so they don\'t show under "Recently blacklisted" and sort as oldest.'
                 : '';
 
@@ -19910,7 +20505,7 @@
                             note.className = 's34-blm-why';
                             note.textContent = lookingUp
                                 ? 'Looking these up on the tag server…'
-                                : 'Steamy34 learns tag types from the pages and suggestions it sees, so tags you ' +
+                                : 'steamy34 learns tag types from the pages and suggestions it sees, so tags you ' +
                                   'blacklisted before installing it can be missing here. It looks them up by itself; ' +
                                   'the server didn\'t know these – click a tag to set its type.';
                             listEl.appendChild(note);
@@ -19975,7 +20570,7 @@
         filterBox.addEventListener('input', () => { filter = filterBox.value.trim(); render(); });
         filterBox.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
 
-        // Types of tags Steamy34 hasn't seen yet: ask the tag-suggestion server
+        // Types of tags steamy34 hasn't seen yet: ask the tag-suggestion server
         let lookingUp = false;
         function setStatus(text) {
             const s = $('.s34-blm-status');
@@ -20042,7 +20637,7 @@
     }
 
     // Sidebar button that opens it (posts page and single posts),
-    // right above the Steamy34 Settings button
+    // right above the steamy34 Settings button
     function addBlacklistButton() {
         if (document.querySelector('.s34-blbtn')) return;
         const gear = document.querySelector('.s34-gear.s34-inline');
@@ -20127,7 +20722,7 @@
             const t = followTotals(d);
             items.push({ key: FW_ALL, kind: 'all', label: 'All', count: t.n, more: /\+/.test(t.text) });
         }
-        d.artists.forEach(a => items.push({ key: fwKeyArtist(a.tag), kind: 'artist', tag: a.tag, label: prettyTag(a.tag), count: a.count || 0, more: !!a.more, pic: a.pic || '' }));
+        d.artists.forEach(a => items.push({ key: fwKeyArtist(a.tag), kind: 'artist', type: followType(a), tag: a.tag, label: prettyTag(a.tag), count: a.count || 0, more: !!a.more, pic: a.pic || '' }));
         // (Beta 3.15) saved searches too - same circles, same grid, NEW since your last look
         getSavedSearches().forEach(s => items.push({ key: fwKeySearch(s.query), kind: 'search', query: s.query, label: searchLabel(s), count: searchCountable(s.query) ? s.count || 0 : 0, more: !!s.more, pic: s.pic || '' }));
         return items;
@@ -20196,7 +20791,7 @@
         const own = CONFIG.followOrder === 'own'; // ((3.19) your order: new posts don't move them)
         const rank = i => (i.kind === 'all' ? 0 : i.kind === 'artist' ? (i.count && !own ? 1 : 2) : (i.count && !own ? 3 : 4));
         const order = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0].key);
-        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false };
+        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false, filters: {} };
         const keys = CONFIG.browseKeys === 'wasd' ? '<kbd>A</kbd> <kbd>D</kbd>' : '<kbd>←</kbd> <kbd>→</kbd>';
         overlay.querySelector('.s34-fw-foot').innerHTML =
             `<span><kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd> open / close</span><span>${keys} previous / next</span><span><kbd>Esc</kbd> close</span><span>Scroll down for older posts</span>` +
@@ -20222,6 +20817,7 @@
                     if (k.startsWith('a:')) toggleFollow(k.slice(2));
                 }
                 else if (what === 'rename') { const s = fwSearchOf(fwState.key); if (s) renameSavedSearch(s.query); }
+                else if (what === 'pin') fwTogglePin(b.dataset.ff);
                 return;
             }
             const c = e.target.closest('.s34-fw-c');
@@ -20234,6 +20830,10 @@
             if (view) openPopup(a.closest('span.thumb'), fwListFor(view));
         });
         overlay.querySelector('.s34-fw-scroll').addEventListener('scroll', fwMaybeMore, { passive: true });
+        overlay.addEventListener('change', e => { // ((3.20) Score / Size)
+            const f = e.target.closest('.s34-fw-filter');
+            if (f && e.target.matches('select')) fwSetFilter(f.dataset.ff, e.target.value);
+        });
 
         document.body.appendChild(overlay);
         document.documentElement.classList.add('s34-fw-open');
@@ -20317,17 +20917,112 @@
         else setTimeout(fwMaybeMore, 50);
     }
 
+    // ---- (3.20) Score and Size in the window - with pins of their own (not the posts page's) ----
+    const FW_PINS_KEY = 'steamy34_fw_pins';
+    const FW_FILTERS = [
+        { key: 'score', label: 'Score', options: [['', 'Any'], ['50', '≥ 50'], ['100', '≥ 100'], ['250', '≥ 250'], ['500', '≥ 500'], ['1000', '≥ 1000']] },
+        { key: 'res', label: 'Size', options: [['', 'Any'], ['720', '720p+'], ['1080', '1080p+'], ['1440', '1440p+'], ['2160', '4K']] },
+        // (every sort the posts page has - the same list)
+        { key: 'sort', label: 'Sort', options: SEARCH_FILTERS.find(f => f.key === 'sort').options }
+    ];
+    const FW_PIN_OK = { score: /^\d+$/, res: /^\d+$/, sort: /^sort:[a-z]+(:(asc|desc))?$/ };
+    // Pins per circle (the user, 2026-11-29): { 'a:cyberpunk_2077': { score: '100', res: '1080' }, all: {…} }
+    function fwPinsAll() {
+        let v = {};
+        try { v = GM_getValue(FW_PINS_KEY, {}) || {}; } catch (e) {}
+        const out = {};
+        Object.keys(v).forEach(key => {
+            const p = v[key];
+            if (!p || typeof p !== 'object' || !(key === FW_ALL || key.startsWith('a:'))) return; // (an older test version kept one set for all - left out)
+            const keep = {};
+            if (p.sort === 'score') p.sort = 'sort:score:desc'; // (the first test version: "score")
+            Object.keys(FW_PIN_OK).forEach(k => { if (FW_PIN_OK[k].test(p[k] || '')) keep[k] = p[k]; });
+            if (Object.keys(keep).length) out[key] = keep;
+        });
+        return out;
+    }
+    const fwPinsFor = key => Object.assign({}, fwPinsAll()[key] || {});
+    function fwSavePins(key, pins) {
+        const all = fwPinsAll();
+        if (Object.keys(pins).length) all[key] = pins; else delete all[key];
+        try { GM_setValue(FW_PINS_KEY, all); } catch (e) {}
+    }
+    // The filter of a circle while the window is open: its pins to start with
+    function fwFilter(key) {
+        key = key == null ? (fwState && fwState.key) : key;
+        if (!fwState || !key) return {};
+        if (!fwState.filters[key]) fwState.filters[key] = fwPinsFor(key);
+        return fwState.filters[key];
+    }
+    function fwFilterTerms(f) {
+        f = f || fwFilter();
+        return (f.score ? ['score:>=' + f.score] : []).concat(f.res ? ['height:>=' + f.res, 'width:>=' + f.res] : [], FW_PIN_OK.sort.test(f.sort || '') ? [f.sort] : []);
+    }
+    // A tile's place in a view's grid (higher first). Newest / Oldest / score: from the
+    // tile itself - exact, also when "All" merges several searches. The other sorts
+    // (width, height, changed, uploader, random) aren't on a thumbnail: each search
+    // keeps rule34's own order, and "All" takes turns between its searches.
+    function fwRank(view, p) {
+        const so = (view && view.filter && view.filter.sort) || '';
+        if (!so) return p.id;
+        if (so === 'sort:id:asc') return -p.id;
+        if (so === 'sort:score:desc') return p.score;
+        if (so === 'sort:score:asc') return -p.score;
+        return -p.pos;
+    }
+    function thumbScoreOf(t) { const img = t.querySelector('img'); const m = img && / score:(-?\d+) /.exec(thumbTags(img)); return m ? parseInt(m[1], 10) : 0; }
+    function withFwFilter(q, f) { const t = fwFilterTerms(f); return t.length ? q + ' ' + t.join(' ') : q; }
+    function fwFilterHtml(key) {
+        const pins = fwPinsFor(key), f = fwFilter(key);
+        const PIN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z"/><path d="M12 15v6"/></svg>';
+        const here = key === FW_ALL ? 'All' : 'this one';
+        return FW_FILTERS.map(def => {
+            const v = f[def.key] || '', pinned = !!pins[def.key];
+            return `<span class="s34-fw-filter${v ? ' s34-on' : ''}${pinned ? ' s34-pinned' : ''}" data-ff="${def.key}">
+                <select aria-label="${def.label}" title="${def.key === 'sort' ? 'In which order the posts come' : def.label + ' – only posts with at least this'}">${def.options.map(([val, t]) => `<option value="${val}"${val === v ? ' selected' : ''}>${def.label}${val && def.key !== 'sort' ? ' ' + t : ': ' + t}</option>`).join('')}</select>
+                <button type="button" class="s34-fw-pin${pinned ? ' s34-on' : ''}" data-fw="pin" data-ff="${def.key}" title="${pinned ? 'Pinned for ' + here + ' – click to unpin' : 'Pin: ' + here + ' always opens with this ' + def.label.toLowerCase() + ' (each artist, character and series has its own pins)'}">${PIN}</button>
+            </span>`;
+        }).join('');
+    }
+    // a different filter: this circle loads again with it
+    function fwSetFilter(k, v) {
+        const key = fwState.key, f = fwFilter(key);
+        f[k] = v;
+        const pins = fwPinsFor(key);
+        if (pins[k]) { // (a pinned filter follows your choice; Any unpins it)
+            if (v) pins[k] = v; else { delete pins[k]; showToast('No longer pinned here.'); }
+            fwSavePins(key, pins);
+        }
+        fwState.views.delete(key);
+        fwShow(key);
+    }
+    function fwTogglePin(k) {
+        const key = fwState.key, pins = fwPinsFor(key), f = fwFilter(key);
+        const def = FW_FILTERS.find(x => x.key === k);
+        const who = key === FW_ALL ? 'All' : prettyTag(key.slice(2));
+        if (pins[k]) { delete pins[k]; showToast(def.label + ' is no longer pinned for ' + who + '.'); }
+        else {
+            if (!f[k]) { showToast('Pick a ' + def.label.toLowerCase() + ' first, then pin it.'); return; }
+            pins[k] = f[k];
+            showToast(def.label + ' pinned for ' + who + ' – it opens with it every time. Every artist, character and series has its own pins.');
+        }
+        fwSavePins(key, pins);
+        const v = fwView();
+        if (v) fwRenderHead(v);
+    }
+
     // A view: one circle's grid, kept while the window is open (switching back is instant)
     function fwNewView(key) {
         const d = getFollowing();
         let sources = [];
-        if (key === FW_ALL) sources = followGroups(d).map(g => ({ query: groupQuery(g), tags: g }));
-        else if (key.startsWith('a:')) sources = [{ query: key.slice(2), tags: [key.slice(2)] }];
+        const filter = key === FW_ALL || key.startsWith('a:') ? Object.assign({}, fwFilter(key)) : {}; // ((3.20) this circle's own)
+        if (key === FW_ALL) sources = followGroups(d).map(g => ({ query: withFwFilter(groupQuery(g), filter), tags: g }));
+        else if (key.startsWith('a:')) sources = [{ query: withFwFilter(key.slice(2), filter), tags: [key.slice(2)] }];
         else if (fwIsSearch(key)) { const s = fwSearchOf(key); if (s) sources = [{ query: s.query, tags: [], search: true }]; }
         sources.forEach(s => Object.assign(s, { next: null, started: false, done: false, buf: [] }));
         const item = fwItems(d).find(i => i.key === key) || {};
         return {
-            key, sources, tiles: [], ids: new Set(), state: key ? 'more' : 'done', busy: false,
+            key, sources, filter, tiles: [], ids: new Set(), state: key ? 'more' : 'done', busy: false,
             total: null, pic: '', scrollTop: 0, newN: 0, countAtOpen: item.count || 0, moreAtOpen: !!item.more
         };
     }
@@ -20367,7 +21062,7 @@
         const d = getFollowing();
         const k = view.key;
         if (!k) {
-            head.innerHTML = `<div class="s34-fw-empty">Nothing followed yet. Follow an artist with the ${BELL_TEXT} next to their name in a post. Their newest posts show up here, with NEW on the ones since your last visit.</div>`;
+            head.innerHTML = `<div class="s34-fw-empty">Nothing followed yet. Follow an artist${CONFIG.followMore ? ', a character or a series' : ''} with the ${BELL_TEXT} next to their name in a post. Their newest posts show up here, with NEW on the ones since your last visit.</div>`;
             return;
         }
         if (fwIsSearch(k)) {
@@ -20394,17 +21089,19 @@
         const word = k.slice(2);
         const item = fwState.items.get(k) || { kind: isAll ? 'all' : 'artist', label: isAll ? 'All' : prettyTag(word) };
         const on = isFollowed(word, d);
-        const name = isAll ? 'All followed artists' : prettyTag(word);
+        const name = isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
         const n = Math.max(view.newN, view.countAtOpen);
         const nums = [`<span><b>${n}${view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit</span>`];
         if (view.total) nums.push(`<span><b>${view.total.toLocaleString('en-US')}</b> posts</span>`);
-        if (isAll) nums.push(`<span><b>${d.artists.length}</b> artists</span>`);
+        if (isAll) nums.push(`<span>${escapeHtml(followCountText(d)).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
         head.innerHTML = `
             <span class="s34-fw-big s34-fw-av">${fwAvatarHtml(item, view.pic)}</span>
             <div class="s34-fw-info">
                 <div class="s34-fw-row"><b class="s34-fw-nm"></b>
-                    ${isAll ? '' : `<button type="button" class="s34-fw-btn s34-fw-follow${on ? ' s34-following' : ''}" data-fw="follow" aria-pressed="${on}">${on ? BELL_ON_SVG + ' Following' : BELL_SVG + ' Follow'}</button>
-                    <a class="s34-fw-btn s34-fw-search" href="${escapeHtml(plainSearchUrl(word))}" title="The normal search – with every filter and sort">Open as a search ↗</a>`}
+                    ${isAll ? '' : `<button type="button" class="s34-fw-btn s34-fw-follow${on ? ' s34-following' : ''}" data-fw="follow" aria-pressed="${on}">${on ? BELL_ON_SVG + ' Following' : BELL_SVG + ' Follow'}</button>`}
+                </div>
+                <div class="s34-fw-row s34-fw-filters">${fwFilterHtml(k)}
+                    ${isAll ? '' : `<a class="s34-fw-btn s34-fw-search" href="${escapeHtml(plainSearchUrl(withFwFilter(word, view.filter)))}" title="The normal search – with every filter and sort">Open as a search ↗</a>`}
                 </div>
                 <div class="s34-fw-nums">${nums.join('')}</div>
             </div>`;
@@ -20455,7 +21152,7 @@
                 const empty = live.find(s => !s.buf.length);
                 if (empty) { await fwFetch(view, empty); continue; }
                 let best = live[0];
-                live.forEach(s => { if (s.buf[0].id > best.buf[0].id) best = s; });
+                live.forEach(s => { if (fwRank(view, s.buf[0]) > fwRank(view, best.buf[0])) best = s; });
                 const p = best.buf.shift();
                 if (view.ids.has(p.id)) continue; // (in two groups, or moved to the next page meanwhile)
                 view.ids.add(p.id);
@@ -20495,8 +21192,8 @@
         // lazy pictures would make the rows jump while you scroll)
         thumbs.forEach(t => { t.querySelector('img').decoding = 'async'; });
         src.buf.push(...thumbs.filter(t => !t.classList.contains('s34-bl-hidden'))
-            .map(t => ({ id: parseInt(thumbPostId(t), 10) || 0, thumb: document.adoptNode(t) })));
-        src.buf.sort((a, b) => b.id - a.id);
+            .map(t => ({ id: parseInt(thumbPostId(t), 10) || 0, score: thumbScoreOf(t), pos: (src.pos = (src.pos || 0) + 1), thumb: document.adoptNode(t) })));
+        src.buf.sort((a, b) => fwRank(view, b) - fwRank(view, a) || b.id - a.id); // ((3.20) Top score: by score)
     }
 
     // A source's first page: the total, the picture, and everyone on it is
@@ -20520,6 +21217,7 @@
         const seenUpTo = (it, mine) => {
             const max = mine.reduce((m, t) => Math.max(m, parseInt(thumbPostId(t), 10) || 0), 0);
             if (max) { it.seen = Math.max(it.seen || 0, max); it.latest = Math.max(it.latest || 0, max); }
+            if (fwFilterTerms(view.filter).length) it.seen = Math.max(it.seen || 0, it.latest || 0); // ((3.20) the ones the filter hides: seen too)
             it.count = 0; it.more = false;
             if (mine.length) it.pic = thumbPicOf(mine[0]) || it.pic;
         };
@@ -20603,7 +21301,7 @@
     // =====================================================================
     //  HOME: rule34's start page as a small home (Beta 3.6, "Home" mockup)
     //  The site's own pieces stay - its logo, the Posts · Comments · Forum ·
-    //  My Account links, the search form (with Steamy34's search box in it),
+    //  My Account links, the search form (with steamy34's search box in it),
     //  "Serving N posts" and Terms / Contact / DMCA - they're only moved
     //  into a two-column layout:
     //   left:  Search · Continue where you left off · Recent and favourite
@@ -20803,7 +21501,7 @@
     function renderHomeStart(card) {
         card.classList.add('s34-home-start');
         card.innerHTML = `
-            <div class="s34-home-label">Welcome to Steamy34</div>
+            <div class="s34-home-label">Welcome to steamy34</div>
             <h3 class="s34-home-start-title">Make rule34 yours in three steps</h3>
             <ol class="s34-home-steps">
                 <li><span class="s34-home-step-ico">🏷️</span><div><b>Search with bubbles</b><small>Type a tag – Space turns it into a bubble. Pin a filter (score, size…) to keep it for every search.</small></div></li>
@@ -20908,16 +21606,16 @@
         showDownloadedState(tiles);
     }
     // =====================================================================
-    //  MY ACCOUNT & OPTIONS in Steamy34's look (Beta 3.7)
+    //  MY ACCOUNT & OPTIONS in steamy34's look (Beta 3.7)
     //  My Account: only a redesign - the site's own links as tiles, rule34's
-    //  pages on top, password / two-factor / e-mail below (no Steamy34 extras
+    //  pages on top, password / two-factor / e-mail below (no steamy34 extras
     //  there: the user's wish - it's rule34's page).
     //  Options: the site's form, sorted into four groups with a small menu:
-    //  Filtering (Steamy34's Blacklist panel, inline - see 25), Display, Video
+    //  Filtering (steamy34's Blacklist panel, inline - see 25), Display, Video
     //  server, Account & API. The site's own fields are MOVED into the new
     //  layout (never copied), so its Save button sends exactly what it always
     //  did. Anything the site adds later lands in "More" as it is.
-    //  The API key field stays folded away: Steamy34 never reads it.
+    //  The API key field stays folded away: steamy34 never reads it.
     //  Setting accountPages (Look & feel); off = the site's own pages.
     //
     //  Also here, on every page: rule34's own theme cookie follows the colour
@@ -20939,7 +21637,7 @@
     };
     const accIcon = name => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACC_SVG[name] || ACC_SVG.link}</svg>`;
 
-    // ---- (Beta 3.9.3) rule34's other pages in Steamy34's look ----
+    // ---- (Beta 3.9.3) rule34's other pages in steamy34's look ----
     // Artists, Wiki, Aliases, iCame Top 100: calmer tables in the colour mode's
     // own colours (so White / Dark / OLED all work), plus a few helpers. Every
     // site link and form stays as it is. Setting sitePages.
@@ -21036,13 +21734,13 @@
                         }
                     });
                 }
-            } catch (e) { console.warn('[Steamy34] Page look:', e); }
+            } catch (e) { console.warn('[steamy34] Page look:', e); }
         }, 0));
     }
 
     // ---- (Beta 3.9.2) The top menu stays put on your favourites ----
     // rule34 switches to the "My Account" tab there, so the Posts row (Video,
-    // Upload, … My Favorites, Random …) disappears. Steamy34 keeps the Posts
+    // Upload, … My Favorites, Random …) disappears. steamy34 keeps the Posts
     // tab and its row, with My Favorites highlighted. The row is remembered
     // from the last posts page (it has your own favourites link).
     const POSTS_ROW_KEY = 'steamy34_posts_row';
@@ -21121,7 +21819,7 @@
         wusa: { label: 'West USA', loc: 'West USA', vid: 'https://ahrimp4.rule34.xxx/', img: 'https://wimg.rule34.xxx/', thumb: 'https://us.rule34.xxx/' },
         api:  { label: 'API-CDN', loc: 'API-CDN', vid: 'https://api-cdn-mp4.rule34.xxx/', img: 'https://api-cdn.rule34.xxx/', thumb: 'https://api-cdn.rule34.xxx/' }
     };
-    const VS_APPLIED_KEY = 'steamy34_vserver_applied'; // the server Steamy34 last put in the cookies
+    const VS_APPLIED_KEY = 'steamy34_vserver_applied'; // the server steamy34 last put in the cookies
 
     function videoServerFromCookie() {
         const loc = readSiteCookie('domain_override_location');
@@ -21138,8 +21836,8 @@
         }
         try { GM_setValue(VS_APPLIED_KEY, key); } catch (e) {}
     }
-    // Changed in Steamy34's settings -> into the cookies. Changed on the site
-    // (its Options) -> Steamy34's setting follows. The first time, Steamy34
+    // Changed in steamy34's settings -> into the cookies. Changed on the site
+    // (its Options) -> steamy34's setting follows. The first time, steamy34
     // takes over whatever the site has.
     function syncVideoServer() {
         let applied;
@@ -21166,7 +21864,7 @@
         } catch (e) {}
         syncVideoServer();
     }
-    try { syncSiteSwitches(); } catch (e) { console.warn('[Steamy34] Site settings:', e); }
+    try { syncSiteSwitches(); } catch (e) { console.warn('[steamy34] Site settings:', e); }
 
     // =====================================================================
     //  My Account
@@ -21276,7 +21974,7 @@
     };
     // rule34's Options page says "Max limit 100 tags", but longer lists are
     // saved on the account. What limits the browser: one cookie of about
-    // 4,000 characters - so Steamy34 keeps the full list and hides what
+    // 4,000 characters - so steamy34 keeps the full list and hides what
     // doesn't fit itself (see readBlocklist / blCookieFit in 14-tag-buttons).
 
     function setupOptionsPage() {
@@ -21392,12 +22090,12 @@
                 used.add(tr);
                 const seg = radioSegment(Array.from(tr.querySelectorAll('input[name="theme"]')), { radThemeLight: 'Light', radThemeDark: 'Dark' });
                 const hint = CONFIG.matchSiteTheme
-                    ? 'Steamy34 keeps this in step with its colour mode, so pages don\'t flash white while loading (Steamy34 Settings → Look & feel → advanced)'
-                    : 'rule34\'s own colours, under Steamy34\'s';
+                    ? 'steamy34 keeps this in step with its colour mode, so pages don\'t flash white while loading (steamy34 Settings → Look & feel → advanced)'
+                    : 'rule34\'s own colours, under steamy34\'s';
                 const r = row(display, 'rule34\'s theme', hint, seg);
                 if (CONFIG.matchSiteTheme) {
                     r.classList.add('s34-opt-auto');
-                    // (the page was made before Steamy34 set the cookie - show what it is now)
+                    // (the page was made before steamy34 set the cookie - show what it is now)
                     seg.s34Draw(readSiteCookie('theme') === 'dark' ? 'radThemeDark' : 'radThemeLight');
                     seg.querySelectorAll('button').forEach(b => { b.disabled = true; });
                 }
@@ -21428,7 +22126,7 @@
                 used.add(tr);
                 const box = tr.querySelector('#showAutocomplete');
                 box.checked = !!CONFIG.siteSuggestions;
-                box.onchange = null; // (the site's own handler; Steamy34 keeps the setting)
+                box.onchange = null; // (the site's own handler; steamy34 keeps the setting)
                 box.addEventListener('change', () => {
                     saveSettingsNow({ siteSuggestions: box.checked });
                     try { localStorage.setItem('doAutocomplete', box.checked ? 'true' : 'false'); } catch (e) {}
@@ -21436,7 +22134,7 @@
                 const sw = document.createElement('label');
                 sw.className = 's34-sw';
                 sw.append(box, Object.assign(document.createElement('span'), { className: 's34-sw-track' }));
-                row(display, 'rule34\'s own tag suggestions', 'The site\'s list under tag boxes, e.g. when you edit a post. Steamy34\'s search box has its own', sw);
+                row(display, 'rule34\'s own tag suggestions', 'The site\'s list under tag boxes, e.g. when you edit a post. steamy34\'s search box has its own', sw);
             }
         }
 
@@ -21454,11 +22152,11 @@
                 const seg = segment(known.map(([k]) => [k, VIDEO_SERVERS[k].label]), on ? on[0] : 'default', k => {
                     const x = known.find(y => y[0] === k);
                     if (x) x[1].click(); // the site's own cookies
-                    writeVideoServer(k);   // (the same - and Steamy34 remembers it)
+                    writeVideoServer(k);   // (the same - and steamy34 remembers it)
                     saveSettingsNow({ videoServer: k });
                 });
-                row(vs, 'Where videos load from', 'Videos stall or won\'t start? Try another server – it applies right away, no need to save. Also in Steamy34 Settings → Viewing posts', seg, true);
-                if (known.length < radios.length) { // a server Steamy34 doesn't know yet: the site's own choice as well
+                row(vs, 'Where videos load from', 'Videos stall or won\'t start? Try another server – it applies right away, no need to save. Also in steamy34 Settings → Viewing posts', seg, true);
+                if (known.length < radios.length) { // a server steamy34 doesn't know yet: the site's own choice as well
                     const extra = document.createElement('div');
                     extra.className = 's34-opt-site';
                     extra.append(...Array.from(tr.cells[1].childNodes));
@@ -21513,12 +22211,12 @@
                 btn.className = 's34-opt-btn';
                 btn.textContent = 'Unfold';
                 btn.addEventListener('click', () => { fold.hidden = !fold.hidden; btn.textContent = fold.hidden ? 'Unfold' : 'Fold'; });
-                const r = row(account, 'API access', 'For your own scripts and apps. Folded away – Steamy34 never reads this field. (If you like, you can give Steamy34 your key yourself, for fewer Cloudflare checks: Steamy34 Settings → API key.)', btn);
+                const r = row(account, 'API access', 'For your own scripts and apps. Folded away – steamy34 never reads this field. (If you like, you can give steamy34 your key yourself, for fewer Cloudflare checks: steamy34 Settings → API key.)', btn);
                 const why = document.createElement('button');
                 why.type = 'button';
                 why.className = 's34-opt-btn';
-                why.textContent = 'Steamy34 & the API';
-                why.title = 'What Steamy34 can do with a key – optional';
+                why.textContent = 'steamy34 & the API';
+                why.title = 'What steamy34 can do with a key – optional';
                 why.addEventListener('click', () => { try { sessionStorage.setItem(SETTINGS_TAB_KEY, 'api'); } catch (e) {} openSettings(); });
                 btn.after(why);
                 r.classList.add('s34-opt-locked');
@@ -21568,7 +22266,7 @@
         spy();
     }
 
-    // The blacklist on Options: Steamy34's blacklist panel (the same as the
+    // The blacklist on Options: steamy34's blacklist panel (the same as the
     // window), inline. One list - this browser's - edited right away; the
     // site's (hidden) field always holds it, so Save puts exactly this list
     // on the account. Opening Options takes over the account's tags first.
@@ -21862,8 +22560,8 @@
                         c.textContent = count;
                         chip.insertBefore(c, chip.querySelector('.s34-chip-add, .s34-chip-block'));
                     }
-                    // Bell (follow): artists only
-                    if (following && type === 'artist') chip.append(makeFollowButton(tag, 's34-chip-follow', following));
+                    // Bell (follow): artists - (3.20) and characters / series
+                    if (following && canFollowType(type)) chip.append(makeFollowButton(tag, 's34-chip-follow', following, type));
                     wrap.appendChild(chip);
                 });
                 box.appendChild(wrap);
@@ -21969,7 +22667,7 @@
         const el = isVideo ? document.createElement('video') : new Image();
         el.className = 's34-pv-media s34-pv-loading';
         if (isVideo) {
-            el.controls = !useSteamyControls(); // (3.19) Steamy34's bar instead
+            el.controls = !useSteamyControls(); // (3.19) steamy34's bar instead
             el.playsInline = true;
             el.autoplay = true;
             applyVideoPrefs(el); // your volume, loop and speed
@@ -22286,8 +22984,8 @@
 
     // ---- Phones: one Menu button instead of the site's two ☰ ----
     // The site splits its phone menu in two (main pages / this section).
-    // Steamy34 shows one clear button that opens a side panel with:
-    //  - "Steamy34": its own tools (switches, Collections · Stats, Blacklist,
+    // steamy34 shows one clear button that opens a side panel with:
+    //  - "steamy34": its own tools (switches, Collections · Stats, Blacklist,
     //    Settings, tips) - on a phone they'd otherwise sit below the posts,
     //    out of reach because infinite scroll keeps loading more,
     //  - the site's pages, built from its own links.
@@ -22307,9 +23005,9 @@
         const siteMenu = !!document.querySelector('label.tlabel');
         const main = siteMenu ? read('#navbar a') : [];
         const sub = siteMenu ? read('#subnavbar a') : [];
-        if (siteMenu) console.log('[Steamy34] Phone menu:', main.length, 'site links,', sub.length, 'section links.');
+        if (siteMenu) console.log('[steamy34] Phone menu:', main.length, 'site links,', sub.length, 'section links.');
 
-        // Steamy34's own tools on the posts page (the gear is the anchor the
+        // steamy34's own tools on the posts page (the gear is the anchor the
         // other tools are placed around, so they all end up in here)
         const gear = !isPostView && document.querySelector('.s34-gear.s34-inline');
         if (!main.length && !sub.length && !gear) return;
@@ -22362,7 +23060,7 @@
                 panel.appendChild(list);
             };
             if (tools) {
-                label('Steamy34');
+                label('steamy34');
                 panel.appendChild(tools); // moved in while the menu is open
             }
             const here = main.find(l => l.current);
@@ -22447,7 +23145,7 @@
         if (isPostView) addFollowButtonsToRows(); // bell next to artists
         else addArtistSearchFollow();             // an artist's search: name + bell above the posts (3.17.2)
         setupHome();           // rule34's start page as a small home (search, continue, recent, following)
-        setupAccountHome();    // My Account as tiles (rule34 · Steamy34 · Security)
+        setupAccountHome();    // My Account as tiles (rule34 · steamy34 · Security)
         setupOptionsPage();    // Options in groups, the blacklist as tag bubbles
         setTimeout(() => checkFollowing(), 6000); // quiet "N new" count
         trimDlHistory();
@@ -22462,7 +23160,7 @@
         setupResume();         // "Continue at page N" + remembers where you are
         updateTabBadge();      // "(12) rule34" while there are new posts
         if (isPostView) setupPostVideoOptions();
-        if (isPostView) setupPostVideoControls(); // (3.19) Steamy34's video bar
+        if (isPostView) setupPostVideoControls(); // (3.19) steamy34's video bar
         if (isPostView) openEditFromHash(); // (3.19) "Edit the post's tags" from the tag menu
         if ((CONFIG.hoverPreview || CONFIG.hoverHighRes) && !isPostView) setupHoverPreview();
         if (CONFIG.blocklistButtons) addBlocklistButtons();
@@ -22487,10 +23185,10 @@
         if (!isPostView) foldEmptyAdColumn(); // empty ad column (ad blocker on) - checked right away
     });
 
-    console.log('[Steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
+    console.log('[steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
         (isPostView ? ` Press ${keyLabel(CONFIG.downloadKey)} to download.` : ''));
 
-    // Steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
+    // steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
     function logoData() {
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3df2"/><stop offset="1" stop-color="#9b3bff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);

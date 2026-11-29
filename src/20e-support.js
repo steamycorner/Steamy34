@@ -3,7 +3,7 @@
     //  - "Copy info for a bug report" (Settings → Help): version, browser,
     //    layout, changed settings, counts and the last problems - no
     //    searches, tags, artists or post numbers, so it's safe to share.
-    //  - Site check: if rule34's page doesn't look like Steamy34 expects
+    //  - Site check: if rule34's page doesn't look like steamy34 expects
     //    (the site changed its layout), a calm one-time message instead of
     //    half-working features.
     //  - Rating nudge: once ever, after a week of use.
@@ -15,7 +15,7 @@
         PROBLEMS.push(line);
         if (PROBLEMS.length > 12) PROBLEMS.shift();
     }
-    // Errors that come from Steamy34's own code (or mention it)
+    // Errors that come from steamy34's own code (or mention it)
     window.addEventListener('error', e => {
         const where = (e.filename || '') + ' ' + ((e.error && e.error.stack) || '');
         if (/steamy34|userscript|tampermonkey|violentmonkey|user\.js/i.test(where + ' ' + e.message)) noteProblem('Error: ' + e.message);
@@ -25,6 +25,56 @@
         const text = (r.stack || r.message || String(r));
         if (/steamy34|userscript|user\.js/i.test(text)) noteProblem('Unhandled: ' + (r.message || String(r)));
     });
+
+    // ---- (3.20, #9) Memory & performance watch ----
+    // Once a minute: memory (Chromium browsers tell it), how many elements the
+    // page has, posts on it, and stalls (moments the page froze for 50 ms+).
+    // A page that gets heavy says so once, with Reload. The numbers go into
+    // "Copy info for a bug report" either way.
+    const perf = { longTasks: 0, longest: 0, recent: [], openedAt: Date.now(), warned: false, peakHeap: 0 };
+    try {
+        if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) {
+            new PerformanceObserver(list => list.getEntries().forEach(e => {
+                perf.longTasks++;
+                perf.longest = Math.max(perf.longest, Math.round(e.duration));
+                perf.recent.push(Date.now());
+                if (perf.recent.length > 200) perf.recent.shift();
+            })).observe({ type: 'longtask', buffered: true });
+        }
+    } catch (e) {}
+    const PERF_HEAP_WARN = 1.2e9, PERF_NODES_WARN = 150000, PERF_STALLS_WARN = 30;
+    function perfSnapshot() {
+        let heap = 0;
+        try { heap = (performance.memory && performance.memory.usedJSHeapSize) || 0; } catch (e) {}
+        const now = Date.now();
+        perf.recent = perf.recent.filter(t => now - t < 120000);
+        if (heap > perf.peakHeap) perf.peakHeap = heap;
+        return {
+            heap, peak: perf.peakHeap,
+            nodes: document.getElementsByTagName('*').length,
+            posts: document.querySelectorAll('.image-list span.thumb').length,
+            stalls: perf.recent.length, longTasks: perf.longTasks, longest: perf.longest,
+            minutes: Math.round((now - perf.openedAt) / 60000)
+        };
+    }
+    function perfLine(s) {
+        const mb = n => Math.round(n / 1048576) + ' MB';
+        return (s.heap ? 'memory ' + mb(s.heap) + (s.peak > s.heap * 1.1 ? ' (peak ' + mb(s.peak) + ')' : '') + ' · ' : 'memory ? · ') +
+            s.nodes.toLocaleString('en') + ' page elements · ' + s.posts + ' posts on the page · ' +
+            s.stalls + ' stalls in 2 min (' + s.longTasks + ' since opening, longest ' + s.longest + ' ms) · open ' + s.minutes + ' min';
+    }
+    function perfCheck() {
+        const s = perfSnapshot();
+        const why = s.heap > PERF_HEAP_WARN ? 'memory' : s.nodes > PERF_NODES_WARN ? 'elements' : s.stalls >= PERF_STALLS_WARN ? 'stalls' : '';
+        if (!why || perf.warned || !CONFIG.perfWatch || document.hidden) return s;
+        perf.warned = true; // (once per page)
+        noteProblem('Heavy page (' + why + '): ' + perfLine(s));
+        const what = why === 'stalls' ? 'keeps freezing for a moment' : 'is getting heavy' + (s.posts > 200 ? ' – ' + s.posts.toLocaleString('en') + ' posts loaded' : '') + (why === 'memory' ? ' (' + Math.round(s.heap / 1048576) + ' MB)' : '');
+        showToast('This page ' + what + '. Reloading makes it quick again' + (params.get('page') === 'post' && params.get('s') === 'list' ? ' – "Continue at page N" brings you back.' : '.'), 'Reload', () => location.reload(), 20000);
+        return s;
+    }
+    setInterval(perfCheck, 60000);
+    window.addEventListener('s34-perf-check', () => perfCheck()); // (the test suite asks for a look right away)
 
     function browserName() {
         const ua = navigator.userAgent;
@@ -51,7 +101,7 @@
         const lines = [];
         let manager = '?';
         try { if (typeof GM_info !== 'undefined') manager = (GM_info.scriptHandler || 'userscript manager') + ' ' + (GM_info.version || ''); } catch (e) {}
-        lines.push('Steamy34 ' + CURRENT_VERSION + ' · ' + browserName() + ' · ' + systemName() + ' · ' + manager.trim());
+        lines.push('steamy34 ' + CURRENT_VERSION + ' · ' + browserName() + ' · ' + systemName() + ' · ' + manager.trim());
         const page = isPostView ? 'single post' : fwState ? 'Following window' : (params.get('page') === 'post' ? 'posts page' : (params.get('page') || 'start page'));
         lines.push('Page: ' + page + ' · ' + (isPhoneLayout() ? 'phone layout' : 'computer layout') + ' · window ' + innerWidth + '×' + innerHeight +
                    (NO_HOVER ? ' · touch' : '') + (sfwOn() ? ' · censored mode on' : ''));
@@ -62,7 +112,7 @@
         let f = { artists: [], searches: [] };
         try { f = getFollowing(); } catch (e) {}
         const count = o => { try { return Object.keys(o || {}).length; } catch (e) { return '?'; } };
-        lines.push('Data: following ' + f.artists.length + ' artists · viewed ' + count(loadViewed()) +
+        lines.push('Data: following ' + f.artists.length + ' (artists, characters, series) · viewed ' + count(loadViewed()) +
                    ' · downloaded ' + count(loadDownloaded()) + ' · blacklist ' + readBlocklist().length + ' tags · collections ' + getCollections().length +
                    ' · saved searches ' + getSavedSearches().length + ' · API key ' + (hasApiKey() ? 'yes (used ' + apiStats.uses + 'x this page' + (apiStats.lastError ? ', last problem: ' + apiStats.lastError.replace(/[A-Za-z0-9]{24,}/g, '…') : '') + ')' : 'no')); // (never the key itself)
         lines.push('Blacklist cookie: ' + readCookieBlocklist().length + ' tags' + (blCookieRepaired ? ' (was ' + blCookieRepaired + ' on this page – written fresh)' : ' · OK'));
@@ -80,6 +130,7 @@
         }
         const now = recentPages(600000);
         lines.push('Page loads, last 10 min: ' + (Object.keys(now).map(k => pageKind(k).label + ' ' + now[k]).join(', ') || 'none'));
+        lines.push('Performance: ' + perfLine(perfSnapshot()));
         lines.push('Recent problems:' + (PROBLEMS.length ? '\n  ' + PROBLEMS.join('\n  ') : ' none'));
         return lines.join('\n');
     }
@@ -116,7 +167,7 @@
     }
 
     // ---- Site check ----
-    // What Steamy34 relies on, per page type ([] = everything there)
+    // What steamy34 relies on, per page type ([] = everything there)
     function siteShapeProblems() {
         if (params.get('page') !== 'post') return [];
         const missing = [];
@@ -137,12 +188,12 @@
         const missing = siteShapeProblems();
         if (!missing.length) return;
         noteProblem('Site check: missing ' + missing.join(', '));
-        console.warn('[Steamy34] rule34 looks different than expected – missing:', missing.join(', '));
+        console.warn('[steamy34] rule34 looks different than expected – missing:', missing.join(', '));
         let last = 0;
         try { last = GM_getValue(SITE_WARN_KEY, 0) || 0; } catch (e) {}
         if (Date.now() - last < 24 * 3600 * 1000) return; // at most once a day
         try { GM_setValue(SITE_WARN_KEY, Date.now()); } catch (e) {}
-        showToast('rule34\'s page looks different than usual – some Steamy34 parts may not work right now. If it stays like this, please tell steamycorner.',
+        showToast('rule34\'s page looks different than usual – some steamy34 parts may not work right now. If it stays like this, please tell steamycorner.',
                   'Copy info', openDebugInfo, 15000);
     }
 
@@ -163,7 +214,7 @@
             const box = document.createElement('div');
             box.className = 's34-fb-nudge';
             box.setAttribute('role', 'status');
-            box.innerHTML = '<b>How is Steamy34 working for you?</b><span>Ideas, bugs or something you miss – a short note helps.</span>'
+            box.innerHTML = '<b>How is steamy34 working for you?</b><span>Ideas, bugs or something you miss – a short note helps.</span>'
                 + '<div class="s34-fb-row"><a class="s34-fb-go" target="_blank" rel="noopener noreferrer">Give feedback</a><button type="button" class="s34-fb-x" aria-label="Close">✕</button></div>'
                 + '<i class="s34-fb-time"></i>';
             box.querySelector('.s34-fb-go').href = SLEAZY_URL + '/feedback#post-discussion';
@@ -190,7 +241,7 @@
         setTimeout(() => {
             if (document.querySelector('.s34-overlay')) return; // try again another time
             try { GM_setValue(RATE_ASKED_KEY, true); } catch (e) {}
-            showToast('Enjoying Steamy34? A rating on Sleazy Fork helps others find it – thank you! 💜', 'Rate it',
+            showToast('Enjoying steamy34? A rating on Sleazy Fork helps others find it – thank you! 💜', 'Rate it',
                       () => window.open(SLEAZY_URL + '/feedback', '_blank', 'noopener'), 15000);
         }, 8000);
     }

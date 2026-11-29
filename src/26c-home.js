@@ -1,7 +1,7 @@
     // =====================================================================
     //  HOME: rule34's start page as a small home (Beta 3.6, "Home" mockup)
     //  The site's own pieces stay - its logo, the Posts · Comments · Forum ·
-    //  My Account links, the search form (with Steamy34's search box in it),
+    //  My Account links, the search form (with steamy34's search box in it),
     //  "Serving N posts" and Terms / Contact / DMCA - they're only moved
     //  into a two-column layout:
     //   left:  Search · Continue where you left off · Recent and favourite
@@ -201,7 +201,7 @@
     function renderHomeStart(card) {
         card.classList.add('s34-home-start');
         card.innerHTML = `
-            <div class="s34-home-label">Welcome to Steamy34</div>
+            <div class="s34-home-label">Welcome to steamy34</div>
             <h3 class="s34-home-start-title">Make rule34 yours in three steps</h3>
             <ol class="s34-home-steps">
                 <li><span class="s34-home-step-ico">🏷️</span><div><b>Search with bubbles</b><small>Type a tag – Space turns it into a bubble. Pin a filter (score, size…) to keep it for every search.</small></div></li>

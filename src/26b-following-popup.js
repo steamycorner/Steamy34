@@ -66,7 +66,7 @@
             const t = followTotals(d);
             items.push({ key: FW_ALL, kind: 'all', label: 'All', count: t.n, more: /\+/.test(t.text) });
         }
-        d.artists.forEach(a => items.push({ key: fwKeyArtist(a.tag), kind: 'artist', tag: a.tag, label: prettyTag(a.tag), count: a.count || 0, more: !!a.more, pic: a.pic || '' }));
+        d.artists.forEach(a => items.push({ key: fwKeyArtist(a.tag), kind: 'artist', type: followType(a), tag: a.tag, label: prettyTag(a.tag), count: a.count || 0, more: !!a.more, pic: a.pic || '' }));
         // (Beta 3.15) saved searches too - same circles, same grid, NEW since your last look
         getSavedSearches().forEach(s => items.push({ key: fwKeySearch(s.query), kind: 'search', query: s.query, label: searchLabel(s), count: searchCountable(s.query) ? s.count || 0 : 0, more: !!s.more, pic: s.pic || '' }));
         return items;
@@ -135,7 +135,7 @@
         const own = CONFIG.followOrder === 'own'; // ((3.19) your order: new posts don't move them)
         const rank = i => (i.kind === 'all' ? 0 : i.kind === 'artist' ? (i.count && !own ? 1 : 2) : (i.count && !own ? 3 : 4));
         const order = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0].key);
-        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false };
+        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false, filters: {} };
         const keys = CONFIG.browseKeys === 'wasd' ? '<kbd>A</kbd> <kbd>D</kbd>' : '<kbd>←</kbd> <kbd>→</kbd>';
         overlay.querySelector('.s34-fw-foot').innerHTML =
             `<span><kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd> open / close</span><span>${keys} previous / next</span><span><kbd>Esc</kbd> close</span><span>Scroll down for older posts</span>` +
@@ -161,6 +161,7 @@
                     if (k.startsWith('a:')) toggleFollow(k.slice(2));
                 }
                 else if (what === 'rename') { const s = fwSearchOf(fwState.key); if (s) renameSavedSearch(s.query); }
+                else if (what === 'pin') fwTogglePin(b.dataset.ff);
                 return;
             }
             const c = e.target.closest('.s34-fw-c');
@@ -173,6 +174,10 @@
             if (view) openPopup(a.closest('span.thumb'), fwListFor(view));
         });
         overlay.querySelector('.s34-fw-scroll').addEventListener('scroll', fwMaybeMore, { passive: true });
+        overlay.addEventListener('change', e => { // ((3.20) Score / Size)
+            const f = e.target.closest('.s34-fw-filter');
+            if (f && e.target.matches('select')) fwSetFilter(f.dataset.ff, e.target.value);
+        });
 
         document.body.appendChild(overlay);
         document.documentElement.classList.add('s34-fw-open');
@@ -256,17 +261,112 @@
         else setTimeout(fwMaybeMore, 50);
     }
 
+    // ---- (3.20) Score and Size in the window - with pins of their own (not the posts page's) ----
+    const FW_PINS_KEY = 'steamy34_fw_pins';
+    const FW_FILTERS = [
+        { key: 'score', label: 'Score', options: [['', 'Any'], ['50', '≥ 50'], ['100', '≥ 100'], ['250', '≥ 250'], ['500', '≥ 500'], ['1000', '≥ 1000']] },
+        { key: 'res', label: 'Size', options: [['', 'Any'], ['720', '720p+'], ['1080', '1080p+'], ['1440', '1440p+'], ['2160', '4K']] },
+        // (every sort the posts page has - the same list)
+        { key: 'sort', label: 'Sort', options: SEARCH_FILTERS.find(f => f.key === 'sort').options }
+    ];
+    const FW_PIN_OK = { score: /^\d+$/, res: /^\d+$/, sort: /^sort:[a-z]+(:(asc|desc))?$/ };
+    // Pins per circle (the user, 2026-11-29): { 'a:cyberpunk_2077': { score: '100', res: '1080' }, all: {…} }
+    function fwPinsAll() {
+        let v = {};
+        try { v = GM_getValue(FW_PINS_KEY, {}) || {}; } catch (e) {}
+        const out = {};
+        Object.keys(v).forEach(key => {
+            const p = v[key];
+            if (!p || typeof p !== 'object' || !(key === FW_ALL || key.startsWith('a:'))) return; // (an older test version kept one set for all - left out)
+            const keep = {};
+            if (p.sort === 'score') p.sort = 'sort:score:desc'; // (the first test version: "score")
+            Object.keys(FW_PIN_OK).forEach(k => { if (FW_PIN_OK[k].test(p[k] || '')) keep[k] = p[k]; });
+            if (Object.keys(keep).length) out[key] = keep;
+        });
+        return out;
+    }
+    const fwPinsFor = key => Object.assign({}, fwPinsAll()[key] || {});
+    function fwSavePins(key, pins) {
+        const all = fwPinsAll();
+        if (Object.keys(pins).length) all[key] = pins; else delete all[key];
+        try { GM_setValue(FW_PINS_KEY, all); } catch (e) {}
+    }
+    // The filter of a circle while the window is open: its pins to start with
+    function fwFilter(key) {
+        key = key == null ? (fwState && fwState.key) : key;
+        if (!fwState || !key) return {};
+        if (!fwState.filters[key]) fwState.filters[key] = fwPinsFor(key);
+        return fwState.filters[key];
+    }
+    function fwFilterTerms(f) {
+        f = f || fwFilter();
+        return (f.score ? ['score:>=' + f.score] : []).concat(f.res ? ['height:>=' + f.res, 'width:>=' + f.res] : [], FW_PIN_OK.sort.test(f.sort || '') ? [f.sort] : []);
+    }
+    // A tile's place in a view's grid (higher first). Newest / Oldest / score: from the
+    // tile itself - exact, also when "All" merges several searches. The other sorts
+    // (width, height, changed, uploader, random) aren't on a thumbnail: each search
+    // keeps rule34's own order, and "All" takes turns between its searches.
+    function fwRank(view, p) {
+        const so = (view && view.filter && view.filter.sort) || '';
+        if (!so) return p.id;
+        if (so === 'sort:id:asc') return -p.id;
+        if (so === 'sort:score:desc') return p.score;
+        if (so === 'sort:score:asc') return -p.score;
+        return -p.pos;
+    }
+    function thumbScoreOf(t) { const img = t.querySelector('img'); const m = img && / score:(-?\d+) /.exec(thumbTags(img)); return m ? parseInt(m[1], 10) : 0; }
+    function withFwFilter(q, f) { const t = fwFilterTerms(f); return t.length ? q + ' ' + t.join(' ') : q; }
+    function fwFilterHtml(key) {
+        const pins = fwPinsFor(key), f = fwFilter(key);
+        const PIN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z"/><path d="M12 15v6"/></svg>';
+        const here = key === FW_ALL ? 'All' : 'this one';
+        return FW_FILTERS.map(def => {
+            const v = f[def.key] || '', pinned = !!pins[def.key];
+            return `<span class="s34-fw-filter${v ? ' s34-on' : ''}${pinned ? ' s34-pinned' : ''}" data-ff="${def.key}">
+                <select aria-label="${def.label}" title="${def.key === 'sort' ? 'In which order the posts come' : def.label + ' – only posts with at least this'}">${def.options.map(([val, t]) => `<option value="${val}"${val === v ? ' selected' : ''}>${def.label}${val && def.key !== 'sort' ? ' ' + t : ': ' + t}</option>`).join('')}</select>
+                <button type="button" class="s34-fw-pin${pinned ? ' s34-on' : ''}" data-fw="pin" data-ff="${def.key}" title="${pinned ? 'Pinned for ' + here + ' – click to unpin' : 'Pin: ' + here + ' always opens with this ' + def.label.toLowerCase() + ' (each artist, character and series has its own pins)'}">${PIN}</button>
+            </span>`;
+        }).join('');
+    }
+    // a different filter: this circle loads again with it
+    function fwSetFilter(k, v) {
+        const key = fwState.key, f = fwFilter(key);
+        f[k] = v;
+        const pins = fwPinsFor(key);
+        if (pins[k]) { // (a pinned filter follows your choice; Any unpins it)
+            if (v) pins[k] = v; else { delete pins[k]; showToast('No longer pinned here.'); }
+            fwSavePins(key, pins);
+        }
+        fwState.views.delete(key);
+        fwShow(key);
+    }
+    function fwTogglePin(k) {
+        const key = fwState.key, pins = fwPinsFor(key), f = fwFilter(key);
+        const def = FW_FILTERS.find(x => x.key === k);
+        const who = key === FW_ALL ? 'All' : prettyTag(key.slice(2));
+        if (pins[k]) { delete pins[k]; showToast(def.label + ' is no longer pinned for ' + who + '.'); }
+        else {
+            if (!f[k]) { showToast('Pick a ' + def.label.toLowerCase() + ' first, then pin it.'); return; }
+            pins[k] = f[k];
+            showToast(def.label + ' pinned for ' + who + ' – it opens with it every time. Every artist, character and series has its own pins.');
+        }
+        fwSavePins(key, pins);
+        const v = fwView();
+        if (v) fwRenderHead(v);
+    }
+
     // A view: one circle's grid, kept while the window is open (switching back is instant)
     function fwNewView(key) {
         const d = getFollowing();
         let sources = [];
-        if (key === FW_ALL) sources = followGroups(d).map(g => ({ query: groupQuery(g), tags: g }));
-        else if (key.startsWith('a:')) sources = [{ query: key.slice(2), tags: [key.slice(2)] }];
+        const filter = key === FW_ALL || key.startsWith('a:') ? Object.assign({}, fwFilter(key)) : {}; // ((3.20) this circle's own)
+        if (key === FW_ALL) sources = followGroups(d).map(g => ({ query: withFwFilter(groupQuery(g), filter), tags: g }));
+        else if (key.startsWith('a:')) sources = [{ query: withFwFilter(key.slice(2), filter), tags: [key.slice(2)] }];
         else if (fwIsSearch(key)) { const s = fwSearchOf(key); if (s) sources = [{ query: s.query, tags: [], search: true }]; }
         sources.forEach(s => Object.assign(s, { next: null, started: false, done: false, buf: [] }));
         const item = fwItems(d).find(i => i.key === key) || {};
         return {
-            key, sources, tiles: [], ids: new Set(), state: key ? 'more' : 'done', busy: false,
+            key, sources, filter, tiles: [], ids: new Set(), state: key ? 'more' : 'done', busy: false,
             total: null, pic: '', scrollTop: 0, newN: 0, countAtOpen: item.count || 0, moreAtOpen: !!item.more
         };
     }
@@ -306,7 +406,7 @@
         const d = getFollowing();
         const k = view.key;
         if (!k) {
-            head.innerHTML = `<div class="s34-fw-empty">Nothing followed yet. Follow an artist with the ${BELL_TEXT} next to their name in a post. Their newest posts show up here, with NEW on the ones since your last visit.</div>`;
+            head.innerHTML = `<div class="s34-fw-empty">Nothing followed yet. Follow an artist${CONFIG.followMore ? ', a character or a series' : ''} with the ${BELL_TEXT} next to their name in a post. Their newest posts show up here, with NEW on the ones since your last visit.</div>`;
             return;
         }
         if (fwIsSearch(k)) {
@@ -333,17 +433,19 @@
         const word = k.slice(2);
         const item = fwState.items.get(k) || { kind: isAll ? 'all' : 'artist', label: isAll ? 'All' : prettyTag(word) };
         const on = isFollowed(word, d);
-        const name = isAll ? 'All followed artists' : prettyTag(word);
+        const name = isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
         const n = Math.max(view.newN, view.countAtOpen);
         const nums = [`<span><b>${n}${view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit</span>`];
         if (view.total) nums.push(`<span><b>${view.total.toLocaleString('en-US')}</b> posts</span>`);
-        if (isAll) nums.push(`<span><b>${d.artists.length}</b> artists</span>`);
+        if (isAll) nums.push(`<span>${escapeHtml(followCountText(d)).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
         head.innerHTML = `
             <span class="s34-fw-big s34-fw-av">${fwAvatarHtml(item, view.pic)}</span>
             <div class="s34-fw-info">
                 <div class="s34-fw-row"><b class="s34-fw-nm"></b>
-                    ${isAll ? '' : `<button type="button" class="s34-fw-btn s34-fw-follow${on ? ' s34-following' : ''}" data-fw="follow" aria-pressed="${on}">${on ? BELL_ON_SVG + ' Following' : BELL_SVG + ' Follow'}</button>
-                    <a class="s34-fw-btn s34-fw-search" href="${escapeHtml(plainSearchUrl(word))}" title="The normal search – with every filter and sort">Open as a search ↗</a>`}
+                    ${isAll ? '' : `<button type="button" class="s34-fw-btn s34-fw-follow${on ? ' s34-following' : ''}" data-fw="follow" aria-pressed="${on}">${on ? BELL_ON_SVG + ' Following' : BELL_SVG + ' Follow'}</button>`}
+                </div>
+                <div class="s34-fw-row s34-fw-filters">${fwFilterHtml(k)}
+                    ${isAll ? '' : `<a class="s34-fw-btn s34-fw-search" href="${escapeHtml(plainSearchUrl(withFwFilter(word, view.filter)))}" title="The normal search – with every filter and sort">Open as a search ↗</a>`}
                 </div>
                 <div class="s34-fw-nums">${nums.join('')}</div>
             </div>`;
@@ -394,7 +496,7 @@
                 const empty = live.find(s => !s.buf.length);
                 if (empty) { await fwFetch(view, empty); continue; }
                 let best = live[0];
-                live.forEach(s => { if (s.buf[0].id > best.buf[0].id) best = s; });
+                live.forEach(s => { if (fwRank(view, s.buf[0]) > fwRank(view, best.buf[0])) best = s; });
                 const p = best.buf.shift();
                 if (view.ids.has(p.id)) continue; // (in two groups, or moved to the next page meanwhile)
                 view.ids.add(p.id);
@@ -434,8 +536,8 @@
         // lazy pictures would make the rows jump while you scroll)
         thumbs.forEach(t => { t.querySelector('img').decoding = 'async'; });
         src.buf.push(...thumbs.filter(t => !t.classList.contains('s34-bl-hidden'))
-            .map(t => ({ id: parseInt(thumbPostId(t), 10) || 0, thumb: document.adoptNode(t) })));
-        src.buf.sort((a, b) => b.id - a.id);
+            .map(t => ({ id: parseInt(thumbPostId(t), 10) || 0, score: thumbScoreOf(t), pos: (src.pos = (src.pos || 0) + 1), thumb: document.adoptNode(t) })));
+        src.buf.sort((a, b) => fwRank(view, b) - fwRank(view, a) || b.id - a.id); // ((3.20) Top score: by score)
     }
 
     // A source's first page: the total, the picture, and everyone on it is
@@ -459,6 +561,7 @@
         const seenUpTo = (it, mine) => {
             const max = mine.reduce((m, t) => Math.max(m, parseInt(thumbPostId(t), 10) || 0), 0);
             if (max) { it.seen = Math.max(it.seen || 0, max); it.latest = Math.max(it.latest || 0, max); }
+            if (fwFilterTerms(view.filter).length) it.seen = Math.max(it.seen || 0, it.latest || 0); // ((3.20) the ones the filter hides: seen too)
             it.count = 0; it.more = false;
             if (mine.length) it.pic = thumbPicOf(mine[0]) || it.pic;
         };

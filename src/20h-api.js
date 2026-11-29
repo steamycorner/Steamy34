@@ -2,7 +2,7 @@
     //  YOUR rule34 API KEY - strictly optional (Beta 3.7)
     //  rule34's API answers searches with plain data instead of whole web
     //  pages. With a key the person pasted in Settings → API key themselves,
-    //  Steamy34 uses it for background work: new-post counts (Following,
+    //  steamy34 uses it for background work: new-post counts (Following,
     //  saved searches) and hover previews (finding the file). Anything that
     //  fails falls back to the normal pages. (Batch downloads still read
     //  each post page - the file name needs its tag types.)
@@ -12,7 +12,7 @@
     //     those requests carry no login cookies (anonymous)
     //   - it's stored on its own (steamy34_api), NOT in the settings - so it
     //     is never in a backup or in "Copy info for a bug report"
-    //   - Steamy34 never reads it from rule34's Options page
+    //   - steamy34 never reads it from rule34's Options page
     //   - "Remove key" deletes it at once
     //  Without a key nothing changes - everything works as it always did.
     //  rule34's API terms: one key per person, no ads / paywalls (none here).
@@ -102,7 +102,8 @@
             preview: String(p.preview_url || ''),
             sample: String(p.sample_url || ''),
             file: String(p.file_url || ''),
-            parent: parseInt(p.parent_id, 10) || 0
+            parent: parseInt(p.parent_id, 10) || 0,
+            created: Date.parse(p.created_at) || 0 // ((3.20) the date search)
         })).filter(p => p.id);
     }
 
@@ -130,26 +131,26 @@
         wrap.innerHTML = `
             <div class="s34-api-hero">
                 <div class="s34-api-icon">${KEY_SVG}</div>
-                <div><b>Optional.</b> Steamy34 works fully without it – nothing is missing if you leave this empty.</div>
+                <div><b>Optional.</b> steamy34 works fully without it – nothing is missing if you leave this empty.</div>
             </div>
             <div class="s34-set-cardhead">What it's for</div>
-            <p>rule34 offers an API: the same posts as plain data instead of whole web pages. With your key, Steamy34 uses it for the work it does in the background:</p>
+            <p>rule34 offers an API: the same posts as plain data instead of whole web pages. With your key, steamy34 uses it for the work it does in the background:</p>
             <ul class="s34-api-list">
                 <li>counting new posts of the artists you follow and your saved searches</li>
                 <li>finding the file for hover previews</li>
                 <li>pictures for older downloads in your Downloads window</li>
             </ul>
             <p>That's far less for rule34 to send – so Cloudflare checks come less often, and these things get quicker. Anything that doesn't work through the API simply uses the normal pages.</p>
-            <div class="s34-set-cardhead">What Steamy34 promises</div>
+            <div class="s34-set-cardhead">What steamy34 promises</div>
             <ul class="s34-api-promises">
-                <li>Your key is only ever sent to rule34's own API (api.rule34.xxx) – nowhere else. Steamy34 has no server of its own.</li>
+                <li>Your key is only ever sent to rule34's own API (api.rule34.xxx) – nowhere else. steamy34 has no server of its own.</li>
                 <li>It stays in this browser: it isn't in backups and isn't in "Copy info for a bug report".</li>
-                <li>Steamy34 never reads it from your Options page – it's only here if you paste it here yourself.</li>
+                <li>steamy34 never reads it from your Options page – it's only here if you paste it here yourself.</li>
                 <li>"Remove key" deletes it right away, and everything works as before.</li>
             </ul>
             <p class="s34-api-ask">Not sure about it? Ask steamycorner on the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – happy to explain.</p>
             <div class="s34-set-cardhead">Your key</div>
-            <p>On rule34: <b>My Account → Options → API access</b> (Steamy34 folds it away there – click "Unfold"). Copy the whole line – it starts with <code>&amp;api_key=</code> – and paste it here.</p>
+            <p>On rule34: <b>My Account → Options → API access</b> (steamy34 folds it away there – click "Unfold"). Copy the whole line – it starts with <code>&amp;api_key=</code> – and paste it here.</p>
             <div class="s34-api-row">
                 <input type="password" class="s34-api-input" placeholder="&amp;api_key=…&amp;user_id=…" autocomplete="off" spellcheck="false" aria-label="Your rule34 API key line">
                 <button type="button" class="s34-set-btn s34-set-primary" data-api="save">Save key</button>
@@ -159,7 +160,7 @@
                 <button type="button" class="s34-set-btn" data-api="test">Test the key</button>
                 <button type="button" class="s34-set-btn s34-set-danger" data-api="remove">Remove key</button>
             </div>
-            <p class="s34-api-terms">rule34's API rules: one key per person, and no ads or paywalls with its content – Steamy34 has neither.</p>`;
+            <p class="s34-api-terms">rule34's API rules: one key per person, and no ads or paywalls with its content – steamy34 has neither.</p>`;
         const input = wrap.querySelector('.s34-api-input');
         const status = wrap.querySelector('.s34-api-status');
         const say = (text, kind) => { status.textContent = text; status.className = 's34-api-status' + (kind ? ' s34-api-' + kind : ''); };
@@ -169,7 +170,7 @@
             wrap.querySelector('[data-api="test"]').disabled = !on;
             wrap.querySelector('[data-api="remove"]').disabled = !on;
             if (on) say('✓ A key is saved in this browser. In use for new-post counts and hover previews.', 'ok');
-            else say('No key – Steamy34 uses the normal pages, as always.', '');
+            else say('No key – steamy34 uses the normal pages, as always.', '');
         };
         wrap.addEventListener('click', async e => {
             const b = e.target.closest('[data-api]');
@@ -185,7 +186,7 @@
             } else if (what === 'remove') {
                 removeApiKey();
                 draw();
-                say('Key removed. Steamy34 uses the normal pages again.', '');
+                say('Key removed. steamy34 uses the normal pages again.', '');
             } else if (what === 'test') {
                 b.disabled = true;
                 say('Asking rule34…', '');

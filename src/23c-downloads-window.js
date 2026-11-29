@@ -2,7 +2,7 @@
     //  DOWNLOADS WINDOW (Beta 3.8) - every post you downloaded, newest first
     // =====================================================================
     // The sidebar tile where Settings used to be (Settings moved into the top
-    // menu: "Steamy34 Settings", on every page). Pictures: kept with each new
+    // menu: "steamy34 Settings", on every page). Pictures: kept with each new
     // download (DLTHUMBS_KEY); older downloads didn't keep one - with an API
     // key the picture is looked up through the API (only for tiles you can
     // see), without one they show their number.
@@ -216,7 +216,7 @@
         render();
     }
 
-    // Settings in rule34's top menu ("Steamy34 Settings"), on every page with
+    // Settings in rule34's top menu ("steamy34 Settings"), on every page with
     // that menu (computers - on phones it folds into ☰, which has Settings).
     // Resolves true when it's there.
     function addNavSettings() {
@@ -226,13 +226,13 @@
         if (nav.querySelector('.s34-nav-steamy')) return true;
         const gear = document.createElement('div');
         gear.className = 's34-gear s34-gear-nav';
-        gear.title = 'Steamy34 Settings · ' + CURRENT_VERSION;
-        makeKeyClickable(gear, 'Steamy34 Settings');
+        gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
+        makeKeyClickable(gear, 'steamy34 Settings');
         const icon = new Image();
         icon.src = logoData();
         icon.alt = '';
         const label = document.createElement('span');
-        label.textContent = 'Steamy34 Settings';
+        label.textContent = 'steamy34 Settings';
         gear.append(icon, label);
         gear.addEventListener('click', openSettings);
         const li = document.createElement('li');

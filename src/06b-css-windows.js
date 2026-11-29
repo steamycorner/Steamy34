@@ -621,6 +621,25 @@
         .s34-confirm-check input { margin: 0; cursor: pointer; accent-color: #2c5fcc; }
         .s34-confirm-foot { display: flex; gap: 8px; justify-content: center; }
         .s34-confirm-foot .s34-btn { min-width: 120px; }
+        /* (3.20) Sync code: left-aligned, the parts as one tidy list */
+        .s34-confirm.s34-sync { width: min(460px, calc(100vw - 32px)); text-align: left; padding: 20px 20px 16px; }
+        .s34-sync-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .s34-sync-head .s34-confirm-icon { margin: 0; width: 36px; height: 36px; font-size: 17px; flex: none; }
+        .s34-sync-head .s34-confirm-title { margin: 0; }
+        .s34-sync .s34-confirm-text { margin-bottom: 14px; }
+        .s34-sync-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; opacity: .55; margin: 0 0 6px 2px; }
+        .s34-sync-parts { display: flex; flex-direction: column; padding: 4px; margin-bottom: 10px; border: 1px solid #33333a !important; border-radius: 10px; background-color: #16161a !important; }
+        .s34-sync-part { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; cursor: pointer; user-select: none; }
+        .s34-sync-part:hover { background-color: rgba(255,255,255,0.05) !important; }
+        .s34-sync-part input { margin: 0; flex: none; cursor: pointer; accent-color: #2c5fcc; }
+        .s34-sync-name { flex: 1; min-width: 0; }
+        .s34-sync-hint { flex: none; font-size: 11px; opacity: .5; white-space: nowrap; }
+        .s34-sync-size { font-size: 12px; opacity: .7; margin: 0 2px 14px; min-height: 17px; }
+        .s34-sync-size.s34-sync-long { color: #ffb347 !important; opacity: 1; }
+        .s34-sync .s34-confirm-foot { justify-content: flex-end; }
+        .s34-sync .s34-confirm-foot .s34-btn { min-width: 100px; }
+        .s34-sync .s34-sync-input { display: block; width: 100%; box-sizing: border-box; min-height: 88px; margin: 0 0 8px; padding: 8px 10px !important; resize: vertical; font: 12px/1.4 ui-monospace, Consolas, monospace !important; word-break: break-all; }
+        @media (max-width: 420px) { .s34-sync-hint { display: none; } }
 
     `;
 

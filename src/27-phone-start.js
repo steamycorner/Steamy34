@@ -1,7 +1,7 @@
     // ---- Phones: one Menu button instead of the site's two ☰ ----
     // The site splits its phone menu in two (main pages / this section).
-    // Steamy34 shows one clear button that opens a side panel with:
-    //  - "Steamy34": its own tools (switches, Collections · Stats, Blacklist,
+    // steamy34 shows one clear button that opens a side panel with:
+    //  - "steamy34": its own tools (switches, Collections · Stats, Blacklist,
     //    Settings, tips) - on a phone they'd otherwise sit below the posts,
     //    out of reach because infinite scroll keeps loading more,
     //  - the site's pages, built from its own links.
@@ -21,9 +21,9 @@
         const siteMenu = !!document.querySelector('label.tlabel');
         const main = siteMenu ? read('#navbar a') : [];
         const sub = siteMenu ? read('#subnavbar a') : [];
-        if (siteMenu) console.log('[Steamy34] Phone menu:', main.length, 'site links,', sub.length, 'section links.');
+        if (siteMenu) console.log('[steamy34] Phone menu:', main.length, 'site links,', sub.length, 'section links.');
 
-        // Steamy34's own tools on the posts page (the gear is the anchor the
+        // steamy34's own tools on the posts page (the gear is the anchor the
         // other tools are placed around, so they all end up in here)
         const gear = !isPostView && document.querySelector('.s34-gear.s34-inline');
         if (!main.length && !sub.length && !gear) return;
@@ -76,7 +76,7 @@
                 panel.appendChild(list);
             };
             if (tools) {
-                label('Steamy34');
+                label('steamy34');
                 panel.appendChild(tools); // moved in while the menu is open
             }
             const here = main.find(l => l.current);
@@ -161,7 +161,7 @@
         if (isPostView) addFollowButtonsToRows(); // bell next to artists
         else addArtistSearchFollow();             // an artist's search: name + bell above the posts (3.17.2)
         setupHome();           // rule34's start page as a small home (search, continue, recent, following)
-        setupAccountHome();    // My Account as tiles (rule34 · Steamy34 · Security)
+        setupAccountHome();    // My Account as tiles (rule34 · steamy34 · Security)
         setupOptionsPage();    // Options in groups, the blacklist as tag bubbles
         setTimeout(() => checkFollowing(), 6000); // quiet "N new" count
         trimDlHistory();
@@ -176,7 +176,7 @@
         setupResume();         // "Continue at page N" + remembers where you are
         updateTabBadge();      // "(12) rule34" while there are new posts
         if (isPostView) setupPostVideoOptions();
-        if (isPostView) setupPostVideoControls(); // (3.19) Steamy34's video bar
+        if (isPostView) setupPostVideoControls(); // (3.19) steamy34's video bar
         if (isPostView) openEditFromHash(); // (3.19) "Edit the post's tags" from the tag menu
         if ((CONFIG.hoverPreview || CONFIG.hoverHighRes) && !isPostView) setupHoverPreview();
         if (CONFIG.blocklistButtons) addBlocklistButtons();
@@ -201,10 +201,10 @@
         if (!isPostView) foldEmptyAdColumn(); // empty ad column (ad blocker on) - checked right away
     });
 
-    console.log('[Steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
+    console.log('[steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
         (isPostView ? ` Press ${keyLabel(CONFIG.downloadKey)} to download.` : ''));
 
-    // Steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
+    // steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
     function logoData() {
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3df2"/><stop offset="1" stop-color="#9b3bff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);

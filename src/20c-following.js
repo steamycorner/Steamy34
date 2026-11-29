@@ -1,5 +1,6 @@
     // =====================================================================
-    //  FOLLOWING: artists (only artists since Beta 3.6)
+    //  FOLLOWING: artists - and (3.20, 5.2) characters and series: each entry
+    //  has a type ('artist' when there's none), the bell is on all three
     //  The bell next to an artist (popup, post pages) follows them. The
     //  sidebar lists everyone you follow, each with its own "N new" - click
     //  one and their newest posts open in the Following window
@@ -26,6 +27,19 @@
     let fwState = null;
     const FW_ALL = 'all';
     const fwKeyArtist = tag => 'a:' + String(tag).toLowerCase();
+    // (3.20, 5.2) what can be followed, and what to call it
+    const FOLLOW_TYPES = ['artist', 'character', 'copyright'];
+    const FOLLOW_NOUN = { artist: 'artist', character: 'character', copyright: 'series' };
+    const followType = a => (a && FOLLOW_TYPES.includes(a.type) ? a.type : 'artist');
+    function canFollowType(type) { return CONFIG.followButtons && (type === 'artist' || (CONFIG.followMore && (type === 'character' || type === 'copyright'))); }
+    // "3 artists · 2 characters · 1 series"
+    function followCountText(d) {
+        const n = { artist: 0, character: 0, copyright: 0 };
+        d.artists.forEach(a => { n[followType(a)]++; });
+        return FOLLOW_TYPES.filter(t => n[t]).map(t => n[t] + ' ' + FOLLOW_NOUN[t] + (n[t] === 1 || t === 'copyright' ? '' : 's')).join(' · ');
+    }
+    // "All artists" - or "All" once characters / series are in
+    const followAllLabel = d => (d.artists.every(a => followType(a) === 'artist') ? 'All artists' : 'All');
 
     function getFollowing() {
         let v = {};
@@ -36,7 +50,7 @@
         // pic: the newest post's thumbnail (the circle in the Following window).
         // The filters of Beta 3.4 (a.filter, v.filter) and the followed
         // searches (v.searches) are left out - the next save drops them.
-        const noFilter = a => { const x = Object.assign({ seen: 0, latest: 0, count: 0, more: false, pic: '' }, a); delete x.filter; return x; };
+        const noFilter = a => { const x = Object.assign({ seen: 0, latest: 0, count: 0, more: false, pic: '' }, a); delete x.filter; if (!FOLLOW_TYPES.includes(x.type)) delete x.type; return x; };
         return {
             artists: (artists || []).filter(a => a && a.tag).map(noFilter),
             checkedAt: v.checkedAt || 0
@@ -56,7 +70,7 @@
         queries.reverse().forEach(addToHistory); // (the first one ends up on top)
         if (v && 'searches' in v) saveFollowing(getFollowing());
         try { GM_deleteValue(SAVED_KEY); } catch (e) {}
-        if (queries.length) console.log('[Steamy34] Following is for artists only now - ' + queries.length + ' followed search(es) moved to Recent.');
+        if (queries.length) console.log('[steamy34] Following is for artists only now - ' + queries.length + ' followed search(es) moved to Recent.');
     }
 
     // "panam_palmer score:>=50 height:>=1080 width:>=1080" -> "panam palmer
@@ -174,8 +188,9 @@
     }
 
     // ---- Follow / unfollow ----
-    function toggleFollow(tag) {
+    function toggleFollow(tag, type) {
         tag = String(tag).toLowerCase().trim().replace(/\s+/g, '_');
+        if (!FOLLOW_TYPES.includes(type)) { try { type = tagTypes.get(tag); } catch (e) {} }
         if (!tag) return false;
         const d = getFollowing();
         const was = d.artists.findIndex(a => a.tag === tag);
@@ -189,7 +204,9 @@
             });
         } else {
             // Counting starts from now: the next check sets where "new" begins
-            d.artists.push({ tag, added: Date.now(), seen: 0, latest: 0, count: 0, more: false });
+            const entry = { tag, added: Date.now(), seen: 0, latest: 0, count: 0, more: false };
+            if (type === 'character' || type === 'copyright') entry.type = type; // ((3.20) artists stay as they were)
+            d.artists.push(entry);
             d.checkedAt = 0;
             saveFollowing(d);
             showToast('Following ' + prettyTag(tag) + ' – their new posts show up in the sidebar.', 'Show posts', () => openFollowPopup(fwKeyArtist(tag)));
@@ -207,7 +224,7 @@
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
-    function makeFollowButton(tag, className, d) {
+    function makeFollowButton(tag, className, d, type) {
         const btn = document.createElement(className === 'r34-follow-btn' ? 'a' : 'button');
         if (btn.tagName === 'A') btn.href = '#'; else btn.type = 'button';
         btn.className = className;
@@ -216,7 +233,7 @@
         btn.addEventListener('click', e => {
             e.preventDefault();
             e.stopPropagation();
-            toggleFollow(tag);
+            toggleFollow(tag, type);
         });
         return btn;
     }
@@ -240,16 +257,20 @@
         const words = (tagsFromUrl(location.href) || '').split(/\s+/).filter(w => w && !w.includes(':') && !/^[-~]/.test(w));
         if (words.length !== 1) return;
         const tag = words[0].toLowerCase();
-        let isArtist = false;
-        try { isArtist = tagTypes.get(tag) === 'artist'; } catch (e) {}
-        if (!isArtist) isArtist = Array.from(document.querySelectorAll('#tag-sidebar li[class*="tag-type-artist"]')).some(li => getTagFromRow(li).toLowerCase() === tag);
+        // ((3.20) characters and series get the bar too)
+        let type = '';
+        try { type = tagTypes.get(tag) || ''; } catch (e) {}
+        if (!canFollowType(type)) {
+            const row = Array.from(document.querySelectorAll('#tag-sidebar li[class*="tag-type-"]')).find(li => getTagFromRow(li).toLowerCase() === tag);
+            type = row ? ((/tag-type-([a-z]+)/.exec(row.className) || [])[1] || '') : '';
+        }
         const list = document.querySelector('.image-list');
-        if (!isArtist || !list) return;
+        if (!canFollowType(type) || !list) return;
         const bar = document.createElement('div');
-        bar.className = 's34-artist-bar';
+        bar.className = 's34-artist-bar s34-ab-' + type;
         bar.innerHTML = '<span class="s34-ab-name"></span><span class="s34-ab-hint" role="button" tabindex="-1"></span>';
         bar.querySelector('.s34-ab-name').textContent = prettyTag(tag);
-        const btn = makeFollowButton(tag, 's34-ab-follow', getFollowing());
+        const btn = makeFollowButton(tag, 's34-ab-follow', getFollowing(), type);
         bar.insertBefore(btn, bar.querySelector('.s34-ab-hint'));
         bar.querySelector('.s34-ab-hint').addEventListener('click', () => btn.click());
         list.parentNode.insertBefore(bar, list);
@@ -259,11 +280,12 @@
     function addFollowButtonsToRows() {
         if (!CONFIG.followButtons) return;
         const d = getFollowing();
-        document.querySelectorAll('#tag-sidebar li.tag-type-artist, #tag-sidebar li[class*="tag-type-artist"]').forEach(row => {
-            if (row.querySelector('.r34-follow-btn')) return;
+        document.querySelectorAll('#tag-sidebar li[class*="tag-type-"]').forEach(row => {
+            const type = (/tag-type-([a-z]+)/.exec(row.className) || [])[1];
+            if (!canFollowType(type) || row.querySelector('.r34-follow-btn')) return; // ((3.20) characters and series too)
             const tag = getTagFromRow(row);
             if (!tag) return;
-            const btn = makeFollowButton(tag, 'r34-follow-btn', d);
+            const btn = makeFollowButton(tag, 'r34-follow-btn', d, type);
             const before = row.querySelector('.r34-add-btn, .r34-block-btn');
             if (before) before.before(btn); else row.appendChild(btn);
         });
@@ -402,7 +424,7 @@
         const open = fwState ? fwState.key : ''; // what the Following window shows
         const head = `<div class="s34-follow-head">${BELL_SVG}<b>Following</b><a href="#" data-fb="manage">Manage</a></div>`;
         if (!d.artists.length) {
-            box.innerHTML = head + `<div class="s34-follow-none">Follow an artist with the ${BELL_TEXT} next to their name in a post. Their new posts show up here.</div>`;
+            box.innerHTML = head + `<div class="s34-follow-none">Follow an artist${CONFIG.followMore ? ', a character or a series' : ''} with the ${BELL_TEXT} next to their name in a post. Their new posts show up here.</div>`;
             return;
         }
         // Artists with something new first, then the rest in the order you followed them
@@ -417,8 +439,8 @@
         const row = (key, label, badge, cls, href) =>
             `<a href="${escapeHtml(href)}" class="s34-follow-row ${cls}${open === (key === 'all' ? FW_ALL : fwKeyArtist(key)) ? ' s34-on' : ''}" data-fb="${escapeHtml(key)}"><span>${label}</span>${badgeHtml(badge)}</a>`;
         box.innerHTML = head +
-            (d.artists.length > 1 ? row('all', 'All artists', tot.text, 's34-follow-allrow', plainSearchUrl(groupQuery(followGroups(d)[0]))) : '') +
-            shown.map(x => row(x.a.tag, escapeHtml(prettyTag(x.a.tag)), newText(x.a), '', plainSearchUrl(x.a.tag))).join('') +
+            (d.artists.length > 1 ? row('all', followAllLabel(d), tot.text, 's34-follow-allrow', plainSearchUrl(groupQuery(followGroups(d)[0]))) : '') +
+            shown.map(x => row(x.a.tag, escapeHtml(prettyTag(x.a.tag)), newText(x.a), 's34-follow-t-' + followType(x.a), plainSearchUrl(x.a.tag))).join('') +
             (order.length > FOLLOW_BOX_ROWS ? `<a href="#" class="s34-follow-more" data-fb="more">${followBoxAll ? 'Show less' : 'Show all ' + order.length}</a>` : '');
     }
 
@@ -577,7 +599,7 @@
         const w = openWindow({ cls: 's34-follow-win', icon: BELL_SVG, title: 'Following', width: 540 });
         w.body.innerHTML = `
             <div class="s34-follow-addrow">
-                <input type="text" class="s34-follow-input" placeholder="Follow an artist by name, e.g. someartist" autocomplete="off" spellcheck="false">
+                <input type="text" class="s34-follow-input" placeholder="Follow by name, e.g. someartist" autocomplete="off" spellcheck="false">
                 <button type="button" class="s34-follow-addbtn">${BELL_SVG} Follow</button>
             </div>
             <div class="s34-follow-list"></div>
@@ -594,14 +616,14 @@
             const tot = followTotals(d, true);
             const nA = d.artists.length;
             const parts = [];
-            if (nA) parts.push(`${nA} artist${nA === 1 ? '' : 's'}`);
+            if (nA) parts.push(followCountText(d));
             w.setSub(parts.length ? parts.join(' · ') + (tot.n ? ` · ${tot.text}` : '') +
                 (d.checkedAt ? ` · checked ${timeAgo(d.checkedAt)}` : '') : 'Nothing followed yet');
             listEl.replaceChildren();
             if (!nA) {
                 const empty = document.createElement('div');
                 empty.className = 's34-follow-empty';
-                empty.innerHTML = `Follow an artist with the ${BELL_TEXT} next to their name in a post (popup or post page) – or type their name above. Everyone you follow shows up in the sidebar, with a count of their new posts.`;
+                empty.innerHTML = `Follow an artist${CONFIG.followMore ? ', a character or a series' : ''} with the ${BELL_TEXT} next to their name in a post (popup or post page) – or type the name above. Everything you follow shows up in the sidebar, with a count of its new posts.`;
                 listEl.appendChild(empty);
             }
             // A chip: the name opens its posts in the Following window
@@ -640,7 +662,7 @@
                 chips.forEach(c => wrap.appendChild(c));
                 listEl.appendChild(wrap);
             };
-            group(d.artists.map(a => chip('s34-feed-artist', prettyTag(a.tag), fwKeyArtist(a.tag), plainSearchUrl(a.tag), 'Show ' + prettyTag(a.tag) + '\'s newest posts', a, () => toggleFollow(a.tag))));
+            group(d.artists.map(a => chip('s34-feed-artist s34-follow-t-' + followType(a), prettyTag(a.tag), fwKeyArtist(a.tag), plainSearchUrl(a.tag), 'Show ' + prettyTag(a.tag) + '\'s newest posts', a, () => toggleFollow(a.tag))));
             const saved = getSavedSearches(); // (not listed here - the sidebar has them; Check now and the counts include them)
             w.body.querySelectorAll('.s34-follow-act').forEach(b => { b.disabled = !nA && !saved.length; });
             w.body.querySelector('[data-a="open"]').hidden = !nA; // (the Following window: artists)

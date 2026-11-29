@@ -94,6 +94,23 @@
             gap: 6px;
         }
         .s34-sb-filter { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0 !important; }
+        /* (3.20, #12) More filters: a full-width button under the filters, a panel like Recent / Tags */
+        .s34-sb .s34-sb-filters .s34-sb-morebtn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; }
+        .s34-sb .s34-sb-morebtn svg { flex: none; opacity: .75; }
+        .s34-sb .s34-sb-morebtn.s34-sb-open svg { opacity: 1; color: #8ab4f8 !important; }
+        .s34-more .s34-more-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 2px; border-top: 1px solid rgba(255,255,255,0.07); }
+        .s34-more .s34-more-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; opacity: .6; }
+        .s34-more .s34-more-fields { display: flex; gap: 5px; min-width: 0; }
+        .s34-more .s34-more-fields select, .s34-more .s34-more-fields input { flex: 1; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 6px !important; }
+        .s34-more .s34-more-date select.s34-more-when { flex: 0 0 auto; }
+        .s34-more .s34-more-add { flex: none; height: 28px; padding: 0 10px !important; }
+        .s34-more .s34-more-note { font-size: 11.5px; opacity: .8; min-height: 0; }
+        .s34-more .s34-more-note:empty { display: none; }
+        .s34-more .s34-more-note.s34-more-bad { color: #ff8a80 !important; opacity: 1; }
+        .s34-more .s34-more-tricks { margin-top: 4px; padding: 8px 2px 2px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; line-height: 1.55; opacity: .85; }
+        .s34-more .s34-more-tricks code { padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,0.08) !important; font-size: 11px; }
+        /* "a or b" bubbles */
+        .s34-pill.s34-pill-or { border-style: dashed !important; }
         .s34-sb-filter-top { display: flex; align-items: center; justify-content: space-between; min-height: 16px; }
         .s34-sb-filter-top > span {
             font-size: 9.5px;
@@ -293,7 +310,7 @@
             border: 1px solid #3a3a44 !important;
         }
         /* The site's "search options" gear (phone layout): hidden - it
-           covered the Steamy34 search box and only unfolded a heading */
+           covered the steamy34 search box and only unfolded a heading */
         #displayOptsLink { display: none !important; }
         .s34-sb .s34-sb-btn:hover { border-color: #3a6fd4 !important; }
         .s34-sb-caret { display: inline-block; width: 11px; opacity: .7; }

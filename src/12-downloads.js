@@ -137,7 +137,7 @@
         ['artist', 'artist(s)', 'artist name'],
         ['character', 'character(s)', 'lara croft'],
         ['series', 'series', 'tomb raider'],
-        ['tags', 'Steamy34\'s usual name', '[lara croft] [tomb raider] [artist name]'],
+        ['tags', 'steamy34\'s usual name', '[lara croft] [tomb raider] [artist name]'],
         ['size', 'resolution', '1920x1080'],
         ['date', 'today', '2026-11-28'],
         ['hash', 'rule34\'s own file name', 'a1b2c3d4e5f6']
@@ -490,12 +490,12 @@
     const DL_BIG_TIMEOUT_MS = 10 * 60000;  // videos (big files take a while)
 
     // ---- Own download folder (Settings → Downloads → "Choose folder…") ----
-    // The browser's folder picker (File System Access) lets Steamy34 write
+    // The browser's folder picker (File System Access) lets steamy34 write
     // straight into any folder you pick – e.g. Eagle's watch folder. Works in
     // Chrome / Edge / Brave on computers (Brave: brave://flags/#file-system-access-api).
     // The folder itself is kept in this site's IndexedDB (the browser can't
     // store it anywhere else); its name in Tampermonkey (FOLDER_NAME_KEY).
-    // The browser asks once per session whether Steamy34 may write there.
+    // The browser asks once per session whether steamy34 may write there.
     const FOLDER_NAME_KEY = 'steamy34_dlfolder';
     let folderHandle;   // undefined = not loaded yet, null = none
 
@@ -649,24 +649,24 @@
                         dir = await folder.getDirectoryHandle(sub, { create: true });
                     }
                     const name = await writeToFolder(dir, filename, blob);
-                    console.log('[Steamy34] Saved into folder "' + folder.name + '":', name);
+                    console.log('[steamy34] Saved into folder "' + folder.name + '":', name);
                     return true;
                 } catch (e) {
-                    console.error('[Steamy34] Writing into the folder failed:', e);
+                    console.error('[steamy34] Writing into the folder failed:', e);
                     showToast('Couldn\'t write into the folder "' + folder.name + '" (' + (e && e.message || e) + ') – saved to Downloads instead.');
                     try { saveBlob(blob, filename); return true; } catch (e2) { return false; }
                 }
             }
             if (!folderAskShown || Date.now() - folderAskShown > 60000) {   // (3.16.4: not just once per page)
                 folderAskShown = Date.now();
-                showToast('Steamy34 may not write into "' + folder.name + '" yet – this one went to Downloads.', 'Allow folder', () => {
+                showToast('steamy34 may not write into "' + folder.name + '" yet – this one went to Downloads.', 'Allow folder', () => {
                     folderAllowed(folder, true).then(ok => showToast(ok ? 'Folder allowed – the next downloads go into "' + folder.name + '".' : 'Not allowed – downloads keep going to Downloads.'));
                 }, 15000);
             }
         }
         return saveViaBlob(url, filename, referer, timeout, opts.onProgress).then(ok => {
             if (ok || typeof GM_download !== 'function') return ok;
-            console.log('[Steamy34] Trying Tampermonkey\'s downloader instead…');
+            console.log('[steamy34] Trying Tampermonkey\'s downloader instead…');
             if (opts.onProgress) opts.onProgress(-1);
             return saveViaDownloader(url, filename, referer);
         });
@@ -681,7 +681,7 @@
                 if (done) return;
                 done = true;
                 clearTimeout(timer);
-                if (!ok) console.error('[Steamy34] Tampermonkey\'s downloader failed (' + why + '):', filename, url);
+                if (!ok) console.error('[steamy34] Tampermonkey\'s downloader failed (' + why + '):', filename, url);
                 resolve(ok);
             };
             const timer = setTimeout(() => {
@@ -717,10 +717,10 @@
     function explainBlockedDownload(kind) {
         if (blockedExplained) return;
         blockedExplained = true;
-        showToast(kind === 'ext' ? 'Tampermonkey blocked this file type – it needs one setting.' : 'Tampermonkey blocked the download – Steamy34 needs your OK for rule34\'s picture server.', 'How to fix', () => {
+        showToast(kind === 'ext' ? 'Tampermonkey blocked this file type – it needs one setting.' : 'Tampermonkey blocked the download – steamy34 needs your OK for rule34\'s picture server.', 'How to fix', () => {
             const steps = kind === 'ext'
                 ? ['Open the Tampermonkey menu → Dashboard → the Settings tab.', 'Set "Config mode" (at the top) to Advanced.', 'Find "Downloads BETA" → "Whitelisted File Extensions" and add the type (e.g. .jpg .jpeg .png .gif .webp .mp4 .webm), one per line.', 'Save, reload rule34 – done.']
-                : ['Next time Tampermonkey asks "A userscript wants to access a cross-origin resource", choose "Always allow domain" (or "Always allow all domains").', 'Said no before? Tampermonkey menu → Dashboard → Steamy34 → its Settings tab → "XHR Security": take rule34.xxx out of the blacklist, or add *.rule34.xxx to "User domain whitelist".', 'Save, reload rule34 – downloads work again.'];
+                : ['Next time Tampermonkey asks "A userscript wants to access a cross-origin resource", choose "Always allow domain" (or "Always allow all domains").', 'Said no before? Tampermonkey menu → Dashboard → steamy34 → its Settings tab → "XHR Security": take rule34.xxx out of the blacklist, or add *.rule34.xxx to "User domain whitelist".', 'Save, reload rule34 – downloads work again.'];
             const overlay = document.createElement('div');
             overlay.className = 's34-overlay s34-confirm-overlay';
             overlay.innerHTML = `<div class="s34-confirm" role="dialog" aria-modal="true"><div class="s34-confirm-icon">⬇</div>
@@ -746,7 +746,7 @@
                 onprogress: onProgress ? e => { try { onProgress(e && e.total > 0 ? Math.min(99, Math.floor(e.loaded / e.total * 100)) : -1); } catch (x) {} } : undefined,
                 onload: res => {
                     if (res.status < 200 || res.status >= 300 || !res.response) {
-                        console.error('[Steamy34] Download failed: HTTP ' + res.status, url);
+                        console.error('[steamy34] Download failed: HTTP ' + res.status, url);
                         resolve(null);
                         return;
                     }
@@ -754,11 +754,11 @@
                 },
                 onerror: res => {
                     const why = String((res && (res.error || res.statusText || res.responseText)) || '');
-                    console.error('[Steamy34] Download failed: no answer', url, why);
+                    console.error('[steamy34] Download failed: no answer', url, why);
                     if (/refused|blacklist|not a part of the @connect|not permitted|forbidden|not allowed/i.test(why)) explainBlockedDownload('connect');
                     resolve(null);
                 },
-                ontimeout: () => { console.error('[Steamy34] Download failed: took too long', url); resolve(null); }
+                ontimeout: () => { console.error('[steamy34] Download failed: took too long', url); resolve(null); }
             });
         });
     }
@@ -771,7 +771,7 @@
                 saveBlob(blob, filename);
                 return true;
             } catch (e) {
-                console.error('[Steamy34] Saving the file failed:', e);
+                console.error('[steamy34] Saving the file failed:', e);
                 return false;
             }
         });
@@ -855,7 +855,7 @@
         const busyKey = String(id || url);
         if (dlBusy.has(busyKey)) { showToast('Already downloading this one – it saves by itself when it\'s done.'); return; }
         showToast('Downloading ' + filename.slice(0, 80) + (filename.length > 80 ? '…' : ''));
-        console.log('[Steamy34] Downloading:', url, '→', filename);
+        console.log('[steamy34] Downloading:', url, '→', filename);
 
         // Same saving as batch downloads: time limit, big files via the downloader
         // ((3.19) the Download button shows how far it is)
@@ -874,7 +874,7 @@
         if (ok) {
             rememberDownload(id, historyInfo);
             if (!CONFIG.trackDownloads) showToast('Downloaded ✓');
-            console.log('[Steamy34] Download complete:', filename);
+            console.log('[steamy34] Download complete:', filename);
         } else {
             showToast('Download failed – the server didn\'t answer in time or refused it. Try again in a moment.',
                       'Retry', () => downloadOriginal(url, historyInfo.tags, id, true, size, historyInfo.thumb), 12000);

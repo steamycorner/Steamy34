@@ -51,7 +51,7 @@
         return Date.now() < cfPausedUntil;
     }
 
-    // (Beta 3.17.3, #3) Some checks only hit Steamy34's background loading: the
+    // (Beta 3.17.3, #3) Some checks only hit steamy34's background loading: the
     // same page opened in a tab (or the check window) comes straight through,
     // so there's nothing to solve. Then pages load the way the browser loads
     // them - in a hidden frame without the page's scripts, removed as soon as
@@ -94,7 +94,7 @@
 
     let cfCheckUrl = location.href; // a page that showed the check
 
-    // ---- One line for every page Steamy34 loads from rule34 (Beta 3.5) ----
+    // ---- One line for every page steamy34 loads from rule34 (Beta 3.5) ----
     // Cloudflare asks for a check when one browser loads many pages in a
     // short time. Before 3.5 the popup, preloads, hover sizes, artist
     // lookups, scrolling and the Following check all loaded at once, in
@@ -226,7 +226,7 @@
                     const viaFrame = await loadViaFrame(job.url, job.ms).catch(() => null);
                     if (viaFrame && !isCloudflareCheck(200, viaFrame)) {
                         cfFrameUntil = Date.now() + CF_FRAME_MS;
-                        console.warn('[Steamy34] Cloudflare turned down a background load, but the page comes through in a frame - loading pages that way for 15 minutes.');
+                        console.warn('[steamy34] Cloudflare turned down a background load, but the page comes through in a frame - loading pages that way for 15 minutes.');
                         html = viaFrame; status = 200; ok = true; url = job.url;
                     }
                 }
@@ -262,7 +262,7 @@
         if (!wasPaused) {
             try { GM_setValue(CF_LAST_KEY, { at: Date.now(), kind, before: recentPages(120000) }); } catch (e) {}
         }
-        console.warn('[Steamy34] Cloudflare check (' + pageKind(kind).label + ') - background loading paused.');
+        console.warn('[steamy34] Cloudflare check (' + pageKind(kind).label + ') - background loading paused.');
         showCloudflarePill(isUserKind(kind));
     }
 
@@ -298,7 +298,7 @@
             pill.setAttribute('role', 'status');
             pill.innerHTML = `<span class="s34-cf-pill-icon">${CF_SHIELD_SVG}</span>
                 <span class="s34-cf-pill-text"><b>Quick check needed</b><small>Nothing new loads until it's solved<span class="s34-cf-key"> · press <kbd>R</kbd></span></small></span>
-                <span class="s34-cf-why" tabindex="0" role="button" aria-label="Why is this needed?">?<span class="s34-cf-why-pop" role="tooltip"><b>Why is this needed?</b>rule34 is protected by Cloudflare, which now and then asks for a quick check that a real person is browsing. Until it's solved, rule34 turns down every request: no new pages, no post info in the popup, no hover previews, no Following updates. Steamy34 pauses its loading meanwhile, so it doesn't make things worse. <b>Solve</b> opens the check right here – afterwards everything carries on.</span></span>
+                <span class="s34-cf-why" tabindex="0" role="button" aria-label="Why is this needed?">?<span class="s34-cf-why-pop" role="tooltip"><b>Why is this needed?</b>rule34 is protected by Cloudflare, which now and then asks for a quick check that a real person is browsing. Until it's solved, rule34 turns down every request: no new pages, no post info in the popup, no hover previews, no Following updates. steamy34 pauses its loading meanwhile, so it doesn't make things worse. <b>Solve</b> opens the check right here – afterwards everything carries on.</span></span>
                 <button type="button" class="s34-cf-pill-solve">Solve</button>
                 <button type="button" class="s34-cf-pill-x" title="Hide – loading stays paused until the check is solved" aria-label="Hide">✕</button>`;
             pill.querySelector('.s34-cf-pill-solve').addEventListener('click', openCloudflarePanel);
@@ -317,7 +317,7 @@
             pill.querySelector('.s34-cf-pill-x').addEventListener('click', () => { cfPillHidden = true; hideCloudflarePill(); });
             document.body.appendChild(pill);
         }
-        pill.title = 'rule34 (Cloudflare) wants to confirm you\'re human. Steamy34 pauses its extra loading until then.';
+        pill.title = 'rule34 (Cloudflare) wants to confirm you\'re human. steamy34 pauses its extra loading until then.';
         // Something you asked for is blocked: a few pulses of the glow
         if (loud) {
             pill.classList.remove('s34-cf-pulse');
@@ -375,7 +375,7 @@
     function cloudflarePassed() {
         cfPausedUntil = 0;
         cfPillHidden = false;
-        console.log('[Steamy34] Cloudflare check passed - resuming.');
+        console.log('[steamy34] Cloudflare check passed - resuming.');
         hideCloudflarePill();
         // Drop "loading stays paused…" reminders
         document.querySelectorAll('.s34-toasts .s34-toast').forEach(t => {
@@ -405,11 +405,11 @@
             </div>
             <div class="s34-cf-note">
                 Confirm below that you're not a robot. This window closes by itself
-                once the check is passed, and Steamy34 continues where it stopped.
+                once the check is passed, and steamy34 continues where it stopped.
             </div>
             <iframe class="s34-cf-frame" referrerpolicy="same-origin"></iframe>
             ${hasApiKey() ? '' : `<div class="s34-cf-api">
-                <span><b>Fewer checks?</b> With your own rule34 API key, Steamy34 gets new-post counts and hover previews from rule34's API instead of its pages, so these checks come up less often. Optional: Steamy34 works fine without it.</span>
+                <span><b>Fewer checks?</b> With your own rule34 API key, steamy34 gets new-post counts and hover previews from rule34's API instead of its pages, so these checks come up less often. Optional: steamy34 works fine without it.</span>
                 <button class="s34-btn" data-act="api">About the API key</button>
             </div>`}
             <div class="s34-panel-foot">
@@ -451,12 +451,12 @@
         note.textContent = 'Loading the check…';
         // (3.17.3) On the real site the first round is often Cloudflare's invisible
         // check: it solves itself in a blink, the frame shows a normal page, but
-        // the pass isn't in effect for Steamy34's loading yet - the tick box only
+        // the pass isn't in effect for steamy34's loading yet - the tick box only
         // comes on the next try. So: test again after a moment, then load the
         // check again (still blank until a real check shows) - up to 3 rounds
         // before the "open it in a new tab" note.
         // (3.17.3) The page came straight through (no check in sight)? Then there's
-        // nothing to solve - only Steamy34's background loading was turned down.
+        // nothing to solve - only steamy34's background loading was turned down.
         // Pages load the browser's way for a while (frame mode) and everything goes on.
         let sawCheck = false;
         const poll = setInterval(() => {
@@ -470,7 +470,7 @@
             close();
             if (!sawCheck) cfFrameUntil = Date.now() + CF_FRAME_MS;
             cloudflarePassed();
-            showToast(sawCheck ? 'Cloudflare check passed – continuing.' : 'Nothing to solve – rule34 only turned down Steamy34\'s background loading. Continuing.');
+            showToast(sawCheck ? 'Cloudflare check passed – continuing.' : 'Nothing to solve – rule34 only turned down steamy34\'s background loading. Continuing.');
         }, 1000);
 
         panel.addEventListener('click', e => {
@@ -511,7 +511,7 @@
                 return doc;
             })
             .catch(err => {
-                if (!err.cancelled && !err.paused) console.warn('[Steamy34] Could not read post', postUrl, err.message || err);
+                if (!err.cancelled && !err.paused) console.warn('[steamy34] Could not read post', postUrl, err.message || err);
                 postDocCache.delete(postUrl); // allow a retry later
                 return null;
             });
@@ -556,7 +556,7 @@
                     return result;
                 })
                 .catch(err => {
-                    console.warn('[Steamy34] Could not read post', postUrl, err);
+                    console.warn('[steamy34] Could not read post', postUrl, err);
                     mediaCache.delete(postUrl); // allow a retry later
                     return null;
                 })); // (the API's answer, or else the page's)

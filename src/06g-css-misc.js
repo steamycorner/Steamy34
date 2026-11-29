@@ -1,5 +1,5 @@
     const MISC_CSS = `
-        /* Private notes (3.18) - pins. Colours from variables on the layer (13b-notes - not recoloured); !important where Steamy34's general button / field styles would win */
+        /* Private notes (3.18) - pins. Colours from variables on the layer (13b-notes - not recoloured); !important where steamy34's general button / field styles would win */
         .s34-notes { position: fixed !important; z-index: 60 !important; pointer-events: none !important; font-family: system-ui, -apple-system, Segoe UI, sans-serif !important; }
         .s34-pv-overlay .s34-notes { z-index: 5 !important; }
         .s34-pv-overlay.s34-pv-blocked .s34-notes { display: none !important; }
@@ -28,7 +28,7 @@
         .s34-note-btn.s34-note-save { flex: 1.4 !important; background: var(--s34n-acc) !important; border-color: transparent !important; color: var(--s34n-on-acc) !important; }
         .s34-note-btn.s34-note-del:hover { border-color: var(--s34n-danger) !important; color: var(--s34n-danger) !important; }
         .s34-note-ed-keys { margin-top: 8px !important; color: var(--s34n-muted) !important; font: 11px system-ui, sans-serif !important; }
-        /* (3.19, #19) video controls in Steamy34's look */
+        /* (3.19, #19) video controls in steamy34's look */
         .s34-vp { position: absolute; z-index: 6; transform: translateY(-100%); box-sizing: border-box; padding: 26px 10px 6px; display: flex; flex-direction: column; gap: 2px;
             background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .35) 60%, transparent) !important; color: #fff !important;
             font: 600 12.5px/1 system-ui, -apple-system, Segoe UI, sans-serif; transition: opacity .2s; user-select: none; -webkit-user-select: none; text-align: left; }
@@ -97,7 +97,7 @@
             line-height: 16px;
         }
 
-        /* Censored mode (X): every picture and video blurred - Steamy34's
+        /* Censored mode (X): every picture and video blurred - steamy34's
            own little icons (data: pictures) stay sharp. clip-path keeps the
            blur inside each picture's box. --s34-blur grows with the size on
            screen (20d-screenshot-mode.js) - 24px until it's measured. */
@@ -254,7 +254,7 @@
         }
         .s34-menu-btn svg { display: block; color: inherit !important; }
         .s34-menu-btn.s34-menu-btn-fixed { position: fixed; top: 10px; right: 10px; z-index: 9990; }
-        /* Steamy34's own tools: hidden, shown inside the menu panel */
+        /* steamy34's own tools: hidden, shown inside the menu panel */
         .s34-menu-tools { display: none; }
         .s34-menu .s34-menu-tools { display: flex; flex-direction: column; gap: 8px; }
         .s34-menu .s34-menu-tools > * { margin: 0 !important; }

@@ -184,9 +184,9 @@
                 if (p && p.catch) {
                     p.catch(err => {
                         if (err.name === 'NotAllowedError' && CONFIG.muteIfBlocked && !video.muted) {
-                            console.log('[Steamy34] Autoplay with sound blocked, playing muted.');
+                            console.log('[steamy34] Autoplay with sound blocked, playing muted.');
                             autoMute(video);
-                            video.play().catch(e => console.warn('[Steamy34] Autoplay failed:', e));
+                            video.play().catch(e => console.warn('[steamy34] Autoplay failed:', e));
                         }
                     });
                 }

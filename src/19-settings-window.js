@@ -28,11 +28,11 @@
             <aside class="s34-set-nav">
                 <div class="s34-set-brand">
                     <img src="${logoData()}" alt="">
-                    <div><b>Steamy34</b><span>Settings · ${CURRENT_VERSION}</span></div>
+                    <div><b>steamy34</b><span>Settings · ${CURRENT_VERSION}</span></div>
                 </div>
                 <nav></nav>
                 <div class="s34-set-safe">${LOCK_SVG}<span>Nothing is collected – everything stays on this computer.</span></div>
-                <a class="s34-set-discord" href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer" title="Join the steamycorner Discord – #feedback and #new-ideas for Steamy34">${DISCORD_SVG}<span><b>Join the Discord</b><small>Ideas, bugs, news</small></span></a>
+                <a class="s34-set-discord" href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer" title="Join the steamycorner Discord – #feedback and #new-ideas for steamy34">${DISCORD_SVG}<span><b>Join the Discord</b><small>Ideas, bugs, news</small></span></a>
             </aside>
             <section class="s34-set-main">
                 <div class="s34-set-head">
@@ -42,7 +42,7 @@
                 </div>
                 <div class="s34-set-body"></div>
                 <div class="s34-set-foot">
-                    <button type="button" class="s34-set-btn s34-set-tourbtn" data-act="welcome" title="Everything Steamy34 can do, with all keys and gestures">✨ Welcome guide</button>
+                    <button type="button" class="s34-set-btn s34-set-tourbtn" data-act="welcome" title="Everything steamy34 can do, with all keys and gestures">✨ Welcome guide</button>
                     <span class="s34-set-dirty" hidden>Unsaved changes</span>
                     <button type="button" class="s34-set-btn" data-act="cancel">Cancel</button>
                     <button type="button" class="s34-set-btn s34-set-primary" data-act="save">Save &amp; reload</button>
@@ -255,11 +255,17 @@
             backup.className = 's34-set-card s34-set-plain';
             backup.innerHTML = `
                 <div class="s34-set-cardhead">Backup</div>
-                <p>Settings, searches, favourite tags, collections, downloaded / viewed posts, favourites, votes and your blacklist in one file. Steamy34 keeps all of it <b>in this browser only</b> – it works best on one device.</p>
+                <p>Settings, searches, favourite tags, collections, downloaded / viewed posts, favourites, votes and your blacklist in one file. steamy34 keeps all of it <b>in this browser only</b> – it works best on one device.</p>
                 <p><b>Using two devices?</b> Export here, import there: importing <b>combines</b> – nothing is removed, settings stay each device's own. Do it again in the other direction now and then, and both stay in step.</p>
                 <div class="s34-set-actions">
                     <button type="button" class="s34-set-btn" data-act="export">⬇ Export backup</button>
                     <button type="button" class="s34-set-btn" data-act="import">⬆ Import backup</button>
+                </div>
+                <div class="s34-set-cardhead">Sync code</div>
+                <p><b>No file needed:</b> copy a code here, send it to yourself (a note, a message …) and paste it on your other device. You pick what goes in – e.g. just Watch later and your collections, for "download this when I'm at the computer". It's added there, nothing is removed.</p>
+                <div class="s34-set-actions">
+                    <button type="button" class="s34-set-btn" data-act="synccopy">⧉ Copy sync code</button>
+                    <button type="button" class="s34-set-btn" data-act="syncpaste">⎘ Paste sync code</button>
                 </div>
                 <div class="s34-set-cardhead">Reset</div>
                 <p>Puts every setting back to how it was at the start. Your searches, collections and so on stay.</p>
@@ -279,7 +285,7 @@
         }
 
         // ---- Help ----
-        // (Beta 3.11.2) "Steamy34 on other sites?" - tick the sites you'd use. Steamy34
+        // (Beta 3.11.2) "steamy34 on other sites?" - tick the sites you'd use. steamy34
         // can't send anything itself (it only talks to rule34), so the answer is
         // copied and Discord / Sleazy Fork's feedback opens to paste it.
         {
@@ -287,8 +293,8 @@
             page.className = 's34-set-page';
             page.innerHTML = `
                 <div class="s34-set-card s34-set-plain">
-                    <div class="s34-set-cardhead">About Steamy34</div>
-                    <p><b>A fan-made hobby project.</b> Steamy34 is made for fun by steamycorner. It's free and will
+                    <div class="s34-set-cardhead">About steamy34</div>
+                    <p><b>A fan-made hobby project.</b> steamy34 is made for fun by steamycorner. It's free and will
                        never be monetized – no ads, no paid features, no data collection. It isn't made by or
                        connected to rule34.xxx.</p>
                     <div class="s34-set-cardhead">Getting around</div>
@@ -301,8 +307,8 @@
                     </div>
                     <div class="s34-set-cardhead">Questions, bugs or ideas?</div>
                     <div class="s34-set-actions"><button type="button" class="s34-set-btn" data-act="debug" title="Shows what would be shared, then copies it – no searches, tags or artists">🐞 Copy info for a bug report</button></div>
-                    <p>Join the Steamy34 channels (#feedback, #new-ideas) on steamycorner's <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – or write in the <a href="${SLEAZY_URL}/feedback" target="_blank" rel="noopener noreferrer">Feedback tab on Sleazy Fork</a>. More from steamycorner: <a href="https://linktr.ee/steamycorner" target="_blank" rel="noopener noreferrer">linktr.ee/steamycorner</a></p>
-                    <p class="s34-set-ver">Steamy34 ${CURRENT_VERSION}</p>
+                    <p>Join the steamy34 channels (#feedback, #new-ideas) on steamycorner's <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – or write in the <a href="${SLEAZY_URL}/feedback" target="_blank" rel="noopener noreferrer">Feedback tab on Sleazy Fork</a>. More from steamycorner: <a href="https://linktr.ee/steamycorner" target="_blank" rel="noopener noreferrer">linktr.ee/steamycorner</a></p>
+                    <p class="s34-set-ver">steamy34 ${CURRENT_VERSION}</p>
                 </div>`;
             page.appendChild(buildMoreSitesCard());
             pages.help = page;
@@ -342,15 +348,15 @@
         }));
         [
             ['api', 'API key (optional)', 'Your rule34 API key – fewer Cloudflare checks, faster new-post counts and hover previews – private, only sent to rule34'],
-            ['privacy', 'What is stored', 'See and delete everything Steamy34 keeps – privacy, data, storage'],
+            ['privacy', 'What is stored', 'See and delete everything steamy34 keeps – privacy, data, storage'],
             ['privacy', 'Export / import backup', 'Move everything to another browser or your phone – backup, restore, save'],
             ['privacy', 'Reset all settings', 'Back to how it was at the start – default'],
             ['help', 'Welcome guide', 'Every feature in chapters, keys and touch controls – intro, introduction, tour, first start, shortcuts, gestures'],
             ['help', 'Shortcuts & quick tips', 'All keys and gestures – keyboard, hotkeys, help'],
             ['help', 'What\'s new', 'The changelog – updates, version'],
             ['help', 'On your phone', 'Android guide – mobile, install'],
-            ['help', 'About Steamy34', 'Fan project, contact, feedback, bugs'],
-            ['help', 'Steamy34 on other sites?', 'Tell us where else you\'d use it – other boorus, more sites, similar websites']
+            ['help', 'About steamy34', 'Fan project, contact, feedback, bugs'],
+            ['help', 'steamy34 on other sites?', 'Tell us where else you\'d use it – other boorus, more sites, similar websites']
         ].forEach(([sec, label, hint]) => searchIndex.push({ sec, key: null, label, hint, adv: false, text: (label + ' ' + hint + ' ' + sec).toLowerCase() }));
 
         const searchBox = panel.querySelector('.s34-set-search');
@@ -470,8 +476,12 @@
                 exportBackup();
             } else if (act === 'import') {
                 importBackup();
+            } else if (act === 'synccopy') {
+                openSyncCopy();
+            } else if (act === 'syncpaste') {
+                openSyncPaste();
             } else if (act === 'reset') {
-                if (confirm('Reset all Steamy34 settings to how they were at the start?')) {
+                if (confirm('Reset all steamy34 settings to how they were at the start?')) {
                     GM_setValue(SETTINGS_KEY, {});
                     location.reload();
                 }
@@ -501,17 +511,17 @@
     const GEAR_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
     function addSettingsButton() {
-        // (Beta 3.8) In rule34's top menu on every page: "Steamy34 Settings".
+        // (Beta 3.8) In rule34's top menu on every page: "steamy34 Settings".
         // The sidebar button is still made (other parts are placed next to
         // it) but stays hidden while the top menu has it.
         const inNav = addNavSettings();
         const gear = document.createElement('div');
         gear.className = 's34-gear';
-        gear.title = 'Steamy34 Settings · ' + CURRENT_VERSION;
-        makeKeyClickable(gear, 'Steamy34 Settings');
+        gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
+        makeKeyClickable(gear, 'steamy34 Settings');
         const icon = new Image();
         icon.src = logoData();
-        icon.alt = 'Steamy34 Settings';
+        icon.alt = 'steamy34 Settings';
         gear.appendChild(icon);
         gear.addEventListener('click', openSettings);
 
@@ -591,7 +601,7 @@
         return slot;
     }
 
-    // ---- (Beta 3.11.2) Settings → Help: "Steamy34 on other sites?" ----
+    // ---- (Beta 3.11.2) Settings → Help: "steamy34 on other sites?" ----
     const MORE_SITES_KEY = 'steamy34_more_sites';
     function getMoreSites() {
         try { const v = GM_getValue(MORE_SITES_KEY, null); return { other: String((v && v.other) || '') }; }
@@ -601,10 +611,10 @@
         const card = document.createElement('div');
         card.className = 's34-set-card s34-set-plain s34-moresites';
         card.innerHTML = `
-            <div class="s34-set-cardhead">Steamy34 on other sites?</div>
-            <p>Steamy34 only works on rule34.xxx for now. Would you like it on other, similar sites too? Tell us which ones.</p>
+            <div class="s34-set-cardhead">steamy34 on other sites?</div>
+            <p>steamy34 only works on rule34.xxx for now. Would you like it on other, similar sites too? Tell us which ones.</p>
             <input type="text" class="s34-moresites-other" maxlength="200" placeholder="The sites you'd use it on…">
-            <p class="s34-set-hint">Steamy34 can't send anything itself – it only ever talks to rule34. The buttons copy your answer and open the place to paste it.</p>
+            <p class="s34-set-hint">steamy34 can't send anything itself – it only ever talks to rule34. The buttons copy your answer and open the place to paste it.</p>
             <div class="s34-set-actions">
                 <button type="button" class="s34-set-btn s34-set-primary" data-ms="discord">Copy &amp; open Discord</button>
                 <button type="button" class="s34-set-btn" data-ms="sleazy">Copy &amp; open Sleazy Fork feedback</button>
@@ -616,7 +626,7 @@
         field.addEventListener('keydown', e => e.stopPropagation()); // (typing doesn't trigger hotkeys)
         card.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', async () => {
             if (!st.other) { showToast('Type the sites you\'d use it on first.'); field.focus(); return; }
-            const text = 'Steamy34 on other sites – I\'d use it on: ' + st.other + ' (Steamy34 ' + CURRENT_VERSION + ')';
+            const text = 'steamy34 on other sites – I\'d use it on: ' + st.other + ' (steamy34 ' + CURRENT_VERSION + ')';
             const ok = await copyText(text);
             window.open(b.dataset.ms === 'discord' ? DISCORD_URL : SLEAZY_URL + '/feedback', '_blank', 'noopener');
             showToast(ok ? 'Copied – paste it into your message. Thank you!' : 'Couldn\'t copy – please write the sites in your message.', null, null, 8000);

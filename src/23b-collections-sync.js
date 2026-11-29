@@ -7,7 +7,7 @@
     // Collections"). The folder names stay on the device that made them.
     // Un-favourite a post - here or anywhere else - and it leaves its
     // collections too: here right away; from another device the next time
-    // Steamy34 reads your favourites list (at most every few hours, gently).
+    // steamy34 reads your favourites list (at most every few hours, gently).
     // Collection entries remember fav: true once they're known favourites -
     // only those can be taken out when they go missing from the list.
     const COLLSYNC_ASKED_KEY = 'steamy34_collsync_asked';
@@ -136,7 +136,7 @@
     }
     // (Beta 3.9.3) A "More" row: Find source (SauceNAO), Similar (iqdb), Upscale
     // (Waifu2x) - rule34's own links from the post page, opened in a new tab
-    // (Steamy34 itself only ever talks to rule34) - and Report.
+    // (steamy34 itself only ever talks to rule34) - and Report.
     function renderPopupMore() {
         const st = popupState;
         if (!st) return;
@@ -180,7 +180,7 @@
         note.className = 's34-pv-morebtn s34-pv-notebtn';
         const nCount = getNotes(postIdFrom(st.postUrl)).length;
         note.textContent = nCount ? '✎ Notes · ' + nCount : '✎ Note';
-        note.title = 'A note only you see – click a spot of the picture and type. Kept in Steamy34, nothing goes to rule34. N hides / shows notes.';
+        note.title = 'A note only you see – click a spot of the picture and type. Kept in steamy34, nothing goes to rule34. N hides / shows notes.';
         note.addEventListener('click', () => { syncPopupNotes(); if (activeNotes) activeNotes.startDraw(); });
         row.appendChild(note);
         const rep = document.createElement('button');
@@ -459,7 +459,7 @@
         collSyncChecking = true;
         let ids;
         try { ids = await readMyFavouriteIds(uid); }
-        catch (e) { console.log('[Steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.'); collSyncChecking = false; return; }
+        catch (e) { console.log('[steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.'); collSyncChecking = false; return; }
         collSyncChecking = false;
         try { GM_setValue(COLLSYNC_LAST_KEY, Date.now()); } catch (e) {}
         if (!ids.size) return; // never trust an empty list
@@ -623,7 +623,7 @@
         card.className = 's34-collsync-card';
         card.innerHTML = `
             <b>New: your collections on all your devices</b>
-            <p>Steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they show up on your phone too, on your favourites page (then called "Favourites &amp; Collections"). Take a post out of your favourites anywhere, and it leaves its collections as well.</p>
+            <p>steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they show up on your phone too, on your favourites page (then called "Favourites &amp; Collections"). Take a post out of your favourites anywhere, and it leaves its collections as well.</p>
             <p class="s34-collsync-small">Optional – collections work just like before without it. The folder names stay on this device. ${n.size ? `Turning it on favourites the ${n.size} post${n.size === 1 ? '' : 's'} already in your collections (in the background).` : ''} Needs a rule34 login. Change it any time in Settings → Downloads.</p>
             <div class="s34-collsync-btns">
                 <button type="button" class="s34-btn" data-a="local">Keep them on this device</button>

@@ -1,6 +1,6 @@
     // =====================================================================
     //  CONTINUE WHERE YOU LEFT OFF
-    //  While you scroll a search, Steamy34 notes which page you're on (and
+    //  While you scroll a search, steamy34 notes which page you're on (and
     //  the post at the top of the screen). Come back to the same search -
     //  reload, click it again, open it tomorrow - and a small message offers
     //  "Continue" at that page. Kept on this device for 24 hours, per search
@@ -65,7 +65,7 @@
         }
         // Note the spot while scrolling (calmly - at most every 1.5 s). Only
         // real scrolling counts: just opening or leaving a page saves nothing.
-        // (Steamy34's own jump to your post doesn't count - only your wheel,
+        // (steamy34's own jump to your post doesn't count - only your wheel,
         // finger, keys or scrollbar)
         let timer = null, scrolled = false, userActive = false;
         ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, () => { userActive = true; }, { passive: true, capture: true }));

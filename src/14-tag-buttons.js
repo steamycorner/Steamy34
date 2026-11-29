@@ -26,10 +26,10 @@
 
     // Beta 3.7: a blacklist as long as you like. rule34 keeps it in ONE
     // cookie, and browsers refuse cookies over about 4,000 characters - so
-    // the full list lives in Steamy34's storage, the cookie gets as many
-    // tags as fit (rule34 hides those itself), and Steamy34 hides the rest
+    // the full list lives in steamy34's storage, the cookie gets as many
+    // tags as fit (rule34 hides those itself), and steamy34 hides the rest
     // (hideExtraBlocklisted - since 3.8 every blacklisted tag - on rule34's own pages, hideBlocklisted on every
-    // page Steamy34 loads). readBlocklist = the full list + anything the
+    // page steamy34 loads). readBlocklist = the full list + anything the
     // site put in the cookie on its own (e.g. after saving Options).
     const BL_FULL_KEY = 'steamy34_bl_full';
     const BL_COOKIE_MAX = 4000; // characters, name included (browsers allow 4096)
@@ -60,7 +60,7 @@
     const RATING_LONG = { e: 'explicit', q: 'questionable', s: 'safe', g: 'general' };
 
     // (Beta 3.9.1) Muted tags: hidden like blacklisted ones, but only until a
-    // time - then they come back by themselves. Steamy34 hides them itself
+    // time - then they come back by themselves. steamy34 hides them itself
     // (they never go into rule34's cookie).
     // (Beta 3.10) Soft block: blacklisted tags you'd rather see blurred (with
     // a Show button) than hidden. A post is only blurred when ALL its
@@ -145,7 +145,7 @@
         return blMergeList.slice();
     }
 
-    // The tags that fit into rule34's cookie (the rest: Steamy34 hides them)
+    // The tags that fit into rule34's cookie (the rest: steamy34 hides them)
     const blCookieValue = list => encodeURIComponent(list.map(escapeHtml).join('%20'));
     function blCookieFit(list) {
         const fit = [];
@@ -185,7 +185,7 @@
     // quiet: tags taken over from elsewhere (the account) - no "blacklisted now" date
     function writeBlocklist(list, quiet) {
         const before = new Set(readBlocklist().map(t => t.toLowerCase()));
-        // The full list in Steamy34's storage, what fits into the cookie -
+        // The full list in steamy34's storage, what fits into the cookie -
         // in the same format the site itself writes (see readBlocklist)
         const seen = new Set();
         list = list.map(t => unescapeHtml(String(t || ''))).filter(t => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
@@ -213,14 +213,14 @@
     // (Beta 3.8.3) rule34 now uses the blacklist cookie on its server, inside
     // every search - a damaged cookie made searches come back empty ("Nobody
     // here but us chickens!"), seen on a phone after reloading during a
-    // Cloudflare check. On every page Steamy34 compares the cookie with the
+    // Cloudflare check. On every page steamy34 compares the cookie with the
     // list and writes it fresh when it's damaged, missing or out of step.
     let blCookieRepaired = '';
     function repairBlacklistCookie() {
         let stored = null;
         try { stored = GM_getValue(BL_FULL_KEY, null); } catch (e) {}
         if (Array.isArray(stored) && stored.some(t => typeof t === 'string' && /&(#0*39|#x0*27|amp|quot|lt|gt);/i.test(t))) {
-            console.log('[Steamy34] Blacklist: tag names with "&#039;" cleaned up.');
+            console.log('[steamy34] Blacklist: tag names with "&#039;" cleaned up.');
             writeBlocklist(stored, true); // (writeBlocklist stores the real names)
         }
         const full = readFullBlocklist();
@@ -234,7 +234,7 @@
         const want = blCookieValue(blCookieFit(merged));
         if (raw === want) return;
         blCookieRepaired = raw === null ? 'missing' : damaged ? 'damaged' : 'out of step';
-        console.log('[Steamy34] rule34\'s blacklist cookie was ' + blCookieRepaired + ' – written fresh.');
+        console.log('[steamy34] rule34\'s blacklist cookie was ' + blCookieRepaired + ' – written fresh.');
         writeBlocklist(merged, true);
     }
 
@@ -253,7 +253,7 @@
             list.push(tag);
         }
         writeBlocklist(list);
-        console.log(`[Steamy34] ${blocked ? 'Removed from the blacklist' : 'Blacklisted'}: ${tag}`);
+        console.log(`[steamy34] ${blocked ? 'Removed from the blacklist' : 'Blacklisted'}: ${tag}`);
         return !blocked;
     }
 

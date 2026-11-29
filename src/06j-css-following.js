@@ -80,6 +80,9 @@
         }
         .s34-follow-row span { color: inherit !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-follow-row:hover { background-color: #2a2a31 !important; }
+        /* (3.20, 5.2) followed characters and series in their tag colours */
+        .s34-follow-box a.s34-follow-row.s34-follow-t-character:is(:link, :visited), .s34-follow-chip.s34-follow-t-character a { color: #7ee07e !important; }
+        .s34-follow-box a.s34-follow-row.s34-follow-t-copyright:is(:link, :visited), .s34-follow-chip.s34-follow-t-copyright a { color: #d68cff !important; }
         /* (3.19) drag the artists into your own order */
         .s34-follow-box.s34-fb-sorting { user-select: none; -webkit-user-select: none; cursor: grabbing; }
         .s34-follow-box.s34-fb-sorting .s34-follow-row { cursor: grabbing !important; }
@@ -311,6 +314,19 @@
         .s34-fw-title b { color: #f2f2f5 !important; }
         .s34-fw-title svg { width: 16px; height: 16px; color: #ffb347 !important; }
         .s34-fw-checked { flex: 1; min-width: 0; font-size: 11.5px; color: #8e8e9a !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* (3.20) Score / Size in the Following window, with their own pins */
+        .s34-fw-row.s34-fw-filters { margin-top: 6px; flex-wrap: wrap; gap: 6px; }
+        .s34-fw-filter { display: inline-flex; align-items: center; height: 30px; border-radius: 8px; border: 1px solid #3a3a44 !important; background-color: #24242a !important; overflow: hidden; }
+        .s34-fw-filter select { height: 28px; margin: 0 !important; padding: 0 4px 0 10px !important; border: none !important; background: transparent !important; color: #e8e8ee !important; font: 600 12.5px system-ui, -apple-system, Segoe UI, sans-serif; cursor: pointer; }
+        .s34-fw-filter select option { background-color: #1c1c22; color: #e8e8ee; }
+        .s34-fw-filter.s34-on { border-color: #6b6f7a !important; }
+        .s34-fw-filter.s34-pinned { border-color: #c98a2e !important; }
+        .s34-fw-filter.s34-pinned select { color: #ffcf8a !important; }
+        .s34-fw-filter .s34-fw-pin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 28px; padding: 0 !important; border: none !important; border-left: 1px solid #3a3a44 !important; background: transparent !important; color: #9a9aa3 !important; cursor: pointer; opacity: .6; }
+        .s34-fw-filter .s34-fw-pin svg { transform: rotate(35deg); }
+        .s34-fw-filter .s34-fw-pin:hover { opacity: 1; color: #8ab4f8 !important; }
+        .s34-fw-filter .s34-fw-pin.s34-on { opacity: 1; color: #ffb347 !important; }
+        .s34-fw-filter .s34-fw-pin.s34-on svg { fill: currentColor; transform: none; }
         .s34-fw-btn {
             display: inline-flex;
             align-items: center;

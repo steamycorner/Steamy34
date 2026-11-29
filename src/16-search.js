@@ -5,7 +5,7 @@
     //  sidebar is not affected. Enter still searches.
     // =====================================================================
 
-    // (Beta 3.9.3) Steamy34's search box only where you search for posts. On
+    // (Beta 3.9.3) steamy34's search box only where you search for posts. On
     // Tags (and other lists) the "tags" field searches tag names - the bubbles
     // and pinned filters (e.g. 1080p+) made it find nothing there.
     const POST_SEARCH_PAGE = ['', 'post', 'favorites', 'pool'].includes((params.get('page') || '').toLowerCase());
@@ -126,14 +126,19 @@
         { key: 'res', label: 'Size', options: [
             ['', 'Any'], ['720', '720p+'], ['1080', '1080p+'], ['1440', '1440p+'],
             ['2160', '4K'], ['custom', 'Custom…']] },
-        { key: 'sort', label: 'Sort', options: [
+        { key: 'sort', label: 'Sort', options: [ // ((3.20, #12) every sort rule34 has, both ways)
             ['', 'Newest'], ['sort:score:desc', 'Top score'], ['sort:id:asc', 'Oldest'],
-            ['sort:random', 'Random']] },
+            ['sort:random', 'Random'], ['sort:score:asc', 'Lowest score'], ['sort:updated:desc', 'Recently changed'],
+            ['sort:width:desc', 'Widest'], ['sort:height:desc', 'Tallest'], ['sort:width:asc', 'Narrowest'],
+            ['sort:height:asc', 'Shortest'], ['sort:user:asc', 'Uploader A–Z'], ['sort:user:desc', 'Uploader Z–A']] },
         { key: 'type', label: 'Type', options: [
             ['', 'All'], ['video', 'Videos'], ['animated', 'Animated'], ['image', 'Images']] },
         { key: 'rating', label: 'Rating', options: [
             ['', 'Any'], ['rating:safe', 'Safe'], ['rating:questionable', 'Questionable'],
-            ['rating:explicit', 'Explicit'], ['-rating:explicit', 'Not explicit']] }
+            ['rating:explicit', 'Explicit'], ['-rating:explicit', 'Not explicit']] },
+        { key: 'shape', label: 'Shape', options: [ // ((3.20, #12) rule34's aspectratio: - 3 % either way)
+            ['', 'Any'], ['aspectratio:16:9', '16:9 wide'], ['aspectratio:9:16', '9:16 tall'], ['aspectratio:4:3', '4:3'],
+            ['aspectratio:3:4', '3:4'], ['aspectratio:1:1', 'Square'], ['aspectratio:21:9', '21:9 ultrawide'], ['custom', 'Custom…']] }
     ];
 
     const TYPE_FILTER_TERMS = {
@@ -144,12 +149,13 @@
 
     // Split a search into tag chips and filter settings
     function parseQuery(q) {
-        const f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '' };
+        const f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '', shape: '' };
         let rest = [];
         let h = null, w = null;
-        for (const word of (q || '').split(/\s+/).filter(Boolean)) {
+        for (const word of splitQuery(q)) { // ((3.20) "( a ~ b )" stays one word)
             const lw = word.toLowerCase();
             let m;
+            if (!f.shape && /^aspectratio:\d+:\d+$/.test(lw)) { f.shape = lw; continue; }
             if (!f.score && (m = lw.match(/^score:(>=?)(\d+)$/))) { f.scoreOp = m[1]; f.score = m[2]; continue; }
             if (!f.sort && lw.startsWith('sort:')) { f.sort = lw; continue; }
             if (!f.rating && /^-?rating:[a-z]+$/.test(lw)) { f.rating = lw; continue; }
@@ -183,6 +189,7 @@
         if (f.sort) out.push(f.sort);
         if (f.type) out.push(...TYPE_FILTER_TERMS[f.type]);
         if (f.rating) out.push(f.rating);
+        if (f.shape) out.push(f.shape);
         return out;
     }
 
@@ -257,7 +264,7 @@
         );
         if (!input || input.dataset.s34Multi) return;
 
-        // The site's "(Supports wildcard *)" note would hang under Steamy34's
+        // The site's "(Supports wildcard *)" note would hang under steamy34's
         // search box on its own (* still works in a tag bubble)
         const searchArea = input.closest('.tag-search');
         const hint = searchArea && searchArea.querySelector(':scope > small');
@@ -293,6 +300,7 @@
                 <button type="button" class="s34-sb-btn" data-act="tags"></button>
             </div>
             <div class="s34-sb-menu" hidden></div>
+            <div class="s34-sb-menu s34-more" hidden></div>
             <div class="s34-ft" hidden>
                 <div class="s34-ft-head">
                     <span>Favourite tags</span>
@@ -358,7 +366,10 @@
             def.options.forEach(([v, t]) => sel.add(new Option(t, v)));
             sel.addEventListener('change', () => {
                 let v = sel.value;
-                if (v === 'custom') {
+                if (v === 'custom' && def.key === 'shape') {
+                    const m = /^\s*(\d+)\s*[:x×/]\s*(\d+)\s*$/i.exec(prompt('Shape as width : height, e.g. 3:2', (f.shape || '').replace('aspectratio:', '')) || '');
+                    v = m && +m[1] && +m[2] ? 'aspectratio:' + m[1] + ':' + m[2] : f.shape;
+                } else if (v === 'custom') {
                     const ask = def.key === 'score' ? 'Minimum score:' : 'Minimum width and height in pixels:';
                     const n = parseInt(prompt(ask, f[def.key] || ''), 10);
                     v = n > 0 ? String(n) : f[def.key];
@@ -394,6 +405,7 @@
                 if (v && !Array.from(sel.options).some(o => o.value === v)) {
                     const text = def.key === 'score' ? (f.scoreOp === '>' ? '> ' : '≥ ') + v
                                : def.key === 'res' ? '≥ ' + v + ' px'
+                               : def.key === 'shape' ? v.replace(/^aspectratio:/, '')
                                : v.replace(/^sort:/, '');
                     const o = new Option(text, v);
                     o.dataset.extra = '1';
@@ -412,6 +424,7 @@
 
         // ---- tag chips ----
         function termType(term) {
+            if (isOrGroup(term)) return 'or';
             const base = term.replace(/^[-~]+/, '').toLowerCase();
             return tagTypes.get(base) || (base.includes(':') ? 'metadata' : 'general');
         }
@@ -424,11 +437,14 @@
                 pill.className = 's34-pill s34-pill-' + termType(term) + (ex ? ' s34-pill-ex' : '');
                 const text = document.createElement('span');
                 text.className = 's34-pill-text';
-                text.textContent = term.replace(/_/g, ' ');
-                text.title = term.startsWith('~') ? term
-                    : ex ? 'Excluded - click to include it again' : 'Click to exclude it (-tag)';
+                // ((3.20, #12) the special words read like words: "uploaded by bob", "a or b", "before Feb 2018")
+                const label = termLabel(term);
+                const group = isOrGroup(term);
+                text.textContent = label || term.replace(/_/g, ' ');
+                text.title = group ? 'Either one: ' + term : term.startsWith('~') ? term
+                    : (label ? term + ' – ' : '') + (ex ? 'Excluded - click to include it again' : 'Click to exclude it (-tag)');
                 text.addEventListener('click', () => {
-                    if (term.startsWith('~')) return;
+                    if (term.startsWith('~') || group) return;
                     terms[i] = ex ? term.slice(1) : '-' + term;
                     sync();
                 });
@@ -559,8 +575,23 @@
             if (save && save._s34Update) save._s34Update(); // filled when this search is saved
         }
 
+        let orNext = false; // ((3.20) a "~" was typed: the next word joins the last bubble as "or")
         function addTerms(words) {
             words.filter(Boolean).forEach(word => {
+                if (word === '~') { orNext = terms.length > 0 && !terms[terms.length - 1].startsWith('-'); return; }
+                if (orNext) {
+                    orNext = false;
+                    if (!word.startsWith('-') && !metaKind(word) && !parseQuery(word).terms.every(t => t !== word)) {
+                        const last = terms.pop();
+                        terms.push(orGroup(orGroupTags(last).concat(orGroupTags(word))));
+                        return;
+                    }
+                }
+                const kind = metaKind(word);
+                if (kind && terms.some(t => metaKind(t) === kind)) {
+                    terms = terms.filter(t => metaKind(t) !== kind);
+                    showToast('Replaced the one before – rule34 takes each of these once per search.');
+                }
                 const lw = word.toLowerCase();
                 // Filter words typed by hand go to their filter instead
                 const parsed = parseQuery(word);
@@ -580,9 +611,12 @@
         // Turn finished words into chips
         function commitField(all) {
             const v = field.value;
+            // ((3.20) "( a ~ b … )" - waits for the closing brace; Enter closes it)
+            const opens = (v.match(/(^|\s)\((?=\s|$)/g) || []).length, closes = (v.match(/(^|\s)\)(?=\s|$)/g) || []).length;
+            if (opens > closes && !all) return;
             const parts = v.split(/\s+/);
             const keep = all || /\s$/.test(v) ? '' : parts.pop();
-            const done = parts.filter(Boolean);
+            const done = splitQuery(parts.join(' ') + (opens > closes ? ' )' : ''));
             if (done.length) addTerms(done);
             field.value = keep;
         }
@@ -624,7 +658,7 @@
 
         root.querySelector('.s34-sb-clear').addEventListener('click', () => {
             terms = [];
-            f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '' };
+            f = { score: '', scoreOp: '>=', res: '', sort: '', type: '', rating: '', shape: '' };
             field.value = '';
             sync();
             field.focus();
@@ -707,7 +741,15 @@
         const tagsBtn = root.querySelector('[data-act="tags"]');
         recentBtn.innerHTML = CLOCK_SVG + '<span>Recent</span>';
         tagsBtn.innerHTML = STAR_SVG_S + '<span>Tags</span>';
-        const POPS = { recent: { el: menu, btn: recentBtn }, tags: { el: ft, btn: tagsBtn } };
+        // ((3.20, #12) "More filters": uploader, source site, versions, md5 and the date)
+        const morePanel = root.querySelector('.s34-more');
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 's34-sb-btn s34-sb-morebtn';
+        moreBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>More filters</span>';
+        filtersEl.appendChild(moreBtn);
+        buildMorePanel(morePanel, { addTerms });
+        const POPS = { recent: { el: menu, btn: recentBtn }, tags: { el: ft, btn: tagsBtn }, more: { el: morePanel, btn: moreBtn } };
         let openPop = '';
         let sheetBackdrop = null, sheetHistory = false;
         const asSheet = () => isPhoneLayout();
@@ -775,6 +817,7 @@
         }
         setupSheetSwipe(menu);
         setupSheetSwipe(ft);
+        setupSheetSwipe(morePanel);
 
         function showPanel(which) {
             const was = openPop;
@@ -788,6 +831,7 @@
             });
             recentBtn.title = which === 'recent' ? 'Close your recent searches' : 'Your recent searches';
             tagsBtn.title = which === 'tags' ? 'Close your favourite tags' : 'Your favourite tags – one click puts one in the search';
+            moreBtn.title = which === 'more' ? 'Close More filters' : 'Uploader, source site, versions of a post, md5 – and the date (posted before / from a month)';
             document.removeEventListener('keydown', onPopKey, true);
             document.removeEventListener('pointerdown', offPop, true);
             window.removeEventListener('scroll', offPopScroll, true);
@@ -799,7 +843,7 @@
                 try { if (history.state && history.state.s34sheet) history.back(); } catch (e) {}
             }
             if (!which) return;
-            if (which === 'recent') renderMenu(); else renderFavTags();
+            if (which === 'recent') renderMenu(); else if (which === 'tags') renderFavTags();
             placePop();
             document.addEventListener('keydown', onPopKey, true);
             document.addEventListener('pointerdown', offPop, true);
@@ -819,6 +863,7 @@
         window.addEventListener('popstate', () => { if (sheetHistory && !(history.state && history.state.s34sheet)) onSheetBack(); });
         recentBtn.addEventListener('click', () => showPanel(openPop === 'recent' ? '' : 'recent'));
         tagsBtn.addEventListener('click', () => showPanel(openPop === 'tags' ? '' : 'tags'));
+        moreBtn.addEventListener('click', () => showPanel(openPop === 'more' ? '' : 'more'));
         // (Recent and Tags only open when you click them - small menus since Beta 3.6)
 
         // ---- outside changes (the + / − buttons on posts) ----
@@ -831,11 +876,11 @@
         root.after(ta, mirror);
 
         // The site's phone layout has a "search options" gear next to its
-        // small search field. With the Steamy34 search box it covered the
+        // small search field. With the steamy34 search box it covered the
         // tags and only unfolded a heading, so it's hidden (see SEARCH_CSS).
 
         // Move the site's Search button right under the filters and style it.
-        // The site's phone layout has none (or hides it) - then Steamy34 adds its own.
+        // The site's phone layout has none (or hides it) - then steamy34 adds its own.
         let submitBtn = ta.form && ta.form.querySelector('input[type="submit"], button[type="submit"]');
         if (!submitBtn) {
             submitBtn = document.createElement('button');
@@ -926,7 +971,7 @@
                 const list = parseSuggestions(await gmGet(acUrl(base, term)));
                 if (!acWorking) {
                     acWorking = base;
-                    console.log('[Steamy34] Using suggestions from', base);
+                    console.log('[steamy34] Using suggestions from', base);
                 }
                 return list;
             } catch (e) {
@@ -940,15 +985,15 @@
         try {
             return await acQuery(term);
         } catch (e) {
-            console.warn('[Steamy34] No tag-suggestion endpoint answered.', acEndpoints);
+            console.warn('[steamy34] No tag-suggestion endpoint answered.', acEndpoints);
             return [];
         }
     }
 
     // (3.18, from a user) rule34's own suggestion list is off by default (it would
-    // show a second list next to Steamy34's in the search box) - but that left the
+    // show a second list next to steamy34's in the search box) - but that left the
     // tag box you edit a post's tags in (and the upload page's) with no
-    // suggestions at all. Those boxes get Steamy34's suggestions now, unless the
+    // suggestions at all. Those boxes get steamy34's suggestions now, unless the
     // site's own list is switched on.
     function setupTagBoxSuggestions() {
         if (CONFIG.siteSuggestions || !CONFIG.searchSuggestions) return;

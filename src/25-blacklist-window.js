@@ -50,9 +50,9 @@
     }
 
     // ---- The account's copy (Beta 3.7) ----
-    // One blacklist: the one in this browser (Steamy34's full list - see
+    // One blacklist: the one in this browser (steamy34's full list - see
     // readBlocklist). The account holds a copy, saved with rule34's Options
-    // form. Steamy34 remembers what the account had the last time Options
+    // form. steamy34 remembers what the account had the last time Options
     // was open (or saved), so the panel can say what isn't on it yet.
     const BL_ACCOUNT_KEY = 'steamy34_bl_account';
     const BL_OPTIONS_URL = '/index.php?page=account&s=options#s34-blacklist';
@@ -258,7 +258,7 @@
                 m.textContent = '◐';
                 chip.insertBefore(m, chip.firstChild);
             }
-            chip.title = [typeName, soft ? 'posts blurred (with Show), not hidden' : '', when ? 'blacklisted ' + timeAgo(when) : 'blacklisted before Steamy34 tracked dates', unsaved ? 'not on your account yet' : '']
+            chip.title = [typeName, soft ? 'posts blurred (with Show), not hidden' : '', when ? 'blacklisted ' + timeAgo(when) : 'blacklisted before steamy34 tracked dates', unsaved ? 'not on your account yet' : '']
                 .filter(Boolean).join(' · ') + '\nClick to set its type, or to blur instead of hide';
             chip.querySelector('.s34-blm-name').addEventListener('click', () => openTypeMenu(chip, tag));
             const x = document.createElement('button');
@@ -322,11 +322,11 @@
                 : 'Nothing blacklisted yet';
             renderAccount(list);
 
-            // How much of it rule34 holds itself (its cookie) - Steamy34 hides the rest
+            // How much of it rule34 holds itself (its cookie) - steamy34 hides the rest
             const fit = blCookieFit(list).length;
             $('.s34-blm-room').textContent = !list.length ? 'Uses rule34\'s own blacklist, with no limit on its length.'
                 : fit === list.length ? 'All in rule34\'s own blacklist – it hides them itself.'
-                : `rule34's own blacklist holds ${fit} of them (its cookie fits about ${BL_COOKIE_MAX.toLocaleString('en')} characters) – Steamy34 hides the other ${list.length - fit} itself.`;
+                : `rule34's own blacklist holds ${fit} of them (its cookie fits about ${BL_COOKIE_MAX.toLocaleString('en')} characters) – steamy34 hides the other ${list.length - fit} itself.`;
 
             // Why some tags have no date
             const undated = list.filter(t => !when(t)).length;
@@ -334,7 +334,7 @@
             datesEl.hidden = !undated;
             datesEl.textContent = undated
                 ? `${undated === list.length ? 'These tags were' : undated + (undated === 1 ? ' tag was' : ' tags were')} ` +
-                  'blacklisted before Steamy34 started remembering dates (or came from your account), ' +
+                  'blacklisted before steamy34 started remembering dates (or came from your account), ' +
                   'so they don\'t show under "Recently blacklisted" and sort as oldest.'
                 : '';
 
@@ -397,7 +397,7 @@
                             note.className = 's34-blm-why';
                             note.textContent = lookingUp
                                 ? 'Looking these up on the tag server…'
-                                : 'Steamy34 learns tag types from the pages and suggestions it sees, so tags you ' +
+                                : 'steamy34 learns tag types from the pages and suggestions it sees, so tags you ' +
                                   'blacklisted before installing it can be missing here. It looks them up by itself; ' +
                                   'the server didn\'t know these – click a tag to set its type.';
                             listEl.appendChild(note);
@@ -462,7 +462,7 @@
         filterBox.addEventListener('input', () => { filter = filterBox.value.trim(); render(); });
         filterBox.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
 
-        // Types of tags Steamy34 hasn't seen yet: ask the tag-suggestion server
+        // Types of tags steamy34 hasn't seen yet: ask the tag-suggestion server
         let lookingUp = false;
         function setStatus(text) {
             const s = $('.s34-blm-status');
@@ -529,7 +529,7 @@
     }
 
     // Sidebar button that opens it (posts page and single posts),
-    // right above the Steamy34 Settings button
+    // right above the steamy34 Settings button
     function addBlacklistButton() {
         if (document.querySelector('.s34-blbtn')) return;
         const gear = document.querySelector('.s34-gear.s34-inline');

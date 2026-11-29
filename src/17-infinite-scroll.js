@@ -118,7 +118,7 @@
         document.addEventListener('DOMContentLoaded', () => { mo.disconnect(); all(); }, { once: true });
     }
     // rule34's "Hidden" link (in its sidebar) shows the hidden posts - also the
-    // ones Steamy34 hid; a second click hides them again
+    // ones steamy34 hid; a second click hides them again
     let siteHiddenWatched = false;
     function watchSiteHiddenLink() {
         if (siteHiddenWatched) return;
@@ -132,7 +132,7 @@
             });
         }, true);
     }
-    try { repairBlacklistCookie(); } catch (e) { console.warn('[Steamy34] Blacklist cookie:', e); }
+    try { repairBlacklistCookie(); } catch (e) { console.warn('[steamy34] Blacklist cookie:', e); }
 
     // (Beta 3.9.1) Blocked stays blocked on the comments page too. Each post
     // there carries its tags in a small script (posts.tags[id] = '…'); posts
@@ -208,7 +208,7 @@
         const note = document.createElement('div');
         note.className = 's34-empty-note';
         const why = blCookieRepaired
-            ? 'Your blacklist cookie was damaged – Steamy34 just repaired it. Reload and the posts should be back.'
+            ? 'Your blacklist cookie was damaged – steamy34 just repaired it. Reload and the posts should be back.'
             : !tags || tags === 'all'
                 ? 'This list is never really empty – rule34 sent an empty page. ' + (recentCheck ? 'That happens for a little while after a Cloudflare check.' : 'That usually passes in a minute or two.')
                 : recentCheck
@@ -220,7 +220,7 @@
         content.prepend(note);
     }
     onReady(() => setTimeout(() => { try { explainEmptyPage(); } catch (e) {} }, 0));
-    try { hideExtraBlocklisted(); } catch (e) { console.warn('[Steamy34] Blacklist:', e); }
+    try { hideExtraBlocklisted(); } catch (e) { console.warn('[steamy34] Blacklist:', e); }
 
     // (Beta 3.9.4) Versions of one picture (parent / child) as one thumbnail:
     // the first one stays, the others fold into "+N versions". Only rule34's
@@ -246,21 +246,34 @@
         Object.entries(groups).forEach(([key, members]) => {
             members = members.filter(t => !t.classList.contains('s34-bl-hidden'));
             if (members.length < 2) return;
-            const [first, ...rest] = members;
-            if (first.querySelector('.s34-var-badge')) return;
-            rest.forEach(t => t.classList.add('s34-var-hidden'));
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 's34-var-badge';
-            b.textContent = '+' + rest.length + (rest.length === 1 ? ' version' : ' versions');
-            b.title = 'Other versions of this picture – click to show them';
-            b.addEventListener('click', e => {
-                e.preventDefault(); e.stopPropagation();
-                const open = first.classList.toggle('s34-var-open');
-                rest.forEach(t => t.classList.toggle('s34-var-open', open));
-                b.textContent = open ? 'Hide versions' : '+' + rest.length + (rest.length === 1 ? ' version' : ' versions');
-            });
-            first.appendChild(b);
+            const first = members[0];
+            // (3.20) Discord bug "Show versions sometimes shows nothing": the versions
+            // stayed where rule34 had them - often far away, or pages later - so
+            // they opened out of sight. Now they move right behind the first one,
+            // and versions arriving with a later page join the group.
+            let g = first._s34Var;
+            if (!g) {
+                g = first._s34Var = { rest: [], badge: document.createElement('button') };
+                const bt = g.badge;
+                bt.type = 'button';
+                bt.className = 's34-var-badge';
+                bt.title = 'Other versions of this picture – click to show them';
+                bt.addEventListener('click', e => {
+                    e.preventDefault(); e.stopPropagation();
+                    const open = first.classList.toggle('s34-var-open');
+                    g.rest.forEach(t => t.classList.toggle('s34-var-open', open));
+                    g.label();
+                });
+                g.label = () => { bt.textContent = first.classList.contains('s34-var-open') ? 'Hide versions' : '+' + g.rest.length + (g.rest.length === 1 ? ' version' : ' versions'); };
+                first.appendChild(bt);
+            }
+            const fresh = members.slice(1).filter(t => !g.rest.includes(t));
+            if (!fresh.length) return;
+            const open = first.classList.contains('s34-var-open');
+            const anchor = g.rest.length ? g.rest[g.rest.length - 1] : first;
+            fresh.forEach(t => { t.classList.add('s34-var-hidden'); t.classList.toggle('s34-var-open', open); g.rest.push(t); });
+            anchor.after(...fresh);
+            g.label();
         });
     }
     onReady(() => setTimeout(() => groupVariants(Array.from(document.querySelectorAll('.image-list span.thumb'))).catch(() => {}), 300));

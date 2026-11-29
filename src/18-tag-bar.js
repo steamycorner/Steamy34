@@ -286,7 +286,7 @@
                         lookupProgressAt = Date.now();
                         if (myRun !== lookupRunId) { lookupQueue.push(thumb); break; }
                         if (!doc && !cloudflarePaused() && !acOk) {
-                            console.log('[Steamy34] Tags: post', postId, '→ could not load tags');
+                            console.log('[steamy34] Tags: post', postId, '→ could not load tags');
                             unqueue(thumb); // retried when it comes into view again
                             continue;
                         }
@@ -294,7 +294,7 @@
 
                     thumb.dataset.s34Lookup = 'done';
                     result = renderTagBar(thumb);
-                    console.log('[Steamy34] Tags: post', postId, '→',
+                    console.log('[steamy34] Tags: post', postId, '→',
                         result.hasArtist ? 'artist found' : 'no artist tag found',
                         usedPostPage ? '(via post page)' : '(via suggestions)');
 
@@ -303,7 +303,7 @@
                     continue;
                 } catch (err) {
                     // One bad thumbnail must never stop the whole queue
-                    console.warn('[Steamy34] Tag lookup error:', err);
+                    console.warn('[steamy34] Tag lookup error:', err);
                     unqueue(thumb);
                 }
                 await new Promise(r => setTimeout(r, 1200));
@@ -331,7 +331,7 @@
 
         // Watchdog: queue has work but isn't running, or hasn't moved in 30s -> restart it
         if (lookupQueue.length && (!lookupRunning || Date.now() - lookupProgressAt > 30000)) {
-            if (lookupRunning) console.warn('[Steamy34] Tag lookups were stuck - restarting.');
+            if (lookupRunning) console.warn('[steamy34] Tag lookups were stuck - restarting.');
             lookupRunning = false;
             runLookups();
         }
@@ -602,7 +602,7 @@
         function finish(reason) {
             done = true;
             showEndCard(status);
-            console.log('[Steamy34] Infinite scroll finished:', reason);
+            console.log('[steamy34] Infinite scroll finished:', reason);
         }
 
         const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -674,7 +674,7 @@
                     return;
                 }
                 failures++;
-                console.warn('[Steamy34] Could not load', nextUrl, '-', err.message || err, '(attempt ' + failures + ')');
+                console.warn('[steamy34] Could not load', nextUrl, '-', err.message || err, '(attempt ' + failures + ')');
                 const reason = String(err.message || err).slice(0, 60);
                 if (failures <= 3) {
                     // Wait a bit longer each time, then try again by itself

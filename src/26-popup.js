@@ -257,8 +257,8 @@
                         c.textContent = count;
                         chip.insertBefore(c, chip.querySelector('.s34-chip-add, .s34-chip-block'));
                     }
-                    // Bell (follow): artists only
-                    if (following && type === 'artist') chip.append(makeFollowButton(tag, 's34-chip-follow', following));
+                    // Bell (follow): artists - (3.20) and characters / series
+                    if (following && canFollowType(type)) chip.append(makeFollowButton(tag, 's34-chip-follow', following, type));
                     wrap.appendChild(chip);
                 });
                 box.appendChild(wrap);
@@ -364,7 +364,7 @@
         const el = isVideo ? document.createElement('video') : new Image();
         el.className = 's34-pv-media s34-pv-loading';
         if (isVideo) {
-            el.controls = !useSteamyControls(); // (3.19) Steamy34's bar instead
+            el.controls = !useSteamyControls(); // (3.19) steamy34's bar instead
             el.playsInline = true;
             el.autoplay = true;
             applyVideoPrefs(el); // your volume, loop and speed

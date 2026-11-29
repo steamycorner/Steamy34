@@ -82,24 +82,26 @@
         thumbExtras: 'hover',    // tags, labels and buttons on thumbnails: 'on' the picture,
                                  // only on 'hover', or in a strip 'below' the picture
         roundCorners: false,     // false -> square corners everywhere (thumbnails, sidebar, chips, windows)
-        homePage: true,          // rule34's start page as Steamy34's home (Beta 3.6): search, continue, recent, following
-        accountPages: true,      // My Account and Options in Steamy34's look (Beta 3.7)
-        sitePages: true,         // Artists, Wiki, Aliases, iCame Top 100 in Steamy34's look (Beta 3.9.3)
+        homePage: true,          // rule34's start page as steamy34's home (Beta 3.6): search, continue, recent, following
+        accountPages: true,      // My Account and Options in steamy34's look (Beta 3.7)
+        sitePages: true,         // Artists, Wiki, Aliases, iCame Top 100 in steamy34's look (Beta 3.9.3)
         matchSiteTheme: true,    // keep rule34's own Light / Dark theme in step with the colour mode (no white flash)
         videoServer: 'default',  // rule34's 'Preferred CDN location': default, eu, cusa, eusa, wusa, api
-        siteSuggestions: false,  // rule34's own tag suggestion list (Steamy34 has its own in the search box)
+        siteSuggestions: false,  // rule34's own tag suggestion list (steamy34 has its own in the search box)
         censorComments: true,    // Censored mode (X) also blurs comment texts and names
 
         // Following
         followingKey: 'KeyG',    // opens / closes the Following window (Beta 3.6)
         followOrder: 'new',      // your artists: 'new' (new posts first) or 'own' (your order - drag them in the sidebar) (3.19)
         followButtons: true,     // bell (follow) next to artists (popup, post pages)
+        followMore: true,        // the bell on characters and series too (3.20, 5.2)
+        perfWatch: true,         // say so when a page gets heavy (memory, elements, stalls) (3.20, #9)
         checkFollowing: true,    // count new posts for followed artists & searches (in the background)
         tabBadge: true,          // "(12) rule34" in the browser tab while there are new posts
 
         // Hover preview on the posts page
         hoverPreview: true,      // play videos when hovering their thumbnail
-        videoControls: 'steamy', // video controls: 'steamy' (Steamy34's bar) or 'browser' (3.19)
+        videoControls: 'steamy', // video controls: 'steamy' (steamy34's bar) or 'browser' (3.19)
         hoverDelay: 250,         // ms to hover before loading (avoids loading while just moving the mouse past)
         hoverVideoDelay: 500,    // ms for videos - they're bigger, so a quick mouse pass never starts one
         hoverMuted: true,        // browsers block sound until you click the page, so muted is most reliable
@@ -178,10 +180,10 @@
     const SETTINGS_UI = [
         { id: 'look', title: 'Look & feel', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg>', rows: [
             ['theme', 'Colour mode', { options: { steamy: 'Steamy', dark: 'Dark (graphite)', white: 'White', classicdark: 'Classic Dark (rule34\'s dark look, mint)' } }],
-            ['sitePages', 'Steamy34 look for Artists, Wiki, Aliases and iCame Top 100', { hint: 'Calmer tables, follow bells on Artists, a leaderboard for iCame Top 100' }],
-            ['accountPages', 'Steamy34 look for My Account and Options', { hint: 'Tiles instead of a list of links on My Account, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
+            ['sitePages', 'steamy34 look for Artists, Wiki, Aliases and iCame Top 100', { hint: 'Calmer tables, follow bells on Artists, a leaderboard for iCame Top 100' }],
+            ['accountPages', 'steamy34 look for My Account and Options', { hint: 'Tiles instead of a list of links on My Account, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
             ['matchSiteTheme', 'Match rule34\'s own theme', { adv: true, hint: 'Sets rule34\'s Light / Dark theme (in its Options) to fit your colour mode, so pages don\'t flash white while they load' }],
-            ['homePage', 'Steamy34 start page', { hint: 'rule34\'s start page with your search, where you left off, your recent searches and the newest posts from who you follow – off: the site\'s own start page' }],
+            ['homePage', 'steamy34 start page', { hint: 'rule34\'s start page with your search, where you left off, your recent searches and the newest posts from who you follow – off: the site\'s own start page' }],
             ['thumbGrid', 'Modern thumbnail layout', { hint: 'Clean rows of thumbnails without gaps' }],
             ['thumbLayout', 'Thumbnail shape', { options: { justified: 'Original ratios (rows)', grid: 'Square tiles' } }],
             ['thumbBadges', 'VID / GIF labels on thumbnails', { hint: 'Small labels in the corner of animated posts' }],
@@ -205,7 +207,7 @@
             ['thumbSeenButton', '"Viewed" button on thumbnails', { hint: 'While hovering: mark a post as viewed / not viewed. Computers only' }],
             ['groupVariants', 'Group versions of the same picture', { hint: 'Posts that are versions of each other (parent / child) show as one thumbnail with "+N versions". Needs your API key (Settings → API key) – rule34 only says which posts belong together there' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
-            ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. Steamy34 keeps remembering either way' }],
+            ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],
             ['infiniteScroll', 'Infinite scrolling', { hint: 'The next page loads when you reach the bottom' }],
             ['resumeOffer', 'Offer to continue where you left off', { hint: 'Back on a search you had scrolled deep into? A small "Continue at page N" button takes you back there' }],
             ['pageDividers', '"Page N" dividers'],
@@ -230,7 +232,7 @@
             ['popupBesideCloses', 'A click beside the picture closes the popup', { hint: 'Like Esc. A click on the picture itself still zooms' }],
             ['popupPreload', 'Load the next post in advance', { hint: 'Once you stay on a post for a moment, the next one is ready when you get there. Off on phones by default (saves mobile data)' }],
             ['autoplay', 'Autoplay videos'],
-            ['videoControls', 'Video controls', { options: { steamy: 'Steamy34\'s (in its look)', browser: 'The browser\'s own' }, hint: 'In the popup and on post pages. Space or K plays / pauses, J and . jump 5 seconds, a double click is full screen' }],
+            ['videoControls', 'Video controls', { options: { steamy: 'steamy34\'s (in its look)', browser: 'The browser\'s own' }, hint: 'In the popup and on post pages. Space or K plays / pauses, J and . jump 5 seconds, a double click is full screen' }],
             ['fitToScreen', 'Fit pictures to the screen', { hint: 'On single post pages. Off: pictures open at their real size. Either way, a click on the picture switches between the two' }],
             ['allowUpscale', 'Enlarge small pictures to fit the screen'],
             ['videoServer', 'Video server', { options: { default: 'Default (rule34 picks)', eu: 'EU', cusa: 'Central USA', eusa: 'East USA', wusa: 'West USA', api: 'API-CDN' }, hint: 'Videos stall or won\'t start? Try another server. The same as \"Preferred CDN location\" in rule34\'s Options' }],
@@ -245,20 +247,21 @@
             ['followingKey', 'Following window key', { hotkey: true, hint: 'Opens and closes the Following window – your artists\' newest posts in a grid' }],
             ['followOrder', 'Order of your artists', { options: { new: 'New posts first', own: 'Your own order' }, hint: 'In the sidebar and the Following window. Drag an artist in the sidebar\'s Following list to sort them – that switches to your own order' }],
             ['followButtons', 'Follow buttons (bell) on artists', { hint: 'Next to artists in the popup and on post pages' }],
+            ['followMore', 'Bells on characters and series too', { hint: 'Follow a character or a series like an artist: their new posts show up in the sidebar and the Following window' }],
             ['checkFollowing', 'Count new posts', { hint: 'For your followed artists – checked quietly in the background, at most every 20 minutes' }],
             ['tabBadge', 'New posts in the browser tab', { hint: 'The tab shows "(12) rule34" while there are new posts – handy when rule34 sits in a background tab' }]
         ] },
         { id: 'search', title: 'Search', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>', rows: [
             ['searchChips', 'Modern search box', { hint: 'Tag bubbles, filters, favourite tags, and recent searches' }],
             ['searchSuggestions', 'Tag suggestions while typing'],
-            ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – Steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
+            ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
             ['suggestionCount', 'Number of suggestions', { min: 3, max: 30, adv: true }],
             ['searchMultiline', 'Simple multi-line box (when the modern one is off)', { adv: true }]
         ] },
         { id: 'downloads', title: 'Downloads', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/></svg>', rows: [
             ['downloadKey', 'Download hotkey', { hotkey: true, hint: 'Click the box, then press a key' }],
             ['dlArtistFolders', 'A subfolder per artist', { hint: 'Only with your own download folder: files go into folder / artist / … (posts without an artist: "unknown artist")' }],
-            ['dlFolder', 'Download folder', { folder: true, hint: 'Save straight into any folder – e.g. Eagle\'s watch folder. The browser asks once per session whether Steamy34 may write there' }],
+            ['dlFolder', 'Download folder', { folder: true, hint: 'Save straight into any folder – e.g. Eagle\'s watch folder. The browser asks once per session whether steamy34 may write there' }],
             ['showDownloadButton', 'Show the Download button'],
             ['trackDownloads', 'Remember downloaded posts', { hint: 'Download mark on thumbnails, green Download button' }],
             ['trackViewed', 'Remember viewed posts', { hint: 'Small eye on thumbnails' }],
@@ -286,14 +289,15 @@
         // (Beta 3.16.1, #21) tools for screenshots - Censored mode moved here from the sidebar
         { id: 'dev', title: 'Developer tools', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>', rows: [
             ['censoredMode', 'Censored mode', { instant: true, hint: 'Blurs every picture and video – the bigger it is on screen, the stronger – so screenshots are safe to share. Works right away, no saving needed. Key: X' }],
-            ['censorComments', 'Censored mode also blurs comments', { hint: 'Comment texts and names too' }]
+            ['censorComments', 'Censored mode also blurs comments', { hint: 'Comment texts and names too' }],
+            ['perfWatch', 'Tell me when a page gets heavy', { hint: 'After a long scroll (thousands of posts) a page can get slow. steamy34 then says so once, with a Reload button – "Continue at page N" brings you back. The numbers are also in "Copy info for a bug report"' }]
         ] }
     ];
 
     const params = new URLSearchParams(location.search);
     const isPostView = params.get('page') === 'post' && params.get('s') === 'view';
 
-    // Where people find Steamy34 and talk to steamycorner
+    // Where people find steamy34 and talk to steamycorner
     const SLEAZY_URL = 'https://sleazyfork.org/en/scripts/606445-steamy34';
     const DISCORD_URL = 'https://discord.gg/Udg9sNTBHb';
     // Discord's logo (for the invite button in Settings)

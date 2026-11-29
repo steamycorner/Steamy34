@@ -1,5 +1,5 @@
     const CORE_CSS = `
-        /* Square corners (setting "Rounded corners" off): everything Steamy34
+        /* Square corners (setting "Rounded corners" off): everything steamy34
            draws and styles - except loading circles, the round pictures in
            the Following window and the video player */
         html.s34-square body *:not(.s34-spin, .s34-fw-av, .fluid_video_wrapper *),
@@ -441,7 +441,7 @@
         .s34-pv-placeholder { position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); filter: blur(6px); opacity: .6; }
         .s34-pv-media.s34-pv-loading { opacity: 0; position: absolute; }
 
-        /* Cloudflare check window - same look as the other Steamy34 windows */
+        /* Cloudflare check window - same look as the other steamy34 windows */
         .s34-panel.s34-cf-panel {
             width: min(860px, calc(100vw - 32px));
             border-radius: 18px;

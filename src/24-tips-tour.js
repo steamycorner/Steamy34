@@ -2,7 +2,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 14; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 15; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -26,7 +26,9 @@
             [`${k('Enter')} on an empty box`, 'Search'],
             [`Tap / click a tag bubble`, `Exclude it ${pill('lara croft', true)} – again to include it`],
             [`${k('×')} on a tag bubble`, 'Remove it from the search'],
-            [`${k('Pin')} next to a filter`, 'Keep that filter (Score, Size, Sort, Type, Rating) for every new search'],
+            [`${k('Pin')} next to a filter`, 'Keep that filter (Score, Size, Sort, Type, Rating, Shape) for every new search'],
+            [`a ${k('~')} b`, `${nu}Either one – one bubble "a or b"`],
+            [`${k('More filters')}`, `${nu}Posted before / from a month, uploaded by, source site, versions of a post, md5 – and the search tricks`],
             [`${k('★ Tags')}`, 'Your favourite tags – one tap puts one in the search'],
             [`${k('Recent')}`, 'Run your earlier searches again'],
             [`${k(DISK_SVG.replace('width="16" height="16"', 'width="13" height="13"'))} next to Search`, 'Save the search with its filters – it shows up under Saved searches, with its new posts']
@@ -48,7 +50,7 @@
             computer: [
                 ['Popup viewer', icon('viewing'), [
                     [`${k(MOUSE_MIDDLE + ' Middle click')}`, 'Close the post – anywhere in the popup'],
-                    [`${k('Esc')}`, 'Close the post (or any Steamy34 window)'],
+                    [`${k('Esc')}`, 'Close the post (or any steamy34 window)'],
                     [CONFIG.browseKeys === 'wasd' ? `${k('A')} ${k('D')}` : CONFIG.browseKeys === 'both' ? `${k('←')} ${k('→')} / ${k('A')} ${k('D')}` : `${k('←')} ${k('→')}`,
                         `${nu}Previous / next post – arrow keys or WASD in Settings → Viewing posts`],
                     [`${k(key)}`, 'Download the original in maximum resolution'],
@@ -93,7 +95,7 @@
                     [`${k('Long-press')} a thumbnail`, 'Your browser\'s menu – e.g. open the full post in a new tab']
                 ]],
                 ['Browsing', icon('posts'), [
-                    [`${k(MENU_SVG.replace('width="20" height="20"', 'width="13" height="13"') + ' Menu')} top right`, `${nu}Steamy34's tools (switches, Settings, Blacklist, tips) and all of rule34's pages`],
+                    [`${k(MENU_SVG.replace('width="20" height="20"', 'width="13" height="13"') + ' Menu')} top right`, `${nu}steamy34's tools (switches, Settings, Blacklist, tips) and all of rule34's pages`],
                     [`${k('+')} / ${k('⊘')} on a tag`, `${nu}Add the tag to your search / blacklist it – always shown on phones`],
                     [`Following in the ${k('Menu')}`, `${nu}Your artists' newest posts in a full-screen grid – tap a circle to switch, Back closes`],
                     [`${k('♥')} on a thumbnail`, 'Add the post to your favourites (needs a rule34 login)'],
@@ -114,7 +116,7 @@
                     <img src="${logoData()}" alt="">
                     <div>
                         <div class="s34-tips-title">Quick tips</div>
-                        <div class="s34-tips-sub">The handiest keys, clicks &amp; gestures in Steamy34</div>
+                        <div class="s34-tips-sub">The handiest keys, clicks &amp; gestures in steamy34</div>
                     </div>
                     <button type="button" class="s34-tips-close" title="Close (Esc)">✕</button>
                 </div>
@@ -125,7 +127,7 @@
                 <div class="s34-tips-body"></div>
                 <div class="s34-tips-foot">
                     <span>Open this again with <span class="s34-qmark">?</span> in the popup or under the ⚙ Settings button – on phones in the ☰ Menu.
-                        <small class="s34-tips-hobby">Steamy34 is a free fan-made hobby project by steamycorner – never monetized.</small></span>
+                        <small class="s34-tips-hobby">steamy34 is a free fan-made hobby project by steamycorner – never monetized.</small></span>
                     <button type="button" class="s34-tips-ok">Got it</button>
                 </div>
             </div>`;
@@ -174,7 +176,7 @@
         overlay.querySelector('.s34-tips-ok').focus({ preventScroll: true });
     }
 
-    // Small "? Shortcuts & tips" link right under the Steamy34 Settings button
+    // Small "? Shortcuts & tips" link right under the steamy34 Settings button
     // (posts page and single posts)
     function addTipsLink() {
         if (document.querySelector('.s34-tipslink')) return;
@@ -198,8 +200,8 @@
         // Logo + installed version, small and quiet under the links
         const brand = document.createElement('div');
         brand.className = 's34-brand';
-        brand.title = 'Steamy34 ' + CURRENT_VERSION;
-        brand.innerHTML = `<img src="${logoData()}" alt=""><span>Steamy34</span><small class="s34-brand-ver"></small>`;
+        brand.title = 'steamy34 ' + CURRENT_VERSION;
+        brand.innerHTML = `<img src="${logoData()}" alt=""><span>steamy34</span><small class="s34-brand-ver"></small>`;
         brand.querySelector('small').textContent = CURRENT_VERSION;
         row.after(brand);
     }
@@ -210,10 +212,20 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.20', date: '2026-11-29', notify: true, items: [
+            'Follow characters and series, not only artists: the bell is on them too – in the popup, on post pages, on their search page and in the tag menu. Their new posts show up in the sidebar (in their tag colour) and the Following window, like an artist\'s. Don\'t want the extra bells? Settings → Following.',
+            'The Following window has Score, Size and Sort (every sort the posts page has) now – next to "Open as a search", for an artist, character, series or All. Pin them and that artist, character or series (or All) always opens with them – each has its own pins, apart from the posts page pins.',
+            'A page that gets heavy after a long scroll (thousands of posts) now says so once, with a Reload button – "Continue at page N" brings you back. The numbers are in "Copy info for a bug report" too. (Settings → Developer tools can switch the message off.)',
+            'Fixed: "Copy the tag" in the tag menu said "Copied" even when the browser didn\'t allow copying.',
+            'All of rule34\'s search tricks, made easy: type "a ~ b" for either one – one bubble "a or b". The special words read like words ("uploaded by bob", "source pixiv.net", "versions of #1234"). Every sort, both ways – Lowest score, Widest, Tallest, Recently changed, Uploader A–Z … – and a new Shape filter (16:9, 9:16, square, 21:9 …).',
+            'Fix: "+N versions" sometimes showed nothing – the versions opened where rule34 had them, often out of sight. Now they sit right behind the first one, and versions on later pages join the group.',
+            'Search by date: More filters (under the filters) → Posted before / from a month – e.g. everything up to Feb 2018. steamy34 finds that month\'s first post once with a few lookups, then remembers it. More filters also has Uploaded by, Source site, Versions of a post and File md5, plus a list of the search tricks.',
+            '💬 Sync code: copy a code on one device, paste it on the other – no file needed. Settings → Privacy & data → Copy sync code; you pick what goes in (e.g. just Watch later and your collections, for "download this when I\'m at the computer"). On the other device: Paste sync code – it\'s added, nothing is removed. Nothing goes anywhere but your clipboard.'
+        ] },
         { v: 'Beta 3.19', date: '2026-11-29', notify: true, items: [
             'A menu for every tag: right click a tag (on phones: hold it) – search just it, add or exclude it, open it in a new tab, follow, favourite tag, blacklist, hide for 24 hours or 7 days, blur instead of hiding, edit the post\'s tags, copy, wiki. Settings → Tags & blacklist can make a normal click open it too.',
-            'Video controls in Steamy34\'s look – in the popup and on post pages: a seek bar that shows what\'s loaded, time, volume, speed, loop and full screen; the bar fades while a video plays. Space or K plays / pauses, J and . jump 5 seconds. Prefer the browser\'s own? Settings → Viewing posts.',
-            'Long comic strips open in a reading column instead of filling a wide screen – Ctrl + scroll (or pinch on a touchpad) makes them wider or narrower, and Steamy34 remembers it. Ctrl + 0 goes back.',
+            'Video controls in steamy34\'s look – in the popup and on post pages: a seek bar that shows what\'s loaded, time, volume, speed, loop and full screen; the bar fades while a video plays. Space or K plays / pauses, J and . jump 5 seconds. Prefer the browser\'s own? Settings → Viewing posts.',
+            'Long comic strips open in a reading column instead of filling a wide screen – Ctrl + scroll (or pinch on a touchpad) makes them wider or narrower, and steamy34 remembers it. Ctrl + 0 goes back.',
             'Ctrl + scroll (or a touchpad pinch) zooms any picture – in the popup and on post pages – right where the mouse is. Ctrl + 0 or a click goes back to fitted.',
             'Hide viewed / downloaded / collected, better: a post you open while one is on doesn\'t jump away any more – it greys out in place, blurry, with "Viewed" or "Downloaded" on it (hover to see it clearly).',
             'New in Settings → Downloads: "The Hide switches in the sidebar" – hide those posts (as before) or grey them all out and keep them in place.',
@@ -225,18 +237,18 @@
             'Batch select: the ♥, 👁 and ⬇ on the thumbnails are back (while hovering) and work again. On a ticked post they act on every ticked post – favourite them all, mark them all viewed (with Undo), download the selection; on an unticked one just that post.'
         ] },
         { v: 'Beta 3.18', date: '2026-11-28', notify: true, items: [
-            'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
-            'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (Steamy34\'s default). It gets Steamy34\'s suggestions now.',
+            'Private notes: ✎ Note in the popup (and under the download button on the post page) – click a spot of the picture and type – it shows as a numbered pin. Only you see them: kept in steamy34 and your backup, nothing goes to rule34. Hover a pin to read, click it to edit; N hides or shows them. Thumbnails of posts with your notes get a small ✎ mark.',
+            'Fixed: the box where you edit a post\'s tags had no suggestions while rule34\'s own list was off (steamy34\'s default). It gets steamy34\'s suggestions now.',
             'A new icon: the steaming cup from the Steamy family look – in Tampermonkey, the settings and the guide.'
         ] },
         { v: 'Beta 3.17.5', date: '2026-11-28', items: [
             'Fixed: 3.17.4 took normal rule34 pages for a Cloudflare check (they carry the same tick box for comments), so the check window showed the post instead of the check.'
         ] },
         { v: 'Beta 3.17.4', date: '2026-11-28', items: [
-            'Fixed: when rule34 showed its Cloudflare check in your browser\'s language (not English), Steamy34 didn\'t recognise it – it kept saying "Site is busy… retrying" instead of asking you to solve the check. Now the check is recognised in any language.'
+            'Fixed: when rule34 showed its Cloudflare check in your browser\'s language (not English), steamy34 didn\'t recognise it – it kept saying "Site is busy… retrying" instead of asking you to solve the check. Now the check is recognised in any language.'
         ] },
         { v: 'Beta 3.17.3', date: '2026-11-28', items: [
-            'Fixed: sometimes rule34 turned down only Steamy34\'s background loading, while the same page opened normally – there was nothing to solve, but the Cloudflare notice and window came up anyway. Now Steamy34 then loads pages the way the browser does for a while, and no notice shows. Only a real check brings it up.'
+            'Fixed: sometimes rule34 turned down only steamy34\'s background loading, while the same page opened normally – there was nothing to solve, but the Cloudflare notice and window came up anyway. Now steamy34 then loads pages the way the browser does for a while, and no notice shows. Only a real check brings it up.'
         ] },
         { v: 'Beta 3.17.2', date: '2026-11-28', items: [
             'The Cloudflare notice gets louder the longer it waits, and R opens the check (the notice says so).',
@@ -295,14 +307,14 @@
             'Q switches batch select on and off on the posts page.',
             'Just one collection? The collection button (and C) now adds straight to it – Shift + click, right click or Shift + C shows them all. Settings → Downloads can also make it "always the collection used last".',
             'Collections can let go of posts once you download them: tick "Out once downloaded" in a collection – great for a "Download later" list. "Remove the N downloaded" clears old ones.',
-            'When Tampermonkey blocks a download, Steamy34 now says exactly which setting to change.'
+            'When Tampermonkey blocks a download, steamy34 now says exactly which setting to change.'
         ] },
         { v: 'Beta 3.12', date: '2026-11-27', notify: true, items: [
             'New colour mode: Steamy – clean and black, with the magenta of the Steamycorner logo as the accent. Settings → Look → Colour mode, or in the welcome guide.',
             'The end of a search is a proper card now – "End of results", how many posts you saw, Save this search, Back to the top.'
         ] },
         { v: 'Beta 3.11.2', date: '2026-11-24', items: [
-            'Settings → Help → "Steamy34 on other sites?": would you like Steamy34 on other, similar sites too? Type which ones – the button copies your answer and opens Discord or Sleazy Fork feedback to paste it.'
+            'Settings → Help → "steamy34 on other sites?": would you like steamy34 on other, similar sites too? Type which ones – the button copies your answer and opens Discord or Sleazy Fork feedback to paste it.'
         ] },
         { v: 'Beta 3.11.1', date: '2026-11-24', items: [
             'Blacklist: muted tags, rating:e and tags with an apostrophe no longer come back on screen when you blacklist another tag with ⊘.',
@@ -340,7 +352,7 @@
         { v: 'Beta 3.9.3', date: '2026-11-23', items: [
             'Popup: a "More" row – Find source (SauceNAO), Similar (iqdb) and Upscale (Waifu2x) open in a new tab with the post, and Report sends rule34\'s own report with a reason.',
             'Videos: frame by frame (⏮ ⏭ or the , and . keys) and A–B – loop just a part of a video.',
-            'Artists, Wiki, Aliases and iCame Top 100 in Steamy34\'s look: calmer tables, a follow bell next to every artist, a leaderboard with medals and bars for iCame (Settings → Look & feel to switch it off).'
+            'Artists, Wiki, Aliases and iCame Top 100 in steamy34\'s look: calmer tables, a follow bell next to every artist, a leaderboard with medals and bars for iCame (Settings → Look & feel to switch it off).'
         ] },
         { v: 'Beta 3.9.2', date: '2026-11-23', items: [
             'Thumbnails: a collection button next to ♥ / 👁 / ⬇ – amber and always there when the post is in a collection (own switch in Settings → Posts page).',
@@ -356,7 +368,7 @@
         ] },
         { v: 'Beta 3.9', date: '2026-11-23', notify: true, items: [
             'Backups combine now: importing adds everything from the file (follows, saved searches, collections, viewed / downloaded marks, blacklist) to what you have – nothing is removed, and this device keeps its own settings unless you choose to take them over. Export and import now and then, both ways, and two devices stay in step.',
-            'Steamy34 keeps its data in each browser – it works best on one device. Settings → Privacy & data explains how to bring a second one along.',
+            'steamy34 keeps its data in each browser – it works best on one device. Settings → Privacy & data explains how to bring a second one along.',
             'Blacklist: "Save to account" right in the Options blacklist, one click – your other devices take the tags over when they open Options.',
             'Cloudflare checks explained: the welcome tour, the quick tips and the phone guide say what to do – and the first time a check comes up, the notice explains itself. (Solve, tick the box, done – until then rule34 loads nothing new.)',
             'An empty posts page ("Nobody here but us chickens!") now says what\'s going on – e.g. rule34 sends empty pages for a while after a Cloudflare check – with a Reload button.'
@@ -368,20 +380,20 @@
             'Fixed: Options kept saying some tags were "not on your account yet" even after Save – tags with an apostrophe that were blacklisted before 3.8.1 were stored in a coded form. They\'re cleaned up by themselves now.'
         ] },
         { v: 'Beta 3.8.3', date: '2026-11-23', items: [
-            'Fixed: searches could suddenly come back empty ("Nobody here but us chickens!") – rule34 now uses your blacklist cookie inside every search, and a damaged cookie (seen after reloading during a Cloudflare check) broke them. Steamy34 now checks the cookie on every page and writes it fresh when needed.'
+            'Fixed: searches could suddenly come back empty ("Nobody here but us chickens!") – rule34 now uses your blacklist cookie inside every search, and a damaged cookie (seen after reloading during a Cloudflare check) broke them. steamy34 now checks the cookie on every page and writes it fresh when needed.'
         ] },
         { v: 'Beta 3.8.2', date: '2026-11-22', items: [
-            'After a small update like this one, a short note says so once: "Steamy34 updated to …" with a What\'s new button. Big updates still open the What\'s new window.'
+            'After a small update like this one, a short note says so once: "steamy34 updated to …" with a What\'s new button. Big updates still open the What\'s new window.'
         ] },
         { v: 'Beta 3.8.1', date: '2026-11-22', items: [
             'Blacklist: tags with an apostrophe (like five_nights_at_freddy\'s) now hide their posts – rule34 writes the apostrophe in a coded form that never matched. Their names show properly too, without "&#039;".',
-            'Blacklisted posts are now hidden by Steamy34 as well, not only by rule34 – a post with a blacklisted tag could still show up. rule34\'s "Hidden" link still shows them on request.',
+            'Blacklisted posts are now hidden by steamy34 as well, not only by rule34 – a post with a blacklisted tag could still show up. rule34\'s "Hidden" link still shows them on request.',
             'Blocked stays blocked: a post with a blacklisted tag that you open anyway (a link, a post page) is covered – "Show anyway" if you really want to see it. Also hidden on other pages (pools…), short ratings like rating:e work, and posts you blacklist while they\'re on screen are blurred completely.'
         ] },
         { v: 'Beta 3.8', date: '2026-11-22', notify: true, items: [
-            'Settings moved into rule34\'s top menu – "Steamy34 Settings", on every page. Its place in the sidebar is now Downloads: every post you downloaded, newest first (older downloads show their number – with an API key, their picture too).',
+            'Settings moved into rule34\'s top menu – "steamy34 Settings", on every page. Its place in the sidebar is now Downloads: every post you downloaded, newest first (older downloads show their number – with an API key, their picture too).',
             'Your favourites page has buttons now: mark all favourites as viewed or as downloaded (only the mark – nothing downloads), and Select… to download, put into a collection or unfavourite several at once.',
-            'Collections on all your devices (optional): Steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they\'re on your phone too. Your favourites page becomes "Favourites & Collections" and shows which collection each post is in. Take a post out of your favourites anywhere and it leaves its collections too. You\'re asked once when you open Collections; Settings → Downloads to change it.',
+            'Collections on all your devices (optional): steamy34 can also favourite every post you put into a collection – rule34 keeps favourites on your account, so they\'re on your phone too. Your favourites page becomes "Favourites & Collections" and shows which collection each post is in. Take a post out of your favourites anywhere and it leaves its collections too. You\'re asked once when you open Collections; Settings → Downloads to change it.',
             'Thumbnails: next to the ♥ there are now a download button and a "viewed" button while you hover – download a post without opening it, or mark it as viewed / not viewed. They show what you did: green = downloaded, blue = viewed – and stay there without hovering. Hover the eye for a small menu: mark a post as viewed, or as downloaded without downloading it. Settings → Posts page has a switch for each thing on a thumbnail: ♥, download, viewed, the viewed / downloaded marks and the tags.'
         ] },
         { v: 'Beta 3.7.3', date: '2026-11-22', items: [
@@ -389,31 +401,31 @@
             'The Cloudflare check window mentions the optional API key, which makes these checks come up less often – with a button to its page in Settings.'
         ] },
         { v: 'Beta 3.7.2', date: '2026-11-22', items: [
-            'Single post pages: click the picture to see it at its real size, click again to fit it to the window. With "Fit pictures to the screen" off (Steamy34 Settings → Viewing posts), pictures open at their real size.'
+            'Single post pages: click the picture to see it at its real size, click again to fit it to the window. With "Fit pictures to the screen" off (steamy34 Settings → Viewing posts), pictures open at their real size.'
         ] },
         { v: 'Beta 3.7.1', date: '2026-11-22', items: [
             'Phones: thumbnails are back to their earlier size (as on computers). The Size slider in the ☰ Menu still changes them on their own.'
         ] },
         { v: 'Beta 3.7', date: '2026-11-21', notify: true, items: [
-            'My Account in Steamy34\'s look: rule34\'s own links as clean tiles – its pages on top, password, two-factor and e-mail below.',
-            'Blacklists as long as you like: rule34 keeps the blacklist in one browser cookie, which holds about 4,000 characters – longer lists used to get lost in the browser. Steamy34 now keeps the whole list and hides the tags that don\'t fit itself, everywhere.',
+            'My Account in steamy34\'s look: rule34\'s own links as clean tiles – its pages on top, password, two-factor and e-mail below.',
+            'Blacklists as long as you like: rule34 keeps the blacklist in one browser cookie, which holds about 4,000 characters – longer lists used to get lost in the browser. steamy34 now keeps the whole list and hides the tags that don\'t fit itself, everywhere.',
             'Options is sorted into four groups with a small menu: Filtering, Display, Video server, Account & API.',
             'One blacklist: the Blacklist window and the Filtering part of Options are the same panel (types, sorting, filter, recent tags) and edit the same list – changes apply right away. Your account keeps a copy: tags not on it yet get a dashed amber outline, and Save on Options puts the list there (the window links to it). Opening Options takes over every tag already on your account.',
-            'Video server ("Preferred CDN location") is now also in Steamy34 Settings → Viewing posts – for when videos stall or won\'t start.',
-            'rule34\'s own theme now follows Steamy34\'s colour mode, so pages don\'t flash white while they load. rule34\'s own tag suggestion list is off (Steamy34\'s search box has its own) – both can be changed in Settings.',
+            'Video server ("Preferred CDN location") is now also in steamy34 Settings → Viewing posts – for when videos stall or won\'t start.',
+            'rule34\'s own theme now follows steamy34\'s colour mode, so pages don\'t flash white while they load. rule34\'s own tag suggestion list is off (steamy34\'s search box has its own) – both can be changed in Settings.',
             'Saved searches are back – with filters: the square disk button next to Search saves what the search box holds (tags, score, size, sort, type, rating). They sit under Following in the sidebar, each with its new posts – a click opens that search, with NEW on what came out since your last visit. Click the disk again to remove one.',
-            'Optional: your rule34 API key (Settings → API key). rule34\'s API sends plain data instead of whole pages – with your key, Steamy34 uses it for new-post counts and hover previews, so Cloudflare checks come less often. The page explains what it does and what Steamy34 promises: the key only goes to rule34\'s own API, stays in this browser, isn\'t in backups. Without it, everything works as before.',
+            'Optional: your rule34 API key (Settings → API key). rule34\'s API sends plain data instead of whole pages – with your key, steamy34 uses it for new-post counts and hover previews, so Cloudflare checks come less often. The page explains what it does and what steamy34 promises: the key only goes to rule34\'s own API, stays in this browser, isn\'t in backups. Without it, everything works as before.',
             'White and OLED have depth now: in White, cards and panels sit lighter on a soft grey page, with darker borders and real shadows; in OLED the page stays true black while panels keep visible steps above it. (Dark stays as it was.)',
             'Fixed: "N new" for followed artists also counted posts with blacklisted tags – which the Following window (rightly) hides. The counts now match the NEW marks.',
             'Favourites both ways: ♥ (or F in the popup) on a post that\'s already a favourite removes it – with Undo. On your favourites page every ♥ is filled and removes the post right there, and the posts sit in the normal grid.',
-            'On pages without the sidebar (your favourites, My Account, Options…), Steamy34 is an item in rule34\'s top menu now, instead of a button in the corner. And a list that fits on one page no longer shows a lone page number.',
-            'The API key field in Options stays folded away – Steamy34 never reads it.'
+            'On pages without the sidebar (your favourites, My Account, Options…), steamy34 is an item in rule34\'s top menu now, instead of a button in the corner. And a list that fits on one page no longer shows a lone page number.',
+            'The API key field in Options stays folded away – steamy34 never reads it.'
         ] },
         { v: 'Beta 3.6', date: '2026-11-21', notify: true, items: [
             'New Following window: everything you follow in one window on top of the page you\'re on. Your artists sit in a row of circles at the top (a coloured ring = new posts), their newest posts in a grid below, with NEW on the ones since your last visit.',
             'Click a post and it opens in the popup as usual – ← / → go through that artist\'s posts and load more at the end. Close it and you\'re back in the grid; close the window and you\'re back on your page.',
             'Open it with the sidebar\'s Following box or the G key (changeable in Settings → Following). ← / → switch between artists, Esc closes. "Bigger" in its bottom right corner makes it nearly as big as the screen. On phones it fills the screen and Back closes it.',
-            'New start page: rule34\'s start page becomes a small home. Your search, "Continue" where you left off, your recent searches and favourite tags on the left (the post count as plain text), the newest posts from who you follow on the right – click a circle to see just that artist. New to Steamy34? It shows three first steps instead. Settings → Look & feel brings back the site\'s own.',
+            'New start page: rule34\'s start page becomes a small home. Your search, "Continue" where you left off, your recent searches and favourite tags on the left (the post count as plain text), the newest posts from who you follow on the right – click a circle to see just that artist. New to steamy34? It shows three first steps instead. Settings → Look & feel brings back the site\'s own.',
             'Collections: a post opens in the popup viewer on top of the collection – ← / → go through the collection, Esc brings you back. (Ctrl + click still opens the post page in a new tab.)',
             'Video previews on hover no longer turn the thumbnail dark: they start a little into the clip and only appear once the first picture is there.',
             'Settings has a Discord button – ideas, bugs and news in the steamycorner Discord.',
@@ -432,7 +444,7 @@
             'Sidebar: "Shortcuts & tips" and "What\'s new" no longer stick out of the site\'s narrow sidebar.'
         ] },
         { v: 'Beta 3.5', date: '2026-11-21', notify: true, items: [
-            'Far fewer Cloudflare checks: everything Steamy34 loads from rule34 now waits in one line and is spaced out – what you asked for (the popup, scrolling) goes first, the extras after it. After a check, it all runs slower for a while.',
+            'Far fewer Cloudflare checks: everything steamy34 loads from rule34 now waits in one line and is spaced out – what you asked for (the popup, scrolling) goes first, the extras after it. After a check, it all runs slower for a while.',
             'Fewer page loads: the popup loads only the next post in advance (its picture straight from the image server), the size on hover waits a full second, and the Following check waits until you stop clicking around.',
             'When a check does come, it no longer covers the top of the page: a small glowing "Quick check needed" sits in the corner, and "Solve check" shows up right where something stopped – at the end of the list or in the popup\'s tags.',
             '"Copy info for a bug report" now says what set off the last check, so we can find out what causes them.'
@@ -441,7 +453,7 @@
             'On a followed artist\'s page (and "All artists"), the search box now stays on that page: a filter like Size 1440p+ or an extra tag only narrows that artist\'s posts instead of starting a new search over everything. "✕ Remove filters" in the bar at the top brings the full page back, and "Search all posts instead" in the sidebar searches everything.'
         ] },
         { v: 'Beta 3.4.1', date: '2026-11-20', items: [
-            'New license: CC BY-NC-SA 4.0 – Steamy34 stays free to share and change, with credit to steamycorner, never commercially, and changed versions under the same license.'
+            'New license: CC BY-NC-SA 4.0 – steamy34 stays free to share and change, with credit to steamycorner, never commercially, and changed versions under the same license.'
         ] },
         { v: 'Beta 3.4', date: '2026-11-20', notify: true, items: [
             'Continue where you left off: back on a search you had scrolled deep into, a small message offers "Continue at page N".',
@@ -454,10 +466,10 @@
             'With an ad blocker on, the ad column on the right is now always folded away – also when an ad slipped through your blocker (that happened mostly on the first visit). Without an ad blocker nothing changes.'
         ] },
         { v: 'Beta 3.3.4', date: '2026-11-20', items: [
-            'Steamy34 has its own channels on steamycorner\'s Discord: #feedback and #new-ideas – the link is in Settings → Help and in the welcome tour.'
+            'steamy34 has its own channels on steamycorner\'s Discord: #feedback and #new-ideas – the link is in Settings → Help and in the welcome tour.'
         ] },
         { v: 'Beta 3.3.3', date: '2026-11-20', items: [
-            'Steamy34 now has its own page on Sleazy Fork – the script\'s homepage and feedback links (Tampermonkey dashboard) point there.'
+            'steamy34 now has its own page on Sleazy Fork – the script\'s homepage and feedback links (Tampermonkey dashboard) point there.'
         ] },
         { v: 'Beta 3.3.2', date: '2026-11-20', items: [
             'Phones: with "Only on hover", the tags and ♥ on thumbnails are now always shown – there\'s no hovering on a touch screen.',
@@ -477,14 +489,14 @@
             'On the pages of your followed artists and searches, a short note now explains why your pinned filters show "Any": they are paused there so you see everything new. Your pins stay as they are for every other search.'
         ] },
         { v: 'Beta 3.1.1', date: '2026-11-20', items: [
-            'Fairer to rule34.xxx: your ad blocker always acts first. Steamy34 no longer hides the right-hand ad column early – only once the page has loaded and the column stayed empty, and it comes back the moment anything loads in it. Ad spaces in the sidebar are never tidied away.'
+            'Fairer to rule34.xxx: your ad blocker always acts first. steamy34 no longer hides the right-hand ad column early – only once the page has loaded and the column stayed empty, and it comes back the moment anything loads in it. Ad spaces in the sidebar are never tidied away.'
         ] },
         { v: 'Beta 3.1', date: '2026-11-20', notify: true, items: [
             'Saved searches and followed artists are now one thing: "Following" in the sidebar. The bell under the search box follows any search (e.g. a character with a score filter) – it gets its own "N new" count and NEW on its new posts, just like an artist.',
             'Your saved searches moved over automatically, with their counts. "Recent & saved" is now simply "Recent".'
         ] },
         { v: 'Beta 3.0.2', date: '2026-11-20', items: [
-            'Your viewed and downloaded posts are even safer: if the storage ever hiccups while reading them, Steamy34 no longer saves over your history.',
+            'Your viewed and downloaded posts are even safer: if the storage ever hiccups while reading them, steamy34 no longer saves over your history.',
             'Followed artists → Manage: "Mark everything as seen" is now "Clear new counts", and only shows up when there is something new.'
         ] },
         { v: 'Beta 3.0.1', date: '2026-11-20', items: [
@@ -501,11 +513,11 @@
             'Little tips at the right moment: a small bubble the first time you open a post, search, pick a filter or download. Each one only once – "No more tips" switches them off.'
         ] },
         { v: 'Beta 2.4', date: '2026-11-20', items: [
-            'Behind the scenes: Steamy34 is now built from 36 tidy parts instead of one giant file – easier to fix and safer to change. Old leftover styles were removed. Nothing changes for you.',
+            'Behind the scenes: steamy34 is now built from 36 tidy parts instead of one giant file – easier to fix and safer to change. Old leftover styles were removed. Nothing changes for you.',
             'Clearer hints for the file name settings.'
         ] },
         { v: 'Beta 2.3', date: '2026-11-20', notify: true, items: [
-            'A tidier sidebar: a slim "⚙ Settings" button, and Steamy34\'s logo with the installed version in a small line below it.'
+            'A tidier sidebar: a slim "⚙ Settings" button, and steamy34\'s logo with the installed version in a small line below it.'
         ] },
         { v: 'Beta 2.2.5', date: '2026-11-19', items: [
             '♥, viewed and downloaded icons on the thumbnails are all the same size now.',
@@ -523,12 +535,12 @@
             'Favourited hearts are a soft red now.'
         ] },
         { v: 'Beta 2.0.2', date: '2026-11-19', items: [
-            'The "Steamy34 Settings" button shows which version is running.',
+            'The "steamy34 Settings" button shows which version is running.',
             'Tidier sidebar: no stray bullet left by the AI filter switch, no leftover "(Supports wildcard *)" note.',
             'Videos always get their ▶ VIDEO label, even when a post is missing the "video" tag.'
         ] },
         { v: 'Beta 2.0',date: '2026-11-19', notify: true, items: [
-            'Welcome to Beta 2.0! 🎉 New: a welcome tour that shows the best of Steamy34 in under a minute – popup viewer, search, downloads, organising and your colour mode. It opens by itself the first time you use Steamy34; you can take it any time with the "Welcome tour" button below or in Settings → Help.',
+            'Welcome to Beta 2.0! 🎉 New: a welcome tour that shows the best of steamy34 in under a minute – popup viewer, search, downloads, organising and your colour mode. It opens by itself the first time you use steamy34; you can take it any time with the "Welcome tour" button below or in Settings → Help.',
             'Beta 2.0 is a calm, steady version – time to enjoy it for a while. Found something odd? Tell steamycorner (Settings → Help).'
         ] },
         { v: 'Beta 1.9', date: '2026-11-19', notify: true, items: [
@@ -544,7 +556,7 @@
             'File names end with the post number, e.g. "[tracer] [overwatch] [someartist] #1234567.jpg" – so you can always find the post again. Switch it off under Settings → Downloads → "Add the post number to file names".'
         ] },
         { v: 'Beta 1.6', date: '2026-11-19', notify: true, items: [
-            'Own download folder: Settings → Downloads → "Choose folder…" – pick any folder (e.g. Eagle\'s watch folder) and downloads are written straight into it, with their names. Works in Chrome, Edge and Brave on computers (Brave: turn on brave://flags/#file-system-access-api first). The browser asks once per session whether Steamy34 may write there.',
+            'Own download folder: Settings → Downloads → "Choose folder…" – pick any folder (e.g. Eagle\'s watch folder) and downloads are written straight into it, with their names. Works in Chrome, Edge and Brave on computers (Brave: turn on brave://flags/#file-system-access-api first). The browser asks once per session whether steamy34 may write there.',
             'The download folder attempt of Beta 1.4 / 1.5 (via Tampermonkey\'s downloader) is gone – it lost the file names.'
         ] },
         { v: 'Beta 1.4', date: '2026-11-19', notify: true, items: [
@@ -555,10 +567,10 @@
             'Prefer the old names? Settings → Downloads → File names → Character_Series_Artist_Resolution.'
         ] },
         { v: 'Beta 1.2', date: '2026-11-18', items: [
-            'The Android guide shows how to install Steamy34 on the phone: Tampermonkey dashboard → Utilities → Import from file.'
+            'The Android guide shows how to install steamy34 on the phone: Tampermonkey dashboard → Utilities → Import from file.'
         ] },
         { v: 'Beta 1.0', date: '2026-11-18', notify: true, items: [
-            'Steamy34 is now in beta! Everything before this was the alpha – thanks for testing. From here on it\'s about polish and fixes.',
+            'steamy34 is now in beta! Everything before this was the alpha – thanks for testing. From here on it\'s about polish and fixes.',
             'Settings texts always wrap instead of running past the switches.',
             'Tidier under the hood: leftovers removed and styles sorted. Fixed: with "Modern thumbnail layout" switched off, the popup and messages lost their look.',
             'Backups now also include your votes, the auto-next timer and theater mode, and Settings → Privacy & data lists every stored item.'
@@ -568,13 +580,13 @@
             'White mode: messages at the bottom and the phone ☰ Menu button are light now too.'
         ] },
         { v: 'Alpha 15.4', date: '2026-11-18', notify: true, items: [
-            'Steamy34 on your phone: the popup shows the picture on top – swipe left / right to browse, swipe down or press Back to close.',
-            'One ☰ Menu on phones with Steamy34\'s tools (switches, Collections · Stats, Blacklist, Settings, tips) and all of rule34\'s pages, in your colour mode.',
+            'steamy34 on your phone: the popup shows the picture on top – swipe left / right to browse, swipe down or press Back to close.',
+            'One ☰ Menu on phones with steamy34\'s tools (switches, Collections · Stats, Blacklist, Settings, tips) and all of rule34\'s pages, in your colour mode.',
             'Touch-friendly: tag buttons and ♥ are always visible, no hover previews, the sidebar doesn\'t stick, "Recent & saved" starts folded and the next post isn\'t preloaded (saves mobile data).',
             'Redesigned quick tips with a Computer / Phone switch.',
             'Downloads give up after a while and offer Retry instead of hanging; long file names wrap in messages.',
             'Popup buttons, Settings, Blacklist and Download work with the keyboard (Tab, Enter).',
-            'Steamy34 is a free fan-made hobby project – it will never be monetized (Settings → Help → About).'
+            'steamy34 is a free fan-made hobby project – it will never be monetized (Settings → Help → About).'
         ] },
         { v: 'Alpha 14.3', date: '2026-11-18', items: [
             'A step-by-step guide for Android (Settings → Help → "On your phone").',
@@ -632,7 +644,7 @@
 
     function openChangelog(sinceVersion) {
         if (document.querySelector('.s34-cl-overlay')) return;
-        const w = openWindow({ cls: 's34-cl-overlay', icon: SPARKLE_SVG, title: 'What\'s new in Steamy34', width: 600 });
+        const w = openWindow({ cls: 's34-cl-overlay', icon: SPARKLE_SVG, title: 'What\'s new in steamy34', width: 600 });
         w.setSub(CURRENT_VERSION);
         const list = document.createElement('div');
         list.className = 's34-cl-list';
@@ -683,13 +695,13 @@
         w.body.scrollTop = 0;
     }
 
-    // ---- Announcement: "Steamy34 on your phone" + Android guide ----
-    // Shown once to people using Steamy34 on a computer; reopen it from
+    // ---- Announcement: "steamy34 on your phone" + Android guide ----
+    // Shown once to people using steamy34 on a computer; reopen it from
     // Settings → Help. Raise MOBILE_ANNOUNCE_VERSION to show it once more.
     const MOBILE_ANNOUNCE_KEY = 'steamy34_mobile_seen';
     const MOBILE_ANNOUNCE_VERSION = 1;
     const PHONE_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
-    // Phone with the Steamy34 cup on its screen
+    // Phone with the steamy34 cup on its screen
     const PHONE_ART = '<svg class="s34-mob-phone" viewBox="0 0 80 140" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="74" height="134" rx="14" fill="#16151c" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><rect x="9" y="14" width="62" height="108" rx="6" fill="#1f1d27"/><rect x="31" y="7" width="18" height="3" rx="1.5" fill="#fff" opacity=".5"/><g transform="translate(22 46) scale(.56)"><rect width="64" height="64" rx="15" fill="#ff5f8f"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M22 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M31 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/><path d="M40 26c-3.2-3 3.2-5.6 0-8.6s3.2-5.6 0-8.4"/></g><path d="M14 31h34v7a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" fill="#fff"/><path d="M47.5 34.5h2.5a5.5 5.5 0 0 1 0 11h-4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g><rect x="17" y="94" width="46" height="5" rx="2.5" fill="#fff" opacity=".22"/><rect x="23" y="104" width="34" height="5" rx="2.5" fill="#fff" opacity=".14"/><rect x="32" y="128" width="16" height="3" rx="1.5" fill="#fff" opacity=".5"/></svg>';
 
     const onTouchDevice = () => {
@@ -698,14 +710,14 @@
 
     function openMobileGuide() {
         if (document.querySelector('.s34-mob-overlay')) return;
-        const w = openWindow({ cls: 's34-mob-overlay', icon: PHONE_SVG, title: 'Steamy34 on Android', width: 600 });
+        const w = openWindow({ cls: 's34-mob-overlay', icon: PHONE_SVG, title: 'steamy34 on Android', width: 600 });
         w.setSub('Take your setup with you – step by step');
         w.body.innerHTML = `
             <div class="s34-mob-hero">
                 ${PHONE_ART}
                 <div class="s34-mob-hero-text">
                     <span class="s34-mob-badge">New · Beta</span>
-                    <h3>Steamy34, now in your pocket</h3>
+                    <h3>steamy34, now in your pocket</h3>
                     <p>Popup viewer, smart search, collections and tag-named downloads – on your Android phone too.
                        Setup takes about two minutes.</p>
                 </div>
@@ -721,8 +733,8 @@
                           → <em>Add</em>. Violentmonkey works too.</span>
                 </div></div>
                 <div class="s34-mob-step"><div>
-                    <b>Install Steamy34</b>
-                    <span>Put the Steamy34 file (<em>Steamy34_….user.js</em>) on your phone – e.g. send it to yourself
+                    <b>Install steamy34</b>
+                    <span>Put the steamy34 file (<em>Steamy34_….user.js</em>) on your phone – e.g. send it to yourself
                           and download it. Then open the <em>Tampermonkey dashboard</em> → <em>Utilities</em> tab →
                           <em>Import from file</em> → <em>Browse…</em>, pick the file and confirm the install.</span>
                 </div></div>
@@ -731,18 +743,19 @@
                     <span>Here on the computer: <em>Export backup</em> (button below). Send the file to your phone
                           (e.g. e-mail it to yourself). On the phone: <em>☰ Menu</em> → <em>⚙ Settings</em> → <em>Privacy &amp; data</em>
                           → <em>Import backup</em>. Searches, favourite tags, collections and marks come along.
-                          Steamy34 keeps its data per browser – importing <em>combines</em>, so do it again now and then (both ways) to keep the two in step.</span>
+                          steamy34 keeps its data per browser – importing <em>combines</em>, so do it again now and then (both ways) to keep the two in step.
+                          <em>No file?</em> Settings → Privacy &amp; data → <em>Copy sync code</em> here, send it to yourself, and <em>Paste sync code</em> on the phone.</span>
                 </div></div>
                 <div class="s34-mob-step"><div>
                     <b>Open rule34.xxx in Firefox</b>
-                    <span>That's it – Steamy34 starts by itself.</span>
+                    <span>That's it – steamy34 starts by itself.</span>
                 </div></div>
             </div>
             <div class="s34-mob-note">
-                <b>Good to know – Steamy34 is in beta.</b> It was made for mouse and keyboard first, so on a phone:
+                <b>Good to know – steamy34 is in beta.</b> It was made for mouse and keyboard first, so on a phone:
                 <ul>
                     <li>Tap a post to open it – swipe left / right on the picture to browse, swipe down or press <b>Back</b> to close.</li>
-                    <li>Steamy34's switches, Settings, Blacklist and the quick tips (with a <b>Phone</b> tab for all gestures) are in the <b>☰ Menu</b> at the top right.</li>
+                    <li>steamy34's switches, Settings, Blacklist and the quick tips (with a <b>Phone</b> tab for all gestures) are in the <b>☰ Menu</b> at the top right.</li>
                     <li>Hover previews need a mouse, so they're off on phones.</li>
                     <li><b>Now and then rule34 asks for a quick Cloudflare check</b> – a pulsing notice at the bottom. Tap <b>Solve</b>, tick the box, and everything carries on. Until then nothing new loads.</li>
                     <li>Something awkward or broken? Tell steamycorner in #feedback on the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord</a> – it helps make the touch version better.</li>
@@ -759,7 +772,7 @@
         w.body.scrollTop = 0;
     }
 
-    // ---- Welcome guide: everything Steamy34 can do, chapter by chapter ----
+    // ---- Welcome guide: everything steamy34 can do, chapter by chapter ----
     // Opens by itself on the very first start (instead of the quick tips);
     // later from Settings → Help → Welcome tour or the "What's new" window.
     // Picking a colour mode reloads the page - the tour then comes back on
@@ -810,7 +823,7 @@
         return `<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">${g}</svg>`;
     }
 
-    // Every key Steamy34 uses (with your own keys from the settings), in groups
+    // Every key steamy34 uses (with your own keys from the settings), in groups
     function controlGroups(dev) {
         const k = t => `<kbd>${t}</kbd>`;
         const wasd = CONFIG.browseKeys !== 'arrows', arrows = CONFIG.browseKeys !== 'wasd';
@@ -821,7 +834,7 @@
                 ['Posts', '#ff5f8f', [
                     ['tap', 'Tap a thumbnail', 'Opens the post in the popup – picture on top, everything else below.'],
                     ['hold', 'Hold a thumbnail', 'Its buttons slide up: ♥ favourite, ⬇ download, 👁 viewed, 📁 collection, 🕒 Watch later.'],
-                    ['menu', '☰ Menu, top right', 'Steamy34\'s switches, Settings, Blacklist, Following, tips – and all of rule34\'s pages.']
+                    ['menu', '☰ Menu, top right', 'steamy34\'s switches, Settings, Blacklist, Following, tips – and all of rule34\'s pages.']
                 ]],
                 ['In the popup', '#a77bff', [
                     ['left', 'Swipe left', 'The next post (at the end of the list, more load by themselves).'],
@@ -834,7 +847,7 @@
                 ['Everywhere else', '#4fa3ff', [
                     ['drag', 'Hold, then drag', 'Collections → "My order": hold a post for a moment, then drag it to its new place.'],
                     ['tap', 'Tap a tag bubble', 'In the search: excludes the tag, tap again to bring it back.'],
-                    ['hold', 'Hold a picture in a list', 'Never your browser\'s menu on thumbnails – Steamy34\'s buttons instead.']
+                    ['hold', 'Hold a picture in a list', 'Never your browser\'s menu on thumbnails – steamy34\'s buttons instead.']
                 ]]
             ];
         }
@@ -860,7 +873,7 @@
                 [k(L(CONFIG.followingKey)), 'The Following window – your artists\' newest posts', [CONFIG.followingKey], 'Follow­ing'],
                 [k(L(CONFIG.selectKey)), 'Posts page: batch select on / off – pick posts, download them all', [CONFIG.selectKey], 'Select'],
                 ...(ownKeys.includes('KeyX') ? [] : [[k('X'), 'Censored mode – blurs every picture and video (safe screenshots)', ['KeyX'], 'Censor']]),
-                [k('Esc'), 'Close any Steamy34 window', ['Escape'], 'Close'],
+                [k('Esc'), 'Close any steamy34 window', ['Escape'], 'Close'],
                 [`${k('Ctrl')} + click`, 'A thumbnail: the post page in a new tab instead of the popup', ['ControlLeft'], 'New tab']
             ]],
             ['Search box', '#4fa3ff', [
@@ -914,17 +927,17 @@
         const chapters = [
             {
                 id: 'welcome', nav: 'Welcome', art: `<img src="${logoData()}" alt="">`, step: 'Welcome',
-                title: 'Hi! This is Steamy34',
+                title: 'Hi! This is steamy34',
                 text: 'rule34.xxx, upgraded. A cleaner look, a popup viewer, a much easier search, artists you follow, tidy downloads, collections and a blacklist that really keeps things away – ' + (phone ? 'made for your phone too.' : 'on your computer and your phone.') + ' This guide shows everything, chapter by chapter – jump around as you like.',
                 promise: ['🎁 Free, always', '🚫 No ads, no tracking', '🔒 Everything stays on your device', '💜 A fan-made hobby project'],
                 overview: true,
-                note: 'Steamy34 isn\'t made by or connected to rule34.xxx.'
+                note: 'steamy34 isn\'t made by or connected to rule34.xxx.'
             },
             {
                 id: 'controls', nav: phone ? 'Touch controls' : 'Keys & mouse', art: phone ? HAND_SVG : KEYS_SVG, step: phone ? 'Controls · Phone' : 'Controls · Computer',
                 title: phone ? 'Everything is a tap, a hold or a swipe' : 'Your keyboard, explained',
-                text: phone ? 'No keys needed – these are all the gestures Steamy34 knows.'
-                    : 'The lit keys do something in Steamy34 (yours, as set in Settings → Viewing posts). Hover one, or press it now to see what it does.',
+                text: phone ? 'No keys needed – these are all the gestures steamy34 knows.'
+                    : 'The lit keys do something in steamy34 (yours, as set in Settings → Viewing posts). Hover one, or press it now to see what it does.',
                 controls: true
             },
             {
@@ -952,7 +965,7 @@
                 cards: [
                     ['🏷️', 'Tag bubbles', phone ? 'Type a tag and pick a suggestion.' : `${k('Space')} or ${k('Enter')} turns a word into a bubble – with suggestions while you type.`],
                     ['⊘', 'Exclude', tap + ' a bubble to exclude it, again to bring it back.'],
-                    ['🎚️', 'Filters', 'Score, size, sort, type and rating – pin one to keep it for every search.'],
+                    ['🎚️', 'Filters', 'Score, size, sort, type, rating and shape – pin one to keep it for every search. More filters: a date, the uploader, the source site.'],
                     ['★', 'Favourite tags', 'Your go-to tags, one ' + tapl + ' away.'],
                     ['🕘', 'Recent searches', tap + ' Recent – one ' + tapl + ' runs an earlier search again.'],
                     [DISK_SVG, 'Saved searches', 'Save a search with its filters – it shows its new posts.'],
@@ -993,7 +1006,7 @@
                     ['⬇', 'Batch download', 'Tick posts or take a whole collection – with progress, Pause and Cancel.'],
                     ...(phone ? [] : [['📁', 'Your own folder', 'Settings → Downloads → Choose folder… – even a subfolder per artist.']]),
                     ['🗂️', 'Downloads window', 'Everything you saved – filter by artist, character or post number.'],
-                    ['✓', 'Never twice', 'Downloaded posts get a mark, and Steamy34 asks before saving one again.']
+                    ['✓', 'Never twice', 'Downloaded posts get a mark, and steamy34 asks before saving one again.']
                 ]
             },
             {
@@ -1012,9 +1025,9 @@
             {
                 id: 'blacklist', nav: 'Blacklist', art: BLOCK_SVG, step: 'Blacklist',
                 title: 'Blocked stays blocked',
-                text: 'Steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup, in Collections and Downloads.',
+                text: 'steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup, in Collections and Downloads.',
                 cards: [
-                    ['∞', 'As long as you like', 'rule34 only keeps about 4,000 characters – Steamy34 keeps the whole list.'],
+                    ['∞', 'As long as you like', 'rule34 only keeps about 4,000 characters – steamy34 keeps the whole list.'],
                     ['⊘', 'One ' + tapl, '⊘ next to any tag blacklists it – posts already on screen go grey, with Undo.'],
                     ['◐', 'Blur instead of hide', 'Per tag: its posts show blurred with a Show button. Any other blacklisted tag still hides them.'],
                     ['⏱', 'Mute for a while', 'Hide a tag for 24 hours or 7 days – it comes back by itself.'],
@@ -1027,8 +1040,8 @@
                 title: 'Now and then: a quick check',
                 text: 'rule34 is protected by Cloudflare, which now and then asks you to confirm you\'re a person. A pulsing notice appears at the bottom – ' + tapl + ' Solve, tick the box, and everything carries on.',
                 cards: [
-                    ['⏸', 'Until then, nothing new loads', 'No new pages, previews or post info. Steamy34 pauses meanwhile, so it doesn\'t make things worse.'],
-                    ['✓', 'Solve it right there', 'The check opens where you are – Steamy34 continues where it stopped.'],
+                    ['⏸', 'Until then, nothing new loads', 'No new pages, previews or post info. steamy34 pauses meanwhile, so it doesn\'t make things worse.'],
+                    ['✓', 'Solve it right there', 'The check opens where you are – steamy34 continues where it stopped.'],
                     ['🔑', 'Fewer checks', 'Optional: your rule34 API key makes them come up less often (Settings → API key).'],
                     ['💻', 'One device works best', 'Everything is kept in this browser. Using two? A backup combines them (Settings → Privacy & data).']
                 ]
@@ -1063,9 +1076,9 @@
                     ['⚙', 'Settings', 'Every option in one place, with a search field' + (phone ? ' – in the ☰ Menu.' : ' – the ⚙ button in the sidebar.')],
                     ['?', 'Shortcuts & tips', 'A compact list of every key and gesture – ? in the popup or under Settings.'],
                     ['✨', 'What\'s new', 'Each update, in plain words – and this guide again: Settings → Help → Welcome guide.'],
-                    phone ? ['☰', 'The Menu', 'Steamy34\'s switches, Settings and tips are in the ☰ Menu at the top right.']
+                    phone ? ['☰', 'The Menu', 'steamy34\'s switches, Settings and tips are in the ☰ Menu at the top right.']
                           : [PHONE_SVG, 'On your phone too', 'Works on Android with Firefox – Settings → Help → On your phone.'],
-                    ['💌', 'Say hi', `Ideas or bugs? Come to the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Steamy34 Discord channels</a> – every report helps.`],
+                    ['💌', 'Say hi', `Ideas or bugs? Come to the <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">steamy34 Discord channels</a> – every report helps.`],
                     ['💜', 'A hobby project', 'Made for fun by steamycorner – free, and never monetized.']
                 ]
             }
@@ -1077,7 +1090,7 @@
         if (document.querySelector('.s34-wel-overlay')) return;
         let dev = isPhoneLayout() || onTouchDevice() ? 'phone' : 'computer';
         let chapters = welcomeChapters(dev);
-        const w = openWindow({ cls: 's34-wel-overlay s34-wel-big', icon: SPARKLE_SVG, title: 'Welcome to Steamy34', width: 1120 });
+        const w = openWindow({ cls: 's34-wel-overlay s34-wel-big', icon: SPARKLE_SVG, title: 'Welcome to steamy34', width: 1120 });
         w.setSub(CURRENT_VERSION + ' · everything it can do');
         let idx = Math.min(Math.max(parseInt(startAt, 10) || 0, 0), chapters.length - 1);
 
@@ -1233,7 +1246,7 @@
                 keyEl.classList.add('s34-kb-press');
                 const label = keyEl.querySelector('b').textContent;
                 out.innerHTML = keyEl.classList.contains('s34-kb-lit')
-                    ? `<kbd></kbd><span></span>` : `<kbd></kbd><span class="s34-kb-none">does nothing in Steamy34 – rule34 and your browser keep it</span>`;
+                    ? `<kbd></kbd><span></span>` : `<kbd></kbd><span class="s34-kb-none">does nothing in steamy34 – rule34 and your browser keep it</span>`;
                 out.querySelector('kbd').textContent = label;
                 if (keyEl.classList.contains('s34-kb-lit')) out.querySelector('span').textContent = keyEl.title;
                 clearTimeout(tryTimer);
@@ -1291,7 +1304,7 @@
             show = () => openWelcome(0);               // brand new: the welcome tour
             GM_setValue(CHANGELOG_SEEN_KEY, CURRENT_VERSION);
         } else {
-            const since = clSeen || '12.2';            // used Steamy34 before the changelog existed
+            const since = clSeen || '12.2';            // used steamy34 before the changelog existed
             const unseen = CHANGELOG.filter(e => compareVersions(e.v, since) > 0);
             if (unseen.some(e => e.notify)) {
                 show = () => openChangelog(since);
@@ -1301,7 +1314,7 @@
                     GM_setValue(CHANGELOG_SEEN_KEY, CURRENT_VERSION);
                     // (Beta 3.8.2) A small update: no window, but a short note
                     // once, so you know something changed
-                    setTimeout(() => showToast(`Steamy34 updated to ${CURRENT_VERSION}`, 'What\'s new', () => openChangelog(since), 9000), 1200);
+                    setTimeout(() => showToast(`steamy34 updated to ${CURRENT_VERSION}`, 'What\'s new', () => openChangelog(since), 9000), 1200);
                 }
                 if (tipsSeen < TIPS_VERSION) show = () => openQuickTips();
             }

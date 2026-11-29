@@ -1,14 +1,16 @@
-# Steamy34 · Beta
+# steamy34 · Beta
 
 An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much easier search and downloads with tag-named files – on your computer and on your Android phone.
 
-> **A fan-made hobby project.** Steamy34 is made for fun. It's free and will never be monetized: no ads, no paid features, no data collection. It isn't made by or connected to rule34.xxx.
+> **A fan-made hobby project.** steamy34 is made for fun. It's free and will never be monetized: no ads, no paid features, no data collection. It isn't made by or connected to rule34.xxx.
 
-> **About the code.** Steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
+> **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
-> **New in Beta 3.19: a menu for every tag and video controls in Steamy34's look.** Right click any tag: search, add / exclude, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki. Videos get a seek bar, volume, speed, loop and full screen (Space / K, J and .). **Ctrl + scroll zooms** any picture where the mouse is; comic strips open in a reading column. Also: a click beside the popup picture closes it, the Download button shows how far it is, drag your followed artists into your own order, the thumbnail buttons work in batch select (for every ticked post), and Hide viewed / downloaded greys out the posts you open instead of making them vanish.
+> **New in Beta 3.20: all of rule34's search tricks, search by date, following characters and series, and Sync code.** Characters and series have a bell now, like artists – their new posts show up in the sidebar and the Following window. Type `a ~ b` for either one; the special words read like words ("uploaded by bob"); every sort both ways and a Shape filter. **More filters:** posted before / from a month (e.g. everything up to Feb 2018), uploader, source site, versions of a post. **Sync code:** copy a code on one device, paste it on the other – no file needed; you pick what goes in, it's added there, and nothing goes anywhere but your clipboard.
 >
-> **Since Beta 3.18: private notes.** Click a spot of the picture and type – a numbered pin – in the popup (More → ✎ Note) and on post pages. Only you see them: kept in Steamy34 and your backup, nothing goes to rule34. N hides them. Also: tag suggestions when you edit a post's tags, and a new icon.
+> **Since Beta 3.19: a menu for every tag and video controls in steamy34's look.** Right click any tag: search, add / exclude, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki. Videos get a seek bar, volume, speed, loop and full screen (Space / K, J and .). **Ctrl + scroll zooms** any picture where the mouse is; comic strips open in a reading column. Also: a click beside the popup picture closes it, the Download button shows how far it is, drag your followed artists into your own order, the thumbnail buttons work in batch select (for every ticked post), and Hide viewed / downloaded greys out the posts you open instead of making them vanish.
+>
+> **Since Beta 3.18: private notes.** Click a spot of the picture and type – a numbered pin – in the popup (More → ✎ Note) and on post pages. Only you see them: kept in steamy34 and your backup, nothing goes to rule34. N hides them. Also: tag suggestions when you edit a post's tags, and a new icon.
 
 > **Since Beta 3.16–3.17: Steamy is the new look, and Classic Dark joins.** **Steamy** – clean black with the logo's magenta – is now the default. **Classic Dark** brings rule34's older dark look with mint. **Saved searches** live in the Following window too, with NEW marks and a name of their own. **Your own file names** (`rule34_{id}`, just `{id}`, …). **Viewed / Downloaded** right in the popup (V and M), **Q** for batch select, **"Hide collected"**, **"Out once downloaded"**, one-click collections and a tidier Collections window. Censored mode blurs big pictures harder.
 
@@ -32,7 +34,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - **Similar** strip in the popup: more posts from the same artist and character, Shift + ← / → to go through it while ← / → stay on the page
 - **Viewed / Downloaded** buttons in the popup (V and M) – Downloaded follows a real download right away
 - Slideshow (auto next post) with a timer, theater mode, zoom – **Ctrl + scroll** (or a touchpad pinch) zooms right where the mouse is, Ctrl + 0 goes back
-- **Video controls in Steamy34's look** – popup and post pages: a seek bar that shows what's loaded, time, volume, speed, loop, full screen; the bar fades while a video plays. Space / K play or pause, J and . jump 5 seconds. Plus skip and A–B repeat
+- **Video controls in steamy34's look** – popup and post pages: a seek bar that shows what's loaded, time, volume, speed, loop, full screen; the bar fades while a video plays. Space / K play or pause, J and . jump 5 seconds. Plus skip and A–B repeat
 - Hover previews: videos play and score / resolution show when you hover a thumbnail
 - Post pages: a click on the picture shows it at its real size; long comic strips open in a reading column from the top – Ctrl + scroll makes it wider or narrower, remembered
 - Videos stall? Pick another video server in the settings
@@ -40,19 +42,21 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 **Search, following & saved searches**
 - Tags as bubbles you can add, remove or exclude with one click
 - **A menu for every tag:** right click (on phones: hold) – search just it, add / exclude, open in a new tab, follow, favourite tag, blacklist, hide for 24 hours / 7 days, blur, edit the post's tags, copy, wiki
-- Filter menus for score, size, sort, type and rating
+- **All of rule34's search tricks, made easy:** `a ~ b` for either one, wildcards, similar spelling – the special words read like words ("uploaded by bob", "versions of #1234")
+- Filter menus for score, size, sort, type, rating and shape – every sort both ways
+- **More filters:** posted before / from a month (e.g. everything up to Feb 2018), uploaded by, source site, versions of a post, file md5
 - Pinned filters that carry over to every new search
 - Recent searches and favourite tags, one click away
-- **Follow artists:** one click on the bell next to an artist – the sidebar lists everyone you follow, each with a count of their new posts – new ones first, or drag them into your own order
-- **The Following window** (G): your artists as circles, their newest posts in a grid – always newest first, posts since your last visit marked NEW, "Open as a search" for every filter and sort
+- **Follow artists, characters and series:** one click on the bell next to the name – the sidebar lists everything you follow, each with a count of their new posts – new ones first, or drag them into your own order
+- **The Following window** (G): your artists as circles, their newest posts in a grid – Score, Size and every Sort, pinnable per artist, character or series – always newest first, posts since your last visit marked NEW, "Open as a search" for every filter and sort
 - **Saved searches:** the disk button next to Search saves a search with all its filters – under Following in the sidebar and in the Following window, with its new posts, NEW marks and a name of its own. A click asks: open as the posts page, or in the Following window (or set it once)
 
 **Blacklist**
 - One Blacklist panel – in the sidebar and on rule34's Options page – with tag types, sorting, a filter and your recent tags
 - ⊘ next to any tag blacklists it; posts already on screen are greyed out, with Undo
-- **As long as you like:** Steamy34 keeps the whole list and hides what doesn't fit into rule34's cookie itself
+- **As long as you like:** steamy34 keeps the whole list and hides what doesn't fit into rule34's cookie itself
 - Your account keeps a copy: tags not on it yet are marked, and Save on Options puts the list there
-- **Blocked stays blocked:** Steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup and the Following window. A blacklisted post you open anyway is covered ("Show anyway" if you really want to)
+- **Blocked stays blocked:** steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup and the Following window. A blacklisted post you open anyway is covered ("Show anyway" if you really want to)
 - **Mute for a while:** hide a tag for 24 hours or 7 days – it comes back by itself
 - **Blur instead of hide**, per tag: its posts show blurred with the tag named and a Show button (any other blacklisted tag still hides the post)
 
@@ -76,7 +80,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 **On your phone (Android)**
 - Phone layout: in the popup the picture is on top, with info, tags and comments below
 - Swipe left / right to browse, swipe down or press Back to close
-- One ☰ Menu with Steamy34's tools (switches, Collections, Stats, Blacklist, Downloads, Settings, tips) and all of rule34's pages
+- One ☰ Menu with steamy34's tools (switches, Collections, Stats, Blacklist, Downloads, Settings, tips) and all of rule34's pages
 - Their own thumbnail size (the Size slider in the menu); tag buttons and ♥ always visible, no data-hungry preloading
 - Quick tips with a Phone tab that lists all gestures
 - The Following window fills the screen; Back closes it
@@ -86,17 +90,17 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - New posts from what you follow show in the browser tab: "(12) rule34"
 - With an ad blocker on, no empty ad spaces next to or above the posts (without one, every ad stays as rule34 shows it)
 - Gentle on the site: page loads are spaced out, so Cloudflare checks come much less often. When one does come, a clear notice at the bottom of the screen shows it with a *Solve* button (and a *?* that explains why it matters) – without the check, rule34 loads nothing new. The check window also points to the optional API key, which makes checks rarer
-- Steamy34 Settings sits in rule34's top menu, on every page
+- steamy34 Settings sits in rule34's top menu, on every page
 - A welcome guide on first start – every feature in chapters, a keyboard map of all keys and every touch gesture – quick tips with all the shortcuts, and a short "What's new" after notable updates
 - Censored mode: press X (or Settings → Developer tools) and every picture, video and comment is blurred – the bigger on screen, the stronger. Share a screenshot safely
 - Settings with a search box: type a word and jump straight to the right option
 - Works with the keyboard (Tab, Enter) as well
-- Backup and restore of all your settings and data – e.g. to move everything to your phone
-- **Optional: your rule34 API key** (Settings → API key) for new-post counts and hover previews – fewer Cloudflare checks. The key only goes to rule34's own API, stays in your browser and is never in a backup. Steamy34 works just the same without it
+- Backup and restore of all your settings and data – e.g. to move everything to your phone. Or without a file: **Copy sync code** here, **Paste sync code** there – you pick the parts
+- **Optional: your rule34 API key** (Settings → API key) for new-post counts and hover previews – fewer Cloudflare checks. The key only goes to rule34's own API, stays in your browser and is never in a backup. steamy34 works just the same without it
 
 ## Good to know: the Cloudflare check
 
-Now and then rule34 asks for a quick Cloudflare check. Steamy34 shows it as a **pulsing notice at the bottom** – click **Solve**, tick the box, done. Until it's solved, rule34 loads nothing new, so do it right away. (Steamy34 keeps checks rare by spacing out its page loads; an optional API key makes them rarer still.)
+Now and then rule34 asks for a quick Cloudflare check. steamy34 shows it as a **pulsing notice at the bottom** – click **Solve**, tick the box, done. Until it's solved, rule34 loads nothing new, so do it right away. (steamy34 keeps checks rare by spacing out its page loads; an optional API key makes them rarer still.)
 
 ## Is it safe?
 
@@ -109,23 +113,23 @@ Things you can check yourself:
 
 ## One device works best
 
-Each browser keeps its own Steamy34 data (viewed / downloaded marks, follows, saved searches, collections, settings, the full blacklist). Favourites live on your rule34 account anyway; the blacklist travels with *Options → Save to account*. For the rest: *Settings → Privacy & data → Export backup*, then *Import backup* on the other device – importing **combines** (nothing is removed, each device keeps its own settings), so going back and forth keeps both in step.
+Each browser keeps its own steamy34 data (viewed / downloaded marks, follows, saved searches, collections, settings, the full blacklist). Favourites live on your rule34 account anyway; the blacklist travels with *Options → Save to account*. For the rest: *Settings → Privacy & data → Export backup*, then *Import backup* on the other device – importing **combines** (nothing is removed, each device keeps its own settings), so going back and forth keeps both in step.
 
 ## Privacy
 
-Steamy34 collects **nothing**. It only talks to rule34.xxx itself, and everything it remembers (settings, searches, collections, viewed / downloaded posts, your blacklist, your chosen download folder) stays in your browser's script storage. *Settings → Privacy & data* shows exactly what's stored and how to delete it.
+steamy34 collects **nothing**. It only talks to rule34.xxx itself, and everything it remembers (settings, searches, collections, viewed / downloaded posts, your blacklist, your chosen download folder) stays in your browser's script storage. *Settings → Privacy & data* shows exactly what's stored and how to delete it.
 
 ## Requirements
 
 - A userscript manager: **Tampermonkey** or **Violentmonkey** (Chrome, Firefox, Edge, Waterfox and others).
 - **Chrome, Edge, Brave:** Tampermonkey needs permission to run scripts – on the extensions page open its **Details** and turn on **Allow User Scripts** (older versions: turn on **Developer mode**).
-- **Android:** install **Firefox** from the Play Store, add **Tampermonkey** (Firefox ⋮ → Extensions), then install Steamy34 from this page. Steamy34 switches to its phone layout by itself.
+- **Android:** install **Firefox** from the Play Store, add **Tampermonkey** (Firefox ⋮ → Extensions), then install steamy34 from this page. steamy34 switches to its phone layout by itself.
 - **Own download folder:** works in Chrome and Edge. In Brave, first turn on `brave://flags/#file-system-access-api`. Firefox and phones save to the normal Downloads folder.
 - Some features (favourites, voting, comments, saving the blacklist to your account) need a rule34.xxx login. Everything else works without one.
 
 ## Feedback
 
-Questions, bugs or ideas? Join the **Steamy34 channels (#feedback, #new-ideas) on the [steamycorner Discord](https://discord.gg/Udg9sNTBHb)** – or leave feedback here. Every report helps: Steamy34 is in beta, and the beta is about polish and fixes. More from steamycorner: https://linktr.ee/steamycorner
+Questions, bugs or ideas? Join the **steamy34 channels (#feedback, #new-ideas) on the [steamycorner Discord](https://discord.gg/Udg9sNTBHb)** – or leave feedback here. Every report helps: steamy34 is in beta, and the beta is about polish and fixes. More from steamycorner: https://linktr.ee/steamycorner
 
 ## License
 

@@ -126,7 +126,7 @@
         .s34-opt-seg button:disabled { cursor: default; }
         .s34-opt-seg button:focus-visible { outline: 2px solid #ff5f8f; }
 
-        /* the blacklist: Steamy34's Blacklist panel, inline (styles in 06b) */
+        /* the blacklist: steamy34's Blacklist panel, inline (styles in 06b) */
         .s34-opt-bl { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
         .s34-opt-picked[hidden] { display: none; }
         .s34-opt-picked {
@@ -144,7 +144,7 @@
         .s34-opt-save {
             position: sticky; bottom: 0; z-index: 5;
             display: flex; align-items: center; justify-content: flex-end; gap: 10px;
-            padding: 12px 64px 12px 14px; /* (room for the Steamy34 button in the corner) */
+            padding: 12px 64px 12px 14px; /* (room for the steamy34 button in the corner) */
             /* (Beta 3.17) solid, in the page colour, with a thin line - the fade into black laid a heavy band over the settings */
             background: var(--s34-bg) !important;
             border-top: 1px solid rgba(255,255,255,0.08) !important;

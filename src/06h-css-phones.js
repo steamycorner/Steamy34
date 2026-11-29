@@ -95,7 +95,7 @@
             .s34-pv-chips .s34-chip .s34-chip-add, .s34-pv-chips .s34-chip .s34-chip-block { padding: 0 8px 0 4px !important; font-size: 15px; }
         }
 
-        /* "Steamy34 on your phone" announcement + Android guide */
+        /* "steamy34 on your phone" announcement + Android guide */
         .s34-mob-hero {
             position: relative;
             display: flex;
