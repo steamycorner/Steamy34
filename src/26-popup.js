@@ -264,6 +264,7 @@
                 });
                 box.appendChild(wrap);
             });
+        addPopupTagSummary(box, popupState.tags); // (3.22) how well tagged
         coverIfBlocked(blockedSet);
         try { stylePopupExtras(); } catch (e) {}
         if (!popupState.tagsFromPost) {

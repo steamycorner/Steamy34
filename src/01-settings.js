@@ -41,7 +41,8 @@
         thumbSeenButton: true,   // "viewed" button on thumbnails (hover)
         thumbCollButton: true,   // collection button on thumbnails (hover; lit when in a collection)
         groupVariants: true,     // versions of one picture (parent / child) as one thumbnail - needs the API key
-        verAll: false,           // (3.21) versions: also the ones your search / filters leave out (looked up per group, API key)
+        verAll: false,
+        tagCount: 'always',      // (3.22) tag counter: 'always' / 'hover' / 'off' - on thumbnails, the post page and the popup           // (3.21) versions: also the ones your search / filters leave out (looked up per group, API key)
         verStrip: true,          // (3.21) the versions strip in the popup - its › hides it, the small tab brings it back
         dlArtistFolders: false,  // own download folder: a subfolder per artist
         thumbMarks: true,        // viewed / downloaded marks on thumbnails (tracking goes on either way)
@@ -212,6 +213,7 @@
             ['thumbDlButton', 'Download button on thumbnails', { hint: 'While hovering, next to the ♥. Computers only' }],
             ['thumbSeenButton', '"Viewed" button on thumbnails', { hint: 'While hovering: mark a post as viewed / not viewed. Computers only' }],
             ['groupVariants', 'Group versions of the same picture', { hint: 'Posts that are versions of each other (parent / child) show as one thumbnail with "+N versions". Needs your API key (Settings → API key) – rule34 only says which posts belong together there' }],
+            ['tagCount', 'Tag counter', { options: { always: 'Always on thumbnails', hover: 'On thumbnails while hovering', off: 'Off' }, hint: 'How well tagged a post is: "🏷 42" in the corner of thumbnails (amber under 10 tags, green from 25), and "42 tags" with the types on top of the tag list on the post page and in the popup – pick the best-tagged of several dupes or versions at a glance' }],
             ['verAll', 'Versions: also the ones your filters hide', { hint: 'A post that has versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". One quiet lookup per group. Needs your API key; blacklisted versions stay out' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
             ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],

@@ -53,6 +53,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - Slideshow ("Auto next") with a timer, theater mode, click-to-zoom
 - **Video controls in steamy34's look** (new in 3.19) – popup and post pages: a seek bar showing what's loaded, time, volume, speed, loop, full screen; the bar fades while playing. Space / K play or pause, J and . jump 5 seconds. Plus skip and A–B repeat under the video. (The browser's own controls: one switch in Settings)
 - Hover previews: videos play and score / resolution show when you hover a thumbnail
+- **Tag counter** (new in 3.22): "🏷 42" in the corner of every thumbnail – amber when barely tagged, green when well tagged – and "42 tags" with the types on top of the tag list on the post page and in the popup. Several dupes or versions? Save the best-tagged one at a glance
 - Post pages: a click on the picture shows it at its real size (or turn "Fit pictures to the screen" off); long comic strips open in a reading column from the top – Ctrl + scroll (or a touchpad pinch) makes it wider or narrower, remembered (new in 3.19)
 
 **Search**

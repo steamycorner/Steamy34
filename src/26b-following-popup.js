@@ -612,6 +612,7 @@
         // hover: the full-quality picture / the video playing, like on the posts page
         if (CONFIG.hoverPreview || CONFIG.hoverHighRes) setupHoverPreview(tiles);
         setupHoverInfo(tiles);
+        addTagCounts(tiles);
         if (CONFIG.thumbBadges) addThumbBadges(tiles);
         tiles.forEach(t => {
             if (!fwIsNew(view, t)) return;

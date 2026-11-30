@@ -45,6 +45,7 @@
             b.style.setProperty('--d', (i * 25) + 'ms');
             b.style.zIndex = String(i + 1);
             if (img) { const im = new Image(); im.src = img.getAttribute('src'); im.alt = ''; b.appendChild(im); }
+            if (CONFIG.tagCount && CONFIG.tagCount !== 'off') { const n = thumbTagCount(t); if (n) { const c = document.createElement('span'); c.className = 's34-tc s34-tc-' + tagTier(n); c.innerHTML = TC_ICON; c.append(String(n)); c.title = tagCountTitle(n); b.appendChild(c); } }
             if (filtered) { const tag = document.createElement('span'); tag.className = 's34-vfan-tag'; tag.textContent = 'filtered out'; b.appendChild(tag); }
             b.addEventListener('click', e => { e.stopPropagation(); close(); openPopup(t); });
             cards.appendChild(b);

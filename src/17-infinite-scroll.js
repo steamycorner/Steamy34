@@ -360,6 +360,7 @@
         addFavButtons(thumbs);
         showCollectionChips(thumbs);
         setupHoverInfo(thumbs);
+        addTagCounts(thumbs);         // (3.22) how well tagged
         markFeedNew(thumbs); // Following feed: NEW on later pages too
         markNoteThumbs(thumbs);       // (3.18) the pin on posts with your notes
         markCollectionThumbs(thumbs); // (Beta 3.13) for "Hide posts in collections\"
