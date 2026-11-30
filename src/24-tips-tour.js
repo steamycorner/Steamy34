@@ -214,6 +214,9 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.21.1', date: '2026-11-30', items: [
+            'Following window: with a filter on (Score, Size …) it said "1 new" while no new post was there – the new one didn\'t match the filter. Now it says "0 new · 1 more not shown with these filters".'
+        ] },
         { v: 'Beta 3.21', date: '2026-11-29', notify: true, items: [
             'Posts → Random now opens the posts page in random order with the first post already in the popup – ← / → go through more, "Shuffle again" mixes anew. Posts → Video does the same with the videos. rule34\'s own pages are still there: Settings → Look & feel → "Random and Video in the menu open…".',
             'Pools: a pool shows all its posts again even with "Hide viewed / downloaded" on – a pool you had seen could look completely empty. The marks still show.',

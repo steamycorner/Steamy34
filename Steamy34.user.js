@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.21-beta
+// @version      3.21.1-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -5001,6 +5001,7 @@
         .s34-fw-nm { font-size: 19px; color: #f2f2f5 !important; overflow-wrap: anywhere; }
         .s34-fw-nums { display: flex; flex-wrap: wrap; gap: 4px 18px; color: #a4a4b0 !important; font-size: 13px; font-variant-numeric: tabular-nums; }
         .s34-fw-nums b { color: #f2f2f5 !important; }
+        .s34-fw-nums .s34-fw-hiddennew { font-style: normal; color: #a4a4b0 !important; cursor: help; } /* (3.21) new posts your filters hide */
         .s34-fw-empty { padding: 30px 8px; max-width: 520px; margin: 0 auto; text-align: center; font-size: 13.5px; line-height: 1.6; color: #b9b9c3 !important; }
 
         /* Each post in its own shape, in rows of one height that fill the
@@ -19223,6 +19224,9 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.21.1', date: '2026-11-30', items: [
+            'Following window: with a filter on (Score, Size …) it said "1 new" while no new post was there – the new one didn\'t match the filter. Now it says "0 new · 1 more not shown with these filters".'
+        ] },
         { v: 'Beta 3.21', date: '2026-11-29', notify: true, items: [
             'Posts → Random now opens the posts page in random order with the first post already in the popup – ← / → go through more, "Shuffle again" mixes anew. Posts → Video does the same with the videos. rule34\'s own pages are still there: Settings → Look & feel → "Random and Video in the menu open…".',
             'Pools: a pool shows all its posts again even with "Hide viewed / downloaded" on – a pool you had seen could look completely empty. The marks still show.',
@@ -21349,8 +21353,12 @@
         const item = fwState.items.get(k) || { kind: isAll ? 'all' : 'artist', label: isAll ? 'All' : prettyTag(word) };
         const on = isFollowed(word, d);
         const name = isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
-        const n = Math.max(view.newN, view.countAtOpen);
-        const nums = [`<span><b>${n}${view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit</span>`];
+        // ((3.21) the background count looks at every new post; with a filter here
+        // (score, size …) some of them may not be in the grid - "1 new" with none to see)
+        const filtered = fwFilterTerms(view.filter).length > 0;
+        const n = filtered ? view.newN : Math.max(view.newN, view.countAtOpen);
+        const hiddenNew = filtered ? Math.max(0, view.countAtOpen - view.newN) : 0;
+        const nums = [`<span><b>${n}${!filtered && view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit${hiddenNew ? ` <i class="s34-fw-hiddennew" title="New posts that don't match the filters above – change them (or open as a search) to see them">· ${hiddenNew}${view.moreAtOpen ? '+' : ''} more not shown with these filters</i>` : ''}</span>`];
         if (view.total) nums.push(`<span><b>${view.total.toLocaleString('en-US')}</b> posts</span>`);
         if (isAll) nums.push(`<span>${escapeHtml(followCountText(d)).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
         head.innerHTML = `

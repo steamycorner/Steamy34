@@ -418,6 +418,7 @@
         .s34-fw-nm { font-size: 19px; color: #f2f2f5 !important; overflow-wrap: anywhere; }
         .s34-fw-nums { display: flex; flex-wrap: wrap; gap: 4px 18px; color: #a4a4b0 !important; font-size: 13px; font-variant-numeric: tabular-nums; }
         .s34-fw-nums b { color: #f2f2f5 !important; }
+        .s34-fw-nums .s34-fw-hiddennew { font-style: normal; color: #a4a4b0 !important; cursor: help; } /* (3.21) new posts your filters hide */
         .s34-fw-empty { padding: 30px 8px; max-width: 520px; margin: 0 auto; text-align: center; font-size: 13.5px; line-height: 1.6; color: #b9b9c3 !important; }
 
         /* Each post in its own shape, in rows of one height that fill the

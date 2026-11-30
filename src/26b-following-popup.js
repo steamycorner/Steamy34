@@ -434,8 +434,12 @@
         const item = fwState.items.get(k) || { kind: isAll ? 'all' : 'artist', label: isAll ? 'All' : prettyTag(word) };
         const on = isFollowed(word, d);
         const name = isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
-        const n = Math.max(view.newN, view.countAtOpen);
-        const nums = [`<span><b>${n}${view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit</span>`];
+        // ((3.21) the background count looks at every new post; with a filter here
+        // (score, size …) some of them may not be in the grid - "1 new" with none to see)
+        const filtered = fwFilterTerms(view.filter).length > 0;
+        const n = filtered ? view.newN : Math.max(view.newN, view.countAtOpen);
+        const hiddenNew = filtered ? Math.max(0, view.countAtOpen - view.newN) : 0;
+        const nums = [`<span><b>${n}${!filtered && view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit${hiddenNew ? ` <i class="s34-fw-hiddennew" title="New posts that don't match the filters above – change them (or open as a search) to see them">· ${hiddenNew}${view.moreAtOpen ? '+' : ''} more not shown with these filters</i>` : ''}</span>`];
         if (view.total) nums.push(`<span><b>${view.total.toLocaleString('en-US')}</b> posts</span>`);
         if (isAll) nums.push(`<span>${escapeHtml(followCountText(d)).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
         head.innerHTML = `
