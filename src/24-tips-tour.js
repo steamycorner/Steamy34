@@ -214,6 +214,9 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.23', date: '2026-11-30', notify: true, items: [
+            'Mark a folder as downloaded: posts you saved before steamy34 (or with another tool) get the ⬇ mark too. Downloads window → "Mark a folder as downloaded" → pick the folder (subfolders count). steamy34 reads only the file names – "rule34.xxx-1234567.jpg" or steamy34\'s own "… #1234567.jpg" – shows how many it found, and marks them with the files\' dates. Other names (other sites\' numbers too) are skipped, nothing is uploaded, and Undo takes it back.'
+        ] },
         { v: 'Beta 3.22', date: '2026-11-30', notify: true, items: [
             'Tag counter: how well tagged a post is, at a glance. "🏷 42" in the corner of every thumbnail – amber under 10 tags, green from 25 – and on the cards of the versions fan. On the post page and in the popup, "42 tags" with a bar and how many artists, characters, series … sits on top of the tag list. Several dupes or versions of a picture? Save the best-tagged one. Settings → Posts page → Tag counter (always, only while hovering, or off).'
         ] },

@@ -93,6 +93,7 @@
                 blacklistToggle(bar, blCount, showBlocked, v => { showBlocked = v; render(); });
                 w.body.appendChild(bar);
             }
+            addFolderImport(w.body, render); // (3.23) mark a folder of saved posts as downloaded
             // the filter: words in the known tags, or a post number
             const q = filterText.trim().toLowerCase().replace(/^#/, '');
             if (q) {
