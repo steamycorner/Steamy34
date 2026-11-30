@@ -470,10 +470,13 @@
 
 
     // ---- Sidebar switches: hide viewed / downloaded, thumbnail size ----
+    // ((4.0) a pool is an ordered set - a comic, a series: nothing in it is hidden;
+    // a seen pool with one post looked empty. The viewed / downloaded marks stay.)
+    const HIDE_HERE = params.get('page') !== 'pool';
     function applyHideClasses() {
-        document.documentElement.classList.toggle('s34-hide-viewed', !!CONFIG.hideViewed);
-        document.documentElement.classList.toggle('s34-hide-downloaded', !!CONFIG.hideDownloaded);
-        document.documentElement.classList.toggle('s34-hide-coll', !!CONFIG.hideInCollections);
+        document.documentElement.classList.toggle('s34-hide-viewed', HIDE_HERE && !!CONFIG.hideViewed);
+        document.documentElement.classList.toggle('s34-hide-downloaded', HIDE_HERE && !!CONFIG.hideDownloaded);
+        document.documentElement.classList.toggle('s34-hide-coll', HIDE_HERE && !!CONFIG.hideInCollections);
         document.documentElement.classList.toggle('s34-hide-dim', CONFIG.hideStyle === 'dim'); // (3.19)
         setTimeout(() => markCollectionThumbs(), 0); // (after the whole script has started - the collections part comes later)
         window.dispatchEvent(new CustomEvent('s34-layout-changed')); // infinite scroll may need more

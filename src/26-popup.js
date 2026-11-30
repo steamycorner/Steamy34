@@ -186,6 +186,7 @@
             if (e.touches.length !== 1 || stageEl.classList.contains('s34-pv-zoomed')) return;
             const t = e.touches[0];
             if (e.target.tagName === 'VIDEO' && t.clientY > e.target.getBoundingClientRect().bottom - 70) return;
+            if (e.target.closest && e.target.closest('.s34-vp')) return; // ((3.20.1) steamy34's own video bar: dragging the timeline went to the next post)
             touch = { x: t.clientX, y: t.clientY, time: Date.now(), top: overlay.scrollTop };
         }, { passive: true });
         stageEl.addEventListener('touchend', e => {
@@ -278,6 +279,8 @@
         const img = thumb.querySelector('img');
         const link = thumb.querySelector('a[href]');
         if (!img || !link) return;
+        const prevState = popupState;
+        closeVersionFan();
         const myId = ++popupSeq;
 
         let overlay = popupState ? popupState.overlay : document.querySelector('.s34-pv-overlay');
@@ -305,6 +308,10 @@
             tags: tagsFromThumb(thumb),
             tagsFromPost: false
         }, start);
+        // ((3.21) a version that isn't on the page / folded away: ← / → go on from the page post you came from)
+        const onPage = t => !!t && t.isConnected && t.offsetParent !== null;
+        const groupFirst = (versionGroupOf(thumb) || [])[0];
+        popupState.verFrom = onPage(thumb) ? null : (onPage(groupFirst) ? groupFirst : null) || (prevState && (prevState.verFrom || (onPage(prevState.thumb) ? prevState.thumb : null))) || null;
         overlay.querySelector('.s34-pv-full').href = link.href;
         // (always: a download still running for the last post mustn't show on this one)
         styleDownloadButton(overlay.querySelector('.s34-dl-btn'), CONFIG.trackDownloads && isDownloaded(postIdFrom(link.href)));
@@ -314,6 +321,7 @@
             showDownloadedState([thumb]); // just this one, not the whole page
         }
         renderPopupTags();
+        renderVersionStrip(); // ((3.21) the post's versions - known from the page, or from earlier)
 
         // Browsing with ← / →: keep the list underneath in step (also lets
         // infinite scroll load more). The first post opened doesn't move the page.
@@ -443,6 +451,7 @@
             }
             if (!doc) return;
             renderPopupInfo(popupState, readPostInfo(doc));
+            versionsFromPostDoc(doc, myId); // ((3.21) versions from the parent / child notice)
             renderComments(popupState, readComments(doc));
             const tags = readPostTags(doc);
             if (Object.keys(tags).length) {
@@ -505,6 +514,7 @@
         let i = list.indexOf(popupState.thumb);
         // a post from the Similar strip: go on from the page post you left
         if (i < 0) { const strip = popupState.overlay.querySelector('.s34-pv-simstrip'); if (strip && strip._from) i = list.indexOf(strip._from); }
+        if (i < 0 && popupState.verFrom) i = list.indexOf(popupState.verFrom); // ((3.21) from a version)
         if (i < 0) return;
         const target = list[i + dir];
         if (target) {

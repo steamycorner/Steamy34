@@ -233,6 +233,7 @@
         const q = (tags === 'all' ? '' : tags) + ' id:>=' + Math.min(...ids) + ' id:<=' + Math.max(...ids);
         let posts = [];
         try { posts = await apiPosts(q.trim(), 100); } catch (e) { return; }
+        if (CONFIG.verAll) setTimeout(() => addFilteredVersions(posts).catch(() => {}), 0);
         const parentOf = {};
         posts.forEach(p => { parentOf[p.id] = p.parent || 0; });
         // a group: the parent and its children - by the parent's number
@@ -246,37 +247,107 @@
         Object.entries(groups).forEach(([key, members]) => {
             members = members.filter(t => !t.classList.contains('s34-bl-hidden'));
             if (members.length < 2) return;
-            const first = members[0];
+            // ((3.21) the one that has the badge already - a post alone with filtered-out versions)
+            const first = members.find(t => t._s34Var) || members[0];
+            if (first !== members[0]) members = [first].concat(members.filter(t => t !== first));
             // (3.20) Discord bug "Show versions sometimes shows nothing": the versions
             // stayed where rule34 had them - often far away, or pages later - so
             // they opened out of sight. Now they move right behind the first one,
             // and versions arriving with a later page join the group.
-            let g = first._s34Var;
-            if (!g) {
-                g = first._s34Var = { rest: [], badge: document.createElement('button') };
-                const bt = g.badge;
-                bt.type = 'button';
-                bt.className = 's34-var-badge';
-                bt.title = 'Other versions of this picture – click to show them';
-                bt.addEventListener('click', e => {
-                    e.preventDefault(); e.stopPropagation();
-                    const open = first.classList.toggle('s34-var-open');
-                    g.rest.forEach(t => t.classList.toggle('s34-var-open', open));
-                    g.label();
-                });
-                g.label = () => { bt.textContent = first.classList.contains('s34-var-open') ? 'Hide versions' : '+' + g.rest.length + (g.rest.length === 1 ? ' version' : ' versions'); };
-                first.appendChild(bt);
-            }
+            const g = varGroup(first);
             const fresh = members.slice(1).filter(t => !g.rest.includes(t));
             if (!fresh.length) return;
             const open = first.classList.contains('s34-var-open');
             const anchor = g.rest.length ? g.rest[g.rest.length - 1] : first;
-            fresh.forEach(t => { t.classList.add('s34-var-hidden'); t.classList.toggle('s34-var-open', open); g.rest.push(t); });
+            fresh.forEach(t => { t.classList.add('s34-var-hidden'); t.classList.toggle('s34-var-open', open); t._s34VarFirst = first; g.rest.push(t); });
+            // (a filtered-out version that's on the page now: only once)
+            g.extra = g.extra.filter(x => !fresh.some(t => thumbPostId(t) === thumbPostId(x)));
             anchor.after(...fresh);
             g.label();
         });
     }
     onReady(() => setTimeout(() => groupVariants(Array.from(document.querySelectorAll('.image-list span.thumb'))).catch(() => {}), 300));
+
+    // The group of a "first" thumbnail: its badge and the other versions
+    // (rest: on the page, folded behind it · extra: ones your filters left out)
+    function varGroup(first) {
+        let g = first._s34Var;
+        if (g) return g;
+        g = first._s34Var = { rest: [], extra: [], badge: document.createElement('button') };
+        const bt = g.badge;
+        bt.type = 'button';
+        bt.className = 's34-var-badge';
+        g.toggle = () => {
+            const open = first.classList.toggle('s34-var-open');
+            g.rest.forEach(t => t.classList.toggle('s34-var-open', open));
+            g.label();
+        };
+        // ((3.21, #4) they fan out like playing cards; unfolded in the grid: fold back)
+        bt.addEventListener('click', e => {
+            e.preventDefault(); e.stopPropagation();
+            if (first.classList.contains('s34-var-open')) g.toggle();
+            else if (vfanFirst === first) closeVersionFan();
+            else openVersionFan(first);
+        });
+        g.label = () => {
+            const n = g.rest.length + g.extra.length;
+            bt.textContent = first.classList.contains('s34-var-open') ? 'Hide versions' : '+' + n + (n === 1 ? ' version' : ' versions');
+            bt.classList.toggle('s34-var-filtered', g.extra.length > 0);
+            bt.title = 'Other versions of this picture – click: they fan out, pick one'
+                + (g.extra.length ? '\n' + g.extra.length + (g.extra.length === 1 ? ' of them is' : ' of them are') + ' hidden by your search / filters' : '');
+        };
+        first.appendChild(bt);
+        return g;
+    }
+
+    // ---- (3.21) Versions your filters hide (setting verAll) ----
+    // The grouping above only sees the posts on the page. With this on, every
+    // post that has versions (a parent, or rule34 says it has children) gets its
+    // whole family looked up (parent:N - one quiet API call per group, cached),
+    // and the versions the search / filters left out join the group as "extra":
+    // counted on the badge, in the fan and the popup strip, marked "filtered out".
+    // Blacklisted versions stay out. A post alone on the page gets a badge too.
+    const verAllCache = new Map(); // parent number -> its versions (from the API)
+    function filteredVersionThumb(p) {
+        const t = document.createElement('span');
+        t.className = 'thumb s34-var-extra';
+        t.id = 's' + p.id;
+        const a = document.createElement('a');
+        a.id = 'p' + p.id;
+        a.href = 'index.php?page=post&s=view&id=' + p.id;
+        const img = document.createElement('img');
+        img.className = 'preview';
+        img.src = p.preview;
+        img.alt = img.title = p.tags + (p.rating ? ' rating:' + p.rating : '');
+        a.appendChild(img);
+        t.appendChild(a);
+        return t;
+    }
+    async function addFilteredVersions(posts) {
+        if (!CONFIG.verAll || !hasApiKey()) return;
+        const keys = [];
+        posts.forEach(p => { const k = p.parent || (p.hasChildren ? p.id : 0); if (k && !keys.includes(k)) keys.push(k); });
+        const onPage = id => document.querySelector('.image-list span.thumb#s' + id + ':not(.s34-var-extra)');
+        for (const key of keys.slice(0, 40)) {
+            let all = verAllCache.get(key);
+            if (!all) {
+                try { all = await apiPosts('parent:' + key, 100); } catch (e) { continue; }
+                verAllCache.set(key, all);
+            }
+            const set = blockedTagSet();
+            const members = all.map(p => onPage(p.id)).filter(t => t && !t.classList.contains('s34-bl-hidden'));
+            if (!members.length) continue;
+            // the group's first: the one grouping made, or the first of them on the page
+            const first = members.map(t => (t._s34Var ? t : t._s34VarFirst)).find(Boolean)
+                || members.slice().sort((x, y) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+            const g = varGroup(first);
+            const have = new Set([first].concat(g.rest, g.extra).map(t => thumbPostId(t)));
+            const fresh = all.filter(p => !have.has(String(p.id)) && !onPage(p.id) && p.preview && !blockedTagsOf(p.tags.split(/\s+/), set).length);
+            if (!fresh.length) { if (!g.rest.length && !g.extra.length) { g.badge.remove(); delete first._s34Var; } continue; }
+            fresh.forEach(p => { const t = filteredVersionThumb(p); t._s34VarFirst = first; g.extra.push(t); });
+            g.label();
+        }
+    }
 
     // A newly loaded page: set up only its thumbnails, not every one again
     function enhanceThumbs(thumbs) {

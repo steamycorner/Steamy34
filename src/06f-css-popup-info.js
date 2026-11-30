@@ -245,6 +245,44 @@
         .s34-pv-strip-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .s34-pv-strip-item:hover, .s34-pv-strip-item.s34-on { border-color: #ff5f8f !important; }
         .s34-pv-strip-wait { color: #aaa; font-size: 12px; }
+        /* (3.21, #4) Versions: a strip on the right of the popup */
+        .s34-pv-verstrip { position: absolute; right: 18px; top: 60px; z-index: 7; width: 98px; max-height: calc(100% - 230px); display: flex; flex-direction: column; box-sizing: border-box; padding: 8px; border-radius: 12px; background: rgba(10,10,14,.88) !important; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+        .s34-pv-ver-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; font: 600 11px system-ui, sans-serif; color: #dcdce4; }
+        .s34-pv-ver-head b { flex: 1; white-space: nowrap; }
+        .s34-pv-ver-hide { border: none !important; background: none !important; color: #ccc !important; cursor: pointer; font-size: 17px; line-height: 1; padding: 0 4px !important; }
+        .s34-pv-ver-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; min-height: 0; }
+        .s34-pv-ver-item { flex: none; width: 80px; height: 80px; padding: 0 !important; border-radius: 8px; overflow: hidden; border: 2px solid transparent !important; background: #1b1b20 !important; cursor: pointer; }
+        .s34-pv-ver-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .s34-pv-ver-item:hover, .s34-pv-ver-item.s34-on { border-color: #ff5f8f !important; }
+        .s34-pv-ver-tab { display: none; }
+        .s34-pv-verstrip.s34-closed { width: auto; padding: 0; background: none !important; border: none; box-shadow: none; }
+        .s34-pv-verstrip.s34-closed > :not(.s34-pv-ver-tab) { display: none; }
+        .s34-pv-verstrip.s34-closed .s34-pv-ver-tab { display: block; border: 1px solid rgba(255,255,255,.16) !important; background: rgba(10,10,14,.88) !important; color: #e6e6ee !important; border-radius: 99px; padding: 5px 11px !important; cursor: pointer; font: 700 12px system-ui, sans-serif; white-space: nowrap; }
+        .s34-pv-verstrip.s34-closed .s34-pv-ver-tab:hover { border-color: #ff5f8f !important; }
+        /* (3.21, #4) "+N versions": the versions fan out like playing cards */
+        .s34-vfan { position: fixed; z-index: 2147483000; height: 300px; }
+        .s34-vfan-cards { position: absolute; left: 0; right: 0; top: 0; height: 246px; }
+        .s34-vfan-card { position: absolute; left: 50%; bottom: 0; width: 132px; height: 184px; margin-left: -66px; padding: 0 !important; border: 2px solid rgba(255,255,255,.85) !important; border-radius: 10px; overflow: hidden; background: #15151a !important; cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,.55); transform-origin: 50% 130%; transform: scale(.9); opacity: 0; transition: transform .3s cubic-bezier(.2,.8,.2,1.1) var(--d, 0ms), opacity .2s var(--d, 0ms), border-color .15s; }
+        /* (3.21) versions your filters hide: marked in the fan and the strip */
+        .s34-var-badge.s34-var-filtered { background: linear-gradient(135deg, rgba(52,98,196,.95), rgba(139,61,255,.95)) !important; }
+        .s34-vfan-card.s34-filtered img, .s34-pv-ver-item.s34-filtered img { opacity: .75; }
+        .s34-vfan-card .s34-vfan-tag { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 99px; text-align: center;
+            font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .3px; background: rgba(0,0,0,.72) !important; color: #fff !important; pointer-events: none; }
+        .s34-pv-ver-item.s34-filtered { position: relative; outline: 1px dashed rgba(180,140,255,.7); outline-offset: -1px; }
+        .s34-vfan.s34-open .s34-vfan-card { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+        .s34-vfan.s34-open .s34-vfan-card:hover, .s34-vfan.s34-open .s34-vfan-card:focus-visible { transform: translate(var(--x), calc(var(--y) - 18px)) rotate(var(--r)) scale(1.06); z-index: 99 !important; border-color: #ff5f8f !important; transition-delay: 0ms; }
+        .s34-vfan-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .s34-vfan-card.s34-first::after { content: '1st'; position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.72); color: #fff; font: 700 10px system-ui, sans-serif; }
+        .s34-vfan-foot { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 99px; background: rgba(12,12,16,.94) !important; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 8px 24px rgba(0,0,0,.5); white-space: nowrap; font: 600 12px system-ui, sans-serif; color: #e6e6ee; }
+        .s34-vfan-foot button { border: 1px solid rgba(255,255,255,.18) !important; background: rgba(255,255,255,.06) !important; color: #e6e6ee !important; border-radius: 99px; padding: 4px 10px !important; cursor: pointer; font: inherit; }
+        .s34-vfan-foot button:hover { border-color: #ff5f8f !important; }
+        /* phones: a sheet at the bottom, the cards in a row */
+        .s34-vfan.s34-vfan-phone { left: 0; right: 0; bottom: 0; top: auto; height: auto; padding: 14px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(12,12,16,.97) !important; border-top: 1px solid rgba(255,255,255,.14); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+        .s34-vfan-phone .s34-vfan-cards { position: static; height: auto; display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 4px 14px 12px; -webkit-overflow-scrolling: touch; }
+        .s34-vfan-phone .s34-vfan-card { position: relative; left: auto; bottom: auto; margin: 0; flex: none; width: 112px; height: 152px; transform: translateY(24px); transform-origin: 50% 50%; }
+        .s34-vfan-phone.s34-open .s34-vfan-card, .s34-vfan-phone.s34-open .s34-vfan-card:hover { transform: none; }
+        .s34-vfan-phone .s34-vfan-foot { position: static; transform: none; margin: 0 14px; border-radius: 12px; box-shadow: none; }
+        .s34-vfan-phone .s34-vfan-foot b { flex: 1; overflow: hidden; text-overflow: ellipsis; }
         /* (Beta 3.13) Viewed / Downloaded in the popup */
         .s34-pv-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
         .s34-pv-marks[hidden], .s34-pv-marks button[hidden] { display: none; }

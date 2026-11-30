@@ -51,6 +51,61 @@
         .s34-gear.s34-gear-nav span { color: inherit !important; }
         .s34-gear.s34-gear-nav:hover { transform: none; background-color: var(--s34-panel-2) !important; border-color: var(--s34-border) !important; color: #fff !important; }
 
+        /* (4.0) The new top menu (26f-topnav.js): the sections in one row, each
+           opens its pages; Other Sites, Discord, X, My Account and steamy34 in a
+           small row at the top right, beside the title. rule34's second row is
+           folded into the menus. */
+        html.s34-topnav #header { position: relative; }
+        html.s34-topnav #navbar { display: flex !important; flex-wrap: wrap; align-items: center; gap: 2px; position: relative; z-index: 70; }
+        html.s34-topnav .s34-nav-util {
+            position: absolute; top: 4px; right: 10px; z-index: 72;
+            display: flex; align-items: center; gap: 2px; margin: 0 !important; padding: 0 !important; list-style: none;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li { position: relative; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; list-style: none !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li > script { display: none; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li > a { padding: 5px 11px !important; font-size: 14px; }
+        .s34-nav-util > li > a {
+            display: inline-flex; align-items: center; border: 1px solid transparent !important; border-radius: 999px;
+            text-decoration: none !important; font-weight: 600; color: var(--s34-fg) !important;
+            transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+        }
+        .s34-nav-util > li > a:hover { background-color: var(--s34-panel-2) !important; border-color: var(--s34-border) !important; color: #fff !important; }
+        .s34-nav-util > li.current-page > a { background-color: #2f5fbf !important; border-color: #2f5fbf !important; color: #fff !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-discord > a, html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-x > a,
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-sites > a, html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-other > a { font-weight: 500; color: var(--s34-muted) !important; padding: 5px 9px !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-discord > a, html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-x > a { display: inline-flex; align-items: center; padding: 6px 8px !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-gear.s34-gear-nav { padding: 4px 12px 4px 8px !important; margin-left: 4px; font-size: 14px; }
+        html.s34-topnav #subnavbar { display: none !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop > a::after {
+            content: ''; display: inline-block; margin-left: 7px; vertical-align: 2px;
+            border: 4px solid transparent; border-bottom: 0; border-top: 5px solid currentColor; opacity: .55;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop {
+            position: absolute; left: 0; top: 100%; z-index: 80;
+            min-width: 200px; margin: 0 !important; padding: 6px !important; list-style: none;
+            background-color: var(--s34-panel) !important; border: 1px solid var(--s34-border) !important; border-radius: 12px;
+            box-shadow: 0 14px 34px rgba(0,0,0,.45);
+            visibility: hidden; opacity: 0; transform: translateY(-4px);
+            transition: opacity .12s ease, transform .12s ease, visibility 0s linear .18s;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop.s34-nav-drop-end { left: auto; right: 0; }
+        /* (a see-through strip above it: the mouse can travel down without the menu closing) */
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop:hover > .s34-nav-drop,
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop:focus-within > .s34-nav-drop {
+            visibility: visible; opacity: 1; transform: none; transition-delay: 0s;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop.s34-drop-shut > .s34-nav-drop { visibility: hidden; opacity: 0; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li { display: block; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li.s34-nav-sep { margin-top: 5px !important; padding-top: 5px !important; border-top: 1px solid var(--s34-border) !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li a {
+            display: block; padding: 7px 12px !important; border: 0 !important; border-radius: 8px; white-space: nowrap;
+            background: none !important; font-weight: 500; font-size: 13.5px; color: var(--s34-fg) !important;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li a:hover, html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li a:focus-visible { background-color: var(--s34-panel-2) !important; color: #fff !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li.s34-sub-current a { background-color: var(--s34-panel-2) !important; color: #fff !important; box-shadow: inset 3px 0 0 #2f5fbf; }
+
         /* Download button (single post pages), sits above the logo button */
         .s34-dl-btn {
             position: fixed;

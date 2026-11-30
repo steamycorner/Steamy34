@@ -79,9 +79,53 @@
                 label('steamy34');
                 panel.appendChild(tools); // moved in while the menu is open
             }
-            const here = main.find(l => l.current);
-            section('rule34', main);
-            section(here ? here.text : 'This section', sub);
+            // (4.0) rule34's sections like the top menu on computers: a ▾ on a
+            // section shows its pages (the one you're on is open already)
+            const groups = CONFIG.topMenu && typeof topNavGroups === 'function' ? topNavGroups().sort((x, y) => (TOPNAV_ORDER[x.kind] || 20) - (TOPNAV_ORDER[y.kind] || 20)) : [];
+            if (groups.length >= 4) {
+                label('rule34');
+                const list = document.createElement('div');
+                list.className = 's34-menu-list s34-menu-groups';
+                groups.forEach(g => {
+                    const cell = document.createElement('div');
+                    cell.className = 's34-menu-cell';
+                    const a = document.createElement('a');
+                    a.href = g.href;
+                    a.textContent = g.text;
+                    if (g.current) a.classList.add('s34-on');
+                    cell.appendChild(a);
+                    list.appendChild(cell);
+                    if (!g.subs.length) return;
+                    const more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 's34-menu-more';
+                    more.setAttribute('aria-label', g.text + ': its pages');
+                    const subs = document.createElement('div');
+                    subs.className = 's34-menu-subs';
+                    g.subs.forEach(s => {
+                        const sa = document.createElement('a');
+                        sa.href = s.href;
+                        sa.textContent = s.text;
+                        if (topNavIsHere(s.href)) sa.classList.add('s34-on');
+                        if (s.logout || s.newTopic || s.el) sa.addEventListener('click', e => { topNavAct(s, e); if (e.defaultPrevented) close(); });
+                        subs.appendChild(sa);
+                    });
+                    const show = on => { subs.hidden = !on; more.setAttribute('aria-expanded', String(on)); cell.classList.toggle('s34-open', on); };
+                    show(g.current);
+                    more.addEventListener('click', () => {
+                        const on = subs.hidden;
+                        list.querySelectorAll('.s34-menu-cell.s34-open > .s34-menu-more').forEach(b => { if (b !== more) b.click(); });
+                        show(on);
+                    });
+                    cell.appendChild(more);
+                    list.appendChild(subs);
+                });
+                panel.appendChild(list);
+            } else {
+                const here = main.find(l => l.current);
+                section('rule34', main);
+                section(here ? here.text : 'This section', sub);
+            }
 
             function close() {
                 document.removeEventListener('keydown', onKey, true);
@@ -204,9 +248,9 @@
     console.log('[steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
         (isPostView ? ` Press ${keyLabel(CONFIG.downloadKey)} to download.` : ''));
 
-    // steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
+    // steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg - mark C3 since 3.20.1), embedded so no extra download is needed
     function logoData() {
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3df2"/><stop offset="1" stop-color="#9b3bff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#050407"/><g transform="translate(-0.9 0)"><g fill="none" stroke="#39f3ff" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></g><g transform="translate(0.9 0.27)"><g fill="none" stroke="#ff3df2" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></g><g fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 })();

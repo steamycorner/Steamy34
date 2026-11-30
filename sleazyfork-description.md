@@ -6,7 +6,9 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
-> **New in Beta 3.20: all of rule34's search tricks, search by date, following characters and series, and Sync code.** Characters and series have a bell now, like artists – their new posts show up in the sidebar and the Following window. Type `a ~ b` for either one; the special words read like words ("uploaded by bob"); every sort both ways and a Shape filter. **More filters:** posted before / from a month (e.g. everything up to Feb 2018), uploader, source site, versions of a post. **Sync code:** copy a code on one device, paste it on the other – no file needed; you pick what goes in, it's added there, and nothing goes anywhere but your clipboard.
+> **New in Beta 3.21: versions fan out like playing cards, and a new top menu.** "+N versions" spreads them out – pick one and it opens in the popup, where a strip on the right shows them all (also without the API key). The top menu is one row now: each section opens its pages when you point at it, the links that did nothing are gone, My Account sits at the top right. **The first part of the big redesign:** My Account as one page, Comments as cards with speech bubbles, Tags with type tabs, Pools as a grid of covers, a tidy Forum, Help / TOS in a readable column, the forms as cards. Plus phone fixes and a new icon.
+>
+> **Since Beta 3.20: all of rule34's search tricks, search by date, following characters and series, and Sync code.** Characters and series have a bell now, like artists – their new posts show up in the sidebar and the Following window. Type `a ~ b` for either one; the special words read like words ("uploaded by bob"); every sort both ways and a Shape filter. **More filters:** posted before / from a month (e.g. everything up to Feb 2018), uploader, source site, versions of a post. **Sync code:** copy a code on one device, paste it on the other – no file needed; you pick what goes in, it's added there, and nothing goes anywhere but your clipboard.
 >
 > **Since Beta 3.19: a menu for every tag and video controls in steamy34's look.** Right click any tag: search, add / exclude, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki. Videos get a seek bar, volume, speed, loop and full screen (Space / K, J and .). **Ctrl + scroll zooms** any picture where the mouse is; comic strips open in a reading column. Also: a click beside the popup picture closes it, the Download button shows how far it is, drag your followed artists into your own order, the thumbnail buttons work in batch select (for every ticked post), and Hide viewed / downloaded greys out the posts you open instead of making them vanish.
 >
@@ -31,6 +33,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - Popup viewer: open posts without leaving the page, browse with ← / → or WASD (at the end of the list the next page loads by itself), F / C / T for favourite, collection and theater mode, L to follow the artist, close with Esc, a middle click or a click beside the picture
 - Comments (all of them, with "More comments"), votes, favourites, post info and parent / child / pool links inside the popup
 - ♥ favourites both ways: ♥ again removes a favourite (with Undo) – on thumbnails, in the popup and right on your favourites page
+- **Versions** in the popup: a strip on the right with every version of the picture – "+N versions" on the posts page fans them out like cards
 - **Similar** strip in the popup: more posts from the same artist and character, Shift + ← / → to go through it while ← / → stay on the page
 - **Viewed / Downloaded** buttons in the popup (V and M) – Downloaded follows a real download right away
 - Slideshow (auto next post) with a timer, theater mode, zoom – **Ctrl + scroll** (or a touchpad pinch) zooms right where the mouse is, Ctrl + 0 goes back
@@ -90,7 +93,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - New posts from what you follow show in the browser tab: "(12) rule34"
 - With an ad blocker on, no empty ad spaces next to or above the posts (without one, every ad stays as rule34 shows it)
 - Gentle on the site: page loads are spaced out, so Cloudflare checks come much less often. When one does come, a clear notice at the bottom of the screen shows it with a *Solve* button (and a *?* that explains why it matters) – without the check, rule34 loads nothing new. The check window also points to the optional API key, which makes checks rarer
-- steamy34 Settings sits in rule34's top menu, on every page
+- A new top menu: every section opens its pages when you point at it; steamy34 Settings and My Account at the top right of every page
 - A welcome guide on first start – every feature in chapters, a keyboard map of all keys and every touch gesture – quick tips with all the shortcuts, and a short "What's new" after notable updates
 - Censored mode: press X (or Settings → Developer tools) and every picture, video and comment is blurred – the bigger on screen, the stronger. Share a screenshot safely
 - Settings with a search box: type a word and jump straight to the right option

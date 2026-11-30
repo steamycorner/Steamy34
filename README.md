@@ -37,6 +37,11 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - VID / GIF labels and artist / character tags on the thumbnails – or clean thumbnails, with tags only on hover or in a strip below
 - Square or rounded corners
 - A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow
+- **A new top menu** (new in 3.21): rule34's sections in one row, each opens its pages when you point at it (Posts → Video, Random, My Favorites, Upload …), without the links that do nothing; Other Sites, Discord, X, My Account and steamy34 Settings in a small row at the top right. On phones the ☰ Menu has the same sections
+- **rule34's other pages in the new look** (new in 3.21): Comments as cards with speech bubbles and "Only posts I follow", Tags with type tabs, count bars and follow / blacklist on every row, Pools as a grid of covers, the Forum as a tidy topic list, Help / TOS / About in a readable column, Upload and the other forms as cards – always rule34's live page, only restyled
+- **My Account as one page** (new in 3.21): the same list beside every account page – Overview, Profile, Mail, your Favorites, Options, Password, E-Mail, Two-factor
+- **Random and Video, better** (new in 3.21): Posts → Random opens the posts in random order, Posts → Video the videos – each with the first one in the popup (rule34's own pages are a setting away)
+- iCame Top 100 as a leaderboard with a podium for places 1–3
 - My Account as clean tiles (rule34's pages on top, security below) and Options in tidy groups, with the API field folded away
 
 **Viewing posts**
@@ -52,6 +57,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 
 **Search**
 - Tags as bubbles: add, remove or exclude a tag with one click
+- **Versions fan out like cards** (new in 3.21): "+N versions" spreads them out – pick one and it opens in the popup, where they stay as a strip on the right (phones: under the picture; also without the API key). Its › hides it. Optional: also the versions your filters hide, marked "filtered out"
 - **All of rule34's search tricks, made easy** (new in 3.20): `a ~ b` for either one (one bubble "a or b"), wildcards `ta*`, similar spelling `night~` – the special words read like words ("uploaded by bob", "source pixiv.net", "versions of #1234")
 - Filter menus for score, size, sort, type, rating and **shape** (16:9, 9:16, square …) – every sort rule34 has, both ways
 - **More filters** (new in 3.20): **posted before / from a month** (e.g. everything up to Feb 2018 – found once with a few lookups, then remembered), uploaded by, source site, versions of a post, file md5
@@ -108,7 +114,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - "Copy info for a bug report" in Settings → Help – with memory and stalls, and a page that gets heavy after a long scroll says so once, with Reload (new in 3.20)
 - With an ad blocker on, no empty ad spaces next to or above the posts – without one, every ad stays exactly as rule34 shows it
 - Gentle on the site: background page loads wait in one line and are spaced out, so Cloudflare checks come much less often. When one does come, a clear, pulsing notice at the bottom of the screen asks you to solve it (the *?* explains why: without it rule34 loads nothing new). The check window also points to the optional API key, which makes checks rarer
-- steamy34 Settings in rule34's top menu, on every page
+- steamy34 Settings at the top right of every page
 - A welcome guide with every feature in chapters (Computer and Phone), a keyboard map of all keys and drawings of every touch gesture – plus a quick tips window
 - Censored mode (X, or Settings → Developer tools): blurs every picture, video and comment – the bigger a picture is on screen, the stronger the blur. Safe for screenshots or in public
 - Settings with a search box

@@ -103,6 +103,7 @@
             sample: String(p.sample_url || ''),
             file: String(p.file_url || ''),
             parent: parseInt(p.parent_id, 10) || 0,
+            hasChildren: p.has_children === true || p.has_children === 'true', // ((3.21) versions your filters hide)
             created: Date.parse(p.created_at) || 0 // ((3.20) the date search)
         })).filter(p => p.id);
     }

@@ -204,6 +204,13 @@
             html.s34-theme-white .s34-pv-chips .s34-chip-count { color: #3d424b !important; opacity: .85 !important; }
             html.s34-theme-white .s34-blm-account-save { color: #a35400 !important; }
             html.s34-theme-white .s34-opt-dirty { color: #a35400 !important; }
+            /* (4.0) post pages: the tag bubbles stayed dark (their strong see-through black counts
+               as "dimming" and isn't converted) - the grey counts on them were hard to read;
+               white text on the blue Download button */
+            html.s34-theme-white #tag-sidebar > li[class*="tag-type-"] { background-color: #ffffff !important; }
+            html.s34-theme-white #tag-sidebar > li[class*="tag-type-"] .tag-count { color: #4a4e57 !important; opacity: 1 !important; }
+            html.s34-theme-white .s34-dl-btn .s34-dl-main, html.s34-theme-white .s34-dl-btn kbd { color: #fff !important; opacity: 1 !important; }
+            html.s34-theme-white #tag-sidebar li a.r34-add-btn[data-state="in"] { color: #a35400 !important; }
         `,
         // (Beta 3.12, toned down in 3.13) Steamy – Steamy Design Guide → Steamy:
         // clean and black, the logo's magenta only for the main action, what's

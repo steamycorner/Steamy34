@@ -58,14 +58,43 @@
             html.s34-pg-alias details.s34-pg-add summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
             html.s34-pg-wiki table.highlightable td h3 { margin: 0; display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 11px; border: 1px solid var(--s34-border, #33333b); color: var(--s34-muted, #999); }
             html.s34-pg-wiki table.highlightable td:nth-child(2) > a { font-size: 15px; font-weight: 700; }
-            html.s34-pg-icame table.highlightable tr td { font-size: 14px; }
-            html.s34-pg-icame table.highlightable tr td:first-child { width: 64px; text-align: center; font-weight: 800; }
-            html.s34-pg-icame table.highlightable tr.s34-medal-1 td:first-child::before { content: '🥇 '; }
-            html.s34-pg-icame table.highlightable tr.s34-medal-2 td:first-child::before { content: '🥈 '; }
-            html.s34-pg-icame table.highlightable tr.s34-medal-3 td:first-child::before { content: '🥉 '; }
-            html.s34-pg-icame table.highlightable td.s34-ic-count { position: relative; min-width: 200px; font-weight: 700; }
-            html.s34-pg-icame td.s34-ic-count .s34-ic-bar { display: block; height: 6px; margin-top: 5px; border-radius: 99px; background: linear-gradient(90deg, #ff5f8f, #8b3dff); width: var(--p, 0%); }
+            /* (4.0) iCame Top 100 as a leaderboard: a podium for 1-3, calm rows below */
+            html.s34-pg-icame #content, html.s34-pg-icame body > div[style*="margin-left"] { max-width: 920px; }
+            html.s34-pg-icame h1 { font-size: 26px !important; font-weight: 800; margin: 6px 0 6px !important; }
             html.s34-pg-icame h1 .s34-ic-icon svg { width: 26px; height: 26px; vertical-align: -3px; margin-right: 8px; }
+            html.s34-pg-icame .s34-ic-intro { display: block; max-width: 720px; margin: 0 0 18px; font-size: 13px; line-height: 1.55; color: var(--s34-muted, #9a9aa3) !important; }
+            html.s34-pg-icame table.highlightable thead tr, html.s34-pg-icame table.highlightable thead { background: none !important; }
+            html.s34-pg-icame table.highlightable thead th { padding: 0 16px 2px !important; }
+            html.s34-pg-icame table.highlightable thead th:last-child { text-align: right; }
+            html.s34-pg-icame table.highlightable tr td { font-size: 14px; border-left: 0 !important; border-right: 0 !important; }
+            html.s34-pg-icame table.highlightable tr td:first-child { border-left: 1px solid var(--s34-border, #33333b) !important; }
+            html.s34-pg-icame table.highlightable tr td:last-child { border-right: 1px solid var(--s34-border, #33333b) !important; }
+            html.s34-pg-icame table.highlightable tr td:first-child { width: 56px; text-align: center; font-weight: 800; color: var(--s34-muted, #9a9aa3) !important; }
+            html.s34-pg-icame table.highlightable tr.s34-ic-top { display: none; }
+            html.s34-pg-icame table.highlightable td:nth-child(2) a { font-weight: 600; text-transform: capitalize; text-decoration: none !important; }
+            html.s34-pg-icame table.highlightable td.s34-ic-count { width: 42%; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+            html.s34-pg-icame td.s34-ic-count .s34-ic-bar { display: block; height: 4px; margin: 6px 0 0 auto; border-radius: 99px; background: linear-gradient(90deg, #ff5f8f, #8b3dff); width: var(--p, 0%); opacity: .8; }
+            html.s34-pg-icame .s34-ic-bell { margin-left: 8px; vertical-align: middle; }
+            html.s34-pg-icame .s34-ic-bell:not(.s34-following) { opacity: 0; transition: opacity .12s ease; }
+            html.s34-pg-icame tr:hover .s34-ic-bell, html.s34-pg-icame .s34-ic-bell:focus-visible { opacity: 1; }
+            @media (hover: none) { html.s34-pg-icame .s34-ic-bell:not(.s34-following) { opacity: .7; } }
+            html.s34-pg-icame .s34-ic-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 12px; max-width: 920px; margin: 0 0 18px; }
+            html.s34-pg-icame .s34-ic-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px 16px; border-radius: 18px; text-align: center; text-decoration: none !important;
+                background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+            html.s34-pg-icame .s34-ic-step:hover { border-color: #8b3dff !important; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-1 { order: 2; padding-top: 28px; padding-bottom: 26px; border-color: rgba(255,196,0,.55) !important; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-2 { order: 1; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-3 { order: 3; }
+            html.s34-pg-icame .s34-ic-step .s34-ic-medal { font-size: 30px; line-height: 1; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-1 .s34-ic-medal { font-size: 40px; }
+            html.s34-pg-icame .s34-ic-step b { font-size: 16px; font-weight: 800; text-transform: capitalize; color: var(--s34-fg, #dcdce0) !important; }
+            html.s34-pg-icame .s34-ic-step small { font: 700 13px system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--s34-muted, #9a9aa3) !important; }
+            @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+                html.s34-pg-icame .s34-ic-podium { grid-template-columns: 1fr; }
+                html.s34-pg-icame .s34-ic-step { order: 0 !important; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 14px !important; text-align: left; }
+                html.s34-pg-icame .s34-ic-step small { margin-left: auto; }
+                html.s34-pg-icame table.highlightable td.s34-ic-count { width: 38%; }
+            }
         `;
         (document.head || document.documentElement).appendChild(st);
         onReady(() => setTimeout(() => {
@@ -106,26 +135,62 @@
                 if (SITE_PAGE === 'icame') {
                     const h1 = document.querySelector('h1');
                     if (h1 && !h1.querySelector('.s34-ic-icon')) h1.insertAdjacentHTML('afterbegin', '<span class="s34-ic-icon">' + SPLASH_SVG + '</span>');
+                    // rule34's intro sentence (loose text after the title) as a quiet line
+                    if (h1 && !document.querySelector('.s34-ic-intro')) {
+                        const words = [];
+                        for (let n = h1.nextSibling; n && !(n.nodeType === 1 && n.tagName === 'TABLE'); n = n.nextSibling) words.push(n);
+                        const text = words.filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+                        if (text) {
+                            const intro = document.createElement('span');
+                            intro.className = 's34-ic-intro';
+                            intro.textContent = text;
+                            words.forEach(n => { if (n.nodeType === 3 || (n.nodeType === 1 && n.tagName === 'BR')) n.remove(); });
+                            h1.after(intro);
+                        }
+                    }
                     const rows = Array.from(document.querySelectorAll('table.highlightable tbody tr')).filter(r => r.cells.length >= 3);
                     const num = r => parseInt(String(r.cells[r.cells.length - 1].textContent).replace(/[^0-9]/g, ''), 10) || 0;
                     const max = Math.max(1, ...rows.map(num));
+                    const fmt = n => n.toLocaleString('en-US');
+                    const following = CONFIG.followButtons && CONFIG.followMore ? getFollowing() : null;
+                    const podium = document.createElement('div');
+                    podium.className = 's34-ic-podium';
                     rows.forEach((r, i) => {
-                        if (i < 3) r.classList.add('s34-medal-' + (i + 1));
+                        const n = num(r);
                         const cell = r.cells[r.cells.length - 1];
                         cell.classList.add('s34-ic-count');
                         if (!cell.querySelector('.s34-ic-bar')) {
+                            cell.textContent = fmt(n);
                             const bar = document.createElement('span');
                             bar.className = 's34-ic-bar';
-                            bar.style.setProperty('--p', Math.round(num(r) / max * 100) + '%');
+                            bar.style.setProperty('--p', Math.round(n / max * 100) + '%');
                             cell.appendChild(bar);
                         }
-                        // the character: a click searches its posts
+                        // the character: a click searches its posts (rule34 links it - older pages didn't)
                         const name = r.cells[1];
                         if (name && !name.querySelector('a')) {
                             const t = name.textContent.trim();
                             if (t) { const a = document.createElement('a'); a.href = 'index.php?page=post&s=list&tags=' + encodeURIComponent(t.replace(/\s+/g, '_')); a.textContent = t; name.replaceChildren(a); }
                         }
+                        const link = name && name.querySelector('a');
+                        const tag = link ? link.textContent.trim().toLowerCase().replace(/\s+/g, '_') : '';
+                        if (following && tag && !name.querySelector('.s34-ic-bell')) name.appendChild(makeFollowButton(tag, 's34-chip-follow s34-ic-bell', following, 'character'));
+                        // places 1-3: the podium (their rows step aside)
+                        if (i < 3 && link) {
+                            r.classList.add('s34-medal-' + (i + 1), 's34-ic-top');
+                            const step = document.createElement('a');
+                            step.className = 's34-ic-step s34-ic-' + (i + 1);
+                            step.href = link.href;
+                            step.innerHTML = '<span class="s34-ic-medal"></span><b></b><small></small>';
+                            step.querySelector('.s34-ic-medal').textContent = ['🥇', '🥈', '🥉'][i];
+                            step.querySelector('b').textContent = link.textContent.trim();
+                            step.querySelector('small').textContent = fmt(n) + ' ×';
+                            podium.appendChild(step);
+                        }
                     });
+                    const table = document.querySelector('table.highlightable');
+                    if (podium.children.length === 3 && table && !document.querySelector('.s34-ic-podium')) table.before(podium);
+                    else rows.slice(0, 3).forEach(r => r.classList.remove('s34-ic-top'));
                 }
             } catch (e) { console.warn('[steamy34] Page look:', e); }
         }, 0));
@@ -174,6 +239,7 @@
         const want = k => (here.searchParams.get(k) || '').toLowerCase();
         let best = null, bestScore = 0;
         sub.querySelectorAll('li a[href]').forEach(a => {
+            if (/#/.test(a.getAttribute('href'))) return; // ((4.0) a click-only link - a pool's Delete - isn't this page)
             let u;
             try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
             if (u.origin !== here.origin) return;

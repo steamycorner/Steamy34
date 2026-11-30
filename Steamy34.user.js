@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.20-beta
+// @version      3.21-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
 // @supportURL   https://sleazyfork.org/en/scripts/606445-steamy34/feedback
-// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjNkZjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YjNiZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9InVybCgjZykiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNiAzMGgyOHY4YTEyIDEyIDAgMCAxLTEyIDEyaC00YTEyIDEyIDAgMCAxLTEyLTEyeiIvPjxwYXRoIGQ9Ik00NCAzM2gzYTUgNSAwIDAgMSAwIDEwaC0zIi8+PHBhdGggZD0iTTI2IDI0Yy0yLjYtMi42IDIuNi00LjYgMC03LjJzMi42LTQuNCAwLTYuOCIvPjxwYXRoIGQ9Ik0zNSAyNGMtMi42LTIuNiAyLjYtNC42IDAtNy4yczIuNi00LjQgMC02LjgiLz48L2c+PC9zdmc+
+// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiMwNTA0MDciLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMC45IDApIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMzOWYzZmYiIHN0cm9rZS13aWR0aD0iMi4wIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNiAzMGgyOHY4YTEyIDEyIDAgMCAxLTEyIDEyaC00YTEyIDEyIDAgMCAxLTEyLTEyeiIvPjxwYXRoIGQ9Ik00NCAzM2gzYTUgNSAwIDAgMSAwIDEwaC0zIi8+PHBhdGggZD0iTTI2IDI0Yy0yLjYtMi42IDIuNi00LjYgMC03LjJzMi42LTQuNCAwLTYuOCIvPjxwYXRoIGQ9Ik0zNSAyNGMtMi42LTIuNiAyLjYtNC42IDAtNy4yczIuNi00LjQgMC02LjgiLz48L2c+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuOSAwLjI3KSI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmYzZGYyIiBzdHJva2Utd2lkdGg9IjIuMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTYgMzBoMjh2OGExMiAxMiAwIDAgMS0xMiAxMmgtNGExMiAxMiAwIDAgMS0xMi0xMnoiLz48cGF0aCBkPSJNNDQgMzNoM2E1IDUgMCAwIDEgMCAxMGgtMyIvPjxwYXRoIGQ9Ik0yNiAyNGMtMi42LTIuNiAyLjYtNC42IDAtNy4yczIuNi00LjQgMC02LjgiLz48cGF0aCBkPSJNMzUgMjRjLTIuNi0yLjYgMi42LTQuNiAwLTcuMnMyLjYtNC40IDAtNi44Ii8+PC9nPjwvZz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMi4wIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNiAzMGgyOHY4YTEyIDEyIDAgMCAxLTEyIDEyaC00YTEyIDEyIDAgMCAxLTEyLTEyeiIvPjxwYXRoIGQ9Ik00NCAzM2gzYTUgNSAwIDAgMSAwIDEwaC0zIi8+PHBhdGggZD0iTTI2IDI0Yy0yLjYtMi42IDIuNi00LjYgMC03LjJzMi42LTQuNCAwLTYuOCIvPjxwYXRoIGQ9Ik0zNSAyNGMtMi42LTIuNiAyLjYtNC42IDAtNy4yczIuNi00LjQgMC02LjgiLz48L2c+PC9zdmc+
 // @description  All-in-one rule34.xxx upgrade: colour modes, popup viewer, easy tag search with filters, follow artists and save searches with new-post counts, downloads named after the tags (press B), batch downloads, collections on all your devices, download and viewed buttons on thumbnails, blacklists of any length, infinite scroll and a phone layout. Designed by steamycorner, written with AI. A free fan-made hobby project, never monetized.
 // @match        https://rule34.xxx/*
 // @grant        GM_xmlhttpRequest
@@ -161,6 +161,8 @@
         thumbSeenButton: true,   // "viewed" button on thumbnails (hover)
         thumbCollButton: true,   // collection button on thumbnails (hover; lit when in a collection)
         groupVariants: true,     // versions of one picture (parent / child) as one thumbnail - needs the API key
+        verAll: false,           // (3.21) versions: also the ones your search / filters leave out (looked up per group, API key)
+        verStrip: true,          // (3.21) the versions strip in the popup - its › hides it, the small tab brings it back
         dlArtistFolders: false,  // own download folder: a subfolder per artist
         thumbMarks: true,        // viewed / downloaded marks on thumbnails (tracking goes on either way)
         favButtons: true,        // ♥ favourite button on thumbnails and in the popup
@@ -204,6 +206,8 @@
         roundCorners: false,     // false -> square corners everywhere (thumbnails, sidebar, chips, windows)
         homePage: true,          // rule34's start page as steamy34's home (Beta 3.6): search, continue, recent, following
         accountPages: true,      // My Account and Options in steamy34's look (Beta 3.7)
+        topMenu: true,           // (4.0) the top menu in one row, each section opens its pages (26f-topnav.js)
+        randomLink: 'popup',     // (4.0) the menu's Random and Video: 'popup' = the posts (random order / videos) with the first one in the popup; 'classic' = rule34's own pages
         sitePages: true,         // Artists, Wiki, Aliases, iCame Top 100 in steamy34's look (Beta 3.9.3)
         matchSiteTheme: true,    // keep rule34's own Light / Dark theme in step with the colour mode (no white flash)
         videoServer: 'default',  // rule34's 'Preferred CDN location': default, eu, cusa, eusa, wusa, api
@@ -300,8 +304,10 @@
     const SETTINGS_UI = [
         { id: 'look', title: 'Look & feel', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg>', rows: [
             ['theme', 'Colour mode', { options: { steamy: 'Steamy', dark: 'Dark (graphite)', white: 'White', classicdark: 'Classic Dark (rule34\'s dark look, mint)' } }],
-            ['sitePages', 'steamy34 look for Artists, Wiki, Aliases and iCame Top 100', { hint: 'Calmer tables, follow bells on Artists, a leaderboard for iCame Top 100' }],
-            ['accountPages', 'steamy34 look for My Account and Options', { hint: 'Tiles instead of a list of links on My Account, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
+            ['sitePages', 'steamy34 look for rule34\'s other pages', { hint: 'Comments as cards with speech bubbles, Tags with type tabs and one-click follow / blacklist, Pools as a grid of covers, the Forum as a tidy topic list, Help / TOS / About in a readable column, Upload and the other forms as cards – plus Artists, Wiki, Aliases and iCame Top 100. Always rule34\'s own live page, only restyled' }],
+            ['topMenu', 'steamy34 top menu', { hint: 'rule34\'s menu in one row: point at a section and its pages open (Posts → Video, Random, Upload …). Links that do nothing are left out; Other Sites, Discord, X and My Account sit on the right. Off: rule34\'s two rows. Computers – phones have the ☰ Menu' }],
+            ['randomLink', 'Random and Video in the menu open…', { options: { popup: 'The posts with the first one in the popup', classic: 'rule34\'s own pages' }, hint: 'Posts → Random: posts in random order, Posts → Video: the videos – each with the first post already in the popup; ← / → go on from there. rule34\'s own: its Random page (one post) and the plain video search' }],
+            ['accountPages', 'steamy34 look for My Account and Options', { hint: 'My Account as one page: the same list (Overview, Profile, Mail, your Favorites, Options, Password, E-Mail, Two-factor) beside every account page. Tiles on the overview, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
             ['matchSiteTheme', 'Match rule34\'s own theme', { adv: true, hint: 'Sets rule34\'s Light / Dark theme (in its Options) to fit your colour mode, so pages don\'t flash white while they load' }],
             ['homePage', 'steamy34 start page', { hint: 'rule34\'s start page with your search, where you left off, your recent searches and the newest posts from who you follow – off: the site\'s own start page' }],
             ['thumbGrid', 'Modern thumbnail layout', { hint: 'Clean rows of thumbnails without gaps' }],
@@ -326,6 +332,7 @@
             ['thumbDlButton', 'Download button on thumbnails', { hint: 'While hovering, next to the ♥. Computers only' }],
             ['thumbSeenButton', '"Viewed" button on thumbnails', { hint: 'While hovering: mark a post as viewed / not viewed. Computers only' }],
             ['groupVariants', 'Group versions of the same picture', { hint: 'Posts that are versions of each other (parent / child) show as one thumbnail with "+N versions". Needs your API key (Settings → API key) – rule34 only says which posts belong together there' }],
+            ['verAll', 'Versions: also the ones your filters hide', { hint: 'A post that has versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". One quiet lookup per group. Needs your API key; blacklisted versions stay out' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
             ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],
             ['infiniteScroll', 'Infinite scrolling', { hint: 'The next page loads when you reach the bottom' }],
@@ -3663,6 +3670,44 @@
         .s34-pv-strip-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .s34-pv-strip-item:hover, .s34-pv-strip-item.s34-on { border-color: #ff5f8f !important; }
         .s34-pv-strip-wait { color: #aaa; font-size: 12px; }
+        /* (3.21, #4) Versions: a strip on the right of the popup */
+        .s34-pv-verstrip { position: absolute; right: 18px; top: 60px; z-index: 7; width: 98px; max-height: calc(100% - 230px); display: flex; flex-direction: column; box-sizing: border-box; padding: 8px; border-radius: 12px; background: rgba(10,10,14,.88) !important; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+        .s34-pv-ver-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; font: 600 11px system-ui, sans-serif; color: #dcdce4; }
+        .s34-pv-ver-head b { flex: 1; white-space: nowrap; }
+        .s34-pv-ver-hide { border: none !important; background: none !important; color: #ccc !important; cursor: pointer; font-size: 17px; line-height: 1; padding: 0 4px !important; }
+        .s34-pv-ver-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; min-height: 0; }
+        .s34-pv-ver-item { flex: none; width: 80px; height: 80px; padding: 0 !important; border-radius: 8px; overflow: hidden; border: 2px solid transparent !important; background: #1b1b20 !important; cursor: pointer; }
+        .s34-pv-ver-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .s34-pv-ver-item:hover, .s34-pv-ver-item.s34-on { border-color: #ff5f8f !important; }
+        .s34-pv-ver-tab { display: none; }
+        .s34-pv-verstrip.s34-closed { width: auto; padding: 0; background: none !important; border: none; box-shadow: none; }
+        .s34-pv-verstrip.s34-closed > :not(.s34-pv-ver-tab) { display: none; }
+        .s34-pv-verstrip.s34-closed .s34-pv-ver-tab { display: block; border: 1px solid rgba(255,255,255,.16) !important; background: rgba(10,10,14,.88) !important; color: #e6e6ee !important; border-radius: 99px; padding: 5px 11px !important; cursor: pointer; font: 700 12px system-ui, sans-serif; white-space: nowrap; }
+        .s34-pv-verstrip.s34-closed .s34-pv-ver-tab:hover { border-color: #ff5f8f !important; }
+        /* (3.21, #4) "+N versions": the versions fan out like playing cards */
+        .s34-vfan { position: fixed; z-index: 2147483000; height: 300px; }
+        .s34-vfan-cards { position: absolute; left: 0; right: 0; top: 0; height: 246px; }
+        .s34-vfan-card { position: absolute; left: 50%; bottom: 0; width: 132px; height: 184px; margin-left: -66px; padding: 0 !important; border: 2px solid rgba(255,255,255,.85) !important; border-radius: 10px; overflow: hidden; background: #15151a !important; cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,.55); transform-origin: 50% 130%; transform: scale(.9); opacity: 0; transition: transform .3s cubic-bezier(.2,.8,.2,1.1) var(--d, 0ms), opacity .2s var(--d, 0ms), border-color .15s; }
+        /* (3.21) versions your filters hide: marked in the fan and the strip */
+        .s34-var-badge.s34-var-filtered { background: linear-gradient(135deg, rgba(52,98,196,.95), rgba(139,61,255,.95)) !important; }
+        .s34-vfan-card.s34-filtered img, .s34-pv-ver-item.s34-filtered img { opacity: .75; }
+        .s34-vfan-card .s34-vfan-tag { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 99px; text-align: center;
+            font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .3px; background: rgba(0,0,0,.72) !important; color: #fff !important; pointer-events: none; }
+        .s34-pv-ver-item.s34-filtered { position: relative; outline: 1px dashed rgba(180,140,255,.7); outline-offset: -1px; }
+        .s34-vfan.s34-open .s34-vfan-card { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+        .s34-vfan.s34-open .s34-vfan-card:hover, .s34-vfan.s34-open .s34-vfan-card:focus-visible { transform: translate(var(--x), calc(var(--y) - 18px)) rotate(var(--r)) scale(1.06); z-index: 99 !important; border-color: #ff5f8f !important; transition-delay: 0ms; }
+        .s34-vfan-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .s34-vfan-card.s34-first::after { content: '1st'; position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.72); color: #fff; font: 700 10px system-ui, sans-serif; }
+        .s34-vfan-foot { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 99px; background: rgba(12,12,16,.94) !important; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 8px 24px rgba(0,0,0,.5); white-space: nowrap; font: 600 12px system-ui, sans-serif; color: #e6e6ee; }
+        .s34-vfan-foot button { border: 1px solid rgba(255,255,255,.18) !important; background: rgba(255,255,255,.06) !important; color: #e6e6ee !important; border-radius: 99px; padding: 4px 10px !important; cursor: pointer; font: inherit; }
+        .s34-vfan-foot button:hover { border-color: #ff5f8f !important; }
+        /* phones: a sheet at the bottom, the cards in a row */
+        .s34-vfan.s34-vfan-phone { left: 0; right: 0; bottom: 0; top: auto; height: auto; padding: 14px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(12,12,16,.97) !important; border-top: 1px solid rgba(255,255,255,.14); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+        .s34-vfan-phone .s34-vfan-cards { position: static; height: auto; display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 4px 14px 12px; -webkit-overflow-scrolling: touch; }
+        .s34-vfan-phone .s34-vfan-card { position: relative; left: auto; bottom: auto; margin: 0; flex: none; width: 112px; height: 152px; transform: translateY(24px); transform-origin: 50% 50%; }
+        .s34-vfan-phone.s34-open .s34-vfan-card, .s34-vfan-phone.s34-open .s34-vfan-card:hover { transform: none; }
+        .s34-vfan-phone .s34-vfan-foot { position: static; transform: none; margin: 0 14px; border-radius: 12px; box-shadow: none; }
+        .s34-vfan-phone .s34-vfan-foot b { flex: 1; overflow: hidden; text-overflow: ellipsis; }
         /* (Beta 3.13) Viewed / Downloaded in the popup */
         .s34-pv-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
         .s34-pv-marks[hidden], .s34-pv-marks button[hidden] { display: none; }
@@ -3788,6 +3833,20 @@
         html.s34-tx-below span.thumb .s34-note-mark { bottom: calc(var(--s34-strip) + 6px); }
         html.s34-tx-below span.thumb:hover .s34-note-mark { opacity: 1; }
         html.s34-selecting .image-list span.thumb .s34-note-mark { display: none !important; }
+        /* (4.0, #2) Post page: rule34's picture column and ad column didn't shrink - at
+           1280 px the page scrolled sideways (rule34's own layout too, by ~120 px) */
+        #post-view > #right-col { min-width: 0 !important; }
+        #post-view #right-col .flexi > div:not(.postViewSidebarRight) { min-width: 0 !important; }
+        /* (3.20.1) Tags on the picture (always on phones, or "On the picture"): the mark covered
+           them - it goes to the top left, under VID / NEW (and "+N versions" moves under it) */
+        html.s34-tx-on span.thumb:has(.s34-tagbar) .s34-note-mark { bottom: auto; top: 6px; }
+        html.s34-tx-on span.thumb:has(.s34-tagbar):has(.s34-badge, .s34-new-badge) .s34-note-mark { top: 30px; }
+        html.s34-tx-on span.thumb:has(.s34-tagbar):has(.s34-note-mark) .s34-var-badge { top: 58px; }
+        @media (hover: none), (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-tx-hover span.thumb:has(.s34-tagbar) .s34-note-mark { bottom: auto; top: 6px; }
+            html.s34-tx-hover span.thumb:has(.s34-tagbar):has(.s34-badge, .s34-new-badge) .s34-note-mark { top: 30px; }
+            html.s34-tx-hover span.thumb:has(.s34-tagbar):has(.s34-note-mark) .s34-var-badge { top: 58px; }
+        }
         .s34-note-pagebtn { display: block; width: 100%; margin: 6px 0; padding: 7px 10px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .14); border-radius: 0; background: #241d2b; color: #f2eef7; font: 600 12px system-ui, sans-serif; text-align: left; cursor: pointer; }
         .s34-note-pagebtn:hover { border-color: rgba(255, 61, 242, .6); }
         /* Saved search: "+N new" */
@@ -4034,6 +4093,26 @@
             border: 1px solid rgba(255,255,255,0.08) !important;
         }
         .s34-menu .s34-menu-list a:active { background-color: rgba(255,255,255,0.1) !important; }
+        /* (4.0) the sections with their pages (a ▾ opens them, full width below) */
+        .s34-menu-groups .s34-menu-cell { position: relative; display: flex; min-width: 0; }
+        .s34-menu-groups .s34-menu-cell > a { flex: 1; min-width: 0; }
+        .s34-menu-groups .s34-menu-cell:has(.s34-menu-more) > a { padding-right: 40px; }
+        .s34-menu .s34-menu-more {
+            position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+            width: 38px; height: 38px; padding: 0 !important; border: 0 !important; border-radius: 10px;
+            background: none !important; color: #b9b9c3 !important; cursor: pointer;
+        }
+        .s34-menu .s34-menu-more::before {
+            content: ''; display: inline-block; vertical-align: middle;
+            border: 5px solid transparent; border-bottom: 0; border-top: 6px solid currentColor; transition: transform .15s ease;
+        }
+        .s34-menu-cell.s34-open .s34-menu-more::before { transform: rotate(180deg); }
+        .s34-menu-subs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px 8px; }
+        .s34-menu-subs[hidden] { display: none; }
+        .s34-menu .s34-menu-list .s34-menu-subs a {
+            min-height: 38px; padding: 0 13px; border-radius: 999px; font-weight: 500; font-size: 14px;
+            background-color: transparent !important;
+        }
         .s34-menu .s34-menu-list a.s34-on {
             background: linear-gradient(135deg, rgba(255,95,143,0.3), rgba(139,61,255,0.3)) !important;
             border-color: rgba(255,143,176,0.55) !important;
@@ -4064,6 +4143,10 @@
             .image-list span.thumb:hover { transform: none; }
         }
         @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            /* (4.0, #2) rule34's text blocks with a fixed width (TOS: 70em, Other Sites):
+               the text was cut off at the right edge */
+            body div[style*="width"][style*="em"]:not([class*="s34-"]) { width: auto !important; max-width: 100% !important; box-sizing: border-box; }
+            body div[style*="width"][style*="em"]:not([class*="s34-"]) img { max-width: 100% !important; height: auto !important; }
             /* The sidebar doesn't stick on a small screen (it would cover the posts) */
             html body #post-list > .sidebar,
             html body .sidebar:has(+ .content .image-list),
@@ -4114,6 +4197,12 @@
             .s34-pv-overlay .s34-pv-strip-row { height: 80px; gap: 10px; -webkit-overflow-scrolling: touch; }
             .s34-pv-overlay .s34-pv-strip-item { width: 76px; height: 76px; }
             .s34-pv-overlay .s34-pv-strip-head button { font-size: 18px; padding: 4px 8px !important; }
+            /* (3.21) Versions: a row right under the picture */
+            .s34-pv-overlay .s34-pv-verstrip { order: 1; flex: none; position: relative; right: auto; top: auto; width: auto; max-height: none; margin: 0; border-radius: 0; border: none; border-top: 1px solid #2a2a31; padding: 10px 12px 12px; box-shadow: none; }
+            .s34-pv-overlay .s34-pv-ver-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+            .s34-pv-overlay .s34-pv-ver-item { width: 76px; height: 76px; }
+            .s34-pv-overlay .s34-pv-ver-hide { font-size: 20px; padding: 4px 8px !important; transform: rotate(90deg); }
+            .s34-pv-overlay .s34-pv-verstrip.s34-closed { padding: 8px 12px; }
             /* Collections: hold a post, then drag it (no mouse) */
             .s34-tiles-drag .s34-tile { -webkit-touch-callout: none; user-select: none; }
             .s34-tile.s34-dragging { transform: scale(1.04); }
@@ -5815,6 +5904,61 @@
         .s34-gear.s34-gear-nav span { color: inherit !important; }
         .s34-gear.s34-gear-nav:hover { transform: none; background-color: var(--s34-panel-2) !important; border-color: var(--s34-border) !important; color: #fff !important; }
 
+        /* (4.0) The new top menu (26f-topnav.js): the sections in one row, each
+           opens its pages; Other Sites, Discord, X, My Account and steamy34 in a
+           small row at the top right, beside the title. rule34's second row is
+           folded into the menus. */
+        html.s34-topnav #header { position: relative; }
+        html.s34-topnav #navbar { display: flex !important; flex-wrap: wrap; align-items: center; gap: 2px; position: relative; z-index: 70; }
+        html.s34-topnav .s34-nav-util {
+            position: absolute; top: 4px; right: 10px; z-index: 72;
+            display: flex; align-items: center; gap: 2px; margin: 0 !important; padding: 0 !important; list-style: none;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li { position: relative; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; list-style: none !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li > script { display: none; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li > a { padding: 5px 11px !important; font-size: 14px; }
+        .s34-nav-util > li > a {
+            display: inline-flex; align-items: center; border: 1px solid transparent !important; border-radius: 999px;
+            text-decoration: none !important; font-weight: 600; color: var(--s34-fg) !important;
+            transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+        }
+        .s34-nav-util > li > a:hover { background-color: var(--s34-panel-2) !important; border-color: var(--s34-border) !important; color: #fff !important; }
+        .s34-nav-util > li.current-page > a { background-color: #2f5fbf !important; border-color: #2f5fbf !important; color: #fff !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-discord > a, html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-x > a,
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-sites > a, html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-other > a { font-weight: 500; color: var(--s34-muted) !important; padding: 5px 9px !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-discord > a, html.s34-topnav :is(#navbar, .s34-nav-util) > li.s34-nav-x > a { display: inline-flex; align-items: center; padding: 6px 8px !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-gear.s34-gear-nav { padding: 4px 12px 4px 8px !important; margin-left: 4px; font-size: 14px; }
+        html.s34-topnav #subnavbar { display: none !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop > a::after {
+            content: ''; display: inline-block; margin-left: 7px; vertical-align: 2px;
+            border: 4px solid transparent; border-bottom: 0; border-top: 5px solid currentColor; opacity: .55;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop {
+            position: absolute; left: 0; top: 100%; z-index: 80;
+            min-width: 200px; margin: 0 !important; padding: 6px !important; list-style: none;
+            background-color: var(--s34-panel) !important; border: 1px solid var(--s34-border) !important; border-radius: 12px;
+            box-shadow: 0 14px 34px rgba(0,0,0,.45);
+            visibility: hidden; opacity: 0; transform: translateY(-4px);
+            transition: opacity .12s ease, transform .12s ease, visibility 0s linear .18s;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop.s34-nav-drop-end { left: auto; right: 0; }
+        /* (a see-through strip above it: the mouse can travel down without the menu closing) */
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop:hover > .s34-nav-drop,
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop:focus-within > .s34-nav-drop {
+            visibility: visible; opacity: 1; transform: none; transition-delay: 0s;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) li.s34-has-drop.s34-drop-shut > .s34-nav-drop { visibility: hidden; opacity: 0; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li { display: block; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li.s34-nav-sep { margin-top: 5px !important; padding-top: 5px !important; border-top: 1px solid var(--s34-border) !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li a {
+            display: block; padding: 7px 12px !important; border: 0 !important; border-radius: 8px; white-space: nowrap;
+            background: none !important; font-weight: 500; font-size: 13.5px; color: var(--s34-fg) !important;
+        }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li a:hover, html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li a:focus-visible { background-color: var(--s34-panel-2) !important; color: #fff !important; }
+        html.s34-topnav :is(#navbar, .s34-nav-util) .s34-nav-drop li.s34-sub-current a { background-color: var(--s34-panel-2) !important; color: #fff !important; box-shadow: inset 3px 0 0 #2f5fbf; }
+
         /* Download button (single post pages), sits above the logo button */
         .s34-dl-btn {
             position: fixed;
@@ -6425,6 +6569,13 @@
             html.s34-theme-white .s34-pv-chips .s34-chip-count { color: #3d424b !important; opacity: .85 !important; }
             html.s34-theme-white .s34-blm-account-save { color: #a35400 !important; }
             html.s34-theme-white .s34-opt-dirty { color: #a35400 !important; }
+            /* (4.0) post pages: the tag bubbles stayed dark (their strong see-through black counts
+               as "dimming" and isn't converted) - the grey counts on them were hard to read;
+               white text on the blue Download button */
+            html.s34-theme-white #tag-sidebar > li[class*="tag-type-"] { background-color: #ffffff !important; }
+            html.s34-theme-white #tag-sidebar > li[class*="tag-type-"] .tag-count { color: #4a4e57 !important; opacity: 1 !important; }
+            html.s34-theme-white .s34-dl-btn .s34-dl-main, html.s34-theme-white .s34-dl-btn kbd { color: #fff !important; opacity: 1 !important; }
+            html.s34-theme-white #tag-sidebar li a.r34-add-btn[data-state="in"] { color: #a35400 !important; }
         `,
         // (Beta 3.12, toned down in 3.13) Steamy – Steamy Design Guide → Steamy:
         // clean and black, the logo's magenta only for the main action, what's
@@ -8267,7 +8418,11 @@
             }
             if (img && !video) img.style.setProperty('cursor', 'zoom-in', 'important');
 
-            const availW = document.documentElement.clientWidth - getLeftEdge() - CONFIG.padding;
+            // ((4.0, #2) rule34's ad column right of the picture: the picture stops there - the page scrolled sideways)
+            let rightEdge = document.documentElement.clientWidth;
+            const adCol = document.querySelector('#right-col .postViewSidebarRight');
+            if (adCol) { const ar = adCol.getBoundingClientRect(); if (ar.width > 0 && ar.height > 40 && ar.left + window.scrollX > getLeftEdge()) rightEdge = Math.min(rightEdge, ar.left + window.scrollX); }
+            const availW = rightEdge - getLeftEdge() - CONFIG.padding;
             const availH = window.innerHeight - CONFIG.padding * 2;
 
             let scale = Math.min(availW / w, availH / h);
@@ -8317,6 +8472,9 @@
             });
             ro.observe(document.body);
             ro.observe(getBox());
+            // ((4.0) and the boxes around the picture: a page with a fixed body height
+            // grew inside it - steamy34's sidebar tools above the picture went unseen)
+            for (let e = getBox().parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) ro.observe(e);
         }
 
         if (img) img.addEventListener('load', fitAndScroll);
@@ -11533,6 +11691,7 @@
         const q = (tags === 'all' ? '' : tags) + ' id:>=' + Math.min(...ids) + ' id:<=' + Math.max(...ids);
         let posts = [];
         try { posts = await apiPosts(q.trim(), 100); } catch (e) { return; }
+        if (CONFIG.verAll) setTimeout(() => addFilteredVersions(posts).catch(() => {}), 0);
         const parentOf = {};
         posts.forEach(p => { parentOf[p.id] = p.parent || 0; });
         // a group: the parent and its children - by the parent's number
@@ -11546,37 +11705,107 @@
         Object.entries(groups).forEach(([key, members]) => {
             members = members.filter(t => !t.classList.contains('s34-bl-hidden'));
             if (members.length < 2) return;
-            const first = members[0];
+            // ((3.21) the one that has the badge already - a post alone with filtered-out versions)
+            const first = members.find(t => t._s34Var) || members[0];
+            if (first !== members[0]) members = [first].concat(members.filter(t => t !== first));
             // (3.20) Discord bug "Show versions sometimes shows nothing": the versions
             // stayed where rule34 had them - often far away, or pages later - so
             // they opened out of sight. Now they move right behind the first one,
             // and versions arriving with a later page join the group.
-            let g = first._s34Var;
-            if (!g) {
-                g = first._s34Var = { rest: [], badge: document.createElement('button') };
-                const bt = g.badge;
-                bt.type = 'button';
-                bt.className = 's34-var-badge';
-                bt.title = 'Other versions of this picture – click to show them';
-                bt.addEventListener('click', e => {
-                    e.preventDefault(); e.stopPropagation();
-                    const open = first.classList.toggle('s34-var-open');
-                    g.rest.forEach(t => t.classList.toggle('s34-var-open', open));
-                    g.label();
-                });
-                g.label = () => { bt.textContent = first.classList.contains('s34-var-open') ? 'Hide versions' : '+' + g.rest.length + (g.rest.length === 1 ? ' version' : ' versions'); };
-                first.appendChild(bt);
-            }
+            const g = varGroup(first);
             const fresh = members.slice(1).filter(t => !g.rest.includes(t));
             if (!fresh.length) return;
             const open = first.classList.contains('s34-var-open');
             const anchor = g.rest.length ? g.rest[g.rest.length - 1] : first;
-            fresh.forEach(t => { t.classList.add('s34-var-hidden'); t.classList.toggle('s34-var-open', open); g.rest.push(t); });
+            fresh.forEach(t => { t.classList.add('s34-var-hidden'); t.classList.toggle('s34-var-open', open); t._s34VarFirst = first; g.rest.push(t); });
+            // (a filtered-out version that's on the page now: only once)
+            g.extra = g.extra.filter(x => !fresh.some(t => thumbPostId(t) === thumbPostId(x)));
             anchor.after(...fresh);
             g.label();
         });
     }
     onReady(() => setTimeout(() => groupVariants(Array.from(document.querySelectorAll('.image-list span.thumb'))).catch(() => {}), 300));
+
+    // The group of a "first" thumbnail: its badge and the other versions
+    // (rest: on the page, folded behind it · extra: ones your filters left out)
+    function varGroup(first) {
+        let g = first._s34Var;
+        if (g) return g;
+        g = first._s34Var = { rest: [], extra: [], badge: document.createElement('button') };
+        const bt = g.badge;
+        bt.type = 'button';
+        bt.className = 's34-var-badge';
+        g.toggle = () => {
+            const open = first.classList.toggle('s34-var-open');
+            g.rest.forEach(t => t.classList.toggle('s34-var-open', open));
+            g.label();
+        };
+        // ((3.21, #4) they fan out like playing cards; unfolded in the grid: fold back)
+        bt.addEventListener('click', e => {
+            e.preventDefault(); e.stopPropagation();
+            if (first.classList.contains('s34-var-open')) g.toggle();
+            else if (vfanFirst === first) closeVersionFan();
+            else openVersionFan(first);
+        });
+        g.label = () => {
+            const n = g.rest.length + g.extra.length;
+            bt.textContent = first.classList.contains('s34-var-open') ? 'Hide versions' : '+' + n + (n === 1 ? ' version' : ' versions');
+            bt.classList.toggle('s34-var-filtered', g.extra.length > 0);
+            bt.title = 'Other versions of this picture – click: they fan out, pick one'
+                + (g.extra.length ? '\n' + g.extra.length + (g.extra.length === 1 ? ' of them is' : ' of them are') + ' hidden by your search / filters' : '');
+        };
+        first.appendChild(bt);
+        return g;
+    }
+
+    // ---- (3.21) Versions your filters hide (setting verAll) ----
+    // The grouping above only sees the posts on the page. With this on, every
+    // post that has versions (a parent, or rule34 says it has children) gets its
+    // whole family looked up (parent:N - one quiet API call per group, cached),
+    // and the versions the search / filters left out join the group as "extra":
+    // counted on the badge, in the fan and the popup strip, marked "filtered out".
+    // Blacklisted versions stay out. A post alone on the page gets a badge too.
+    const verAllCache = new Map(); // parent number -> its versions (from the API)
+    function filteredVersionThumb(p) {
+        const t = document.createElement('span');
+        t.className = 'thumb s34-var-extra';
+        t.id = 's' + p.id;
+        const a = document.createElement('a');
+        a.id = 'p' + p.id;
+        a.href = 'index.php?page=post&s=view&id=' + p.id;
+        const img = document.createElement('img');
+        img.className = 'preview';
+        img.src = p.preview;
+        img.alt = img.title = p.tags + (p.rating ? ' rating:' + p.rating : '');
+        a.appendChild(img);
+        t.appendChild(a);
+        return t;
+    }
+    async function addFilteredVersions(posts) {
+        if (!CONFIG.verAll || !hasApiKey()) return;
+        const keys = [];
+        posts.forEach(p => { const k = p.parent || (p.hasChildren ? p.id : 0); if (k && !keys.includes(k)) keys.push(k); });
+        const onPage = id => document.querySelector('.image-list span.thumb#s' + id + ':not(.s34-var-extra)');
+        for (const key of keys.slice(0, 40)) {
+            let all = verAllCache.get(key);
+            if (!all) {
+                try { all = await apiPosts('parent:' + key, 100); } catch (e) { continue; }
+                verAllCache.set(key, all);
+            }
+            const set = blockedTagSet();
+            const members = all.map(p => onPage(p.id)).filter(t => t && !t.classList.contains('s34-bl-hidden'));
+            if (!members.length) continue;
+            // the group's first: the one grouping made, or the first of them on the page
+            const first = members.map(t => (t._s34Var ? t : t._s34VarFirst)).find(Boolean)
+                || members.slice().sort((x, y) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+            const g = varGroup(first);
+            const have = new Set([first].concat(g.rest, g.extra).map(t => thumbPostId(t)));
+            const fresh = all.filter(p => !have.has(String(p.id)) && !onPage(p.id) && p.preview && !blockedTagsOf(p.tags.split(/\s+/), set).length);
+            if (!fresh.length) { if (!g.rest.length && !g.extra.length) { g.badge.remove(); delete first._s34Var; } continue; }
+            fresh.forEach(p => { const t = filteredVersionThumb(p); t._s34VarFirst = first; g.extra.push(t); });
+            g.label();
+        }
+    }
 
     // A newly loaded page: set up only its thumbnails, not every one again
     function enhanceThumbs(thumbs) {
@@ -14478,10 +14707,13 @@
 
 
     // ---- Sidebar switches: hide viewed / downloaded, thumbnail size ----
+    // ((4.0) a pool is an ordered set - a comic, a series: nothing in it is hidden;
+    // a seen pool with one post looked empty. The viewed / downloaded marks stay.)
+    const HIDE_HERE = params.get('page') !== 'pool';
     function applyHideClasses() {
-        document.documentElement.classList.toggle('s34-hide-viewed', !!CONFIG.hideViewed);
-        document.documentElement.classList.toggle('s34-hide-downloaded', !!CONFIG.hideDownloaded);
-        document.documentElement.classList.toggle('s34-hide-coll', !!CONFIG.hideInCollections);
+        document.documentElement.classList.toggle('s34-hide-viewed', HIDE_HERE && !!CONFIG.hideViewed);
+        document.documentElement.classList.toggle('s34-hide-downloaded', HIDE_HERE && !!CONFIG.hideDownloaded);
+        document.documentElement.classList.toggle('s34-hide-coll', HIDE_HERE && !!CONFIG.hideInCollections);
         document.documentElement.classList.toggle('s34-hide-dim', CONFIG.hideStyle === 'dim'); // (3.19)
         setTimeout(() => markCollectionThumbs(), 0); // (after the whole script has started - the collections part comes later)
         window.dispatchEvent(new CustomEvent('s34-layout-changed')); // infinite scroll may need more
@@ -15038,6 +15270,7 @@
             sample: String(p.sample_url || ''),
             file: String(p.file_url || ''),
             parent: parseInt(p.parent_id, 10) || 0,
+            hasChildren: p.has_children === true || p.has_children === 'true', // ((3.21) versions your filters hide)
             created: Date.parse(p.created_at) || 0 // ((3.20) the date search)
         })).filter(p => p.id);
     }
@@ -16718,10 +16951,14 @@
     // Your rule34 user number: the login cookie, the API key, or a link to
     // "My Favorites" seen earlier (My Account, the favourites page)
     function myUserId() {
-        const link = document.querySelector('a[href*="page=favorites"][href*="s=view"][href*="id="]');
-        const fromLink = link && postIdFrom(link.getAttribute('href'));
-        if (fromLink && /^\d{1,12}$/.test(fromLink)) { try { GM_setValue(USER_ID_KEY, fromLink); } catch (e) {} }
         const cookie = readSiteCookie('user_id');
+        // ((4.0) not on a profile page - that's anyone's favourites link - and the
+        // log-in cookie wins when there is one)
+        // (a favourites page links to the favourites it shows - anyone's)
+        const onProfile = (params.get('page') === 'account' && params.get('s') === 'profile') || params.get('page') === 'favorites';
+        const link = !onProfile && document.querySelector('a[href*="page=favorites"][href*="s=view"][href*="id="]');
+        const fromLink = link && postIdFrom(link.getAttribute('href'));
+        if (fromLink && /^\d{1,12}$/.test(fromLink) && (!cookie || cookie === fromLink)) { try { GM_setValue(USER_ID_KEY, fromLink); } catch (e) {} }
         const api = typeof getApiKey === 'function' && getApiKey();
         let stored = '';
         try { stored = GM_getValue(USER_ID_KEY, ''); } catch (e) {}
@@ -17577,9 +17814,10 @@
     // Resolves true when it's there.
     function addNavSettings() {
         if (isPhoneLayout()) return false;
-        const nav = document.querySelector('#navbar');
+        // ((4.0) with the new top menu it sits in the small row at the top right)
+        const nav = document.querySelector('#header .s34-nav-util') || document.querySelector('#navbar');
         if (!nav) return false;
-        if (nav.querySelector('.s34-nav-steamy')) return true;
+        if (document.querySelector('#header .s34-nav-steamy, #navbar .s34-nav-steamy')) return true;
         const gear = document.createElement('div');
         gear.className = 's34-gear s34-gear-nav';
         gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
@@ -18773,7 +19011,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 15; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 17; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -18844,6 +19082,8 @@
                 ['Browsing', icon('posts'), [
                     [`${k(keyLabel(CONFIG.followingKey))}`, `${nu}The Following window: your artists' newest posts in a grid – ← / → switch artists, Esc closes`],
                     [`${k('Hover')} a thumbnail`, 'Videos play, images load in full quality, score & size show up'],
+                    ...(isPhoneLayout() ? [] : [[`${k('Point at')} a menu item`, `${nu}The top menu opens that section's pages – Posts → Video, Random, Upload …; My Account at the top right`]]),
+                    [`${k('+N versions')}`, `${nu}The versions fan out like cards – pick one, it opens in the popup. There they stay as a strip on the right (${k('›')} hides it)`],
                     [`${k('Right click')} a tag`, `${nu}The tag menu: search just it, add / exclude, new tab, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki`],
                     [`${k('+')} / ${k('⊘')} on a tag`, 'Add the tag to your search / blacklist it'],
                     [`${k('Shift')} + ${k('+')}`, 'Exclude the tag from your search (-tag)'],
@@ -18983,6 +19223,25 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.21', date: '2026-11-29', notify: true, items: [
+            'Posts → Random now opens the posts page in random order with the first post already in the popup – ← / → go through more, "Shuffle again" mixes anew. Posts → Video does the same with the videos. rule34\'s own pages are still there: Settings → Look & feel → "Random and Video in the menu open…".',
+            'Pools: a pool shows all its posts again even with "Hide viewed / downloaded" on – a pool you had seen could look completely empty. The marks still show.',
+            'The log-in and sign-up pages as cards, a wiki article as a readable card.',
+            'iCame Top 100 as a leaderboard: a podium for places 1–3, calm rows with bars below, numbers with thousands separators, a bell to follow a character.',
+            'Your profile belongs to the My Account page too – also when you open it by name.',
+            'My Account is one page now: every account page (Overview, My Profile, My Mail, My Favorites, Options, Change Password, Change E-Mail, Two-factor) has the same list on the left, the one you\'re on lit, Log out at the bottom. Phones: a row of buttons at the top.',
+            'rule34\'s other pages in the new look (Settings → Look & feel → "steamy34 look for rule34\'s other pages"): Comments as cards with speech bubbles and an "Only posts I follow" switch · Tags with type tabs, count bars and follow / ⊘ / ✎ on every row · Pools as a grid of covers with a filter box · the Forum as a tidy topic list (Sticky / Locked marks, replies, last reply) · Help, TOS, About and Other Sites in a readable column with "On this page" · Upload, Edit tag and the other forms as cards. Always rule34\'s live page – a changed TOS shows as changed.',
+            'White mode: the tag bubbles on post pages are light now (their numbers were hard to read), and the Download button has white text.',
+            'A new top menu: rule34\'s sections in one row, and each one opens its pages when you point at it – Posts → Video, Random, My Favorites, Upload …; Help → About, TOS, Contact Us. Links that did nothing are gone. Other Sites, Discord, X, My Account (with all its pages and Log out) and steamy34 Settings sit in a small row at the top right. Phones: the ☰ Menu has the same sections – ▾ shows their pages. (Settings → Look & feel → "steamy34 top menu" brings rule34\'s two rows back.)',
+            'Versions, the new way: "+N versions" fans them out like playing cards – pick one and it opens in the popup. "Show them in the grid" still unfolds them in place.',
+            '💬 New option: Settings → Posts page → "Versions: also the ones your filters hide". A post whose other versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". Needs your API key.',
+            'In the popup, a post with versions gets a strip on the right with all of them (phones: under the picture) – also without the API key, from the post\'s parent / child note. Its › hides it, the small tab brings it back.',
+            'Phones: dragging the video timeline in the popup no longer jumps to the next post.',
+            'Post pages no longer scroll sideways on a 1280 px wide screen – the picture stops at rule34\'s ad column.',
+            'Phones: the Terms of Service and Other Sites pages fit the screen – their text was cut off at the right edge.',
+            'Phones (and "Tags & buttons: On the picture"): the ✎ note mark on thumbnails sits at the top left now – it covered the tags.',
+            'A new steamy34 icon: the steaming cup in white on black, with a touch of cyan and magenta – the steamycorner look.'
+        ] },
         { v: 'Beta 3.20', date: '2026-11-29', notify: true, items: [
             'Follow characters and series, not only artists: the bell is on them too – in the popup, on post pages, on their search page and in the tag menu. Their new posts show up in the sidebar (in their tag colour) and the Following window, like an artist\'s. Don\'t want the extra bells? Settings → Following.',
             'The Following window has Score, Size and Sort (every sort the posts page has) now – next to "Open as a search", for an artist, character, series or All. Pin them and that artist, character or series (or All) always opens with them – each has its own pins, apart from the posts page pins.',
@@ -19752,7 +20011,7 @@
                           : ['🖱️', 'Hover', 'Videos play, pictures load sharp, score and size show – ♥ ⬇ 👁 📁 buttons in the corner.'],
                     ['👁', 'Viewed & downloaded', 'Small marks on the thumbnails – or hide those posts completely.'],
                     ['+', 'Tags on the picture', '+ adds a tag to the search, ⊘ blacklists it' + (phone ? ' – always shown on phones.' : ' – Shift + + excludes it.')],
-                    ['⧉', 'Versions grouped', 'Versions of one picture show as one thumbnail with "+N versions" (needs your API key).'],
+                    ['⧉', 'Versions', 'Versions of one picture show as one thumbnail with "+N versions" – they fan out like cards (needs your API key). The popup shows them as a strip.'],
                     ...(phone ? [] : [['🙈', 'Censored mode', `${k('X')} (or Settings → Developer tools) blurs every picture and video – safe for screenshots.`]]),
                     ['↕', 'Size', 'The Size slider makes the thumbnails bigger or smaller.']
                 ]
@@ -21665,14 +21924,43 @@
             html.s34-pg-alias details.s34-pg-add summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
             html.s34-pg-wiki table.highlightable td h3 { margin: 0; display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 11px; border: 1px solid var(--s34-border, #33333b); color: var(--s34-muted, #999); }
             html.s34-pg-wiki table.highlightable td:nth-child(2) > a { font-size: 15px; font-weight: 700; }
-            html.s34-pg-icame table.highlightable tr td { font-size: 14px; }
-            html.s34-pg-icame table.highlightable tr td:first-child { width: 64px; text-align: center; font-weight: 800; }
-            html.s34-pg-icame table.highlightable tr.s34-medal-1 td:first-child::before { content: '🥇 '; }
-            html.s34-pg-icame table.highlightable tr.s34-medal-2 td:first-child::before { content: '🥈 '; }
-            html.s34-pg-icame table.highlightable tr.s34-medal-3 td:first-child::before { content: '🥉 '; }
-            html.s34-pg-icame table.highlightable td.s34-ic-count { position: relative; min-width: 200px; font-weight: 700; }
-            html.s34-pg-icame td.s34-ic-count .s34-ic-bar { display: block; height: 6px; margin-top: 5px; border-radius: 99px; background: linear-gradient(90deg, #ff5f8f, #8b3dff); width: var(--p, 0%); }
+            /* (4.0) iCame Top 100 as a leaderboard: a podium for 1-3, calm rows below */
+            html.s34-pg-icame #content, html.s34-pg-icame body > div[style*="margin-left"] { max-width: 920px; }
+            html.s34-pg-icame h1 { font-size: 26px !important; font-weight: 800; margin: 6px 0 6px !important; }
             html.s34-pg-icame h1 .s34-ic-icon svg { width: 26px; height: 26px; vertical-align: -3px; margin-right: 8px; }
+            html.s34-pg-icame .s34-ic-intro { display: block; max-width: 720px; margin: 0 0 18px; font-size: 13px; line-height: 1.55; color: var(--s34-muted, #9a9aa3) !important; }
+            html.s34-pg-icame table.highlightable thead tr, html.s34-pg-icame table.highlightable thead { background: none !important; }
+            html.s34-pg-icame table.highlightable thead th { padding: 0 16px 2px !important; }
+            html.s34-pg-icame table.highlightable thead th:last-child { text-align: right; }
+            html.s34-pg-icame table.highlightable tr td { font-size: 14px; border-left: 0 !important; border-right: 0 !important; }
+            html.s34-pg-icame table.highlightable tr td:first-child { border-left: 1px solid var(--s34-border, #33333b) !important; }
+            html.s34-pg-icame table.highlightable tr td:last-child { border-right: 1px solid var(--s34-border, #33333b) !important; }
+            html.s34-pg-icame table.highlightable tr td:first-child { width: 56px; text-align: center; font-weight: 800; color: var(--s34-muted, #9a9aa3) !important; }
+            html.s34-pg-icame table.highlightable tr.s34-ic-top { display: none; }
+            html.s34-pg-icame table.highlightable td:nth-child(2) a { font-weight: 600; text-transform: capitalize; text-decoration: none !important; }
+            html.s34-pg-icame table.highlightable td.s34-ic-count { width: 42%; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+            html.s34-pg-icame td.s34-ic-count .s34-ic-bar { display: block; height: 4px; margin: 6px 0 0 auto; border-radius: 99px; background: linear-gradient(90deg, #ff5f8f, #8b3dff); width: var(--p, 0%); opacity: .8; }
+            html.s34-pg-icame .s34-ic-bell { margin-left: 8px; vertical-align: middle; }
+            html.s34-pg-icame .s34-ic-bell:not(.s34-following) { opacity: 0; transition: opacity .12s ease; }
+            html.s34-pg-icame tr:hover .s34-ic-bell, html.s34-pg-icame .s34-ic-bell:focus-visible { opacity: 1; }
+            @media (hover: none) { html.s34-pg-icame .s34-ic-bell:not(.s34-following) { opacity: .7; } }
+            html.s34-pg-icame .s34-ic-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 12px; max-width: 920px; margin: 0 0 18px; }
+            html.s34-pg-icame .s34-ic-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px 16px; border-radius: 18px; text-align: center; text-decoration: none !important;
+                background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+            html.s34-pg-icame .s34-ic-step:hover { border-color: #8b3dff !important; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-1 { order: 2; padding-top: 28px; padding-bottom: 26px; border-color: rgba(255,196,0,.55) !important; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-2 { order: 1; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-3 { order: 3; }
+            html.s34-pg-icame .s34-ic-step .s34-ic-medal { font-size: 30px; line-height: 1; }
+            html.s34-pg-icame .s34-ic-step.s34-ic-1 .s34-ic-medal { font-size: 40px; }
+            html.s34-pg-icame .s34-ic-step b { font-size: 16px; font-weight: 800; text-transform: capitalize; color: var(--s34-fg, #dcdce0) !important; }
+            html.s34-pg-icame .s34-ic-step small { font: 700 13px system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--s34-muted, #9a9aa3) !important; }
+            @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+                html.s34-pg-icame .s34-ic-podium { grid-template-columns: 1fr; }
+                html.s34-pg-icame .s34-ic-step { order: 0 !important; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 14px !important; text-align: left; }
+                html.s34-pg-icame .s34-ic-step small { margin-left: auto; }
+                html.s34-pg-icame table.highlightable td.s34-ic-count { width: 38%; }
+            }
         `;
         (document.head || document.documentElement).appendChild(st);
         onReady(() => setTimeout(() => {
@@ -21713,26 +22001,62 @@
                 if (SITE_PAGE === 'icame') {
                     const h1 = document.querySelector('h1');
                     if (h1 && !h1.querySelector('.s34-ic-icon')) h1.insertAdjacentHTML('afterbegin', '<span class="s34-ic-icon">' + SPLASH_SVG + '</span>');
+                    // rule34's intro sentence (loose text after the title) as a quiet line
+                    if (h1 && !document.querySelector('.s34-ic-intro')) {
+                        const words = [];
+                        for (let n = h1.nextSibling; n && !(n.nodeType === 1 && n.tagName === 'TABLE'); n = n.nextSibling) words.push(n);
+                        const text = words.filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+                        if (text) {
+                            const intro = document.createElement('span');
+                            intro.className = 's34-ic-intro';
+                            intro.textContent = text;
+                            words.forEach(n => { if (n.nodeType === 3 || (n.nodeType === 1 && n.tagName === 'BR')) n.remove(); });
+                            h1.after(intro);
+                        }
+                    }
                     const rows = Array.from(document.querySelectorAll('table.highlightable tbody tr')).filter(r => r.cells.length >= 3);
                     const num = r => parseInt(String(r.cells[r.cells.length - 1].textContent).replace(/[^0-9]/g, ''), 10) || 0;
                     const max = Math.max(1, ...rows.map(num));
+                    const fmt = n => n.toLocaleString('en-US');
+                    const following = CONFIG.followButtons && CONFIG.followMore ? getFollowing() : null;
+                    const podium = document.createElement('div');
+                    podium.className = 's34-ic-podium';
                     rows.forEach((r, i) => {
-                        if (i < 3) r.classList.add('s34-medal-' + (i + 1));
+                        const n = num(r);
                         const cell = r.cells[r.cells.length - 1];
                         cell.classList.add('s34-ic-count');
                         if (!cell.querySelector('.s34-ic-bar')) {
+                            cell.textContent = fmt(n);
                             const bar = document.createElement('span');
                             bar.className = 's34-ic-bar';
-                            bar.style.setProperty('--p', Math.round(num(r) / max * 100) + '%');
+                            bar.style.setProperty('--p', Math.round(n / max * 100) + '%');
                             cell.appendChild(bar);
                         }
-                        // the character: a click searches its posts
+                        // the character: a click searches its posts (rule34 links it - older pages didn't)
                         const name = r.cells[1];
                         if (name && !name.querySelector('a')) {
                             const t = name.textContent.trim();
                             if (t) { const a = document.createElement('a'); a.href = 'index.php?page=post&s=list&tags=' + encodeURIComponent(t.replace(/\s+/g, '_')); a.textContent = t; name.replaceChildren(a); }
                         }
+                        const link = name && name.querySelector('a');
+                        const tag = link ? link.textContent.trim().toLowerCase().replace(/\s+/g, '_') : '';
+                        if (following && tag && !name.querySelector('.s34-ic-bell')) name.appendChild(makeFollowButton(tag, 's34-chip-follow s34-ic-bell', following, 'character'));
+                        // places 1-3: the podium (their rows step aside)
+                        if (i < 3 && link) {
+                            r.classList.add('s34-medal-' + (i + 1), 's34-ic-top');
+                            const step = document.createElement('a');
+                            step.className = 's34-ic-step s34-ic-' + (i + 1);
+                            step.href = link.href;
+                            step.innerHTML = '<span class="s34-ic-medal"></span><b></b><small></small>';
+                            step.querySelector('.s34-ic-medal').textContent = ['🥇', '🥈', '🥉'][i];
+                            step.querySelector('b').textContent = link.textContent.trim();
+                            step.querySelector('small').textContent = fmt(n) + ' ×';
+                            podium.appendChild(step);
+                        }
                     });
+                    const table = document.querySelector('table.highlightable');
+                    if (podium.children.length === 3 && table && !document.querySelector('.s34-ic-podium')) table.before(podium);
+                    else rows.slice(0, 3).forEach(r => r.classList.remove('s34-ic-top'));
                 }
             } catch (e) { console.warn('[steamy34] Page look:', e); }
         }, 0));
@@ -21781,6 +22105,7 @@
         const want = k => (here.searchParams.get(k) || '').toLowerCase();
         let best = null, bestScore = 0;
         sub.querySelectorAll('li a[href]').forEach(a => {
+            if (/#/.test(a.getAttribute('href'))) return; // ((4.0) a click-only link - a pool's Delete - isn't this page)
             let u;
             try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
             if (u.origin !== here.origin) return;
@@ -22301,6 +22626,1320 @@
             if (location.hash === '#s34-blacklist') host.scrollIntoView({ block: 'start' });
         }, 0);
     }
+    // ---- (3.21, #4) Versions: they fan out like playing cards, and a strip in the popup ----
+    // On the posts page "+N versions" (grouped with the API key) fans the
+    // versions out over the grid - pick one and it opens in the popup ("Show
+    // them in the grid" still unfolds them in place). In the popup, a post with
+    // versions gets a strip on the right (phones: under the picture) - from the
+    // page's groups, or from the post page's parent / child notice, which works
+    // without the API key too. Its › hides it (remembered), a small tab brings it back.
+
+    // [first, ...the others] of a grouped thumbnail on the page, or null
+    function versionGroupOf(t) {
+        const first = t && (t._s34Var ? t : t._s34VarFirst);
+        return first && first._s34Var ? [first].concat(first._s34Var.rest, first._s34Var.extra || []) : null;
+    }
+
+    let vfanClose = null, vfanFirst = null;
+    function closeVersionFan() { if (vfanClose) vfanClose(); }
+    function openVersionFan(first) {
+        closeVersionFan();
+        const all = versionGroupOf(first);
+        if (!all) return;
+        const phone = isPhoneLayout();
+        const fan = document.createElement('div');
+        fan.className = 's34-vfan' + (phone ? ' s34-vfan-phone' : '');
+        fan.setAttribute('role', 'dialog');
+        fan.setAttribute('aria-label', 'Versions of this picture');
+        fan.innerHTML = '<div class="s34-vfan-cards"></div><div class="s34-vfan-foot"><b></b><button type="button" data-act="grid"></button><button type="button" data-act="close" aria-label="Close" title="Close (Esc)">✕</button></div>';
+        fan.querySelector('b').textContent = all.length + ' versions – pick one';
+        fan.querySelector('[data-act="grid"]').textContent = first.classList.contains('s34-var-open') ? 'Fold back' : 'Show them in the grid';
+        // (only filtered-out ones: nothing to unfold in the grid)
+        if (!first._s34Var.rest.length) fan.querySelector('[data-act="grid"]').remove();
+        const cards = fan.querySelector('.s34-vfan-cards');
+        const n = all.length, mid = (n - 1) / 2;
+        const step = Math.min(9, 44 / Math.max(1, n - 1));   // degrees between two cards
+        const gap = Math.min(78, 520 / Math.max(1, n));      // px between two cards
+        all.forEach((t, i) => {
+            const img = t.querySelector('img');
+            const b = document.createElement('button');
+            b.type = 'button';
+            const filtered = t.classList.contains('s34-var-extra');
+            b.className = 's34-vfan-card' + (i === 0 ? ' s34-first' : '') + (filtered ? ' s34-filtered' : '');
+            b.title = 'Post #' + thumbPostId(t) + (i === 0 ? ' – the first one' : '') + (filtered ? ' – hidden by your search / filters' : '');
+            b.style.setProperty('--r', ((i - mid) * step).toFixed(2) + 'deg');
+            b.style.setProperty('--x', ((i - mid) * gap).toFixed(1) + 'px');
+            b.style.setProperty('--y', ((i - mid) * (i - mid) * 1.6).toFixed(1) + 'px');
+            b.style.setProperty('--d', (i * 25) + 'ms');
+            b.style.zIndex = String(i + 1);
+            if (img) { const im = new Image(); im.src = img.getAttribute('src'); im.alt = ''; b.appendChild(im); }
+            if (filtered) { const tag = document.createElement('span'); tag.className = 's34-vfan-tag'; tag.textContent = 'filtered out'; b.appendChild(tag); }
+            b.addEventListener('click', e => { e.stopPropagation(); close(); openPopup(t); });
+            cards.appendChild(b);
+        });
+        if (!phone) {
+            const r = first.getBoundingClientRect();
+            const w = Math.max(320, Math.round((n - 1) * gap + 200));
+            fan.style.width = w + 'px';
+            fan.style.left = Math.round(Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8)) + 'px';
+            fan.style.top = Math.round(Math.min(Math.max(8, r.top + r.height / 2 - 150), window.innerHeight - 310)) + 'px';
+        }
+        document.body.appendChild(fan);
+        requestAnimationFrame(() => requestAnimationFrame(() => fan.classList.add('s34-open')));
+        setTimeout(() => fan.classList.add('s34-open'), 120); // (no animation frames in a background tab)
+        const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+        const onDown = e => { if (!fan.contains(e.target) && !(e.target.closest && e.target.closest('.s34-var-badge'))) close(); };
+        const onScroll = () => { if (!phone) close(); };
+        function close() {
+            if (!fan.isConnected) return;
+            fan.remove();
+            vfanClose = vfanFirst = null;
+            document.removeEventListener('keydown', onKey, true);
+            document.removeEventListener('pointerdown', onDown, true);
+            window.removeEventListener('scroll', onScroll);
+        }
+        vfanClose = close;
+        vfanFirst = first;
+        document.addEventListener('keydown', onKey, true);
+        document.addEventListener('pointerdown', onDown, true);
+        setTimeout(() => { if (fan.isConnected) window.addEventListener('scroll', onScroll, { passive: true }); }, 300);
+        fan.addEventListener('click', e => {
+            e.stopPropagation();
+            const act = e.target.closest('[data-act]');
+            if (!act) return;
+            close();
+            if (act.dataset.act === 'grid' && first._s34Var) first._s34Var.toggle();
+        });
+    }
+
+    // ---- the strip in the popup ----
+    const verCache = new Map(); // parent post number -> its versions (thumbnails, read from a search)
+
+    // The parent's number from the post page: "This post has child posts" links
+    // to the search parent:N, "This post belongs to a parent post" to the parent
+    function versionsParentFrom(doc) {
+        for (const a of doc.querySelectorAll('.status-notice a[href]')) {
+            const h = a.getAttribute('href') || '';
+            let m = /tags=parent(?::|%3a)(\d+)/i.exec(h);
+            if (m) return m[1];
+            m = /[?&](?:amp;)?id=(\d+)/.exec(h);
+            if (m && /s=view/.test(h) && /parent/i.test(a.closest('.status-notice').textContent)) return m[1];
+        }
+        return null;
+    }
+
+    async function loadVersions(parentId) {
+        if (verCache.has(parentId)) return verCache.get(parentId);
+        const get = async q => {
+            const r = await loadPage('index.php?page=post&s=list&tags=' + encodeURIComponent(q), 'popup');
+            const doc = new DOMParser().parseFromString(r.html, 'text/html');
+            return Array.from(doc.querySelectorAll('.image-list span.thumb')).map(t => document.adoptNode(t));
+        };
+        let thumbs = await get('parent:' + parentId);
+        if (!thumbs.some(t => thumbPostId(t) === String(parentId))) thumbs = (await get('id:' + parentId)).concat(thumbs);
+        hideBlocklisted(thumbs);
+        // (a post that's on the page anyway: that one - so ← / → know where you are)
+        thumbs = thumbs.filter(t => !t.classList.contains('s34-bl-hidden') && !t.classList.contains('s34-bl-soft'))
+            .map(t => document.querySelector('.image-list span.thumb#s' + thumbPostId(t)) || t);
+        const pid = String(parentId);
+        thumbs.sort((a, b) => (thumbPostId(a) === pid ? -1 : thumbPostId(b) === pid ? 1 : parseInt(thumbPostId(a), 10) - parseInt(thumbPostId(b), 10)));
+        verCache.set(parentId, thumbs);
+        return thumbs;
+    }
+
+    function versionsForPopup() {
+        const st = popupState;
+        if (!st) return null;
+        const g = versionGroupOf(st.thumb);
+        if (g) return g;
+        const id = postIdFrom(st.postUrl);
+        for (const list of verCache.values()) if (list.some(t => thumbPostId(t) === id)) return list;
+        return null;
+    }
+
+    function renderVersionStrip(list) {
+        const st = popupState;
+        if (!st) return;
+        const ov = st.overlay;
+        let strip = ov.querySelector('.s34-pv-verstrip');
+        list = list || versionsForPopup();
+        if (!list || list.length < 2) { if (strip) strip.remove(); return; }
+        const id = postIdFrom(st.postUrl);
+        if (!strip) {
+            strip = document.createElement('div');
+            strip.className = 's34-pv-verstrip';
+            strip.addEventListener('click', e => e.stopPropagation());
+            strip.addEventListener('mousedown', e => e.stopPropagation());
+            strip.addEventListener('wheel', e => e.stopPropagation(), { passive: true }); // (the wheel scrolls the strip)
+            ov.appendChild(strip);
+        }
+        strip.classList.toggle('s34-closed', !CONFIG.verStrip);
+        const key = list.map(thumbPostId).join();
+        if (strip._key !== key) {
+            strip._key = key;
+            strip.innerHTML = '<button type="button" class="s34-pv-ver-tab" title="Show the versions of this picture"></button>'
+                + '<div class="s34-pv-ver-head"><b></b><button type="button" class="s34-pv-ver-hide" aria-label="Hide" title="Hide the versions (the small tab brings them back)">›</button></div>'
+                + '<div class="s34-pv-ver-list"></div>';
+            strip.querySelector('.s34-pv-ver-tab').textContent = '⧉ ' + list.length + ' versions';
+            strip.querySelector('.s34-pv-ver-head b').textContent = list.length + ' versions';
+            strip.querySelector('.s34-pv-ver-tab').addEventListener('click', () => { saveSettingsNow({ verStrip: true }); strip.classList.remove('s34-closed'); });
+            strip.querySelector('.s34-pv-ver-hide').addEventListener('click', () => { saveSettingsNow({ verStrip: false }); strip.classList.add('s34-closed'); });
+            const box = strip.querySelector('.s34-pv-ver-list');
+            list.forEach(t => {
+                const img = t.querySelector('img');
+                if (!img) return;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 's34-pv-ver-item' + (t.classList.contains('s34-var-extra') ? ' s34-filtered' : '');
+                b.dataset.id = thumbPostId(t);
+                b.title = 'Post #' + b.dataset.id + (t.classList.contains('s34-var-extra') ? ' – hidden by your search / filters' : '');
+                const im = new Image();
+                im.src = img.getAttribute('src');
+                im.alt = '';
+                b.appendChild(im);
+                b.addEventListener('click', () => {
+                    if (!popupState || postIdFrom(popupState.postUrl) === b.dataset.id) return;
+                    openPopup(t);
+                    if (isPhoneLayout() && popupState) { try { popupState.overlay.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+                });
+                box.appendChild(b);
+            });
+        }
+        strip.querySelectorAll('.s34-pv-ver-item').forEach(b => b.classList.toggle('s34-on', b.dataset.id === id));
+        const on = strip.querySelector('.s34-pv-ver-item.s34-on'), box = strip.querySelector('.s34-pv-ver-list');
+        if (on && box) { // (into view inside the strip only - never scroll the popup)
+            if (box.scrollHeight > box.clientHeight) box.scrollTop = on.offsetTop - box.offsetTop - (box.clientHeight - on.offsetHeight) / 2;
+            if (box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+        }
+    }
+
+    // After the post page is read: versions from its parent / child notice
+    async function versionsFromPostDoc(doc, myId) {
+        if (!popupState || versionGroupOf(popupState.thumb)) return;
+        const p = versionsParentFrom(doc);
+        if (!p) return;
+        let list;
+        try { list = await loadVersions(p); } catch (e) { return; }
+        if (!popupState || popupState.id !== myId) return;
+        renderVersionStrip(list);
+    }
+    // ---- (4.0) The new top menu ----
+    // rule34 has two rows: the sections, and below them the pages of the
+    // section you're on only. steamy34 makes it one row: every section opens
+    // its pages when you point at it (or tab to it), links that do nothing are
+    // left out, Other Sites / Discord / X and My Account sit on the right.
+    // rule34's own menu stays in the page and is only rearranged (order, CSS):
+    // its links and texts stay live - a section rule34 adds shows up by itself.
+    // Phones: the same groups in the ☰ Menu (27-phone-start.js).
+    const TOPNAV_SUBS = {
+        posts: [
+            ['Video', 'video'],
+            ['Random', 'random'],
+            ['My Favorites', 'fav'],
+            ['Upload', 'index.php?page=post&s=add'],
+            ['Upload Video', 'index.php?page=post&s=addVideo']
+        ],
+        aliases: [['Add', 'index.php?page=alias&s=add']],
+        artists: [['Add artist', 'index.php?page=artist&s=create']],
+        tags: [['Edit', 'index.php?page=tags&s=edit']],
+        pools: [['New', 'index.php?page=pool&s=add'], ['Help', 'index.php?page=help&topic=pool']],
+        forum: [['New topic', 'newtopic'], ['Help', 'index.php?page=help&topic=forum']],
+        help: [
+            ['Posts', 'index.php?page=help&topic=post'],
+            ['Search cheatsheet', 'index.php?page=help&topic=cheatsheet'],
+            ['About', 'index.php?page=about'],
+            ['TOS', 'index.php?page=tos'],
+            ['Contact Us', 'mailto:staff@booru.org'],
+            ['DMCA', 'mailto:dmca@booru.org']
+        ],
+        account: [
+            ['My Profile', 'profile'],
+            ['My Mail', 'index.php?page=gmail&s=list'],
+            ['My Favorites', 'fav'],
+            ['Options', 'index.php?page=account&s=options'],
+            ['Change Password', 'index.php?page=account&s=change_password'],
+            ['Change E-Mail', 'index.php?page=account&s=change_email'],
+            ['Two-factor authentication', 'index.php?page=account&s=security'],
+            ['Log out', 'logout']
+        ]
+    };
+    // A section of rule34's menu, from its link
+    function topNavKind(a) {
+        const href = (a && a.getAttribute('href')) || '';
+        let u;
+        try { u = new URL(href, location.href); } catch (e) { return 'other'; }
+        if (/discord\./i.test(u.hostname)) return 'discord';
+        if (/(^|\.)(x|twitter)\.com$/i.test(u.hostname)) return 'x';
+        if (u.hostname && u.hostname !== location.hostname) return 'other';
+        if (/link\.php$/i.test(u.pathname)) return 'sites';
+        const page = u.searchParams.get('page');
+        return ({ account: 'account', post: 'posts', comment: 'comments', wiki: 'wiki', alias: 'aliases', artist: 'artists', tags: 'tags', pool: 'pools', forum: 'forum', icame: 'icame', help: 'help' })[page] || 'other';
+    }
+    // (rule34's log-in cookie; the password cookie may be hidden from scripts)
+    const TOPNAV_RANDOM_URL = 'index.php?page=post&s=list&tags=sort%3Arandom#s34-random';
+    const TOPNAV_VIDEO_URL = 'index.php?page=post&s=list&tags=video';
+    // (the posts page from the menu's Random: open the first post in the popup)
+    function openRandomInPopup() {
+        if (!/^#s34-(random|first)$/.test(location.hash) || params.get('page') !== 'post' || params.get('s') !== 'list') return;
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        let tries = 0;
+        const go = () => {
+            const thumb = Array.from(document.querySelectorAll('.image-list span.thumb')).find(t => t.offsetParent !== null && t.querySelector('a[href*="s=view"]'));
+            if (thumb) { openPopup(thumb); return; }
+            if (++tries < 20) setTimeout(go, 250);
+        };
+        setTimeout(go, 400);
+    }
+    const topNavLoggedIn = () => !!readSiteCookie('user_id');
+    // The pages of one section: rule34's own second row when it's this
+    // section (live), plus the known ones; without the ones that do nothing
+    function topNavSubs(kind, mainHref, liveRow) {
+        const out = [], seen = new Set();
+        // (one key per address: the same page with its parts in another order is the same)
+        const norm = h => { try { const u = new URL(h, location.href); return u.protocol === 'mailto:' ? u.href.toLowerCase() : (u.pathname.replace(/^.*\//, '') + '?' + Array.from(u.searchParams).sort().map(p => p.join('=')).join('&')).toLowerCase(); } catch (e) { return h; } };
+        const main = norm(mainHref || '');
+        const id = myUserId();
+        const add = (text, href, extra) => {
+            const k = extra && extra.newTopic ? 'newtopic' : norm(href);
+            const t = 'text:' + String(text).toLowerCase();
+            if (!href || seen.has(k) || seen.has(t) || k === main) return;
+            seen.add(k);
+            seen.add(t);
+            out.push(Object.assign({ text, href }, extra || {}));
+        };
+        (TOPNAV_SUBS[kind] || []).forEach(([text, href]) => {
+            if (href === 'fav') { if (id) add(text, 'index.php?page=favorites&s=view&id=' + id); return; }
+            if (href === 'profile') { if (id) add(text, 'index.php?page=account&s=profile&id=' + id); return; }
+            if (href === 'logout') { if (topNavLoggedIn()) add(text, 'index.php?page=account&s=login&code=01', { logout: true }); return; }
+            if (href === 'newtopic') { add(text, 'index.php?page=forum&s=list#s34-newtopic', { newTopic: true }); return; }
+            if (href === 'video') {
+                // (4.0) like Random: the videos with the first one in the popup - or the plain search
+                const own = liveRow.find(l => /[?&]tags=video(&|$)/.test(l.href));
+                add(own ? own.text : text, TOPNAV_VIDEO_URL + (CONFIG.randomLink === 'classic' ? '' : '#s34-first'));
+                if (own) seen.add(norm(own.href));
+                return;
+            }
+            if (href === 'random') {
+                // (4.0) posts in random order with the first one in the popup - or rule34's own Random page
+                const own = liveRow.find(l => /s=random\b/.test(l.href));
+                add(own ? own.text : text, CONFIG.randomLink === 'classic' ? 'index.php?page=post&s=random' : TOPNAV_RANDOM_URL);
+                if (own) seen.add(norm(own.href)); // (rule34's own Random link isn't added a second time)
+                return;
+            }
+            // (rule34's own link wins when it has the same address or name - it's live)
+            const live = liveRow.find(l => norm(l.href) === norm(href)) || liveRow.find(l => !l.onclick && l.text.toLowerCase() === text.toLowerCase());
+            add(live ? live.text : text, live ? live.href : href);
+        });
+        if (kind === 'account' && !topNavLoggedIn()) add('Log in', 'index.php?page=account&s=login&code=00');
+        // rule34's own links of this section that steamy34 doesn't know yet
+        liveRow.forEach(l => {
+            if (/#$/.test(l.href) && !l.onclick) return;           // "Help" that does nothing
+            if (l.newTopic) return;                                  // (already in)
+            if (kind === 'account' && /s=home/.test(l.href)) return; // "Home" = My Account itself
+            if (kind === 'wiki' && /s=create/.test(l.href)) return;  // not allowed for normal accounts
+            if (kind === 'posts' && (/page=(about|tos|help)\b|^mailto:/i.test(l.href) || /^(about|tos|help|contact us|dmca)$/i.test(l.text))) return; // (under Help now)
+            add(l.text, l.href, l.onclick ? { el: l.el } : null);
+        });
+        return out;
+    }
+    // The menu as groups (also used by the phone ☰ Menu): each section with its pages
+    function topNavGroups() {
+        const nav = document.querySelector('#navbar');
+        if (!nav) return [];
+        const sub = document.querySelector('#subnavbar');
+        const liveRow = sub ? Array.from(sub.querySelectorAll('a[href]')).map(a => ({
+            text: a.textContent.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'),
+            onclick: a.hasAttribute('onclick'), newTopic: /toggleNewTopicForm/.test(a.getAttribute('onclick') || ''), el: a
+        })).filter(l => l.text) : [];
+        const groups = [];
+        nav.querySelectorAll(':scope > li').forEach(li => {
+            const a = li.querySelector(':scope > a');
+            if (!a || li.classList.contains('s34-nav-steamy')) return;
+            const kind = topNavKind(a);
+            const current = li.classList.contains('current-page') || /current/.test(li.className);
+            groups.push({ li, a, kind, current, text: a.textContent.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'),
+                subs: topNavSubs(kind, a.getAttribute('href'), current ? liveRow : []) });
+        });
+        return groups;
+    }
+    // Where the page you're on sits in a section's list
+    function topNavIsHere(href) {
+        let u;
+        // ((4.0) "…&id=5#" - a link that only does something on click, e.g. a pool's
+        // Delete - is not "the page you're on", even though its address is)
+        if (/#/.test(String(href))) return false;
+        try { u = new URL(href, location.href); } catch (e) { return false; }
+        if (u.origin !== location.origin || u.hash) return false;
+        const here = new URLSearchParams(location.search);
+        for (const [k, v] of u.searchParams) if ((here.get(k) || '').toLowerCase() !== v.toLowerCase()) return false;
+        return u.searchParams.has('page');
+    }
+    // A sub link that does something on click: Log out (rule34's own form, a
+    // POST) and New topic (rule34's toggle on the forum page, else go there)
+    function topNavAct(s, e) {
+        // rule34's own link that acts on click: click that one (its own script runs)
+        if (s.el && s.el.isConnected) { e.preventDefault(); s.el.click(); return; }
+        if (s.logout) {
+            e.preventDefault();
+            const f = document.createElement('form');
+            f.method = 'post';
+            f.action = s.href;
+            f.style.display = 'none';
+            document.body.appendChild(f);
+            f.submit();
+            return;
+        }
+        if (s.newTopic) {
+            const own = document.querySelector('#subnavbar a[onclick*="toggleNewTopicForm"]');
+            if (own) { e.preventDefault(); own.click(); }
+        }
+    }
+    // (on the forum page from another page's "New topic": open the form)
+    function topNavOpenNewTopic() {
+        if (location.hash !== '#s34-newtopic') return;
+        const own = document.querySelector('#subnavbar a[onclick*="toggleNewTopicForm"]');
+        if (own) setTimeout(() => { try { own.click(); history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }, 300);
+    }
+
+    const TOPNAV_X_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2z"/></svg>';
+    const TOPNAV_ORDER = { posts: 1, comments: 2, wiki: 3, aliases: 4, artists: 5, tags: 6, pools: 7, forum: 8, icame: 9, help: 10, other: 21, sites: 22, discord: 23, x: 24, account: 25 };
+    function buildTopNav() {
+        if (!CONFIG.topMenu || isPhoneLayout()) return;
+        const nav = document.querySelector('#navbar');
+        if (!nav || nav.querySelector('.s34-nav-drop')) return;
+        const groups = topNavGroups();
+        if (groups.length < 4) return; // (not rule34's menu)
+        // (the header gets lower - rule34's second row folds away. A post page
+        // already scrolled to its picture stays there: the page moves back down)
+        const header = document.querySelector('#header') || nav;
+        const bottomBefore = header.getBoundingClientRect().bottom;
+        groups.forEach(g => {
+            g.li.classList.add('s34-nav-' + g.kind);
+            g.li.style.order = TOPNAV_ORDER[g.kind] || 20;
+            // Discord and X as small icons (their names stay as the tooltip)
+            if ((g.kind === 'discord' || g.kind === 'x') && !g.a.querySelector('svg')) {
+                g.a.title = g.text;
+                g.a.setAttribute('aria-label', g.text);
+                const label = document.createElement('span');
+                label.className = 's34-nav-label';
+                label.append(...g.a.childNodes);
+                g.a.innerHTML = g.kind === 'discord' ? DISCORD_SVG : TOPNAV_X_SVG;
+                g.a.appendChild(label);
+            }
+            if (!g.subs.length) return;
+            g.li.classList.add('s34-has-drop');
+            g.a.setAttribute('aria-haspopup', 'true');
+            const drop = document.createElement('ul');
+            drop.className = 's34-nav-drop';
+            if (g.kind === 'account' || g.kind === 'help') drop.classList.add('s34-nav-drop-end');
+            g.subs.forEach(s => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = s.href;
+                a.textContent = s.text;
+                if (s.logout) li.className = 's34-nav-sep';
+                if (/^mailto:/i.test(s.href)) a.title = s.href.slice(7);
+                if (topNavIsHere(s.href)) li.classList.add('s34-sub-current');
+                if (s.logout || s.newTopic || s.el) a.addEventListener('click', e => topNavAct(s, e));
+                li.appendChild(a);
+                drop.appendChild(li);
+            });
+            g.li.appendChild(drop);
+        });
+        // The small row at the top right: Other Sites, Discord, X (and what else
+        // rule34 links to outside its own pages), My Account, steamy34
+        const util = document.createElement('ul');
+        util.className = 's34-nav-util';
+        util.setAttribute('aria-label', 'Account and links');
+        groups.filter(g => TOPNAV_ORDER[g.kind] > 20 || !TOPNAV_ORDER[g.kind]).sort((x, y) => (TOPNAV_ORDER[x.kind] || 20) - (TOPNAV_ORDER[y.kind] || 20)).forEach(g => { g.li.style.order = ''; util.appendChild(g.li); });
+        const gear = nav.querySelector('li.s34-nav-steamy');
+        if (gear) util.appendChild(gear);
+        const title = document.querySelector('#site-title');
+        (title || nav).after(util);
+        // Esc closes a menu you opened with the keyboard
+        [nav, util].forEach(nav => nav.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const li = e.target.closest && e.target.closest('li.s34-has-drop');
+            if (li) { li.querySelector(':scope > a').focus(); li.classList.add('s34-drop-shut'); }
+        }));
+        [nav, util].forEach(nav => {
+            nav.addEventListener('focusout', e => { const li = e.target.closest && e.target.closest('li.s34-has-drop'); if (li && !li.contains(e.relatedTarget)) li.classList.remove('s34-drop-shut'); });
+            nav.addEventListener('mouseleave', () => nav.querySelectorAll('.s34-drop-shut').forEach(li => li.classList.remove('s34-drop-shut')));
+        });
+        document.documentElement.classList.add('s34-topnav');
+        const moved = header.getBoundingClientRect().bottom - bottomBefore;
+        if (moved && window.scrollY > 0) window.scrollBy(0, moved);
+    }
+    onReady(() => {
+        try { buildTopNav(); } catch (e) { console.warn('[steamy34] Top menu:', e); }
+        try { topNavOpenNewTopic(); } catch (e) {}
+        try { openRandomInPopup(); } catch (e) {}
+    });
+    // ---- (4.0) My Account as one page ----
+    // rule34 spreads your account over many pages (My Account, My Profile, My
+    // Mail, Options, Change Password, Change E-Mail, Two-factor). steamy34 gives
+    // them one frame: the same list on the left on each of them, the page you're
+    // on lit, and rule34's own page beside it. Nothing of rule34's page is moved
+    // or copied - its texts, forms and Cloudflare boxes stay exactly as sent
+    // (a moved Cloudflare box would reload). Setting accountPages; computers get
+    // the list on the left, phones a row of chips at the top.
+    const ACCP_ITEMS = [
+        { key: 'home', title: 'Overview', icon: 'user', href: 'index.php?page=account&s=home' },
+        { key: 'profile', title: 'My Profile', icon: 'user', href: 'profile' },
+        { key: 'mail', title: 'My Mail', icon: 'mail', href: 'index.php?page=gmail&s=list' },
+        { key: 'fav', title: 'My Favorites', icon: 'heart', href: 'fav' },
+        { key: 'options', title: 'Options', icon: 'sliders', href: 'index.php?page=account&s=options' },
+        { key: 'password', title: 'Change Password', icon: 'key', href: 'index.php?page=account&s=change_password', group: 'Security' },
+        { key: 'email', title: 'Change E-Mail', icon: 'at', href: 'index.php?page=account&s=change_email', group: 'Security' },
+        { key: 'security', title: 'Two-factor authentication', icon: 'shield', href: 'index.php?page=account&s=security', group: 'Security' }
+    ];
+    // Which account page this is ('' = not one)
+    function accountPageKey() {
+        const page = (params.get('page') || '').toLowerCase(), s = (params.get('s') || '').toLowerCase();
+        if (page === 'gmail') return 'mail';
+        if (page === 'favorites' && s === 'view') return 'fav'; // ((4.0) yours only - checked once the page is there)
+        if (page !== 'account') return '';
+        // (a profile: whether it's yours is decided once the page is there - isOwnProfile)
+        if (s === 'profile') return 'profile';
+        return ({ home: 'home', '': 'home', options: 'options', change_password: 'password', change_email: 'email', security: 'security' })[s] || '';
+    }
+    // Your own profile: its "Favorites" link (or the address) carries your user number.
+    // (rule34's profile links come with ?id= or ?uname= - the page itself tells)
+    function isOwnProfile() {
+        const id = myUserId();
+        if (!id) return false;
+        if (params.get('id') === id) return true;
+        const fav = document.querySelector('#content a[href*="page=favorites"][href*="s=view"][href*="id="]');
+        return !!fav && (fav.getAttribute('href').match(/[?&]id=(\d+)/) || [])[1] === id;
+    }
+    function setupAccountOnePage() {
+        if (!CONFIG.accountPages || document.querySelector('.s34-accnav')) return;
+        const key = accountPageKey();
+        if (!key || (key === 'profile' && !isOwnProfile()) || (key === 'fav' && (!myUserId() || params.get('id') !== myUserId()))) return;
+        // (logged out: rule34 shows its log-in form - no frame around it)
+        const own = document.querySelector('#user-index form[action*="code=01"], #user-edit, #user-security, #pminbox, input[name="oldpw"], form[action*="change_email"]');
+        if (!own && key !== 'profile' && key !== 'fav') return;
+        const header = document.querySelector('#header');
+        if (!header) return;
+        const id = myUserId();
+
+        const nav = document.createElement('nav');
+        nav.className = 's34-accnav';
+        nav.setAttribute('aria-label', 'My Account');
+        nav.innerHTML = '<div class="s34-accnav-head"><span class="s34-acc-avatar">' + accIcon('user') + '</span><b>My Account</b></div>';
+        let group = '';
+        ACCP_ITEMS.forEach(it => {
+            let href = it.href;
+            if (href === 'fav') { if (!id) return; href = 'index.php?page=favorites&s=view&id=' + id; }
+            if (href === 'profile') { if (!id) return; href = 'index.php?page=account&s=profile&id=' + id; }
+            if ((it.group || '') !== group) {
+                group = it.group || '';
+                const l = document.createElement('div');
+                l.className = 's34-accnav-label';
+                l.textContent = group;
+                nav.appendChild(l);
+            }
+            const a = document.createElement('a');
+            a.href = href;
+            a.className = 's34-accnav-item' + (it.key === key ? ' s34-on' : '');
+            if (it.key === key) a.setAttribute('aria-current', 'page');
+            a.dataset.acc = it.key;
+            a.innerHTML = accIcon(it.icon) + '<span></span>' + (it.away ? '<i aria-hidden="true">↗</i>' : '');
+            a.querySelector('span').textContent = it.title;
+            nav.appendChild(a);
+        });
+        // Log out: rule34's own form (a POST) - on the overview its own button
+        const out = document.createElement('button');
+        out.type = 'button';
+        out.className = 's34-accnav-item s34-accnav-out';
+        out.innerHTML = accIcon('out') + '<span>Log out</span>';
+        out.addEventListener('click', e => {
+            const own = document.querySelector('#user-index form[action*="code=01"] button, #user-index form[action*="code=01"] input[type="submit"]');
+            if (own) { own.click(); return; }
+            topNavAct({ logout: true, href: 'index.php?page=account&s=login&code=01' }, e);
+        });
+        nav.appendChild(out);
+
+        header.after(nav);
+        document.documentElement.classList.add('s34-accp', 's34-accp-' + key);
+        // (the list sits right under the header - the header's height differs per page and mode)
+        const place = () => { try { nav.style.top = Math.round(header.getBoundingClientRect().bottom + window.scrollY + 14) + 'px'; } catch (e) {} };
+        place();
+        window.addEventListener('resize', place);
+        window.addEventListener('load', place);
+        if (typeof ResizeObserver === 'function') new ResizeObserver(place).observe(header);
+    }
+    onReady(() => { try { setupAccountOnePage(); } catch (e) { console.warn('[steamy34] My Account:', e); } });
+
+    const ACCP_CSS = `
+        /* (4.0) My Account as one page */
+        html.s34-accp body { padding-left: 276px !important; box-sizing: border-box; }
+        html.s34-accp #header { margin-left: -276px !important; }
+        .s34-accnav {
+            position: absolute; left: 16px; top: 120px; width: 240px; z-index: 5; box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 2px; padding: 12px;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 16px;
+        }
+        .s34-accnav-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--s34-border, #33333b); }
+        .s34-accnav-head b { font-size: 16px; font-weight: 800; }
+        .s34-accnav-head .s34-acc-avatar { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important; color: #fff !important; }
+        .s34-accnav-label { margin: 12px 8px 4px; font: 700 10.5px/1 system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--s34-muted, #9a9aa3) !important; }
+        .s34-accnav-label:empty { display: none; }
+        .s34-accnav .s34-accnav-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+            padding: 8px 10px !important; border-radius: 10px; border: 1px solid transparent !important;
+            font: 600 13.5px/1.25 system-ui, sans-serif; text-align: left; text-decoration: none !important; cursor: pointer;
+            background: none !important; color: var(--s34-fg, #dcdce0) !important;
+        }
+        .s34-accnav .s34-accnav-item svg { flex: none; opacity: .75; }
+        .s34-accnav .s34-accnav-item span { flex: 1; min-width: 0; }
+        .s34-accnav .s34-accnav-item i { font-style: normal; opacity: .5; }
+        .s34-accnav .s34-accnav-item:hover { background-color: var(--s34-panel-2, #26262c) !important; }
+        .s34-accnav .s34-accnav-item.s34-on { background-color: var(--s34-panel-2, #26262c) !important; border-color: var(--s34-border, #33333b) !important; box-shadow: inset 3px 0 0 #2f5fbf; }
+        .s34-accnav .s34-accnav-item.s34-on svg { opacity: 1; }
+        .s34-accnav .s34-accnav-out { margin-top: 10px; color: var(--s34-muted, #9a9aa3) !important; }
+        /* the overview's own Log out and the tiles that repeat the list: the list has them */
+        html.s34-accp .s34-acc-headbtns { display: none; }
+        /* rule34's plain forms (password, e-mail, two-factor) as a calm card */
+        html.s34-accp-password body > div[style*="padding-left"], html.s34-accp-email body > div[style*="padding-left"],
+        html.s34-accp-security #user-security {
+            max-width: 560px; margin-top: 8px; padding: 22px 26px !important; box-sizing: border-box;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 16px;
+        }
+        html.s34-accp-password body > div[style*="padding-left"] input:not([type="submit"]):not([type="hidden"]),
+        html.s34-accp-email body > div[style*="padding-left"] input:not([type="submit"]):not([type="hidden"]),
+        html.s34-accp-security #user-security input:not([type="submit"]):not([type="hidden"]) {
+            width: 100%; max-width: 360px; box-sizing: border-box; margin: 4px 0 12px; padding: 8px 10px !important; border-radius: 9px; font-size: 14px;
+        }
+        html.s34-accp-password body > div[style*="padding-left"] input[type="submit"],
+        html.s34-accp-email body > div[style*="padding-left"] input[type="submit"],
+        html.s34-accp-security #user-security input[type="submit"] {
+            padding: 8px 20px !important; border-radius: 10px; font-weight: 700; cursor: pointer;
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important; border: 0 !important; color: #fff !important;
+        }
+        html.s34-accp-password body > div[style*="padding-left"] table, html.s34-accp-email body > div[style*="padding-left"] table,
+        html.s34-accp-security #user-security table { width: 100%; }
+        /* your profile: rule34's facts as a card, the recent favourites in a row */
+        html.s34-accp-profile #content > h2 { font-size: 24px !important; font-weight: 800; margin: 4px 0 12px !important; }
+        html.s34-accp-profile #content > div > table.highlightable { width: 100% !important; max-width: 620px !important; border-collapse: separate !important; border-spacing: 0; overflow: hidden;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 16px; }
+        html.s34-accp-profile #content > div > table.highlightable td { padding: 8px 16px !important; border: 0 !important; border-bottom: 1px solid var(--s34-border, #33333b) !important; background: none !important; font-size: 13.5px; }
+        html.s34-accp-profile #content > div > table.highlightable tr:last-child td { border-bottom: 0 !important; }
+        html.s34-accp-profile #content > div > table.highlightable td:first-child { width: 38%; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-accp-profile #content > div > table.highlightable td:first-child strong { font-weight: 600; color: inherit !important; }
+        html.s34-accp-profile #content > div[style*="float"] { float: none !important; margin-top: 22px !important; }
+        html.s34-accp-profile #content > div[style*="float"] h4 { font-size: 16px !important; font-weight: 800; margin: 0 0 10px !important; }
+        html.s34-accp-email body > div[style*="padding-left"] > p { line-height: 1.55; margin: 0 0 14px !important; padding: 0 !important; color: var(--s34-muted, #9a9aa3) !important; }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-accp body { padding-left: 0 !important; }
+            html.s34-accp #header { margin-left: 0 !important; }
+            .s34-accnav { position: static !important; width: auto; margin: 10px 10px 12px; padding: 8px; flex-direction: row; overflow-x: auto; gap: 6px; border-radius: 14px; -webkit-overflow-scrolling: touch; }
+            .s34-accnav-head, .s34-accnav-label { display: none; }
+            .s34-accnav .s34-accnav-item { width: auto; flex: none; white-space: nowrap; min-height: 40px; border-color: var(--s34-border, #33333b) !important; }
+            .s34-accnav .s34-accnav-out { margin-top: 0; }
+        }
+    `;
+    if (CONFIG.accountPages && accountPageKey()) {
+        const st = document.createElement('style');
+        st.id = 's34-account-one';
+        st.textContent = ACCP_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+    // ---- (4.0, 3.1) The Comments page in steamy34's look ----
+    // rule34's list of the newest comments: every post with its comments under
+    // it. steamy34 makes each post a card (bigger picture, user / date / score as
+    // chips, only artist / character / series tags - "+N tags" shows the rest)
+    // and the comments speech bubbles with a letter avatar; Report and "Reply on
+    // the post" show while you point at one. A switch on top: "Only posts I
+    // follow" (artists, characters and series you follow). Everything stays
+    // rule34's own markup - restyled and added to, never copied - so its vote
+    // and report links keep working, and the blacklist hiding (17) still works.
+    // Setting sitePages (rule34's other pages in steamy34's look).
+    const CMP_FOLLOW_KEY = 'steamy34_cmp_following';
+    function commentPostTags(post) {
+        const sc = Array.from(post.querySelectorAll('script')).map(s => s.textContent).join(' ');
+        const m = sc.match(/posts\.tags\[\d+\]\s*=\s*'((?:\\.|[^'\\])*)'/);
+        if (m) return m[1].replace(/\\(.)/g, '$1').toLowerCase().split(/\s+/).filter(Boolean);
+        // (the picture's tooltip - steamy34 keeps it in data-s34-tags - or the tag links)
+        const img = post.querySelector('.col1 img');
+        const t = img && (img.dataset.s34Tags || img.getAttribute('title'));
+        if (t) return t.toLowerCase().split(/\s+/).filter(Boolean);
+        return Array.from(post.querySelectorAll('.col2 .tags a')).map(a => a.textContent.trim().toLowerCase().replace(/\s+/g, '_')).filter(Boolean);
+    }
+    function setupCommentsPage() {
+        if (!CONFIG.sitePages || params.get('page') !== 'comment' || document.querySelector('.s34-cmp-bar')) return;
+        const list = document.querySelector('#comment-list');
+        if (!list) return;
+        const posts = Array.from(list.querySelectorAll(':scope > div.post[id^="p"]'));
+        if (!posts.length) return;
+        document.documentElement.classList.add('s34-cmp');
+
+        const followed = new Set((getFollowing().artists || []).map(a => String(a.tag).toLowerCase()));
+        posts.forEach(post => {
+            const id = post.id.slice(1);
+            post.classList.add('s34-cmp-card');
+            post.dataset.s34Follow = commentPostTags(post).some(t => followed.has(t)) ? '1' : '';
+            // tags: the important ones show, the rest behind "+N tags"
+            const tags = post.querySelector('.col2 .tags');
+            if (tags) {
+                tags.removeAttribute('style'); // (rule34's fixed 700px)
+                const rest = tags.querySelectorAll('.tag-type-general, .tag-type-metadata').length;
+                if (rest) {
+                    const more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 's34-cmp-more';
+                    more.textContent = '+' + rest + ' tags';
+                    more.addEventListener('click', () => {
+                        const open = post.classList.toggle('s34-cmp-alltags');
+                        more.textContent = open ? 'Fewer tags' : '+' + rest + ' tags';
+                    });
+                    tags.appendChild(more);
+                }
+            }
+            // "Reply on the post" in the header (rule34's list has no reply box)
+            const head = post.querySelector('.col2 .header > div');
+            if (head && !head.querySelector('.s34-cmp-reply')) {
+                const a = document.createElement('a');
+                a.className = 's34-cmp-reply';
+                a.href = 'index.php?page=post&s=view&id=' + id + '#comments';
+                a.textContent = '↩ Reply on the post';
+                head.appendChild(a);
+            }
+            // comments: a letter avatar before the name
+            post.querySelectorAll('.response-list > div.post[id^="c"]').forEach(c => {
+                const name = c.querySelector('.author h6');
+                if (!name || c.querySelector('.s34-cmp-av')) return;
+                const t = name.textContent.trim();
+                const av = document.createElement('span');
+                av.className = 's34-cmp-av';
+                av.textContent = (t[0] || '?').toUpperCase();
+                // the same colour for the same name, every time
+                let h = 0;
+                for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 360;
+                av.style.setProperty('--h', h);
+                name.before(av);
+            });
+        });
+
+        // The bar on top: how many posts, "Only posts I follow"
+        const bar = document.createElement('div');
+        bar.className = 's34-cmp-bar';
+        bar.innerHTML = '<b>Newest comments</b><span class="s34-cmp-count"></span><label class="s34-cmp-switch"><input type="checkbox"><span>Only posts I follow</span></label>';
+        const box = bar.querySelector('input');
+        const count = bar.querySelector('.s34-cmp-count');
+        const apply = () => {
+            let on = false;
+            try { on = !!GM_getValue(CMP_FOLLOW_KEY, false); } catch (e) {}
+            box.checked = on;
+            document.documentElement.classList.toggle('s34-cmp-onlyfollow', on);
+            const shown = on ? posts.filter(p => p.dataset.s34Follow).length : posts.length;
+            count.textContent = shown + (shown === 1 ? ' post' : ' posts') + (on && !shown ? ' – none of them from who you follow on this page' : '');
+        };
+        box.addEventListener('change', () => { try { GM_setValue(CMP_FOLLOW_KEY, box.checked); } catch (e) {} apply(); });
+        if (!followed.size) { box.disabled = true; bar.querySelector('.s34-cmp-switch').title = 'Follow an artist, character or series first (the bell next to it)'; }
+        list.prepend(bar);
+        apply();
+    }
+    onReady(() => setTimeout(() => { try { setupCommentsPage(); } catch (e) { console.warn('[steamy34] Comments page:', e); } }, 0));
+
+    const CMP_CSS = `
+        /* (4.0, 3.1) Comments page */
+        html.s34-cmp #comment-list { max-width: 1060px; }
+        html.s34-cmp .s34-cmp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 16px; padding: 12px 16px; border-radius: 14px;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-cmp .s34-cmp-bar b { font-size: 16px; font-weight: 800; }
+        html.s34-cmp .s34-cmp-count { color: var(--s34-muted, #9a9aa3) !important; font-size: 13px; }
+        html.s34-cmp .s34-cmp-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 600 13px system-ui, sans-serif; }
+        html.s34-cmp .s34-cmp-switch input { width: 16px; height: 16px; accent-color: #ff5f8f; }
+        html.s34-cmp .s34-cmp-switch:has(input:disabled) { opacity: .5; cursor: default; }
+        html.s34-cmp.s34-cmp-onlyfollow div.post.s34-cmp-card:not([data-s34-follow="1"]) { display: none !important; }
+        /* (the card's display: flex must never show a post the blacklist hides - 17-infinite-scroll) */
+        html.s34-cmp:not(.s34-bl-posts-shown) div.post.s34-cmp-card.s34-bl-post { display: none !important; }
+        html.s34-cmp div.post.s34-cmp-card {
+            display: flex !important; gap: 18px; align-items: flex-start; margin: 0 0 14px !important; padding: 14px !important; box-sizing: border-box;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 16px; overflow: visible;
+        }
+        html.s34-cmp div.post.s34-cmp-card > .col1 { flex: none; width: 170px !important; float: none !important; margin: 0 !important; text-align: center; }
+        html.s34-cmp div.post.s34-cmp-card > .col1 img { max-width: 170px; max-height: 220px; width: auto; height: auto; border-radius: 10px; display: block; margin: 0 auto; }
+        html.s34-cmp div.post.s34-cmp-card > .col2 { flex: 1; min-width: 0; float: none !important; width: auto !important; margin: 0 !important; }
+        html.s34-cmp .s34-cmp-card .header > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-cmp .s34-cmp-card .header .info { display: inline-flex; gap: 5px; align-items: center; padding: 3px 10px; border-radius: 99px; margin: 0 !important;
+            background-color: var(--s34-panel-2, #26262c) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-cmp .s34-cmp-card .header .info strong { font-weight: 600; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-cmp .s34-cmp-card .s34-cmp-reply { margin-left: auto; font-weight: 600; opacity: 0; transition: opacity .15s ease; text-decoration: none !important; }
+        html.s34-cmp .s34-cmp-card:hover .s34-cmp-reply, html.s34-cmp .s34-cmp-reply:focus-visible { opacity: 1; }
+        html.s34-cmp .s34-cmp-card .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 4px; width: auto !important; font-size: 12.5px; }
+        html.s34-cmp .s34-cmp-card .tags > strong { display: none; }
+        html.s34-cmp .s34-cmp-card .tags > span { padding: 2px 9px; border-radius: 99px; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-cmp .s34-cmp-card .tags > span a { text-decoration: none !important; }
+        html.s34-cmp .s34-cmp-card:not(.s34-cmp-alltags) .tags > span:is(.tag-type-general, .tag-type-metadata) { display: none; }
+        html.s34-cmp .s34-cmp-card .tags > span.tag-type-artist a { color: var(--s34-t-artist, #ff8a80) !important; }
+        html.s34-cmp .s34-cmp-card .tags > span.tag-type-character a { color: var(--s34-t-char, #7ee07e) !important; }
+        html.s34-cmp .s34-cmp-card .tags > span.tag-type-copyright a { color: var(--s34-t-copy, #d68cff) !important; }
+        html.s34-cmp .s34-cmp-more { padding: 2px 10px !important; border-radius: 99px; font-size: 12px; cursor: pointer; background: none !important; color: var(--s34-muted, #9a9aa3) !important; border: 1px dashed var(--s34-border, #33333b) !important; }
+        /* comments: speech bubbles */
+        html.s34-cmp .s34-cmp-card .response-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+        html.s34-cmp .s34-cmp-card .response-list > div.post { display: grid !important; grid-template-columns: 34px 1fr; column-gap: 10px; margin: 0 !important; padding: 0 !important;
+            background: none !important; border: 0 !important; float: none !important; width: auto !important; }
+        html.s34-cmp .response-list .author { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: auto !important; float: none !important; margin: 0 0 3px !important; padding: 0 !important; }
+        html.s34-cmp .response-list .author br { display: none; }
+        html.s34-cmp .response-list .author h6 { margin: 0 !important; font-size: 13px; }
+        html.s34-cmp .response-list .author .date { font-size: 11.5px; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-cmp .s34-cmp-av { align-self: center; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-right: 2px;
+            font: 800 12px/1 system-ui, sans-serif; color: #fff !important; background-color: hsl(var(--h, 300), 55%, 33%) !important; }
+        html.s34-cmp .response-list .content { grid-column: 1 / -1; position: relative; margin: 0 0 0 34px !important; padding: 10px 14px !important; float: none !important; width: auto !important;
+            border-radius: 4px 14px 14px 14px; background-color: var(--s34-panel-2, #26262c) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-cmp .response-list .content .body { line-height: 1.5; overflow-wrap: anywhere; }
+        html.s34-cmp .response-list .content .footer { position: absolute; right: 10px; top: -22px; font-size: 11.5px; opacity: 0; transition: opacity .15s ease; }
+        html.s34-cmp .response-list > div.post:hover .content .footer, html.s34-cmp .response-list .content .footer:focus-within { opacity: 1; }
+        html.s34-cmp .response-list .content .footer a { color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-cmp #paginator { margin: 18px 0; }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-cmp div.post.s34-cmp-card { flex-direction: column; gap: 10px; padding: 12px !important; }
+            html.s34-cmp div.post.s34-cmp-card > .col1 { width: 100% !important; }
+            html.s34-cmp div.post.s34-cmp-card > .col1 img { max-width: 100%; max-height: 260px; }
+            html.s34-cmp .s34-cmp-card .s34-cmp-reply, html.s34-cmp .response-list .content .footer { opacity: 1; }
+            html.s34-cmp .response-list .content .footer { position: static; margin-top: 6px; }
+            html.s34-cmp .s34-cmp-switch { margin-left: 0; }
+        }
+            /* (4.0) White: the tag colours dark enough for a light page */
+        html.s34-theme-white { --s34-t-artist: #b3261e; --s34-t-char: #1e7b34; --s34-t-copy: #7b2fa8; --s34-t-gen: #2c5fcc; --s34-t-meta: #a35400; --s34-t-sticky: #b3245a; }
+`;
+    if (CONFIG.sitePages && params.get('page') === 'comment') {
+        const st = document.createElement('style');
+        st.id = 's34-comments-page';
+        st.textContent = CMP_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+    // ---- (4.0, 3.2) The Tags list in steamy34's look ----
+    // rule34's table of tags (posts, name, type) becomes a calm list: the type
+    // as a coloured chip, the post count with a small bar, and on every row a
+    // bell (follow - artists, and characters / series when that's on), ⊘
+    // (blacklist) and ✎ (rule34's edit). Tabs on top show one type of this page
+    // only, chips sort the whole list (rule34's own Sort, as an address). rule34's
+    // rows stay its rows - texts and links are kept, only rearranged.
+    // Setting sitePages.
+    const TGP_TYPES = [['artist', 'Artist'], ['character', 'Character'], ['copyright', 'Series'], ['general', 'General'], ['metadata', 'Metadata']];
+    function setupTagsPage() {
+        if (!CONFIG.sitePages || params.get('page') !== 'tags' || (params.get('s') || 'list') !== 'list' || document.querySelector('.s34-tgp-bar')) return;
+        const table = document.querySelector('#content table.highlightable');
+        if (!table) return;
+        const rows = Array.from(table.querySelectorAll('tr')).filter(r => !r.classList.contains('tableheader') && r.cells.length >= 3 && r.querySelector('span[class*="tag-type-"] a'));
+        if (!rows.length) return;
+        document.documentElement.classList.add('s34-tgp');
+        table.classList.add('s34-tgp-table');
+        const num = r => parseInt(String(r.cells[0].textContent).replace(/[^0-9]/g, ''), 10) || 0;
+        const max = Math.max(1, ...rows.map(num));
+        const following = CONFIG.followButtons ? getFollowing() : null;
+        const counts = {};
+        rows.forEach(r => {
+            const span = r.cells[1].querySelector('span[class*="tag-type-"]');
+            const a = span.querySelector('a');
+            const type = ((span.className.match(/tag-type-(\w+)/) || [])[1] || 'general').toLowerCase();
+            const tag = decodeURIComponent((a.getAttribute('href').match(/[?&]tags=([^&]*)/) || [])[1] || a.textContent.trim()).replace(/\+/g, ' ').trim();
+            r.dataset.s34Type = type;
+            counts[type] = (counts[type] || 0) + 1;
+            // posts: the number with a bar (log scale - a few huge tags would flatten the rest)
+            const n = num(r);
+            const bar = document.createElement('span');
+            bar.className = 's34-tgp-bar-n';
+            bar.style.setProperty('--p', Math.max(4, Math.round(Math.log10(n + 1) / Math.log10(max + 1) * 100)) + '%');
+            r.cells[0].appendChild(bar);
+            // the type: rule34's words as a chip ("Artist" big, "ambiguous" small), its edit link → ✎
+            const cell = r.cells[2];
+            const edit = cell.querySelector('a[href*="s=edit"]');
+            const words = cell.textContent.replace(/\(\s*edit\s*\)/i, '').replace(/[()]/g, '').trim();
+            const [main, ...more] = words.split(',').map(x => x.trim()).filter(Boolean);
+            const chip = document.createElement('span');
+            chip.className = 's34-tgp-type tag-type-' + type;
+            chip.textContent = main || type;
+            const note = document.createElement('small');
+            note.textContent = more.join(', ');
+            cell.replaceChildren(chip, note);
+            // actions on the row
+            const acts = document.createElement('span');
+            acts.className = 's34-tgp-acts';
+            if (following && (type === 'artist' || ((type === 'character' || type === 'copyright') && CONFIG.followMore))) {
+                acts.appendChild(makeFollowButton(tag, 's34-chip-follow s34-tgp-bell', following, type));
+            }
+            const bl = document.createElement('button');
+            bl.type = 'button';
+            bl.className = 's34-tgp-bl';
+            const styleBl = on => { bl.textContent = on ? '↺' : '⊘'; bl.title = on ? 'Blacklisted – click to take it off the blacklist' : 'Add to the blacklist'; r.classList.toggle('s34-tgp-blocked', on); };
+            styleBl(isBlocked(tag));
+            bl.addEventListener('click', () => styleBl(toggleBlock(tag)));
+            acts.appendChild(bl);
+            if (edit) {
+                edit.textContent = '✎';
+                edit.title = 'Edit this tag on rule34';
+                edit.className = 's34-tgp-edit';
+                acts.appendChild(edit);
+            }
+            r.cells[1].appendChild(acts);
+        });
+
+        // Tabs (this page) and sort chips (the whole list)
+        const bar = document.createElement('div');
+        bar.className = 's34-tgp-bar';
+        const tabs = document.createElement('div');
+        tabs.className = 's34-tgp-tabs';
+        tabs.setAttribute('role', 'tablist');
+        const tab = (key, label, n) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.type = key;
+            b.className = 's34-tgp-tab' + (key ? ' tag-type-' + key : '') + (key === '' ? ' s34-on' : '');
+            b.innerHTML = '<span></span><small></small>';
+            b.querySelector('span').textContent = label;
+            b.querySelector('small').textContent = n;
+            b.addEventListener('click', () => {
+                tabs.querySelectorAll('.s34-tgp-tab').forEach(x => x.classList.toggle('s34-on', x === b));
+                rows.forEach(r => { r.style.display = !key || r.dataset.s34Type === key ? '' : 'none'; });
+            });
+            tabs.appendChild(b);
+        };
+        tab('', 'All', rows.length);
+        TGP_TYPES.forEach(([k, label]) => { if (counts[k]) tab(k, label, counts[k]); });
+        const sorts = document.createElement('div');
+        sorts.className = 's34-tgp-sorts';
+        const here = new URL(location.href);
+        const cur = here.searchParams.get('order_by') || 'updated', curDir = here.searchParams.get('sort') || '';
+        [['index_count', 'Most posts', 'desc'], ['updated', 'Newest', 'desc'], ['tag', 'A–Z', 'asc'], ['type', 'Type', 'asc']].forEach(([by, label, dir]) => {
+            const u = new URL(here.href);
+            u.searchParams.set('page', 'tags');
+            u.searchParams.set('s', 'list');
+            u.searchParams.set('order_by', by);
+            u.searchParams.set('sort', dir);
+            u.searchParams.delete('pid');
+            const a = document.createElement('a');
+            a.href = u.pathname.replace(/^.*\//, '') + u.search;
+            a.textContent = label;
+            if (cur === by && (!curDir || curDir === dir)) a.className = 's34-on';
+            sorts.appendChild(a);
+        });
+        bar.append(tabs, sorts);
+        table.before(bar);
+    }
+    onReady(() => setTimeout(() => { try { setupTagsPage(); } catch (e) { console.warn('[steamy34] Tags page:', e); } }, 0));
+
+    const TGP_CSS = `
+        /* (4.0, 3.2) Tags list */
+        html.s34-tgp #content > div:first-child form table.form { margin-bottom: 4px; }
+        html.s34-tgp .s34-tgp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 0 8px; max-width: 1100px; }
+        html.s34-tgp .s34-tgp-tabs, html.s34-tgp .s34-tgp-sorts { display: flex; flex-wrap: wrap; gap: 6px; }
+        html.s34-tgp .s34-tgp-tab, html.s34-tgp .s34-tgp-sorts a {
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px !important; border-radius: 99px; cursor: pointer;
+            font: 600 13px system-ui, sans-serif; text-decoration: none !important;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; color: var(--s34-fg, #dcdce0) !important;
+        }
+        html.s34-tgp .s34-tgp-tab small { opacity: .6; font-weight: 500; }
+        html.s34-tgp .s34-tgp-tab.s34-on, html.s34-tgp .s34-tgp-sorts a.s34-on { background-color: var(--s34-panel-2, #26262c) !important; border-color: currentColor !important; }
+        html.s34-tgp .s34-tgp-tab.tag-type-artist span { color: var(--s34-t-artist, #ff8a80) !important; }
+        html.s34-tgp .s34-tgp-tab.tag-type-character span { color: var(--s34-t-char, #7ee07e) !important; }
+        html.s34-tgp .s34-tgp-tab.tag-type-copyright span { color: var(--s34-t-copy, #d68cff) !important; }
+        html.s34-tgp .s34-tgp-tab.tag-type-metadata span { color: var(--s34-t-meta, #ffb86b) !important; }
+        html.s34-tgp .s34-tgp-sorts a { color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-tgp table.s34-tgp-table { border-collapse: separate !important; border-spacing: 0 5px !important; max-width: 1100px; }
+        html.s34-tgp table.s34-tgp-table tr.tableheader th { text-align: left; padding: 4px 14px !important; font: 600 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--s34-muted, #9a9aa3) !important; background: none !important; border: 0 !important; }
+        html.s34-tgp table.s34-tgp-table tr:not(.tableheader) td { padding: 8px 14px !important; vertical-align: middle; background-color: var(--s34-panel, #1c1c20) !important; border-top: 1px solid var(--s34-border, #33333b) !important; border-bottom: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-tgp table.s34-tgp-table tr:not(.tableheader) td:first-child { border-left: 1px solid var(--s34-border, #33333b) !important; border-radius: 10px 0 0 10px; font-variant-numeric: tabular-nums; font-weight: 700; min-width: 70px; }
+        html.s34-tgp table.s34-tgp-table tr:not(.tableheader) td:last-child { border-right: 1px solid var(--s34-border, #33333b) !important; border-radius: 0 10px 10px 0; }
+        html.s34-tgp table.s34-tgp-table tr:not(.tableheader):hover td { background-color: var(--s34-panel-2, #26262c) !important; }
+        html.s34-tgp .s34-tgp-bar-n { display: block; height: 4px; margin-top: 5px; width: var(--p, 0%); border-radius: 99px; background: linear-gradient(90deg, #ff5f8f, #8b3dff); }
+        html.s34-tgp table.s34-tgp-table td:nth-child(2) { position: relative; }
+        html.s34-tgp table.s34-tgp-table td:nth-child(2) > span[class*="tag-type-"] a { font-size: 14.5px; font-weight: 700; text-decoration: none !important; }
+        html.s34-tgp tr.s34-tgp-blocked td:nth-child(2) > span[class*="tag-type-"] a { text-decoration: line-through !important; opacity: .55; }
+        html.s34-tgp .s34-tgp-acts { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; vertical-align: middle; opacity: 0; transition: opacity .12s ease; }
+        html.s34-tgp tr:hover .s34-tgp-acts, html.s34-tgp .s34-tgp-acts:focus-within, html.s34-tgp tr.s34-tgp-blocked .s34-tgp-acts, html.s34-tgp .s34-tgp-acts:has(.s34-following) { opacity: 1; }
+        html.s34-tgp .s34-tgp-acts > button, html.s34-tgp .s34-tgp-acts > a {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px !important; border-radius: 8px; cursor: pointer;
+            font-size: 13px; text-decoration: none !important; background: none !important; border: 1px solid var(--s34-border, #33333b) !important; color: var(--s34-muted, #9a9aa3) !important;
+        }
+        html.s34-tgp .s34-tgp-acts > button:hover, html.s34-tgp .s34-tgp-acts > a:hover { color: var(--s34-fg, #dcdce0) !important; background-color: var(--s34-panel-2, #26262c) !important; }
+        html.s34-tgp .s34-tgp-type { display: inline-block; padding: 2px 10px; border-radius: 99px; font: 600 12px system-ui, sans-serif; border: 1px solid currentColor; }
+        html.s34-tgp .s34-tgp-type.tag-type-artist { color: var(--s34-t-artist, #ff8a80) !important; }
+        html.s34-tgp .s34-tgp-type.tag-type-character { color: var(--s34-t-char, #7ee07e) !important; }
+        html.s34-tgp .s34-tgp-type.tag-type-copyright { color: var(--s34-t-copy, #d68cff) !important; }
+        html.s34-tgp .s34-tgp-type.tag-type-general { color: var(--s34-t-gen, #8ab4f8) !important; }
+        html.s34-tgp .s34-tgp-type.tag-type-metadata { color: var(--s34-t-meta, #ffb86b) !important; }
+        html.s34-tgp .s34-tgp-type + small { margin-left: 8px; font-size: 11.5px; color: var(--s34-muted, #9a9aa3) !important; }
+        @media (hover: none) { html.s34-tgp .s34-tgp-acts { opacity: 1; } }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-tgp table.s34-tgp-table tr.tableheader th:last-child, html.s34-tgp table.s34-tgp-table td:last-child small { display: none; }
+            html.s34-tgp table.s34-tgp-table tr:not(.tableheader) td { padding: 8px 8px !important; }
+            html.s34-tgp .s34-tgp-acts { display: flex; margin: 6px 0 0; }
+            html.s34-tgp .s34-tgp-acts > button, html.s34-tgp .s34-tgp-acts > a { min-width: 34px; height: 34px; }
+            html.s34-tgp table.s34-tgp-table td:nth-child(2) > span[class*="tag-type-"] a { overflow-wrap: anywhere; }
+        }
+            /* (4.0) White: the tag colours dark enough for a light page */
+        html.s34-theme-white { --s34-t-artist: #b3261e; --s34-t-char: #1e7b34; --s34-t-copy: #7b2fa8; --s34-t-gen: #2c5fcc; --s34-t-meta: #a35400; --s34-t-sticky: #b3245a; }
+`;
+    if (CONFIG.sitePages && params.get('page') === 'tags' && (params.get('s') || 'list') === 'list') {
+        const st = document.createElement('style');
+        st.id = 's34-tags-page';
+        st.textContent = TGP_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+    // ---- (4.0, 3.3) The Pools list as a grid of cards ----
+    // rule34's table (name, creator, posts, public) becomes cards: a cover (the
+    // pool's first post - fetched quietly in the background line, one pool at a
+    // time and only for cards you can see, then remembered), the name, the
+    // creator, the number of posts and an "open to all" mark (rule34's Public: anyone may add posts). A box on top filters the
+    // pools of this page. The table stays rule34's table (CSS turns its rows into
+    // cards), so every link is its own. Setting sitePages.
+    const POOL_COVER_KEY = 'steamy34_pool_covers';
+    function poolCovers() { try { return GM_getValue(POOL_COVER_KEY, {}) || {}; } catch (e) { return {}; } }
+    function savePoolCover(id, src) {
+        const all = poolCovers();
+        all[id] = { src, at: Date.now() };
+        const ids = Object.keys(all);
+        if (ids.length > 600) ids.sort((a, b) => all[a].at - all[b].at).slice(0, ids.length - 600).forEach(k => delete all[k]);
+        try { GM_setValue(POOL_COVER_KEY, all); } catch (e) {}
+    }
+    async function loadPoolCover(id) {
+        const r = await loadPage('index.php?page=pool&s=show&id=' + encodeURIComponent(id), 'lookup');
+        if (!r || !r.ok || !r.html) return '';
+        const doc = new DOMParser().parseFromString(r.html, 'text/html');
+        const img = doc.querySelector('#pool-show span.thumb img, span.thumb img, .thumb img.preview, img.preview');
+        const src = img && img.getAttribute('src');
+        return src ? new URL(src, location.href).href : '';
+    }
+    function setupPoolsPage() {
+        if (!CONFIG.sitePages || params.get('page') !== 'pool' || (params.get('s') || 'list') !== 'list' || document.querySelector('.s34-plp-bar')) return;
+        const table = document.querySelector('#pool-index table.highlightable, #content table.highlightable');
+        if (!table) return;
+        const rows = Array.from(table.querySelectorAll('tbody tr')).filter(r => !r.classList.contains('tableheader') && r.querySelector('a[href*="s=show"]'));
+        if (!rows.length) return;
+        document.documentElement.classList.add('s34-plp');
+        table.classList.add('s34-plp-grid');
+        const covers = poolCovers();
+        const want = [];
+        rows.forEach(r => {
+            const link = r.querySelector('a[href*="s=show"]');
+            const id = (link.getAttribute('href').match(/[?&]id=(\d+)/) || [])[1];
+            r.classList.add('s34-plp-card');
+            r.dataset.s34Name = (r.textContent || '').toLowerCase().replace(/\s+/g, ' ');
+            const cells = r.cells;
+            if (cells[2]) cells[2].classList.add('s34-plp-count');
+            if (cells[3]) { cells[3].classList.add('s34-plp-public'); if (/^\s*yes\s*$/i.test(cells[3].textContent)) { const b = document.createElement('span'); b.className = 's34-plp-badge'; b.textContent = '✎ open to all'; b.title = 'Public: anyone can add posts to this pool'; cells[0].appendChild(b); } }
+            if (cells[1]) cells[1].classList.add('s34-plp-creator');
+            // the cover: a link to the pool around a picture (or a placeholder)
+            const cover = document.createElement('a');
+            cover.className = 's34-plp-cover';
+            cover.href = link.href;
+            cover.tabIndex = -1;
+            cover.setAttribute('aria-hidden', 'true');
+            const known = id && covers[id] && covers[id].src;
+            if (known) cover.style.backgroundImage = 'url("' + known.replace(/"/g, '%22') + '")';
+            else if (id) { cover.classList.add('s34-plp-wait'); want.push({ id, cover }); }
+            cells[0].prepend(cover);
+        });
+        // covers for the cards you can see, one after the other
+        if (want.length && typeof IntersectionObserver === 'function') {
+            let busy = false;
+            const line = [];
+            const next = async () => {
+                if (busy || !line.length) return;
+                busy = true;
+                const { id, cover } = line.shift();
+                try {
+                    const src = await loadPoolCover(id);
+                    if (src) { savePoolCover(id, src); cover.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")'; }
+                } catch (e) {}
+                cover.classList.remove('s34-plp-wait');
+                busy = false;
+                next();
+            };
+            const io = new IntersectionObserver(entries => entries.forEach(en => {
+                if (!en.isIntersecting) return;
+                io.unobserve(en.target);
+                const w = want.find(x => x.cover === en.target);
+                if (w) { line.push(w); next(); }
+            }), { rootMargin: '200px' });
+            want.forEach(w => io.observe(w.cover));
+        }
+        // filter this page
+        const bar = document.createElement('div');
+        bar.className = 's34-plp-bar';
+        bar.innerHTML = '<input type="search" class="s34-plp-filter" placeholder="Filter these pools – name or creator" aria-label="Filter these pools"><span class="s34-plp-n"></span>';
+        const box = bar.querySelector('input'), n = bar.querySelector('.s34-plp-n');
+        const apply = () => {
+            const q = box.value.trim().toLowerCase();
+            let shown = 0;
+            rows.forEach(r => { const on = !q || r.dataset.s34Name.includes(q); r.style.display = on ? '' : 'none'; if (on) shown++; });
+            n.textContent = shown + (shown === 1 ? ' pool' : ' pools') + (q ? ' match' : ' on this page');
+        };
+        box.addEventListener('input', apply);
+        table.before(bar);
+        apply();
+    }
+    onReady(() => setTimeout(() => { try { setupPoolsPage(); } catch (e) { console.warn('[steamy34] Pools page:', e); } }, 0));
+
+    const PLP_CSS = `
+        /* (4.0, 3.3) Pools as cards */
+        html.s34-plp .s34-plp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 6px 0 14px; }
+        html.s34-plp .s34-plp-filter { width: min(420px, 100%); box-sizing: border-box; padding: 9px 14px !important; border-radius: 12px; font-size: 14px; }
+        html.s34-plp .s34-plp-n { color: var(--s34-muted, #9a9aa3) !important; font-size: 13px; }
+        html.s34-plp table.s34-plp-grid, html.s34-plp table.s34-plp-grid tbody { display: block; width: 100% !important; }
+        html.s34-plp table.s34-plp-grid thead { display: none; }
+        html.s34-plp table.s34-plp-grid tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+        html.s34-plp tr.s34-plp-card {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0 0 12px; overflow: hidden; position: relative;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 14px;
+            transition: border-color .15s ease, transform .15s ease;
+        }
+        html.s34-plp tr.s34-plp-card:hover { border-color: #8b3dff !important; transform: translateY(-2px); }
+        html.s34-plp tr.s34-plp-card td { display: block; padding: 0 12px !important; border: 0 !important; background: none !important; width: auto !important; }
+        html.s34-plp tr.s34-plp-card td:first-child { flex: 1 1 100%; padding: 0 !important; }
+        html.s34-plp tr.s34-plp-card td:first-child > a:not(.s34-plp-cover) { display: block; padding: 10px 12px 2px; font-weight: 700; font-size: 14px; line-height: 1.3; text-decoration: none !important; overflow-wrap: anywhere; }
+        html.s34-plp .s34-plp-cover { display: block; aspect-ratio: 4 / 3; background: var(--s34-panel-2, #26262c) center / cover no-repeat; }
+        html.s34-plp .s34-plp-cover.s34-plp-wait { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.05) 50%, transparent 70%) !important; background-size: 200% 100% !important; animation: s34-plp-shine 1.4s linear infinite; }
+        @keyframes s34-plp-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        html.s34-plp td.s34-plp-creator { font-size: 12.5px; }
+        html.s34-plp td.s34-plp-creator a { color: var(--s34-muted, #9a9aa3) !important; text-decoration: none !important; }
+        html.s34-plp td.s34-plp-count { margin-left: auto; padding: 2px 10px !important; border-radius: 99px !important; font: 700 12px system-ui, sans-serif; background-color: var(--s34-panel-2, #26262c) !important; margin-right: 12px; }
+        html.s34-plp td.s34-plp-count::after { content: ' posts'; font-weight: 500; opacity: .7; }
+        html.s34-plp td.s34-plp-public { display: none !important; }
+        html.s34-plp .s34-plp-badge { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 99px; font: 600 11px system-ui, sans-serif; background-color: rgba(0,0,0,.7) !important; color: #fff !important; }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-plp table.s34-plp-grid tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            html.s34-plp td.s34-plp-count { margin-left: 12px; }
+        }
+    `;
+    if (CONFIG.sitePages && params.get('page') === 'pool' && (params.get('s') || 'list') === 'list') {
+        const st = document.createElement('style');
+        st.id = 's34-pools-page';
+        st.textContent = PLP_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+    // ---- (4.0, 3.4) The Forum in steamy34's look ----
+    // Topic list: each topic a calm row - the title big, "Sticky" / "Locked" /
+    // unread as small marks, who started it under it, the replies as a pill and
+    // the last reply (when, by whom) on the right. The search and "New topic"
+    // form as cards. A topic: every post a card, quotes as quotes, the reply box
+    // tidy. rule34's table, texts and forms stay its own (restyled, words only
+    // wrapped), so its links, the new-topic toggle and Cloudflare boxes work as
+    // before. Setting sitePages.
+    function setupForumList() {
+        if (!CONFIG.sitePages || params.get('page') !== 'forum' || (params.get('s') || 'list') !== 'list') return;
+        const table = document.querySelector('#forum table.highlightable');
+        if (!table || table.classList.contains('s34-frl-table')) return;
+        table.classList.add('s34-frl-table');
+        document.documentElement.classList.add('s34-frl');
+        table.querySelectorAll('tbody tr').forEach(r => {
+            if (r.cells.length < 5) return;
+            r.classList.add('s34-frl-row');
+            const topic = r.cells[0].querySelector('.forum-topic');
+            if (topic) {
+                // "Sticky: " (rule34's word) → a small mark
+                const first = topic.firstChild;
+                if (first && first.nodeType === 3 && /^\s*sticky\s*:\s*$/i.test(first.textContent)) {
+                    const m = document.createElement('span');
+                    m.className = 's34-frl-mark s34-frl-sticky';
+                    m.textContent = first.textContent.replace(/:\s*$/, '').trim();
+                    first.replaceWith(m);
+                    r.classList.add('s34-frl-pinned');
+                }
+                if (topic.classList.contains('unread-topic')) r.classList.add('s34-frl-unread');
+            }
+            const locked = r.cells[0].querySelector('.locked-topic');
+            if (locked) { locked.classList.add('s34-frl-mark'); locked.textContent = locked.textContent.replace(/[()]/g, '').trim(); }
+            r.cells[1].classList.add('s34-frl-by');
+            r.cells[2].classList.add('s34-frl-when');
+            r.cells[3].classList.add('s34-frl-lastby');
+            r.cells[4].classList.add('s34-frl-replies');
+        });
+    }
+    onReady(() => setTimeout(() => { try { setupForumList(); } catch (e) { console.warn('[steamy34] Forum:', e); } }, 0));
+
+    const FR_CSS = `
+        /* (4.0, 3.4) Forum - topic list */
+        html.s34-frl #forum { max-width: 1100px; }
+        html.s34-frl #forum #search form { display: flex; gap: 8px; }
+        html.s34-frl #forum #search input[type="text"] { width: min(460px, 100%) !important; box-sizing: border-box; padding: 9px 14px !important; border-radius: 12px; font-size: 14px; }
+        html.s34-frl #forum #search input[type="submit"], html.s34-frl #new_topic input[type="submit"] { padding: 8px 18px !important; border-radius: 12px; font-weight: 700; cursor: pointer; }
+        html.s34-frl table.s34-frl-table thead { display: none; }
+        html.s34-frl table.s34-frl-table, html.s34-frl table.s34-frl-table tbody { display: block; width: 100% !important; }
+        html.s34-frl table.s34-frl-table tbody { display: flex; flex-direction: column; gap: 6px; }
+        html.s34-frl tr.s34-frl-row {
+            display: grid; grid-template-columns: minmax(0, 1fr) auto 190px; grid-template-areas: "title replies when" "by replies lastby";
+            align-items: center; column-gap: 16px; row-gap: 2px; padding: 10px 16px; border-radius: 12px;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important;
+        }
+        html.s34-frl tr.s34-frl-row:hover { background-color: var(--s34-panel-2, #26262c) !important; }
+        html.s34-frl tr.s34-frl-row td { display: block; padding: 0 !important; border: 0 !important; background: none !important; width: auto !important; min-width: 0; }
+        html.s34-frl tr.s34-frl-row td:first-child { grid-area: title; font-size: 14.5px; }
+        html.s34-frl tr.s34-frl-row td:first-child a { font-weight: 700; text-decoration: none !important; }
+        html.s34-frl tr.s34-frl-unread td:first-child a::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: 2px; background: #ff5f8f; }
+        html.s34-frl td.s34-frl-by { grid-area: by; font-size: 12px; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-frl td.s34-frl-by::before { content: 'started by '; opacity: .7; }
+        html.s34-frl td.s34-frl-when { grid-area: when; font-size: 12.5px; text-align: right; }
+        html.s34-frl td.s34-frl-lastby { grid-area: lastby; font-size: 12px; text-align: right; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-frl td.s34-frl-lastby::before { content: 'last: '; opacity: .7; }
+        html.s34-frl td.s34-frl-replies { grid-area: replies; align-self: center; min-width: 44px; text-align: center; padding: 4px 10px !important; border-radius: 99px !important;
+            font: 700 12.5px system-ui, sans-serif; background-color: var(--s34-panel-2, #26262c) !important; }
+        html.s34-frl td.s34-frl-replies::after { content: ' 💬'; font-size: 11px; }
+        html.s34-frl .s34-frl-mark { display: inline-block; margin: 0 6px 0 0; padding: 1px 8px; border-radius: 99px; font: 700 10.5px/1.6 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .5px; vertical-align: 2px;
+            border: 1px solid var(--s34-border, #33333b); color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-frl .s34-frl-sticky { border-color: rgba(255,95,143,.55); color: var(--s34-t-sticky, #ff8fb0) !important; }
+        html.s34-frl .locked-topic.s34-frl-mark { margin: 0 0 0 6px; }
+        html.s34-frl tr.s34-frl-pinned { border-left: 3px solid #ff5f8f !important; }
+        html.s34-frl #new_topic { max-width: 640px; margin: 14px 0; padding: 18px 22px; border-radius: 16px; background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-frl #new_topic input[type="text"], html.s34-frl #new_topic textarea { width: 100%; box-sizing: border-box; margin: 4px 0 10px; padding: 9px 12px !important; border-radius: 10px; font-size: 14px; }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-frl tr.s34-frl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title replies" "by replies" "when when"; padding: 10px 12px; }
+            html.s34-frl td.s34-frl-when { text-align: left; font-size: 11.5px; color: var(--s34-muted, #9a9aa3) !important; }
+            html.s34-frl td.s34-frl-lastby { display: none !important; }
+        }
+
+        /* (4.0, 3.4) Forum - a topic: posts as cards, quotes, the reply box */
+        html.s34-frv #forum .post, html.s34-frv .response-list > .post {
+            display: grid !important; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; margin: 0 0 10px !important; padding: 14px 16px !important; box-sizing: border-box;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 14px; float: none !important; width: auto !important;
+        }
+        html.s34-frv #forum .post .author, html.s34-frv .response-list > .post .author { float: none !important; width: auto !important; margin: 0 !important; overflow-wrap: anywhere; font-size: 12px; color: var(--s34-muted, #9a9aa3) !important; }
+        html.s34-frv #forum .post .author h6, html.s34-frv .response-list > .post .author h6 { margin: 0 0 4px !important; font-size: 14px; }
+        html.s34-frv #forum .post .content, html.s34-frv .response-list > .post .content { float: none !important; width: auto !important; margin: 0 !important; min-width: 0; }
+        html.s34-frv #forum .post .body, html.s34-frv .response-list > .post .body { line-height: 1.6; overflow-wrap: anywhere; }
+        html.s34-frv #forum .post .footer, html.s34-frv .response-list > .post .footer { margin-top: 8px; font-size: 12px; opacity: .6; }
+        html.s34-frv #forum .post:hover .footer, html.s34-frv .response-list > .post:hover .footer { opacity: 1; }
+        html.s34-frv :is(.quote, blockquote) { margin: 8px 0 !important; padding: 8px 12px !important; border-left: 3px solid #8b3dff !important; border-radius: 0 10px 10px 0;
+            background-color: var(--s34-panel-2, #26262c) !important; color: var(--s34-muted, #9a9aa3) !important; font-size: 13px; }
+        html.s34-frv form textarea { width: 100%; max-width: 760px; box-sizing: border-box; min-height: 140px; padding: 10px 12px !important; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        html.s34-frv form input[type="submit"] { padding: 8px 20px !important; border-radius: 12px; font-weight: 700; cursor: pointer; }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-frv #forum .post, html.s34-frv .response-list > .post { grid-template-columns: 1fr; gap: 6px; padding: 12px !important; }
+        }
+            /* (4.0) White: the tag colours dark enough for a light page */
+        html.s34-theme-white { --s34-t-artist: #b3261e; --s34-t-char: #1e7b34; --s34-t-copy: #7b2fa8; --s34-t-gen: #2c5fcc; --s34-t-meta: #a35400; --s34-t-sticky: #b3245a; }
+`;
+    if (CONFIG.sitePages && params.get('page') === 'forum') {
+        const view = params.get('s') === 'view';
+        if (view) document.documentElement.classList.add('s34-frv');
+        const st = document.createElement('style');
+        st.id = 's34-forum-page';
+        st.textContent = FR_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+    // ---- (4.0) The rest of rule34's pages in steamy34's look ----
+    // Text pages (Help and its topics, About, TOS, Other Sites): rule34's own
+    // text in a readable column - a card, calm headings, comfortable lines; long
+    // ones get "On this page" chips that jump to each heading. Help's topic list
+    // becomes tiles. Form pages (Upload, Upload video, Edit tag, Add alias / artist,
+    // New wiki page, New pool): the form as a card with full-width fields.
+    // Always rule34's live page - its words, links and forms (with Cloudflare
+    // boxes) stay where they are, only restyled; a changed TOS shows as changed.
+    // Setting sitePages.
+    function sitePageKind() {
+        const page = (params.get('page') || '').toLowerCase(), s = (params.get('s') || '').toLowerCase();
+        if (/link\.php$/i.test(location.pathname)) return 'doc';
+        if (page === 'help' || page === 'about' || page === 'tos') return 'doc';
+        if ((page === 'post' && (s === 'add' || s === 'addvideo')) || (page === 'tags' && s === 'edit') || (page === 'alias' && s === 'add')
+            || (page === 'artist' && s === 'create') || (page === 'wiki' && (s === 'add' || s === 'create')) || (page === 'pool' && s === 'add')
+            || (page === 'account' && (s === 'login' || s === 'reg'))) return 'form';
+        if (page === 'wiki' && s === 'view') return 'wiki';
+        return '';
+    }
+    function setupSiteDocs() {
+        const kind = sitePageKind();
+        if (!CONFIG.sitePages || !kind) return;
+        document.documentElement.classList.add('s34-' + kind + 'pg');
+        if (kind !== 'doc') return;
+        if ((params.get('page') || '') === 'help' && !params.get('topic')) document.documentElement.classList.add('s34-docpg-index');
+        // "On this page": the headings of a long text, as chips that jump there
+        const root = document.querySelector('#content .help, #content > div[style*="width"], body > div[align="center"] > div[style*="width"], #content .content');
+        if (!root || root.querySelector('.s34-doc-toc')) return;
+        const heads = Array.from(root.querySelectorAll('.section > h4, .section > h6, h4, h3')).filter((h, i, a) => a.indexOf(h) === i && h.textContent.trim().length > 1);
+        if (heads.length < 4) return;
+        const toc = document.createElement('nav');
+        toc.className = 's34-doc-toc';
+        toc.setAttribute('aria-label', 'On this page');
+        toc.innerHTML = '<b>On this page</b>';
+        heads.forEach((h, i) => {
+            if (!h.id) h.id = 's34-doc-' + (i + 1);
+            const a = document.createElement('a');
+            a.href = '#' + h.id;
+            a.textContent = h.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+            toc.appendChild(a);
+        });
+        const h1 = root.querySelector('h1');
+        if (h1) h1.after(toc); else root.prepend(toc);
+    }
+    onReady(() => setTimeout(() => { try { setupSiteDocs(); } catch (e) { console.warn('[steamy34] Page look:', e); } }, 0));
+
+    const DOC_CSS = `
+        /* (4.0) Text pages: a readable column */
+        html.s34-docpg :is(#content .help, #content > div[style*="width"], body > div[align="center"] > div[style*="width"], #content > .content, #content #static-more) {
+            width: auto !important; max-width: 860px; margin: 10px auto 30px !important; padding: 26px 32px !important; box-sizing: border-box; text-align: left;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 18px;
+            line-height: 1.65; font-size: 14.5px;
+        }
+        html.s34-docpg h1 { font-size: 26px !important; font-weight: 800; margin: 0 0 14px !important; }
+        html.s34-docpg :is(.section h4, .section h6, #static-more h4) { margin: 22px 0 8px !important; font-size: 16px !important; font-weight: 800; }
+        html.s34-docpg .section { padding-top: 6px; border-top: 1px solid var(--s34-border, #33333b); margin-top: 12px; }
+        html.s34-docpg .section:first-of-type { border-top: 0; }
+        html.s34-docpg :is(.help, .content, #static-more, div[style*="width"]) p { margin: 0 0 10px !important; }
+        html.s34-docpg :is(.help, .content, div[style*="width"]) ul { padding-left: 20px !important; }
+        html.s34-docpg :is(.help, .content, div[style*="width"]) li { list-style: disc !important; margin: 3px 0; }
+        html.s34-docpg :is(code, pre, kbd) { padding: 1px 6px; border-radius: 6px; background-color: var(--s34-panel-2, #26262c) !important; font-size: 13px; }
+        html.s34-docpg pre { padding: 10px 14px; overflow-x: auto; }
+        html.s34-docpg table { max-width: 100%; }
+        html.s34-docpg :is(.help, .content, div[style*="width"]) img { max-width: 100%; height: auto; }
+        html.s34-docpg .s34-doc-toc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--s34-border, #33333b); }
+        html.s34-docpg .s34-doc-toc b { font: 700 10.5px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--s34-muted, #9a9aa3) !important; margin-right: 4px; }
+        html.s34-docpg .s34-doc-toc a { padding: 3px 11px; border-radius: 99px; font-size: 12.5px; text-decoration: none !important; border: 1px solid var(--s34-border, #33333b); }
+        html.s34-docpg .s34-doc-toc a:hover { background-color: var(--s34-panel-2, #26262c) !important; }
+        html.s34-docpg :is(h1, h3, h4, h6)[id^="s34-doc-"] { scroll-margin-top: 16px; }
+        /* Help: the topics as tiles */
+        html.s34-docpg-index #static-more ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; padding: 0 !important; margin: 0 0 6px !important; }
+        html.s34-docpg-index #static-more li { list-style: none !important; margin: 0 !important; }
+        html.s34-docpg-index #static-more li a { display: block; padding: 10px 14px; border-radius: 12px; font-weight: 600; text-decoration: none !important;
+            background-color: var(--s34-panel-2, #26262c) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-docpg-index #static-more li a:hover { border-color: #8b3dff !important; }
+
+        /* (4.0) Form pages: the form as a card */
+        html.s34-formpg :is(#upload-form, #artist-create, #content > form, #content > div > form, #wiki-create, #pool-create, #user-login) {
+            max-width: 760px; margin: 10px 0 30px !important; padding: 22px 26px !important; box-sizing: border-box;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 18px; line-height: 1.55;
+        }
+        html.s34-formpg :is(#upload-form, #user-login) form { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+        html.s34-formpg #user-login { max-width: 440px; }
+        html.s34-formpg #user-login h4 { font-size: 22px !important; font-weight: 800; margin: 0 0 8px !important; }
+        html.s34-formpg #content > div[style*="width"]:has(> form) { width: auto !important; }
+
+        /* (4.0) A wiki article: the text as a card, rule34's info boxes rounded */
+        html.s34-wikipg #content > .flexi { gap: 18px; align-items: flex-start; }
+        html.s34-wikipg #content > .flexi > div:first-child { padding: 22px 26px !important; box-sizing: border-box; line-height: 1.65; font-size: 14.5px; text-align: left !important;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 18px; }
+        html.s34-wikipg #content > .flexi h2 { display: block !important; font-size: 22px !important; font-weight: 800; margin: 0 0 6px !important; overflow-wrap: anywhere; }
+        html.s34-wikipg #content .lighter-background { border-radius: 12px; margin: 6px 0; font-size: 12.5px; background-color: var(--s34-panel-2, #26262c) !important; }
+        html.s34-wikipg #content > .flexi > div:last-child .thumb img { border-radius: 10px; }
+        html.s34-formpg #content h2 { font-size: 22px !important; font-weight: 800; margin: 0 0 14px !important; }
+        html.s34-formpg #content table { width: 100%; border-collapse: collapse; }
+        html.s34-formpg #content table th { text-align: left; vertical-align: top; padding: 10px 12px 4px 0 !important; font-weight: 600; white-space: nowrap; background: none !important; }
+        html.s34-formpg #content table td { padding: 6px 0 !important; background: none !important; }
+        html.s34-formpg #content :is(input[type="text"], input[type="url"], input[type="email"], input:not([type]), textarea, select) {
+            width: 100%; max-width: 560px; box-sizing: border-box; padding: 8px 11px !important; border-radius: 10px; font-size: 14px;
+        }
+        html.s34-formpg #content textarea { min-height: 110px; line-height: 1.5; }
+        html.s34-formpg #content input[type="submit"] { padding: 9px 22px !important; border-radius: 12px; font-weight: 700; cursor: pointer;
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important; border: 0 !important; color: #fff !important; }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-docpg :is(#content .help, #content > div[style*="width"], body > div[align="center"] > div[style*="width"], #content > .content, #content #static-more) { margin: 8px 8px 24px !important; padding: 18px 16px !important; font-size: 15px; }
+            html.s34-formpg :is(#upload-form, #artist-create, #content > form, #content > div > form, #wiki-create, #pool-create, #user-login) { margin: 8px !important; padding: 16px !important; }
+            html.s34-wikipg #content > .flexi { flex-direction: column; }
+            html.s34-wikipg #content > .flexi > div { flex-basis: auto !important; padding-right: 0; }
+            html.s34-wikipg #content > .flexi > div:first-child { padding: 16px !important; }
+            html.s34-formpg #content table, html.s34-formpg #content table tbody, html.s34-formpg #content table tr, html.s34-formpg #content table th, html.s34-formpg #content table td { display: block; }
+            html.s34-formpg #content table th { padding: 8px 0 2px !important; }
+        }
+    `;
+    if (CONFIG.sitePages && sitePageKind()) {
+        const st = document.createElement('style');
+        st.id = 's34-site-docs';
+        st.textContent = DOC_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
     // =====================================================================
     //  11. POPUP VIEWER (posts page)
     //  Clicking a thumbnail opens the post on top of the list: large media
@@ -22489,6 +24128,7 @@
             if (e.touches.length !== 1 || stageEl.classList.contains('s34-pv-zoomed')) return;
             const t = e.touches[0];
             if (e.target.tagName === 'VIDEO' && t.clientY > e.target.getBoundingClientRect().bottom - 70) return;
+            if (e.target.closest && e.target.closest('.s34-vp')) return; // ((3.20.1) steamy34's own video bar: dragging the timeline went to the next post)
             touch = { x: t.clientX, y: t.clientY, time: Date.now(), top: overlay.scrollTop };
         }, { passive: true });
         stageEl.addEventListener('touchend', e => {
@@ -22581,6 +24221,8 @@
         const img = thumb.querySelector('img');
         const link = thumb.querySelector('a[href]');
         if (!img || !link) return;
+        const prevState = popupState;
+        closeVersionFan();
         const myId = ++popupSeq;
 
         let overlay = popupState ? popupState.overlay : document.querySelector('.s34-pv-overlay');
@@ -22608,6 +24250,10 @@
             tags: tagsFromThumb(thumb),
             tagsFromPost: false
         }, start);
+        // ((3.21) a version that isn't on the page / folded away: ← / → go on from the page post you came from)
+        const onPage = t => !!t && t.isConnected && t.offsetParent !== null;
+        const groupFirst = (versionGroupOf(thumb) || [])[0];
+        popupState.verFrom = onPage(thumb) ? null : (onPage(groupFirst) ? groupFirst : null) || (prevState && (prevState.verFrom || (onPage(prevState.thumb) ? prevState.thumb : null))) || null;
         overlay.querySelector('.s34-pv-full').href = link.href;
         // (always: a download still running for the last post mustn't show on this one)
         styleDownloadButton(overlay.querySelector('.s34-dl-btn'), CONFIG.trackDownloads && isDownloaded(postIdFrom(link.href)));
@@ -22617,6 +24263,7 @@
             showDownloadedState([thumb]); // just this one, not the whole page
         }
         renderPopupTags();
+        renderVersionStrip(); // ((3.21) the post's versions - known from the page, or from earlier)
 
         // Browsing with ← / →: keep the list underneath in step (also lets
         // infinite scroll load more). The first post opened doesn't move the page.
@@ -22746,6 +24393,7 @@
             }
             if (!doc) return;
             renderPopupInfo(popupState, readPostInfo(doc));
+            versionsFromPostDoc(doc, myId); // ((3.21) versions from the parent / child notice)
             renderComments(popupState, readComments(doc));
             const tags = readPostTags(doc);
             if (Object.keys(tags).length) {
@@ -22808,6 +24456,7 @@
         let i = list.indexOf(popupState.thumb);
         // a post from the Similar strip: go on from the page post you left
         if (i < 0) { const strip = popupState.overlay.querySelector('.s34-pv-simstrip'); if (strip && strip._from) i = list.indexOf(strip._from); }
+        if (i < 0 && popupState.verFrom) i = list.indexOf(popupState.verFrom); // ((3.21) from a version)
         if (i < 0) return;
         const target = list[i + dir];
         if (target) {
@@ -23063,9 +24712,53 @@
                 label('steamy34');
                 panel.appendChild(tools); // moved in while the menu is open
             }
-            const here = main.find(l => l.current);
-            section('rule34', main);
-            section(here ? here.text : 'This section', sub);
+            // (4.0) rule34's sections like the top menu on computers: a ▾ on a
+            // section shows its pages (the one you're on is open already)
+            const groups = CONFIG.topMenu && typeof topNavGroups === 'function' ? topNavGroups().sort((x, y) => (TOPNAV_ORDER[x.kind] || 20) - (TOPNAV_ORDER[y.kind] || 20)) : [];
+            if (groups.length >= 4) {
+                label('rule34');
+                const list = document.createElement('div');
+                list.className = 's34-menu-list s34-menu-groups';
+                groups.forEach(g => {
+                    const cell = document.createElement('div');
+                    cell.className = 's34-menu-cell';
+                    const a = document.createElement('a');
+                    a.href = g.href;
+                    a.textContent = g.text;
+                    if (g.current) a.classList.add('s34-on');
+                    cell.appendChild(a);
+                    list.appendChild(cell);
+                    if (!g.subs.length) return;
+                    const more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 's34-menu-more';
+                    more.setAttribute('aria-label', g.text + ': its pages');
+                    const subs = document.createElement('div');
+                    subs.className = 's34-menu-subs';
+                    g.subs.forEach(s => {
+                        const sa = document.createElement('a');
+                        sa.href = s.href;
+                        sa.textContent = s.text;
+                        if (topNavIsHere(s.href)) sa.classList.add('s34-on');
+                        if (s.logout || s.newTopic || s.el) sa.addEventListener('click', e => { topNavAct(s, e); if (e.defaultPrevented) close(); });
+                        subs.appendChild(sa);
+                    });
+                    const show = on => { subs.hidden = !on; more.setAttribute('aria-expanded', String(on)); cell.classList.toggle('s34-open', on); };
+                    show(g.current);
+                    more.addEventListener('click', () => {
+                        const on = subs.hidden;
+                        list.querySelectorAll('.s34-menu-cell.s34-open > .s34-menu-more').forEach(b => { if (b !== more) b.click(); });
+                        show(on);
+                    });
+                    cell.appendChild(more);
+                    list.appendChild(subs);
+                });
+                panel.appendChild(list);
+            } else {
+                const here = main.find(l => l.current);
+                section('rule34', main);
+                section(here ? here.text : 'This section', sub);
+            }
 
             function close() {
                 document.removeEventListener('keydown', onKey, true);
@@ -23188,9 +24881,9 @@
     console.log('[steamy34] ' + CURRENT_VERSION + ' loaded (steamycorner - https://linktr.ee/steamycorner).' +
         (isPostView ? ` Press ${keyLabel(CONFIG.downloadKey)} to download.` : ''));
 
-    // steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg, 3.18), embedded so no extra download is needed
+    // steamy34 icon: the steaming cup from the family CI (Steamy_Design_Guide/Brand/icons/steamy34.svg - mark C3 since 3.20.1), embedded so no extra download is needed
     function logoData() {
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3df2"/><stop offset="1" stop-color="#9b3bff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#050407"/><g transform="translate(-0.9 0)"><g fill="none" stroke="#39f3ff" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></g><g transform="translate(0.9 0.27)"><g fill="none" stroke="#ff3df2" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></g><g fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30h28v8a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M44 33h3a5 5 0 0 1 0 10h-3"/><path d="M26 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/><path d="M35 24c-2.6-2.6 2.6-4.6 0-7.2s2.6-4.4 0-6.8"/></g></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 })();

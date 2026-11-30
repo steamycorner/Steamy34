@@ -41,6 +41,8 @@
         thumbSeenButton: true,   // "viewed" button on thumbnails (hover)
         thumbCollButton: true,   // collection button on thumbnails (hover; lit when in a collection)
         groupVariants: true,     // versions of one picture (parent / child) as one thumbnail - needs the API key
+        verAll: false,           // (3.21) versions: also the ones your search / filters leave out (looked up per group, API key)
+        verStrip: true,          // (3.21) the versions strip in the popup - its › hides it, the small tab brings it back
         dlArtistFolders: false,  // own download folder: a subfolder per artist
         thumbMarks: true,        // viewed / downloaded marks on thumbnails (tracking goes on either way)
         favButtons: true,        // ♥ favourite button on thumbnails and in the popup
@@ -84,6 +86,8 @@
         roundCorners: false,     // false -> square corners everywhere (thumbnails, sidebar, chips, windows)
         homePage: true,          // rule34's start page as steamy34's home (Beta 3.6): search, continue, recent, following
         accountPages: true,      // My Account and Options in steamy34's look (Beta 3.7)
+        topMenu: true,           // (4.0) the top menu in one row, each section opens its pages (26f-topnav.js)
+        randomLink: 'popup',     // (4.0) the menu's Random and Video: 'popup' = the posts (random order / videos) with the first one in the popup; 'classic' = rule34's own pages
         sitePages: true,         // Artists, Wiki, Aliases, iCame Top 100 in steamy34's look (Beta 3.9.3)
         matchSiteTheme: true,    // keep rule34's own Light / Dark theme in step with the colour mode (no white flash)
         videoServer: 'default',  // rule34's 'Preferred CDN location': default, eu, cusa, eusa, wusa, api
@@ -180,8 +184,10 @@
     const SETTINGS_UI = [
         { id: 'look', title: 'Look & feel', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg>', rows: [
             ['theme', 'Colour mode', { options: { steamy: 'Steamy', dark: 'Dark (graphite)', white: 'White', classicdark: 'Classic Dark (rule34\'s dark look, mint)' } }],
-            ['sitePages', 'steamy34 look for Artists, Wiki, Aliases and iCame Top 100', { hint: 'Calmer tables, follow bells on Artists, a leaderboard for iCame Top 100' }],
-            ['accountPages', 'steamy34 look for My Account and Options', { hint: 'Tiles instead of a list of links on My Account, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
+            ['sitePages', 'steamy34 look for rule34\'s other pages', { hint: 'Comments as cards with speech bubbles, Tags with type tabs and one-click follow / blacklist, Pools as a grid of covers, the Forum as a tidy topic list, Help / TOS / About in a readable column, Upload and the other forms as cards – plus Artists, Wiki, Aliases and iCame Top 100. Always rule34\'s own live page, only restyled' }],
+            ['topMenu', 'steamy34 top menu', { hint: 'rule34\'s menu in one row: point at a section and its pages open (Posts → Video, Random, Upload …). Links that do nothing are left out; Other Sites, Discord, X and My Account sit on the right. Off: rule34\'s two rows. Computers – phones have the ☰ Menu' }],
+            ['randomLink', 'Random and Video in the menu open…', { options: { popup: 'The posts with the first one in the popup', classic: 'rule34\'s own pages' }, hint: 'Posts → Random: posts in random order, Posts → Video: the videos – each with the first post already in the popup; ← / → go on from there. rule34\'s own: its Random page (one post) and the plain video search' }],
+            ['accountPages', 'steamy34 look for My Account and Options', { hint: 'My Account as one page: the same list (Overview, Profile, Mail, your Favorites, Options, Password, E-Mail, Two-factor) beside every account page. Tiles on the overview, and rule34\'s Options sorted into groups – with tag bubbles for the blacklist. Off: the site\'s own pages' }],
             ['matchSiteTheme', 'Match rule34\'s own theme', { adv: true, hint: 'Sets rule34\'s Light / Dark theme (in its Options) to fit your colour mode, so pages don\'t flash white while they load' }],
             ['homePage', 'steamy34 start page', { hint: 'rule34\'s start page with your search, where you left off, your recent searches and the newest posts from who you follow – off: the site\'s own start page' }],
             ['thumbGrid', 'Modern thumbnail layout', { hint: 'Clean rows of thumbnails without gaps' }],
@@ -206,6 +212,7 @@
             ['thumbDlButton', 'Download button on thumbnails', { hint: 'While hovering, next to the ♥. Computers only' }],
             ['thumbSeenButton', '"Viewed" button on thumbnails', { hint: 'While hovering: mark a post as viewed / not viewed. Computers only' }],
             ['groupVariants', 'Group versions of the same picture', { hint: 'Posts that are versions of each other (parent / child) show as one thumbnail with "+N versions". Needs your API key (Settings → API key) – rule34 only says which posts belong together there' }],
+            ['verAll', 'Versions: also the ones your filters hide', { hint: 'A post that has versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". One quiet lookup per group. Needs your API key; blacklisted versions stay out' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
             ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],
             ['infiniteScroll', 'Infinite scrolling', { hint: 'The next page loads when you reach the bottom' }],

@@ -2,7 +2,7 @@
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
     const TIPS_KEY = 'steamy34_tips_seen';
-    const TIPS_VERSION = 15; // raise this when the tips get new entries -> shown once more
+    const TIPS_VERSION = 17; // raise this when the tips get new entries -> shown once more
 
     const MOUSE_MIDDLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6" /><rect x="10.6" y="5.5" width="2.8" height="4.5" rx="1.4" fill="currentColor" stroke="none"/></svg>';
 
@@ -73,6 +73,8 @@
                 ['Browsing', icon('posts'), [
                     [`${k(keyLabel(CONFIG.followingKey))}`, `${nu}The Following window: your artists' newest posts in a grid – ← / → switch artists, Esc closes`],
                     [`${k('Hover')} a thumbnail`, 'Videos play, images load in full quality, score & size show up'],
+                    ...(isPhoneLayout() ? [] : [[`${k('Point at')} a menu item`, `${nu}The top menu opens that section's pages – Posts → Video, Random, Upload …; My Account at the top right`]]),
+                    [`${k('+N versions')}`, `${nu}The versions fan out like cards – pick one, it opens in the popup. There they stay as a strip on the right (${k('›')} hides it)`],
                     [`${k('Right click')} a tag`, `${nu}The tag menu: search just it, add / exclude, new tab, follow, favourite, blacklist, hide for a while, blur, edit the post's tags, copy, wiki`],
                     [`${k('+')} / ${k('⊘')} on a tag`, 'Add the tag to your search / blacklist it'],
                     [`${k('Shift')} + ${k('+')}`, 'Exclude the tag from your search (-tag)'],
@@ -212,6 +214,25 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.21', date: '2026-11-29', notify: true, items: [
+            'Posts → Random now opens the posts page in random order with the first post already in the popup – ← / → go through more, "Shuffle again" mixes anew. Posts → Video does the same with the videos. rule34\'s own pages are still there: Settings → Look & feel → "Random and Video in the menu open…".',
+            'Pools: a pool shows all its posts again even with "Hide viewed / downloaded" on – a pool you had seen could look completely empty. The marks still show.',
+            'The log-in and sign-up pages as cards, a wiki article as a readable card.',
+            'iCame Top 100 as a leaderboard: a podium for places 1–3, calm rows with bars below, numbers with thousands separators, a bell to follow a character.',
+            'Your profile belongs to the My Account page too – also when you open it by name.',
+            'My Account is one page now: every account page (Overview, My Profile, My Mail, My Favorites, Options, Change Password, Change E-Mail, Two-factor) has the same list on the left, the one you\'re on lit, Log out at the bottom. Phones: a row of buttons at the top.',
+            'rule34\'s other pages in the new look (Settings → Look & feel → "steamy34 look for rule34\'s other pages"): Comments as cards with speech bubbles and an "Only posts I follow" switch · Tags with type tabs, count bars and follow / ⊘ / ✎ on every row · Pools as a grid of covers with a filter box · the Forum as a tidy topic list (Sticky / Locked marks, replies, last reply) · Help, TOS, About and Other Sites in a readable column with "On this page" · Upload, Edit tag and the other forms as cards. Always rule34\'s live page – a changed TOS shows as changed.',
+            'White mode: the tag bubbles on post pages are light now (their numbers were hard to read), and the Download button has white text.',
+            'A new top menu: rule34\'s sections in one row, and each one opens its pages when you point at it – Posts → Video, Random, My Favorites, Upload …; Help → About, TOS, Contact Us. Links that did nothing are gone. Other Sites, Discord, X, My Account (with all its pages and Log out) and steamy34 Settings sit in a small row at the top right. Phones: the ☰ Menu has the same sections – ▾ shows their pages. (Settings → Look & feel → "steamy34 top menu" brings rule34\'s two rows back.)',
+            'Versions, the new way: "+N versions" fans them out like playing cards – pick one and it opens in the popup. "Show them in the grid" still unfolds them in place.',
+            '💬 New option: Settings → Posts page → "Versions: also the ones your filters hide". A post whose other versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". Needs your API key.',
+            'In the popup, a post with versions gets a strip on the right with all of them (phones: under the picture) – also without the API key, from the post\'s parent / child note. Its › hides it, the small tab brings it back.',
+            'Phones: dragging the video timeline in the popup no longer jumps to the next post.',
+            'Post pages no longer scroll sideways on a 1280 px wide screen – the picture stops at rule34\'s ad column.',
+            'Phones: the Terms of Service and Other Sites pages fit the screen – their text was cut off at the right edge.',
+            'Phones (and "Tags & buttons: On the picture"): the ✎ note mark on thumbnails sits at the top left now – it covered the tags.',
+            'A new steamy34 icon: the steaming cup in white on black, with a touch of cyan and magenta – the steamycorner look.'
+        ] },
         { v: 'Beta 3.20', date: '2026-11-29', notify: true, items: [
             'Follow characters and series, not only artists: the bell is on them too – in the popup, on post pages, on their search page and in the tag menu. Their new posts show up in the sidebar (in their tag colour) and the Following window, like an artist\'s. Don\'t want the extra bells? Settings → Following.',
             'The Following window has Score, Size and Sort (every sort the posts page has) now – next to "Open as a search", for an artist, character, series or All. Pin them and that artist, character or series (or All) always opens with them – each has its own pins, apart from the posts page pins.',
@@ -981,7 +1002,7 @@
                           : ['🖱️', 'Hover', 'Videos play, pictures load sharp, score and size show – ♥ ⬇ 👁 📁 buttons in the corner.'],
                     ['👁', 'Viewed & downloaded', 'Small marks on the thumbnails – or hide those posts completely.'],
                     ['+', 'Tags on the picture', '+ adds a tag to the search, ⊘ blacklists it' + (phone ? ' – always shown on phones.' : ' – Shift + + excludes it.')],
-                    ['⧉', 'Versions grouped', 'Versions of one picture show as one thumbnail with "+N versions" (needs your API key).'],
+                    ['⧉', 'Versions', 'Versions of one picture show as one thumbnail with "+N versions" – they fan out like cards (needs your API key). The popup shows them as a strip.'],
                     ...(phone ? [] : [['🙈', 'Censored mode', `${k('X')} (or Settings → Developer tools) blurs every picture and video – safe for screenshots.`]]),
                     ['↕', 'Size', 'The Size slider makes the thumbnails bigger or smaller.']
                 ]

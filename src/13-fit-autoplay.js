@@ -60,7 +60,11 @@
             }
             if (img && !video) img.style.setProperty('cursor', 'zoom-in', 'important');
 
-            const availW = document.documentElement.clientWidth - getLeftEdge() - CONFIG.padding;
+            // ((4.0, #2) rule34's ad column right of the picture: the picture stops there - the page scrolled sideways)
+            let rightEdge = document.documentElement.clientWidth;
+            const adCol = document.querySelector('#right-col .postViewSidebarRight');
+            if (adCol) { const ar = adCol.getBoundingClientRect(); if (ar.width > 0 && ar.height > 40 && ar.left + window.scrollX > getLeftEdge()) rightEdge = Math.min(rightEdge, ar.left + window.scrollX); }
+            const availW = rightEdge - getLeftEdge() - CONFIG.padding;
             const availH = window.innerHeight - CONFIG.padding * 2;
 
             let scale = Math.min(availW / w, availH / h);
@@ -110,6 +114,9 @@
             });
             ro.observe(document.body);
             ro.observe(getBox());
+            // ((4.0) and the boxes around the picture: a page with a fixed body height
+            // grew inside it - steamy34's sidebar tools above the picture went unseen)
+            for (let e = getBox().parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) ro.observe(e);
         }
 
         if (img) img.addEventListener('load', fitAndScroll);

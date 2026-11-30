@@ -221,9 +221,10 @@
     // Resolves true when it's there.
     function addNavSettings() {
         if (isPhoneLayout()) return false;
-        const nav = document.querySelector('#navbar');
+        // ((4.0) with the new top menu it sits in the small row at the top right)
+        const nav = document.querySelector('#header .s34-nav-util') || document.querySelector('#navbar');
         if (!nav) return false;
-        if (nav.querySelector('.s34-nav-steamy')) return true;
+        if (document.querySelector('#header .s34-nav-steamy, #navbar .s34-nav-steamy')) return true;
         const gear = document.createElement('div');
         gear.className = 's34-gear s34-gear-nav';
         gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;

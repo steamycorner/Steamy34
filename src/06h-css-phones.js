@@ -20,6 +20,10 @@
             .image-list span.thumb:hover { transform: none; }
         }
         @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            /* (4.0, #2) rule34's text blocks with a fixed width (TOS: 70em, Other Sites):
+               the text was cut off at the right edge */
+            body div[style*="width"][style*="em"]:not([class*="s34-"]) { width: auto !important; max-width: 100% !important; box-sizing: border-box; }
+            body div[style*="width"][style*="em"]:not([class*="s34-"]) img { max-width: 100% !important; height: auto !important; }
             /* The sidebar doesn't stick on a small screen (it would cover the posts) */
             html body #post-list > .sidebar,
             html body .sidebar:has(+ .content .image-list),
@@ -70,6 +74,12 @@
             .s34-pv-overlay .s34-pv-strip-row { height: 80px; gap: 10px; -webkit-overflow-scrolling: touch; }
             .s34-pv-overlay .s34-pv-strip-item { width: 76px; height: 76px; }
             .s34-pv-overlay .s34-pv-strip-head button { font-size: 18px; padding: 4px 8px !important; }
+            /* (3.21) Versions: a row right under the picture */
+            .s34-pv-overlay .s34-pv-verstrip { order: 1; flex: none; position: relative; right: auto; top: auto; width: auto; max-height: none; margin: 0; border-radius: 0; border: none; border-top: 1px solid #2a2a31; padding: 10px 12px 12px; box-shadow: none; }
+            .s34-pv-overlay .s34-pv-ver-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+            .s34-pv-overlay .s34-pv-ver-item { width: 76px; height: 76px; }
+            .s34-pv-overlay .s34-pv-ver-hide { font-size: 20px; padding: 4px 8px !important; transform: rotate(90deg); }
+            .s34-pv-overlay .s34-pv-verstrip.s34-closed { padding: 8px 12px; }
             /* Collections: hold a post, then drag it (no mouse) */
             .s34-tiles-drag .s34-tile { -webkit-touch-callout: none; user-select: none; }
             .s34-tile.s34-dragging { transform: scale(1.04); }

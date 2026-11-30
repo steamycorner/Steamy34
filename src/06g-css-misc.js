@@ -82,6 +82,20 @@
         html.s34-tx-below span.thumb .s34-note-mark { bottom: calc(var(--s34-strip) + 6px); }
         html.s34-tx-below span.thumb:hover .s34-note-mark { opacity: 1; }
         html.s34-selecting .image-list span.thumb .s34-note-mark { display: none !important; }
+        /* (4.0, #2) Post page: rule34's picture column and ad column didn't shrink - at
+           1280 px the page scrolled sideways (rule34's own layout too, by ~120 px) */
+        #post-view > #right-col { min-width: 0 !important; }
+        #post-view #right-col .flexi > div:not(.postViewSidebarRight) { min-width: 0 !important; }
+        /* (3.20.1) Tags on the picture (always on phones, or "On the picture"): the mark covered
+           them - it goes to the top left, under VID / NEW (and "+N versions" moves under it) */
+        html.s34-tx-on span.thumb:has(.s34-tagbar) .s34-note-mark { bottom: auto; top: 6px; }
+        html.s34-tx-on span.thumb:has(.s34-tagbar):has(.s34-badge, .s34-new-badge) .s34-note-mark { top: 30px; }
+        html.s34-tx-on span.thumb:has(.s34-tagbar):has(.s34-note-mark) .s34-var-badge { top: 58px; }
+        @media (hover: none), (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            html.s34-tx-hover span.thumb:has(.s34-tagbar) .s34-note-mark { bottom: auto; top: 6px; }
+            html.s34-tx-hover span.thumb:has(.s34-tagbar):has(.s34-badge, .s34-new-badge) .s34-note-mark { top: 30px; }
+            html.s34-tx-hover span.thumb:has(.s34-tagbar):has(.s34-note-mark) .s34-var-badge { top: 58px; }
+        }
         .s34-note-pagebtn { display: block; width: 100%; margin: 6px 0; padding: 7px 10px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .14); border-radius: 0; background: #241d2b; color: #f2eef7; font: 600 12px system-ui, sans-serif; text-align: left; cursor: pointer; }
         .s34-note-pagebtn:hover { border-color: rgba(255, 61, 242, .6); }
         /* Saved search: "+N new" */
@@ -328,6 +342,26 @@
             border: 1px solid rgba(255,255,255,0.08) !important;
         }
         .s34-menu .s34-menu-list a:active { background-color: rgba(255,255,255,0.1) !important; }
+        /* (4.0) the sections with their pages (a ▾ opens them, full width below) */
+        .s34-menu-groups .s34-menu-cell { position: relative; display: flex; min-width: 0; }
+        .s34-menu-groups .s34-menu-cell > a { flex: 1; min-width: 0; }
+        .s34-menu-groups .s34-menu-cell:has(.s34-menu-more) > a { padding-right: 40px; }
+        .s34-menu .s34-menu-more {
+            position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+            width: 38px; height: 38px; padding: 0 !important; border: 0 !important; border-radius: 10px;
+            background: none !important; color: #b9b9c3 !important; cursor: pointer;
+        }
+        .s34-menu .s34-menu-more::before {
+            content: ''; display: inline-block; vertical-align: middle;
+            border: 5px solid transparent; border-bottom: 0; border-top: 6px solid currentColor; transition: transform .15s ease;
+        }
+        .s34-menu-cell.s34-open .s34-menu-more::before { transform: rotate(180deg); }
+        .s34-menu-subs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px 8px; }
+        .s34-menu-subs[hidden] { display: none; }
+        .s34-menu .s34-menu-list .s34-menu-subs a {
+            min-height: 38px; padding: 0 13px; border-radius: 999px; font-weight: 500; font-size: 14px;
+            background-color: transparent !important;
+        }
         .s34-menu .s34-menu-list a.s34-on {
             background: linear-gradient(135deg, rgba(255,95,143,0.3), rgba(139,61,255,0.3)) !important;
             border-color: rgba(255,143,176,0.55) !important;

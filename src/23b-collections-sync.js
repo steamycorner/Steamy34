@@ -20,10 +20,14 @@
     // Your rule34 user number: the login cookie, the API key, or a link to
     // "My Favorites" seen earlier (My Account, the favourites page)
     function myUserId() {
-        const link = document.querySelector('a[href*="page=favorites"][href*="s=view"][href*="id="]');
-        const fromLink = link && postIdFrom(link.getAttribute('href'));
-        if (fromLink && /^\d{1,12}$/.test(fromLink)) { try { GM_setValue(USER_ID_KEY, fromLink); } catch (e) {} }
         const cookie = readSiteCookie('user_id');
+        // ((4.0) not on a profile page - that's anyone's favourites link - and the
+        // log-in cookie wins when there is one)
+        // (a favourites page links to the favourites it shows - anyone's)
+        const onProfile = (params.get('page') === 'account' && params.get('s') === 'profile') || params.get('page') === 'favorites';
+        const link = !onProfile && document.querySelector('a[href*="page=favorites"][href*="s=view"][href*="id="]');
+        const fromLink = link && postIdFrom(link.getAttribute('href'));
+        if (fromLink && /^\d{1,12}$/.test(fromLink) && (!cookie || cookie === fromLink)) { try { GM_setValue(USER_ID_KEY, fromLink); } catch (e) {} }
         const api = typeof getApiKey === 'function' && getApiKey();
         let stored = '';
         try { stored = GM_getValue(USER_ID_KEY, ''); } catch (e) {}
