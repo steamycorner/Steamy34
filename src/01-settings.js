@@ -119,6 +119,7 @@
         searchChips: true,       // modern search: tags as chips, filter menus, recent searches
         searchMultiline: true,   // (only when searchChips is off) search box wraps and grows
         searchSuggestions: true, // tag suggestions while typing
+        searchSpaces: 'bubble',  // (3.24) 'bubble': Space makes a bubble · 'words': type normally, Space = _, comma / Enter makes the bubble
         suggestionCount: 10,
 
         // Infinite scrolling on the posts page
@@ -262,6 +263,7 @@
         ] },
         { id: 'search', title: 'Search', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>', rows: [
             ['searchChips', 'Modern search box', { hint: 'Tag bubbles, filters, favourite tags, and recent searches' }],
+            ['searchSpaces', 'Space in the search box…', { options: { bubble: 'Makes a bubble (one word per tag)', words: 'Is a normal space – comma or Enter makes the bubble' }, hint: 'Type normally: "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider – spaces turn into _ for you' }],
             ['searchSuggestions', 'Tag suggestions while typing'],
             ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
             ['suggestionCount', 'Number of suggestions', { min: 3, max: 30, adv: true }],

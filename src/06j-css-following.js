@@ -524,6 +524,7 @@
         .s34-home-head .s34-home-logo { margin: 0; line-height: 0; }
         .s34-home-head .s34-home-logo img { width: auto !important; max-width: 260px !important; max-height: 96px; height: auto; }
         .s34-home-head #links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+        .s34-home-head .s34-gear.s34-home-gear { margin-left: auto; padding: 5px 12px 5px 8px !important; font-size: 13.5px; }
         .s34-home-main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
         .s34-home-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
         .s34-home-card {

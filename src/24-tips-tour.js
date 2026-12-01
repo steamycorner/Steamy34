@@ -214,6 +214,11 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.24', date: '2026-12-01', notify: true, items: [
+            'Type tags normally: Settings → Search → "Space in the search box…" → "Is a normal space". Then "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider – spaces turn into _ for you, a comma or Enter makes the bubble. Suggestions work the same way.',
+            'The start page has "steamy34 Settings" at the right end of its top bar, like every other page.',
+            'Keys like → showed by their name ("More ArrowRight") – now as the arrow.'
+        ] },
         { v: 'Beta 3.23', date: '2026-11-30', notify: true, items: [
             'Mark a folder as downloaded: posts you saved before steamy34 (or with another tool) get the ⬇ mark too. Downloads window → "Mark a folder as downloaded" → pick the folder (subfolders count). steamy34 reads only the file names – "rule34.xxx-1234567.jpg" or steamy34\'s own "… #1234567.jpg" – shows how many it found, and marks them with the files\' dates. Other names (other sites\' numbers too) are skipped, nothing is uploaded, and Undo takes it back.'
         ] },

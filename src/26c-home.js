@@ -49,6 +49,21 @@
         const head = home.querySelector('.s34-home-head');
         if (logo) { logo.classList.add('s34-home-logo'); head.appendChild(logo); }
         if (links) head.appendChild(links);
+        // (3.23.1) steamy34 Settings at the right end of the bar, like in the top menu on every other page (a Discord wish)
+        if (!isPhoneLayout()) {
+            const gear = document.createElement('div');
+            gear.className = 's34-gear s34-gear-nav s34-home-gear';
+            gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
+            makeKeyClickable(gear, 'steamy34 Settings');
+            const icon = new Image();
+            icon.src = logoData();
+            icon.alt = '';
+            const label = document.createElement('span');
+            label.textContent = 'steamy34 Settings';
+            gear.append(icon, label);
+            gear.addEventListener('click', openSettings);
+            head.appendChild(gear);
+        }
         home.querySelector('.s34-home-search').appendChild(form.closest('.space') || form);
         const meta = home.querySelector('.s34-home-meta');
         if (count) { count.classList.add('s34-home-count'); meta.appendChild(count); }

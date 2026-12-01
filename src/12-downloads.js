@@ -883,7 +883,12 @@
 
     // "KeyB" -> "B", "Digit5" -> "5", "F2" -> "F2"
     function keyLabel(code) {
-        return String(code || '').replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
+        const KEY_NAMES = { ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Escape: 'Esc', Backquote: '`', Minus: '-', Equal: '=',
+            BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', PageUp: 'Page ↑', PageDown: 'Page ↓' };
+        const c = String(code || '');
+        // (3.23.1) a key like ArrowRight showed as "ArrowRight" - now →
+        if (KEY_NAMES[c]) return KEY_NAMES[c];
+        return c.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
     }
 
     // Download hotkey: on a post page, or while the popup viewer is open

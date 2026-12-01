@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.23-beta
+// @version      3.24-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -239,6 +239,7 @@
         searchChips: true,       // modern search: tags as chips, filter menus, recent searches
         searchMultiline: true,   // (only when searchChips is off) search box wraps and grows
         searchSuggestions: true, // tag suggestions while typing
+        searchSpaces: 'bubble',  // (3.24) 'bubble': Space makes a bubble · 'words': type normally, Space = _, comma / Enter makes the bubble
         suggestionCount: 10,
 
         // Infinite scrolling on the posts page
@@ -382,6 +383,7 @@
         ] },
         { id: 'search', title: 'Search', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>', rows: [
             ['searchChips', 'Modern search box', { hint: 'Tag bubbles, filters, favourite tags, and recent searches' }],
+            ['searchSpaces', 'Space in the search box…', { options: { bubble: 'Makes a bubble (one word per tag)', words: 'Is a normal space – comma or Enter makes the bubble' }, hint: 'Type normally: "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider – spaces turn into _ for you' }],
             ['searchSuggestions', 'Tag suggestions while typing'],
             ['siteSuggestions', 'rule34\'s own suggestion list', { adv: true, hint: 'The site\'s list under tag boxes, e.g. when you edit a post\'s tags. Off by default – steamy34 has its own suggestions in the search box and in the tag box when you edit a post\'s tags' }],
             ['suggestionCount', 'Number of suggestions', { min: 3, max: 30, adv: true }],
@@ -5109,6 +5111,7 @@
         .s34-home-head .s34-home-logo { margin: 0; line-height: 0; }
         .s34-home-head .s34-home-logo img { width: auto !important; max-width: 260px !important; max-height: 96px; height: auto; }
         .s34-home-head #links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+        .s34-home-head .s34-gear.s34-home-gear { margin-left: auto; padding: 5px 12px 5px 8px !important; font-size: 13.5px; }
         .s34-home-main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
         .s34-home-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
         .s34-home-card {
@@ -7746,7 +7749,12 @@
 
     // "KeyB" -> "B", "Digit5" -> "5", "F2" -> "F2"
     function keyLabel(code) {
-        return String(code || '').replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
+        const KEY_NAMES = { ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Escape: 'Esc', Backquote: '`', Minus: '-', Equal: '=',
+            BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', PageUp: 'Page ↑', PageDown: 'Page ↓' };
+        const c = String(code || '');
+        // (3.23.1) a key like ArrowRight showed as "ArrowRight" - now →
+        if (KEY_NAMES[c]) return KEY_NAMES[c];
+        return c.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
     }
 
     // Download hotkey: on a post page, or while the popup viewer is open
@@ -10787,7 +10795,7 @@
                 pill.append(text, x);
                 pills.appendChild(pill);
             });
-            field.placeholder = terms.length ? 'Add tags…' : 'Search tags…';
+            field.placeholder = CONFIG.searchSpaces === 'words' ? (terms.length ? 'Add tags, comma between…' : 'Search tags – comma between…') : (terms.length ? 'Add tags…' : 'Search tags…');
         }
 
         // ---- favourite tags: one click adds them to the search ----
@@ -10934,8 +10942,32 @@
         }
 
         // Turn finished words into chips
+        // (3.24, a Discord wish) "type normally": spaces join the words of one tag with _,
+        // a comma (or Enter) ends the tag - "lara croft, tomb raider" = lara_croft tomb_raider
+        function wordsToTerms(chunk) {
+            const out = [];
+            chunk.split(/\s+~\s+/).forEach((part, i) => {
+                part = part.trim();
+                if (!part) return;
+                if (i) out.push('~');
+                if (/[():]/.test(part)) out.push(...splitQuery(part));
+                else out.push(part.replace(/^-\s+/, '-').replace(/\s+/g, '_'));
+            });
+            return out;
+        }
+        const wordsMode = CONFIG.searchSpaces === 'words';
+        if (wordsMode) field.dataset.s34Words = '1';
         function commitField(all) {
             const v = field.value;
+            if (wordsMode) {
+                const chunks = v.split(',');
+                const keep = all ? '' : chunks.pop();
+                const done = [];
+                chunks.forEach(c => done.push(...wordsToTerms(c)));
+                if (done.length) addTerms(done);
+                field.value = all ? '' : keep.replace(/^\s+/, '');
+                return;
+            }
             // ((3.20) "( a ~ b … )" - waits for the closing brace; Enter closes it)
             const opens = (v.match(/(^|\s)\((?=\s|$)/g) || []).length, closes = (v.match(/(^|\s)\)(?=\s|$)/g) || []).length;
             if (opens > closes && !all) return;
@@ -10947,7 +10979,7 @@
         }
 
         field.addEventListener('input', () => {
-            if (/\s/.test(field.value)) commitField(false);
+            if (wordsMode ? field.value.includes(',') : /\s/.test(field.value)) commitField(false);
         });
 
         if (CONFIG.searchSuggestions) attachSuggestions(field);
@@ -11351,6 +11383,15 @@
         function currentToken() {
             const v = ta.value;
             const pos = ta.selectionStart;
+            if (ta.dataset.s34Words === '1') { // (3.24) "type normally": all words since the last comma
+                let start = v.lastIndexOf(',', pos - 1) + 1;
+                while (start < pos && /\s/.test(v[start])) start++;
+                const next = v.indexOf(',', pos);
+                const end = next < 0 ? v.length : next;
+                const raw = v.slice(start, end).replace(/\s+$/, '');
+                const prefix = (raw.match(/^[-~]+/) || [''])[0];
+                return { start, end: start + raw.length, prefix, term: raw.slice(prefix.length).trim().replace(/\s+/g, '_'), words: true };
+            }
             const start = v.slice(0, pos).search(/\S*$/);
             const endMatch = v.slice(pos).match(/^\S*/);
             const end = pos + (endMatch ? endMatch[0].length : 0);
@@ -11386,7 +11427,7 @@
             const t = currentToken();
             const before = ta.value.slice(0, t.start);
             const after = ta.value.slice(t.end).replace(/^\s*/, '');
-            const insert = t.prefix + s.value + ' ';
+            const insert = t.prefix + s.value + (t.words ? ', ' : ' ');
             ta.value = before + insert + after;
             const caret = before.length + insert.length;
             ta.setSelectionRange(caret, caret);
@@ -19370,6 +19411,11 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.24', date: '2026-12-01', notify: true, items: [
+            'Type tags normally: Settings → Search → "Space in the search box…" → "Is a normal space". Then "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider – spaces turn into _ for you, a comma or Enter makes the bubble. Suggestions work the same way.',
+            'The start page has "steamy34 Settings" at the right end of its top bar, like every other page.',
+            'Keys like → showed by their name ("More ArrowRight") – now as the arrow.'
+        ] },
         { v: 'Beta 3.23', date: '2026-11-30', notify: true, items: [
             'Mark a folder as downloaded: posts you saved before steamy34 (or with another tool) get the ⬇ mark too. Downloads window → "Mark a folder as downloaded" → pick the folder (subfolders count). steamy34 reads only the file names – "rule34.xxx-1234567.jpg" or steamy34\'s own "… #1234567.jpg" – shows how many it found, and marks them with the files\' dates. Other names (other sites\' numbers too) are skipped, nothing is uploaded, and Undo takes it back.'
         ] },
@@ -21769,6 +21815,21 @@
         const head = home.querySelector('.s34-home-head');
         if (logo) { logo.classList.add('s34-home-logo'); head.appendChild(logo); }
         if (links) head.appendChild(links);
+        // (3.23.1) steamy34 Settings at the right end of the bar, like in the top menu on every other page (a Discord wish)
+        if (!isPhoneLayout()) {
+            const gear = document.createElement('div');
+            gear.className = 's34-gear s34-gear-nav s34-home-gear';
+            gear.title = 'steamy34 Settings · ' + CURRENT_VERSION;
+            makeKeyClickable(gear, 'steamy34 Settings');
+            const icon = new Image();
+            icon.src = logoData();
+            icon.alt = '';
+            const label = document.createElement('span');
+            label.textContent = 'steamy34 Settings';
+            gear.append(icon, label);
+            gear.addEventListener('click', openSettings);
+            head.appendChild(gear);
+        }
         home.querySelector('.s34-home-search').appendChild(form.closest('.space') || form);
         const meta = home.querySelector('.s34-home-meta');
         if (count) { count.classList.add('s34-home-count'); meta.appendChild(count); }

@@ -462,7 +462,7 @@
                 pill.append(text, x);
                 pills.appendChild(pill);
             });
-            field.placeholder = terms.length ? 'Add tags…' : 'Search tags…';
+            field.placeholder = CONFIG.searchSpaces === 'words' ? (terms.length ? 'Add tags, comma between…' : 'Search tags – comma between…') : (terms.length ? 'Add tags…' : 'Search tags…');
         }
 
         // ---- favourite tags: one click adds them to the search ----
@@ -609,8 +609,32 @@
         }
 
         // Turn finished words into chips
+        // (3.24, a Discord wish) "type normally": spaces join the words of one tag with _,
+        // a comma (or Enter) ends the tag - "lara croft, tomb raider" = lara_croft tomb_raider
+        function wordsToTerms(chunk) {
+            const out = [];
+            chunk.split(/\s+~\s+/).forEach((part, i) => {
+                part = part.trim();
+                if (!part) return;
+                if (i) out.push('~');
+                if (/[():]/.test(part)) out.push(...splitQuery(part));
+                else out.push(part.replace(/^-\s+/, '-').replace(/\s+/g, '_'));
+            });
+            return out;
+        }
+        const wordsMode = CONFIG.searchSpaces === 'words';
+        if (wordsMode) field.dataset.s34Words = '1';
         function commitField(all) {
             const v = field.value;
+            if (wordsMode) {
+                const chunks = v.split(',');
+                const keep = all ? '' : chunks.pop();
+                const done = [];
+                chunks.forEach(c => done.push(...wordsToTerms(c)));
+                if (done.length) addTerms(done);
+                field.value = all ? '' : keep.replace(/^\s+/, '');
+                return;
+            }
             // ((3.20) "( a ~ b … )" - waits for the closing brace; Enter closes it)
             const opens = (v.match(/(^|\s)\((?=\s|$)/g) || []).length, closes = (v.match(/(^|\s)\)(?=\s|$)/g) || []).length;
             if (opens > closes && !all) return;
@@ -622,7 +646,7 @@
         }
 
         field.addEventListener('input', () => {
-            if (/\s/.test(field.value)) commitField(false);
+            if (wordsMode ? field.value.includes(',') : /\s/.test(field.value)) commitField(false);
         });
 
         if (CONFIG.searchSuggestions) attachSuggestions(field);
@@ -1026,6 +1050,15 @@
         function currentToken() {
             const v = ta.value;
             const pos = ta.selectionStart;
+            if (ta.dataset.s34Words === '1') { // (3.24) "type normally": all words since the last comma
+                let start = v.lastIndexOf(',', pos - 1) + 1;
+                while (start < pos && /\s/.test(v[start])) start++;
+                const next = v.indexOf(',', pos);
+                const end = next < 0 ? v.length : next;
+                const raw = v.slice(start, end).replace(/\s+$/, '');
+                const prefix = (raw.match(/^[-~]+/) || [''])[0];
+                return { start, end: start + raw.length, prefix, term: raw.slice(prefix.length).trim().replace(/\s+/g, '_'), words: true };
+            }
             const start = v.slice(0, pos).search(/\S*$/);
             const endMatch = v.slice(pos).match(/^\S*/);
             const end = pos + (endMatch ? endMatch[0].length : 0);
@@ -1061,7 +1094,7 @@
             const t = currentToken();
             const before = ta.value.slice(0, t.start);
             const after = ta.value.slice(t.end).replace(/^\s*/, '');
-            const insert = t.prefix + s.value + ' ';
+            const insert = t.prefix + s.value + (t.words ? ', ' : ' ');
             ta.value = before + insert + after;
             const caret = before.length + insert.length;
             ta.setSelectionRange(caret, caret);

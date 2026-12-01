@@ -6,7 +6,9 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
-> **New in Beta 3.23: mark a folder as downloaded.** Posts you saved before steamy34 get the ⬇ mark too: Downloads window → "Mark a folder as downloaded" → pick the folder. steamy34 reads only the file names ("rule34.xxx-1234567.jpg" or "… #1234567.jpg"), shows how many posts it found and marks them – nothing is uploaded, and Undo takes it back.
+> **New in Beta 3.24: type tags normally.** Settings → Search → "Space in the search box…" → "Is a normal space": then "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider – no more underscores, a comma or Enter makes the bubble. Also: steamy34 Settings on the start page's top bar, and keys like → show as the arrow.
+>
+> **Since Beta 3.23: mark a folder as downloaded.** Posts you saved before steamy34 get the ⬇ mark too: Downloads window → "Mark a folder as downloaded" → pick the folder. steamy34 reads only the file names ("rule34.xxx-1234567.jpg" or "… #1234567.jpg"), shows how many posts it found and marks them – nothing is uploaded, and Undo takes it back.
 >
 > **Since Beta 3.22: a tag counter.** "🏷 42" in the corner of every thumbnail shows how well tagged a post is – amber when barely tagged, green when well tagged. On the post page and in the popup, "42 tags" with how many artists, characters and series sits on top of the tag list. Several dupes or versions of a picture? Save the best-tagged one at a glance (Settings → Posts page: always, while hovering, or off).
 >
