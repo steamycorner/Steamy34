@@ -46,34 +46,30 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 
 **Viewing posts**
 - Popup viewer: posts open on top of the list, no new tabs. A click beside the picture closes it, like Esc (new in 3.19)
-- Browse with ← / → or A / D, close with Esc or a middle click – at the end of the list the next page loads by itself
+- Browse with ← / → (or A / D – Settings → Viewing posts), close with Esc or a middle click – at the end of the list the next page loads by itself
 - Comments (all of them – "More comments" loads the rest), votes, favourites, post info and parent / child / pool links inside the popup
 - ♥ favourites both ways: on thumbnails and in the popup, ♥ again removes a favourite (with Undo) – also right on your favourites page
 - **Viewed / Downloaded** buttons in the popup (keys V and M) – Downloaded follows a real download right away; while a file loads, the Download button shows "Downloading… 42 %" (new in 3.19)
 - Slideshow ("Auto next") with a timer, theater mode, click-to-zoom
 - **Video controls in steamy34's look** (new in 3.19) – popup and post pages: a seek bar showing what's loaded, time, volume, speed, loop, full screen; the bar fades while playing. Space / K play or pause, J and . jump 5 seconds. Plus skip and A–B repeat under the video. (The browser's own controls: one switch in Settings)
 - Hover previews: videos play and score / resolution show when you hover a thumbnail
-- **Search your collections and favourites** (new in 3.27): type tags or a post number – in one collection, in all of them at once (Collections page), or in your favourites (on your favourites page). `-tag` leaves out, `*` and `a ~ b` work too. rule34 has no search for favourites, so steamy34 reads your list once – gently, page by page, a long list takes a few minutes the first time – and remembers it on your device; after that it only reads what's new
-- **Shuffle** (new in 3.27): "🔀 Shuffle" shows a collection or all your favourites in random order, and the popup goes through them in that order. On your favourites page, search and shuffle work right on the page (since 3.27.2) and go together: "🔀 Shuffle" mixes just what you found, "↩ Back to the list" brings the normal page back. Your own order in a collection stays as it is
-- **Videos: length and look-alikes** (new in 3.28): the ▶ VID label shows how long a video is ("▶ VID 0:42" – always, while hovering or off). rule34 doesn't list it, so steamy34 reads the start of each video on screen once – a small part of the file, never the whole video. Look-alikes now find videos too: besides the thumbnail, a few frames from the start of the video are compared, so a re-upload of a video, or a still from it, gets its ≈ mark. **View look-alikes** shows each upload's tags, score, rating, size and whether it's a video, and marks the one with the most tags and the biggest. And look-alikes are stricter: a variant – the same drawing with one part changed, like another outfit – isn't counted as the same picture (steamy34 takes a second, finer look at the colours)
+- **Videos: length and look-alikes** (new in 3.28): the ▶ VID label shows how long a video is ("▶ VID 0:42" – always, while hovering or off). rule34 doesn't list it, so steamy34 reads the start of each video on screen once – about 3 MB at most. Look-alikes now find videos too: besides the thumbnail, a few frames from the start of the video are compared, so a re-upload of a video, or a still from it, gets its ≈ mark. **View look-alikes** shows each upload's tags, score, rating, size and whether it's a video, and marks the one with the most tags and the biggest. And look-alikes are stricter: a variant – the same drawing with one part changed, like another outfit – isn't counted as the same picture (steamy34 takes a second, finer look at the colours)
 - **Compare two posts** (new in 3.28.1): in View look-alikes, "⇆ Compare" puts two uploads on top of each other with a handle to drag across – or side by side. Videos play together, and "〰 Sound waveforms" shows both videos' sound and where it differs (another voice actor, other music). Wrong match? "◐ Version" (another outfit, a futa version …) or "✕ Not alike" says so – the look-alike check learns from your answers, on your device only
 - **Look-alikes while you browse** (new in 3.26): a post that looks the same as another one you've seen gets a ≈ mark – click it for "View look-alikes", every upload of that picture, oldest first (also in the popup and on the post page). A wrong match? ✕ says "not the same". View panel → **"Grey out look-alikes"** greys out re-uploads and look-alikes of posts you have – never hidden, since a match can be wrong. In Following and saved searches, an old picture uploaded again says REPOST and doesn't count as new
 - **Sort tags** (new in 3.26): a small switch above the tags (post page and popup) puts each kind's tags with the most posts first, instead of A–Z
-- **Import saved posts** (new in 3.26): Collections → "Import saved posts…" turns a list of saved posts from another app or site (a .json export, or one link or post number per line) into a new collection – only rule34.xxx posts, the others are skipped and counted
-- **Look-alikes** (new in 3.25): the same picture saved more than once – also uploaded again under another post number. A collection's ⋯ → "Find look-alikes" (or all collections at once) shows each one's tag count and score and marks the best-tagged one with ★; "Keep ★, take the others out" tidies up, with Undo. Downloading a picture you already have under another number asks first. steamy34 compares the thumbnails on your computer – nothing is sent anywhere
-- **Type tags normally** (new in 3.24): Settings → Search → "Space in the search box…" → "Is a normal space" – then "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider. Spaces turn into _ for you, a comma or Enter makes the bubble, and the suggestions understand it too
-- **Mark a folder as downloaded** (new in 3.23): posts you saved before get the ⬇ mark too – pick the folder in the Downloads window, steamy34 reads the file names ("rule34.xxx-1234567.jpg" or "… #1234567.jpg") and marks those posts. Only the names are read, nothing is uploaded
 - **Tag counter** (new in 3.22): "🏷 42" in the corner of every thumbnail – amber when barely tagged, green when well tagged – and "42 tags" with the types on top of the tag list on the post page and in the popup. Several dupes or versions? Save the best-tagged one at a glance · since 3.25.3 the card also shows the post number (click to copy) and the score, with ▲ to vote
 - Post pages: a click on the picture shows it at its real size (or turn "Fit pictures to the screen" off); long comic strips open in a reading column from the top – Ctrl + scroll (or a touchpad pinch) makes it wider or narrower, remembered (new in 3.19)
+- **Versions fan out like cards** (new in 3.21): "+N versions" spreads them out – pick one and it opens in the popup, where they stay as a strip on the right (phones: under the picture). "+N versions" on the posts page needs your API key, the strip in the popup doesn't. Its › hides it. Optional: also the versions your filters hide, marked "filtered out"
 
 **Search**
 - Tags as bubbles: add, remove or exclude a tag with one click
-- **Versions fan out like cards** (new in 3.21): "+N versions" spreads them out – pick one and it opens in the popup, where they stay as a strip on the right (phones: under the picture; also without the API key). Its › hides it. Optional: also the versions your filters hide, marked "filtered out"
 - **All of rule34's search tricks, made easy** (new in 3.20): `a ~ b` for either one (one bubble "a or b"), wildcards `ta*`, similar spelling `night~` – the special words read like words ("uploaded by bob", "source pixiv.net", "versions of #1234")
 - Filter menus for score, size, sort, type, rating and **shape** (16:9, 9:16, square …) – every sort rule34 has, both ways
 - **More filters** (new in 3.20): **posted before / from a month** (e.g. everything up to Feb 2018 – found once with a few lookups, then remembered), uploaded by, source site, versions of a post, file md5
 - Pinned filters that stay on for every new search
 - Recent searches and favourite tags, one click away – small menus next to the sidebar (on phones: a sheet from the bottom)
+- **Type tags normally** (new in 3.24): Settings → Search → "Space in the search box…" → "Is a normal space" – then "lara croft, tomb raider" becomes the bubbles lara_croft and tomb_raider. Spaces turn into _ for you, a comma or Enter makes the bubble, and the suggestions understand it too
+- **A menu for every tag** (new in 3.19): right click a tag (on phones: hold it) – search just it, add / exclude, open in a new tab, follow, favourite tag, blacklist, hide for 24 hours / 7 days, blur, edit the post's tags (rule34's own form, opened with the tag selected), copy, wiki. A normal click can open it too (Settings)
 
 **Follow artists, characters & series – and save searches**
 - Click the bell next to an artist in a post to follow them – characters and series have one too (new in 3.20)
@@ -92,11 +88,11 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - Optional own download folder (Chrome, Edge, Brave)
 - Batch downloads of ticked posts or whole collections, with Pause / Cancel
 - Asks before downloading a post a second time
+- **Mark a folder as downloaded** (new in 3.23): posts you saved before get the ⬇ mark too – pick the folder in the Downloads window, steamy34 reads the file names ("rule34.xxx-1234567.jpg" or "… #1234567.jpg") and marks those posts. Only the names are read, nothing is uploaded
 
 **Blacklist**
 - One Blacklist panel – in the sidebar and on rule34's Options page – with tag types, sorting, a filter and your recent tags
 - ⊘ next to any tag blacklists it; posts already on screen are greyed out, with Undo
-- **A menu for every tag** (new in 3.19): right click a tag (on phones: hold it) – search just it, add / exclude, open in a new tab, follow, favourite tag, blacklist, hide for 24 hours / 7 days, blur, edit the post's tags (rule34's own form, opened with the tag selected), copy, wiki. A normal click can open it too (Settings)
 - **As long as you like:** rule34 keeps the blacklist in one browser cookie of about 4,000 characters, so longer lists get lost. steamy34 keeps the whole list and hides the rest itself, everywhere
 - Your account keeps a copy: tags not on it yet are marked, and Save on Options puts the list there
 - **Blocked stays blocked:** steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup and the Following window. A blacklisted post you open anyway (a link, a post page) is covered, with "Show anyway" if you really want to see it
@@ -112,6 +108,10 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - **Batch select** (Q, or the button in the sidebar): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go. Works on other people's favourites pages too (new in 3.27.3): download, collect or add them to your own favourites. The ♥ / 👁 / ⬇ on a ticked thumbnail work for every ticked post (new in 3.19)
 - A Downloads window with every post you downloaded, newest first
 - Stats: your top artists, characters and series
+- **Search your collections and favourites** (new in 3.27): type tags or a post number – in one collection, in all of them at once (Collections page), or in your favourites (on your favourites page). `-tag` leaves out, `*` and `a ~ b` work too. rule34 has no search for favourites, so steamy34 reads your list once – gently, page by page, a long list takes a few minutes the first time – and remembers it on your device; after that it only reads what's new
+- **Shuffle** (new in 3.27): "🔀 Shuffle" shows a collection or all your favourites in random order, and the popup goes through them in that order. On your favourites page, search and shuffle work right on the page (since 3.27.2) and go together: "🔀 Shuffle" mixes just what you found, "↩ Back to the list" brings the normal page back. Your own order in a collection stays as it is
+- **Look-alikes** (new in 3.25): the same picture saved more than once – also uploaded again under another post number. A collection's ⋯ → "Find look-alikes" (or all collections at once) shows each one's tag count and score and marks the best-tagged one with ★; "Keep ★, take the others out" tidies up, with Undo. Downloading a picture you already have under another number asks first. steamy34 compares the thumbnails on your computer – nothing is sent anywhere
+- **Import saved posts** (new in 3.26): Collections → "Import saved posts…" turns a list of saved posts from another app or site (a .json export, or one link or post number per line) into a new collection – only rule34.xxx posts, the others are skipped and counted
 
 **Phone (Android)**
 - **▶ Feed** (new in 3.28, redone in 3.28.1): one post per screen, swipe up for the next – like TikTok or Shorts. Full screen with nothing but the post: swipe left for the details (♥, download, collection, follow, look-alikes, tags), swipe right puts them away, ✕ or Back leaves. Videos play on their own (the speaker turns the sound on), a tap pauses, hold for 2×, double tap = ♥ favourite. The next pages load as you go
@@ -128,11 +128,11 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - Gentle on the site: background page loads wait in one line and are spaced out, so Cloudflare checks come much less often. When one does come, a clear, pulsing notice at the bottom of the screen asks you to solve it (the *?* explains why: without it rule34 loads nothing new). The check window also points to the optional API key, which makes checks rarer
 - steamy34 Settings at the top right of every page
 - A welcome guide with every feature in chapters (Computer and Phone), a keyboard map of all keys and drawings of every touch gesture – plus a quick tips window
-- Censored mode (X, or Settings → Developer tools): blurs every picture, video and comment – the bigger a picture is on screen, the stronger the blur. Safe for screenshots or in public
+- Censored mode (X, or Settings → Developer tools): blurs every picture, video and comment – the bigger a picture is on screen, the stronger the blur; since 3.28.4 also pool covers and a picture or video opened in a tab of its own. Safe for screenshots or in public
 - Settings with a search box
 - Backup and restore of all settings and data
 - **Sync code** (new in 3.20): copy a code on one device, paste it on the other – no file needed. You pick what goes in (e.g. just Watch later and your collections); it's added there, nothing is removed. Nothing goes anywhere but your clipboard
-- **Optional: your rule34 API key** (Settings → API key). With it, new-post counts and hover previews use rule34's API – plain data instead of whole pages, so fewer Cloudflare checks. The key only goes to rule34's own API, stays in this browser and is never in a backup. Without it, everything works the same
+- **Optional: your rule34 API key** (Settings → API key). With it, new-post counts and hover previews use rule34's API – plain data instead of whole pages, so fewer Cloudflare checks. The key only goes to rule34's own API, stays in this browser and is never in a backup. Without it only one thing is missing: versions of a picture aren't grouped as "+N versions" on the posts page
 
 ---
 
@@ -182,7 +182,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 | Space or K · J / . | Videos: play / pause · 5 seconds back / on |
 | Ctrl + scroll | Zoom a picture where the mouse is; long comic strips: wider / narrower (Ctrl + 0 goes back) |
 
-All keys can be changed in *Settings → Viewing posts*, *Settings → Following* and *Settings → Downloads*.
+The letter keys B, F, C, V, M, T, L, G and Q can be changed in *Settings → Viewing posts*, *Settings → Following* and *Settings → Downloads*. The others (X, Esc, the video keys …) are fixed.
 
 ---
 
@@ -194,7 +194,8 @@ rule34.xxx is protected by Cloudflare, which now and then asks you to confirm yo
 ### Is steamy34 safe?
 Here's what you can check yourself, without having to trust anyone:
 - **It can only talk to rule34.xxx.** The script header allows connections to `rule34.xxx` and its subdomains – nothing else. Tampermonkey enforces that and shows it on the install screen.
-- **It only runs on rule34.xxx**, nowhere else in your browser.
+- **It only runs on rule34.xxx** and its picture and video servers (there it only blurs a picture or video you opened on its own while Censored mode is on) – nowhere else in your browser.
+- **Two buttons lead to other websites:** "Find source" (SauceNAO) and "Upscale" (Waifu2x) open them in a new tab with that picture's address – only when you click them.
 - **The code is readable and public** – here on GitHub and under "Code" on Sleazy Fork. Nothing is scrambled (Sleazy Fork doesn't allow that).
 - **Nothing is collected.** There's no server behind steamy34; everything it remembers stays in your browser (Settings → Privacy & data shows all of it).
 - **It's written with AI help** by a designer, not a programmer – said openly, and every version is tested before release.
@@ -205,7 +206,7 @@ Unsure about something? Ask in the [Discord](https://discord.gg/Udg9sNTBHb) or t
 It works best on **one device**. Each browser keeps its own steamy34 data – viewed / downloaded marks, followed artists, saved searches, collections, settings and the full blacklist – and nothing syncs by itself. What does carry over:
 - **Favourites** – they're on your rule34 account anyway (and with "Collections on all your devices", collection posts too).
 - **The blacklist** – Options → *Save to account* on one device; opening Options on the other takes the tags over.
-- **Everything else** – Settings → Privacy & data → *Export backup*, then *Import backup* on the other device – or, without a file, *Copy sync code* and *Paste sync code*. Importing **combines**: nothing is removed and each device keeps its own settings, so you can go back and forth to keep both in step.
+- **Everything else** – Settings → Privacy & data → *Export backup*, then *Import backup* on the other device – or, without a file, *Copy sync code* and *Paste sync code*. Importing **combines**: nothing is removed and each device keeps its own settings unless you tick them, so you can go back and forth to keep both in step.
 
 ### What is steamy34?
 A free userscript that upgrades rule34.xxx: dark mode, popup viewer, easier tag search, tag-named downloads, artist following and a phone layout. It runs in your browser through Tampermonkey or Violentmonkey.
@@ -241,10 +242,10 @@ Yes. With steamy34, every post opens in a large viewer on top of the list, with 
 Yes, on Android with Firefox and Tampermonkey. It uses a touch-friendly layout: swipe to browse, swipe down or press Back to close a post, and one ☰ Menu for all tools. steamy34 is made and tested for Android; iPhones and iPads aren't tested.
 
 ### Does steamy34 collect any data?
-No. It only talks to rule34.xxx itself. Everything it remembers (settings, searches, collections, viewed and downloaded posts, followed artists, your blacklist) stays in your browser. Settings → Privacy & data shows all of it and lets you delete it.
+No. By itself it only talks to rule34.xxx. Everything it remembers (settings, searches, collections, viewed and downloaded posts, followed artists, your blacklist) stays in your browser. Settings → Privacy & data shows all of it and lets you delete it.
 
 ### Do I need a rule34.xxx account?
-No. Only favourites, voting and comments need a rule34.xxx login. Everything else works without one.
+No. Only favourites, voting, comments, "Collections on all your devices" and saving the blacklist to your account need a rule34.xxx login. Everything else works without one.
 
 ### Is steamy34 free? Is it official?
 It's free and will never be monetized. It's a fan-made hobby project by steamycorner, not made by or connected to rule34.xxx.

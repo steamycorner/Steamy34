@@ -117,7 +117,9 @@
            screen (20d-screenshot-mode.js) - 24px until it's measured. */
         html.s34-sfw img:not([src^="data:"]),
         html.s34-sfw video,
-        html.s34-sfw canvas {
+        html.s34-sfw canvas,
+        /* (3.28.4) and any picture steamy34 shows as a background (not its own data: icons) */
+        html.s34-sfw [class*="s34-"][style*='url("http'] {
             filter: blur(var(--s34-blur, 24px)) saturate(.6) !important;
             clip-path: inset(0) !important;
         }

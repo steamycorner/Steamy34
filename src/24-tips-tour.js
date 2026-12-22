@@ -214,6 +214,9 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.28.4', date: '2026-12-22', notify: false, items: [
+            'Censored mode (X) now also blurs the pool covers, and a picture or video you open in a tab of its own (rule34\'s picture servers).',
+        ] },
         { v: 'Beta 3.28.3', date: '2026-12-22', notify: false, items: [
             'Fix: pasting a sync code (or loading a backup) no longer replaces this device\'s pinned filters.',
             'Fix: a tag you take off your blacklist here no longer comes back when you open rule34\'s Options page.',

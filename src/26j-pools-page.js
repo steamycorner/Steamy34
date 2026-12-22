@@ -111,6 +111,8 @@
         html.s34-plp tr.s34-plp-card td:first-child { flex: 1 1 100%; padding: 0 !important; }
         html.s34-plp tr.s34-plp-card td:first-child > a:not(.s34-plp-cover) { display: block; padding: 10px 12px 2px; font-weight: 700; font-size: 14px; line-height: 1.3; text-decoration: none !important; overflow-wrap: anywhere; }
         html.s34-plp .s34-plp-cover { display: block; aspect-ratio: 4 / 3; background: var(--s34-panel-2, #26262c) center / cover no-repeat; }
+        /* (3.28.4) Censored mode: pool covers are blurred like every other picture */
+        html.s34-sfw.s34-plp .s34-plp-cover { filter: blur(var(--s34-blur, 24px)) saturate(.6) !important; clip-path: inset(0) !important; }
         html.s34-plp .s34-plp-cover.s34-plp-wait { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.05) 50%, transparent 70%) !important; background-size: 200% 100% !important; animation: s34-plp-shine 1.4s linear infinite; }
         @keyframes s34-plp-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
         html.s34-plp td.s34-plp-creator { font-size: 12.5px; }
