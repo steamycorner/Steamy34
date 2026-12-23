@@ -432,6 +432,7 @@
                 if (s) thumb.dataset.s34Size = s[1] + '×' + s[2];
                 if (sc) thumb.dataset.s34Score = sc[1];
                 renderHoverInfo(pill, thumb.dataset.s34Score || score, thumb.dataset.s34Size || '');
+                if (CONFIG.keepStyle !== 'hide') keepFilter([thumb]); // ((3.29) the size is known now)
             });
         }, 1000);
     }
@@ -492,6 +493,7 @@
         return `<label class="s34-q-switch"><input type="checkbox" data-k="hideViewed"><span class="s34-q-track"></span>Hide viewed</label>
             <label class="s34-q-switch"><input type="checkbox" data-k="hideDownloaded"><span class="s34-q-track"></span>Hide downloaded</label>
             <label class="s34-q-switch" title="Hide posts that are in one of your collections (Watch later too)"><input type="checkbox" data-k="hideInCollections"><span class="s34-q-track"></span>Hide collected</label>
+            <label class="s34-q-switch" title="Posts below your score / size are greyed out on every list – set it in Settings → Posts page"><input type="checkbox" data-k="keepFilter"><span class="s34-q-track"></span>My filter: ${kfLabel()}</label>
             <label class="s34-q-switch" title="Grey out posts that look the same as an older post or one you already have – it can be wrong, so they're only greyed out, never hidden"><input type="checkbox" data-k="dimLookAlikes"><span class="s34-q-track"></span>Grey out look-alikes</label>`;
     }
     function wireHideSwitches(root) {
@@ -502,6 +504,7 @@
                 saveSettingsNow({ [k]: cb.checked });
                 document.querySelectorAll(`input[type="checkbox"][data-k="${k}"]`).forEach(o => { if (o !== cb) o.checked = cb.checked; });
                 applyHideClasses();
+                if (k === 'keepFilter') applyKeepFilter();
                 if (k === 'dimLookAlikes' && cb.checked && typeof scanPageLookAlikes === 'function') scanPageLookAlikes();
             });
         });
@@ -509,6 +512,7 @@
         if (!CONFIG.trackViewed) drop('hideViewed');
         if (!CONFIG.trackDownloads) drop('hideDownloaded');
         if (!CONFIG.lookAlikeMarks) drop('dimLookAlikes');
+        if (!kfLabel() || kfPageExempt()) drop('keepFilter'); // (3.29)
     }
 
     function setupQuickPanel() {

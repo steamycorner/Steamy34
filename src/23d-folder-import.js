@@ -141,4 +141,4 @@
         .s34-fi-go:hover { background-color: #34b35a !important; }
         .s34-fi-no { background-color: transparent !important; color: var(--s34-muted, #9a9aa6) !important; border-color: var(--s34-border, rgba(255,255,255,.14)) !important; }
     `;
-    { const st = document.createElement('style'); st.id = 's34-folder-import'; st.textContent = FI_CSS; (document.head || document.documentElement).appendChild(st); }
+    { const st = document.createElement('style'); st.id = 's34-folder-import'; st.textContent = pageCss(FI_CSS); (document.head || document.documentElement).appendChild(st); }

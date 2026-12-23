@@ -6,7 +6,15 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
-> **Newest fixes (3.28.2 – 3.28.4):** a big check-up that keeps your data safer (♥ and downloaded marks, blacklist, pinned filters, Undo), the phone feed closes again, and Censored mode also covers pool covers and pictures or videos opened in a tab of their own.
+> **New in Beta 3.32: comments under a post as speech bubbles.** Profiles, My Mail, Suggest an alias and Other Sites have the new look too.
+>
+> **New in Beta 3.31: a clean-up of rule34's pages.** On phones, pools show their cover and creator again and My Mail its titles; the Wiki has its "Recent Changes" back; buttons follow your colour mode everywhere.
+>
+> **New in Beta 3.30: Artists, Wiki, Aliases and the iCame Top 100 look good on phones.** Every row is a card, nothing runs off the side.
+>
+> **Also new, 3.29: keep a filter everywhere.** Set a lowest score and / or a smallest size once, and posts below it are greyed out with the reason on them – or removed from the posts page. Off by default: Settings → Posts page. Also: the "you have this picture already" question can learn your older downloads (Downloads window).
+
+> **Fixes in 3.28.2 – 3.28.4:** a big check-up that keeps your data safer (♥ and downloaded marks, blacklist, pinned filters, Undo), the phone feed closes again, and Censored mode also covers pool covers and pictures or videos opened in a tab of their own.
 
 > **New in Beta 3.28.1: the phone feed redone, and compare two posts.** "▶ Feed" is full screen with just the post – swipe up for the next, swipe left for the details. "⇆ Compare" in View look-alikes puts two uploads on top of each other with a slider, videos in sync, the sound as waveforms. Also in 3.28: videos show their length on the ▶ VID label. Look-alikes now find re-uploaded videos too (steamy34 compares a few frames from their start), and "View look-alikes" shows each upload's tags, score, rating and size. Variants (the same drawing with another outfit) no longer count as the same picture. The Following window has two tabs: who you follow, and your saved searches.
 
@@ -23,7 +31,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - Rounded or square corners – your choice
 - A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow
 - My Account as tiles and Options in tidy groups, with the API field folded away
-- rule34's other pages in the same look: Comments as cards, Tags with type tabs, Pools as a grid of covers, a tidy Forum, Help in a readable column
+- rule34's other pages in the same look: Comments as cards, Tags with type tabs, Pools as a grid of covers, a tidy Forum, Help in a readable column; Artists, Wiki, Aliases and the iCame Top 100 too, on computers and phones
 
 **Viewing posts**
 - Popup viewer: open posts without leaving the page, browse with ← / → (or A / D – a setting; at the end of the list the next page loads by itself), F / C / T for favourite, collection and theater mode, L to follow the artist, close with Esc, a middle click or a click beside the picture
@@ -65,6 +73,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 **Organising**
 - Download and viewed buttons on the thumbnails: green = downloaded, blue = viewed. Hover the eye to mark a post as viewed – or as downloaded without downloading it. Every thumbnail item has its own switch
+- **Keep a filter everywhere** (off by default): posts under your score or size are greyed out with the reason, on the posts page, in the Following window and on Home – or removed from the posts page. Pools and your own favourites are left alone
 - Hides viewed, downloaded or **collected** posts if you like – or greys them out in place; a post you open never jumps away
 - Collections: your own folders of posts – optionally on all your devices (their posts are favourited too, so they're on your phone). With one collection (or "the one used last") the button saves straight away. **Watch later** is ready-made; **"Out once downloaded"** takes posts out when you download them
 - Collection tools: search, shuffle, pick a cover, sort the posts or drag them into your own order, add a note

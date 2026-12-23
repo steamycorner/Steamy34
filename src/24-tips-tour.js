@@ -214,6 +214,31 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.32', date: '2026-12-22', notify: true, items: [
+            'Comments under a post are speech bubbles now, like on the Comments page: who, when, the vote beside each one, and "Write a comment" and "Edit post" as buttons. Voting, reporting and writing are still rule34\'s own.',
+            'Profiles: the name on top, the numbers as tiles, recent favourites in a tidy row with "See all".',
+            'My Mail: every message a row with its title first, Inbox and Sent as tabs.',
+            'Suggest an alias and Other Sites have the new look too.',
+            'Fix: Censored mode blurs the comment texts on post pages as well.',
+        ] },
+        { v: 'Beta 3.31', date: '2026-12-22', notify: false, items: [
+            'Phones: pools show their cover, creator and number of posts again, My Mail shows title and time, and Find source / Similar / Upscale under a post are readable.',
+            'The Wiki has its "Recent Changes" back, the Help links sit in their box, and recent favourites on a profile stand side by side.',
+            'Buttons on the log-in, account, upload and other form pages follow your colour mode. Password fields are as big as the others.',
+            'Tags, Artists, Wiki and Aliases: a proper search row on computers. Comment cards are all the same width, and iPhones no longer zoom in when you tap a field.',
+        ] },
+        { v: 'Beta 3.30', date: '2026-12-22', notify: false, items: [
+            'Phones: Artists, Wiki, Aliases and the iCame Top 100 have their own look now – every row is a card, nothing runs off the side, bigger buttons and search fields.',
+            'White words on bright buttons are easier to read, in every colour mode. The orange buttons in Collections and Following are pink to purple now, like all the others.',
+            'Forum topics: a bigger title, a tidy reply form, Reply and Forum Index as buttons, quotes that look like quotes – and it all fits on phones.',
+        ] },
+        { v: 'Beta 3.29', date: '2026-12-22', notify: true, items: [
+            'Keep a filter everywhere: set a lowest score and / or a smallest size once, and posts below it are greyed out with the reason on them ("Score under 100", "Lower than 1080p") – on the posts page, in the Following window and on Home. Or have them removed from the posts page. Off by default: Settings → Posts page, then a switch in the View panel.',
+            'On phones a small ⓘ marks those posts – tap it to see why. Greyed-out posts still open normally. Pools and your own favourites are left alone.',
+            'The look-alike question before a download can know your older downloads too: Downloads window → "Look at my older downloads too". It goes through their thumbnails slowly, with Stop, and carries on where it left off.',
+            'Fix: when rule34 sends a web page instead of the file, a download now says it failed – before, that page could be saved as a picture and count as downloaded.',
+            'Phones: ▶ Feed waits for new posts instead of looking through the page every second – easier on the battery.',
+        ] },
         { v: 'Beta 3.28.4', date: '2026-12-22', notify: false, items: [
             'Censored mode (X) now also blurs the pool covers, and a picture or video you open in a tab of its own (rule34\'s picture servers).',
         ] },

@@ -88,6 +88,10 @@
         // (the list sits right under the header - the header's height differs per page and mode)
         const place = () => { try { nav.style.top = Math.round(header.getBoundingClientRect().bottom + window.scrollY + 14) + 'px'; } catch (e) {} };
         place();
+        // (3.31) phones: the row of chips starts at the page you're on
+        const showOn = () => { try { const on = nav.querySelector('.s34-on'); if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - 14; } catch (e) {} };
+        setTimeout(showOn, 0); // (its style sheet comes a moment later)
+        window.addEventListener('load', showOn, { once: true });
         window.addEventListener('resize', place);
         window.addEventListener('load', place);
         if (typeof ResizeObserver === 'function') new ResizeObserver(place).observe(header);
@@ -150,7 +154,7 @@
         html.s34-accp-profile #content > div > table.highlightable tr:last-child td { border-bottom: 0 !important; }
         html.s34-accp-profile #content > div > table.highlightable td:first-child { width: 38%; color: var(--s34-muted, #9a9aa3) !important; }
         html.s34-accp-profile #content > div > table.highlightable td:first-child strong { font-weight: 600; color: inherit !important; }
-        html.s34-accp-profile #content > div[style*="float"] { float: none !important; margin-top: 22px !important; }
+        html.s34-accp-profile #content > div[style*="float"] { float: none !important; width: 100% !important; margin-top: 22px !important; }
         html.s34-accp-profile #content > div[style*="float"] h4 { font-size: 16px !important; font-weight: 800; margin: 0 0 10px !important; }
         html.s34-accp-email body > div[style*="padding-left"] > p { line-height: 1.55; margin: 0 0 14px !important; padding: 0 !important; color: var(--s34-muted, #9a9aa3) !important; }
         @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
@@ -165,6 +169,6 @@
     if (CONFIG.accountPages && accountPageKey()) {
         const st = document.createElement('style');
         st.id = 's34-account-one';
-        st.textContent = ACCP_CSS;
+        st.textContent = pageCss(ACCP_CSS);
         (document.head || document.documentElement).appendChild(st);
     }

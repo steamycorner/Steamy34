@@ -109,6 +109,7 @@
         /* (the card's display: flex must never show a post the blacklist hides - 17-infinite-scroll) */
         html.s34-cmp:not(.s34-bl-posts-shown) div.post.s34-cmp-card.s34-bl-post { display: none !important; }
         html.s34-cmp div.post.s34-cmp-card {
+            width: 100% !important; float: none !important; clear: both; /* (3.31) all the same width */
             display: flex !important; gap: 18px; align-items: flex-start; margin: 0 0 14px !important; padding: 14px !important; box-sizing: border-box;
             background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 16px; overflow: visible;
         }
@@ -160,6 +161,6 @@
     if (CONFIG.sitePages && params.get('page') === 'comment') {
         const st = document.createElement('style');
         st.id = 's34-comments-page';
-        st.textContent = CMP_CSS;
+        st.textContent = pageCss(CMP_CSS);
         (document.head || document.documentElement).appendChild(st);
     }

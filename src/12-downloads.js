@@ -741,6 +741,7 @@
             }
         }
         return saveViaBlob(url, filename, referer, timeout, opts.onProgress).then(ok => {
+            if (ok === 'nofile') return false;
             if (ok || typeof GM_download !== 'function') return ok;
             console.log('[steamy34] Trying Tampermonkey\'s downloader instead…');
             if (opts.onProgress) opts.onProgress(-1);
@@ -810,7 +811,7 @@
         }, 20000);
     }
 
-    // Load the whole file (resolves the Blob, or null)
+    // Load the whole file (resolves the Blob, null - or false when the server has no such file)
     function fetchBlob(url, referer, timeout, onProgress) {
         return new Promise(resolve => {
             GM_xmlhttpRequest({
@@ -823,7 +824,15 @@
                 onload: res => {
                     if (res.status < 200 || res.status >= 300 || !res.response) {
                         console.error('[steamy34] Download failed: HTTP ' + res.status, url);
-                        resolve(null);
+                        // (false: gone - Tampermonkey's downloader wouldn't find it either)
+                        resolve(res.status === 404 || res.status === 410 ? false : null);
+                        return;
+                    }
+                    // (3.29) a web page instead of the file (sent on to another page, a check):
+                    // it was saved as ".jpg" and counted as downloaded
+                    if (/^text\/html/i.test(res.response.type || '') || res.response.size === 0) {
+                        console.error('[steamy34] Download failed: ' + (res.response.size ? 'a web page came instead of the file' : 'an empty file'), res.finalUrl || url);
+                        resolve(false);
                         return;
                     }
                     resolve(res.response);
@@ -842,7 +851,7 @@
     // Load the whole file, then save it under our name (into Downloads)
     function saveViaBlob(url, filename, referer, timeout, onProgress) {
         return fetchBlob(url, referer, timeout, onProgress).then(blob => {
-            if (!blob) return false;
+            if (!blob) return blob === false ? 'nofile' : false;
             try {
                 saveBlob(blob, filename);
                 return true;

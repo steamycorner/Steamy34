@@ -163,6 +163,6 @@
     if (CONFIG.sitePages && params.get('page') === 'tags' && (params.get('s') || 'list') === 'list') {
         const st = document.createElement('style');
         st.id = 's34-tags-page';
-        st.textContent = TGP_CSS;
+        st.textContent = pageCss(TGP_CSS);
         (document.head || document.documentElement).appendChild(st);
     }

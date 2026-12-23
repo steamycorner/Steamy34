@@ -296,4 +296,4 @@
         html.s34-sfw .s34-cmp-pane { filter: blur(24px); }
     `;
     if (location.hostname === 'localhost') window.__s34Peaks = cmpPeaks; // (for the checks only)
-    { const s = document.createElement('style'); s.id = 's34-compare'; s.textContent = LA_CMP_CSS; (document.head || document.documentElement).appendChild(s); }
+    { const s = document.createElement('style'); s.id = 's34-compare'; s.textContent = pageCss(LA_CMP_CSS); (document.head || document.documentElement).appendChild(s); }

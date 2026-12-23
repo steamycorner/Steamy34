@@ -42,6 +42,8 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - **My Account as one page** (new in 3.21): the same list beside every account page – Overview, Profile, Mail, your Favorites, Options, Password, E-Mail, Two-factor
 - **Random and Video, better** (new in 3.21): Posts → Random opens the posts in random order, Posts → Video the videos – each with the first one in the popup (rule34's own pages are a setting away)
 - iCame Top 100 as a leaderboard with a podium for places 1–3
+- **Comments under a post as speech bubbles, profiles with number tiles, My Mail as a tidy list** (new in 3.32)
+- **Artists, Wiki, Aliases and the iCame Top 100 on phones** (new in 3.30): every row a card, nothing runs off the side; pools with cover, creator and number, My Mail with title and time (new in 3.31)
 - My Account as clean tiles (rule34's pages on top, security below) and Options in tidy groups, with the API field folded away
 
 **Viewing posts**
@@ -101,6 +103,8 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 
 **Organising**
 - Download and viewed buttons on the thumbnails: green = downloaded, blue = viewed. Hover the eye to mark a post as viewed – or as downloaded without downloading it. Every thumbnail item (♥, download, viewed, marks, tags) has its own switch
+- **The download question knows older downloads** (new in 3.29): before a download, steamy34 asks if you already have the same picture under another number. Downloads window → "Look at my older downloads too" teaches it what you saved before 3.25 – slowly, with Stop, only on your device
+- **Keep a filter everywhere** (new in 3.29, off by default): set a lowest score and / or a smallest size once – posts below it are greyed out with the reason on them ("Score under 100", "Lower than 1080p") on the posts page, in the Following window and on Home, or removed from the posts page. They still open normally; pools and your own favourites are left alone. For the size, steamy34 asks rule34 once per page, never once per post. Settings → Posts page, plus a switch in the View panel
 - Hides viewed, downloaded or **collected** posts if you like – or greys them out in place (new in 3.19). Posts you open meanwhile grey out with "Viewed" / "Downloaded" on them instead of jumping away
 - Collections (your own folders of posts) – with one collection (or "the one used last") the collection button saves straight away, no list. **Watch later** is ready-made, and **"Out once downloaded"** takes posts out of a collection when you download them. Collections – **optionally on all your devices**: their posts are favourited too, so they're on your phone, and your favourites page becomes "Favourites & Collections". Un-favourite a post anywhere and it leaves its collections
 - Collection tools: search, shuffle, pick a cover, sort the posts or drag them into your own order, add a note

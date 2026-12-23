@@ -76,4 +76,4 @@
         .s34-tagsort:hover { border-color: #ff5f8f !important; }
         .s34-pv-tags .s34-tagsort { margin: 0 0 4px; }
     `;
-    { const st = document.createElement('style'); st.id = 's34-tag-sort'; st.textContent = TAG_SORT_CSS; (document.head || document.documentElement).appendChild(st); }
+    { const st = document.createElement('style'); st.id = 's34-tag-sort'; st.textContent = pageCss(TAG_SORT_CSS); (document.head || document.documentElement).appendChild(st); }

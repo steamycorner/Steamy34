@@ -32,6 +32,10 @@
         hideViewed: false,       // posts page: hide posts you already viewed (sidebar switch)
         hideDownloaded: false,   // posts page: hide posts you already downloaded (sidebar switch)
         hideInCollections: false, // posts page: hide posts that are in one of your collections (sidebar switch, Beta 3.13)
+        keepFilter: false,       // (3.29) a filter that counts on every list (20i) - the two below
+        keepScore: 100,          // ...the lowest score (0 = any)
+        keepSize: '0',           // ...the smallest size, both sides ('0' = any)
+        keepStyle: 'dim',        // ...posts below it: 'dim' = greyed out with the reason, 'hide' = gone (posts page)
         hideStyle: 'hide',       // the Hide switches: 'hide' = gone, 'dim' = greyed out in place (3.19)
         selectKey: 'KeyQ',       // posts page: batch select on / off (Beta 3.13)
         markViewedKey: 'KeyV',   // popup: viewed on / off (Beta 3.13)
@@ -230,6 +234,10 @@
             ['verAll', 'Versions: also the ones your filters hide', { hint: 'A post that has versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". One quiet lookup per group. Needs your API key; blacklisted versions stay out' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
             ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],
+            ['keepFilter', 'Keep a filter everywhere', { hint: 'Posts below your score or size are greyed out, with the reason on them – on the posts page, in the Following window and on Home. They still open normally. Pools and your own favourites are left alone. The switch is also in the View panel' }],
+            ['keepScore', 'That filter: lowest score', { min: 0, max: 100000, unit: '(0 = any)' }],
+            ['keepSize', 'That filter: smallest size', { options: { 0: 'Any', 720: '720p+', 1080: '1080p+', 1440: '1440p+', 2160: '4K' }, hint: 'Both sides at least that big. Thumbnails don\'t say how big a post is, so steamy34 asks rule34 once per page' }],
+            ['keepStyle', 'That filter: posts below it', { options: { dim: 'Grey them out (they stay in place)', hide: 'Remove them from the posts page' } }],
             ['infiniteScroll', 'Infinite scrolling', { hint: 'The next page loads when you reach the bottom' }],
             ['resumeOffer', 'Offer to continue where you left off', { hint: 'Back on a search you had scrolled deep into? A small "Continue at page N" button takes you back there' }],
             ['pageDividers', '"Page N" dividers'],
@@ -291,7 +299,7 @@
             ['hideStyle', 'The Hide switches in the sidebar', { options: { hide: 'Hide those posts', dim: 'Grey them out (they stay in place)' }, hint: 'For Hide viewed / downloaded / collected. Posts you open on this page never jump away – they grey out with "Viewed" or "Downloaded" on them' }],
             ['confirmRedownload', 'Ask before downloading a post again'],
             ['lookAlikeMarks', 'Find look-alikes of the posts you see', { hint: 'The same picture uploaded again under another number: those get a ≈ mark (click it: View look-alikes), "Grey out look-alikes" in the View panel greys them out, and the Following window doesn\'t count them as new. steamy34 compares the thumbnails, and for videos a few frames from their first seconds too – only on this device' }],
-            ['lookAlikeWarn', 'Ask before downloading a look-alike', { hint: 'The same picture uploaded again under another post number, and you downloaded the other one. steamy34 compares the thumbnails – only on this device. Works for what you download from now on' }],
+            ['lookAlikeWarn', 'Ask before downloading a look-alike', { hint: 'The same picture uploaded again under another post number, and you downloaded the other one. steamy34 compares the thumbnails – only on this device. It knows what you downloaded since 3.25 – for older ones: Downloads window → "Look at my older downloads too"' }],
             ['collectOneClick', 'Collection button: add right away', { options: { one: 'When you have just one collection', last: 'Always to the collection used last', off: 'No – always show the list' }, hint: 'Shift + click (or right click) on the button still shows all your collections' }],
             ['collectionsSync', 'Collections on all your devices', { hint: 'Posts you put into a collection are favourited too, so they\'re on your phone as well (favourites page). Un-favourite one anywhere and it leaves its collections. Needs a rule34 login' }],
             ['fileNameStyle', 'File names', { options: { brackets: '[character] [series] [artist]', classic: 'Character_Series_Artist_Resolution', custom: 'Your own pattern' }, hint: 'Readable names with spaces – handy for sorting in picture libraries' }],
@@ -321,6 +329,8 @@
 
     const params = new URLSearchParams(location.search);
     const isPostView = params.get('page') === 'post' && params.get('s') === 'view';
+    // (3.31) the Wiki keeps its "Recent Changes" in the same kind of list - that one stays
+    const hidesTagList = CONFIG.hideListTags && !isPostView && params.get('page') !== 'wiki';
 
     // Where people find steamy34 and talk to steamycorner
     const SLEAZY_URL = 'https://sleazyfork.org/en/scripts/606445-steamy34';

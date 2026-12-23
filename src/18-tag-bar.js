@@ -620,6 +620,12 @@
         async function loadNext() {
             if (loading || done || favMix) return;
             if (maxPid !== null && nextPid > maxPid) { finish('passed the last page (pid ' + maxPid + ')'); return; }
+            // (3.29) nothing passed your filter for pages: ask before loading more
+            if (kfDry()) {
+                status.textContent = `The last ${KF_DRY_PAGES} pages had nothing over your filter (${kfLabel()}) – click to keep looking`;
+                status.onclick = () => { kfKeepLooking(); loadNext(); };
+                return;
+            }
             loading = true;
             status.onclick = null;
             status.textContent = 'Loading more…';

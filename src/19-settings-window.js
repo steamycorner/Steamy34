@@ -550,7 +550,7 @@
         // Posts page: put it in the sidebar where the tag list used to be
         const tagList = document.querySelector('#tag-sidebar');
         const slot = isPostView ? getPostSidebarSlot() : null;
-        if (!isPostView && CONFIG.hideListTags && tagList) {
+        if (hidesTagList && tagList) {
             makeInline();
             if (inNav) gear.classList.add('s34-gear-in-nav');
             tagList.after(gear); // sticks together with the sidebar

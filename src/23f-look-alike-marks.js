@@ -412,4 +412,4 @@
         .s34-la-facts .s34-tc-low { color: #ffb347 !important; }
         .s34-la-facts .s34-la-top { color: #7ee2a8 !important; font-weight: 700; }
     `;
-    { const st = document.createElement('style'); st.id = 's34-look-alike-marks'; st.textContent = LA_MARK_CSS; (document.head || document.documentElement).appendChild(st); }
+    { const st = document.createElement('style'); st.id = 's34-look-alike-marks'; st.textContent = pageCss(LA_MARK_CSS); (document.head || document.documentElement).appendChild(st); }

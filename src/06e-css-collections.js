@@ -25,7 +25,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #ffb347, #ff5f8f) !important;
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important;
             color: #fff !important;
         }
         .s34-win-icon svg { width: 22px; height: 22px; }
@@ -52,7 +52,7 @@
             color: #e8e8ee !important;
         }
         .s34-win .s34-win-tools button:hover, .s34-win .s34-win-more:hover { border-color: #ffb347 !important; }
-        .s34-win .s34-win-tools button.s34-win-primary { background: linear-gradient(135deg, #ffb347, #ff5f8f) !important; border-color: transparent !important; color: #fff !important; }
+        .s34-win .s34-win-tools button.s34-win-primary { background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important; border-color: transparent !important; color: #fff !important; }
         .s34-win-status { font-size: 12px; color: #ffcf8a !important; }
         .s34-win-status[hidden] { display: none; }
         .s34-win-empty { padding: 26px 4px; opacity: .55; font-style: italic; grid-column: 1 / -1; }
@@ -198,7 +198,7 @@
         .s34-stat-tile b {
             font-size: 22px;
             font-weight: 800;
-            background: linear-gradient(135deg, #ffb347, #ff5f8f);
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent !important;

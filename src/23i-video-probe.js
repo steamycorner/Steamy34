@@ -229,5 +229,5 @@
         html.s34-vlen-hover span.thumb:hover .s34-vlen { display: inline; }
         @media (hover: none) { html.s34-vlen-hover span.thumb .s34-vlen { display: inline; } }
     `;
-    { const st = document.createElement('style'); st.id = 's34-video-probe'; st.textContent = VP_CSS; (document.head || document.documentElement).appendChild(st); }
+    { const st = document.createElement('style'); st.id = 's34-video-probe'; st.textContent = pageCss(VP_CSS); (document.head || document.documentElement).appendChild(st); }
     if (CONFIG.videoLength === 'hover') document.documentElement.classList.add('s34-vlen-hover');

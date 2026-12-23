@@ -179,7 +179,7 @@
             padding: 0 18px !important;
             border-radius: 8px;
             border: none !important;
-            background: linear-gradient(135deg, #ffb347, #ff5f8f) !important;
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important;
             color: #fff !important;
             font: 600 13px system-ui, -apple-system, Segoe UI, sans-serif;
             cursor: pointer;

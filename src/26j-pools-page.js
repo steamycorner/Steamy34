@@ -107,10 +107,11 @@
             transition: border-color .15s ease, transform .15s ease;
         }
         html.s34-plp tr.s34-plp-card:hover { border-color: #8b3dff !important; transform: translateY(-2px); }
-        html.s34-plp tr.s34-plp-card td { display: block; padding: 0 12px !important; border: 0 !important; background: none !important; width: auto !important; }
+        html.s34-plp tr.s34-plp-card td { display: block !important; padding: 0 12px !important; border: 0 !important; background: none !important; width: auto !important; }
         html.s34-plp tr.s34-plp-card td:first-child { flex: 1 1 100%; padding: 0 !important; }
         html.s34-plp tr.s34-plp-card td:first-child > a:not(.s34-plp-cover) { display: block; padding: 10px 12px 2px; font-weight: 700; font-size: 14px; line-height: 1.3; text-decoration: none !important; overflow-wrap: anywhere; }
-        html.s34-plp .s34-plp-cover { display: block; aspect-ratio: 4 / 3; background: var(--s34-panel-2, #26262c) center / cover no-repeat; }
+        html.s34-plp tr.s34-plp-card td a { height: auto !important; } /* (3.31) rule34 fixes them at 50px on phones, and hides creator and count there */
+        html.s34-plp .s34-plp-cover { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--s34-panel-2, #26262c) center / cover no-repeat; }
         /* (3.28.4) Censored mode: pool covers are blurred like every other picture */
         html.s34-sfw.s34-plp .s34-plp-cover { filter: blur(var(--s34-blur, 24px)) saturate(.6) !important; clip-path: inset(0) !important; }
         html.s34-plp .s34-plp-cover.s34-plp-wait { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.05) 50%, transparent 70%) !important; background-size: 200% 100% !important; animation: s34-plp-shine 1.4s linear infinite; }
@@ -119,16 +120,17 @@
         html.s34-plp td.s34-plp-creator a { color: var(--s34-muted, #9a9aa3) !important; text-decoration: none !important; }
         html.s34-plp td.s34-plp-count { margin-left: auto; padding: 2px 10px !important; border-radius: 99px !important; font: 700 12px system-ui, sans-serif; background-color: var(--s34-panel-2, #26262c) !important; margin-right: 12px; }
         html.s34-plp td.s34-plp-count::after { content: ' posts'; font-weight: 500; opacity: .7; }
-        html.s34-plp td.s34-plp-public { display: none !important; }
+        html.s34-plp tr.s34-plp-card td.s34-plp-public { display: none !important; }
         html.s34-plp .s34-plp-badge { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 99px; font: 600 11px system-ui, sans-serif; background-color: rgba(0,0,0,.7) !important; color: #fff !important; }
         @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
             html.s34-plp table.s34-plp-grid tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            html.s34-plp td.s34-plp-count { margin-left: 12px; }
+            html.s34-plp tr.s34-plp-card td.s34-plp-creator { flex: 1 1 100%; }
+            html.s34-plp tr.s34-plp-card td.s34-plp-count { margin-left: 12px; padding: 2px 10px !important; }
         }
     `;
     if (CONFIG.sitePages && params.get('page') === 'pool' && (params.get('s') || 'list') === 'list') {
         const st = document.createElement('style');
         st.id = 's34-pools-page';
-        st.textContent = PLP_CSS;
+        st.textContent = pageCss(PLP_CSS);
         (document.head || document.documentElement).appendChild(st);
     }

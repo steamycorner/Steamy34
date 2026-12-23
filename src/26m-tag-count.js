@@ -223,7 +223,7 @@
     if (CONFIG.tagCount && CONFIG.tagCount !== 'off') {
         const st = document.createElement('style');
         st.id = 's34-tag-count';
-        st.textContent = TC_CSS;
+        st.textContent = pageCss(TC_CSS);
         (document.head || document.documentElement).appendChild(st);
         if (CONFIG.tagCount === 'hover') document.documentElement.classList.add('s34-tc-hover');
     }

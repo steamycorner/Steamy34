@@ -267,7 +267,7 @@
         .s34-follow-win .s34-follow-primary {
             display: inline-flex; align-items: center; gap: 6px;
             border: none !important;
-            background: linear-gradient(135deg, #ffb347, #ff5f8f) !important;
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important;
             color: #fff !important;
         }
         .s34-follow-primary svg, .s34-follow-primary svg * { color: inherit !important; }

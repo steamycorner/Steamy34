@@ -32,11 +32,15 @@
         toc.className = 's34-doc-toc';
         toc.setAttribute('aria-label', 'On this page');
         toc.innerHTML = '<b>On this page</b>';
+        // (3.31) the same heading several times ("List")? Then with its chapter in front
+        const name = h => h.textContent.replace(/\s+/g, ' ').trim();
+        const chapter = h => Array.from(root.querySelectorAll('h1, h2')).filter(x => x.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+        const label = h => { const c = heads.filter(x => name(x) === name(h)).length > 1 && chapter(h); return (c ? name(c) + ': ' : '') + name(h); };
         heads.forEach((h, i) => {
             if (!h.id) h.id = 's34-doc-' + (i + 1);
             const a = document.createElement('a');
             a.href = '#' + h.id;
-            a.textContent = h.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+            a.textContent = label(h).slice(0, 60);
             toc.appendChild(a);
         });
         const h1 = root.querySelector('h1');
@@ -68,6 +72,8 @@
         html.s34-docpg .s34-doc-toc a:hover { background-color: var(--s34-panel-2, #26262c) !important; }
         html.s34-docpg :is(h1, h3, h4, h6)[id^="s34-doc-"] { scroll-margin-top: 16px; }
         /* Help: the topics as tiles */
+        html.s34-docpg-index #static-more > div { float: none !important; width: auto !important; } /* (3.31) rule34 floats them: the box stayed empty */
+        html.s34-docpg-index #static-more li:has(> h4) { grid-column: 1 / -1; }
         html.s34-docpg-index #static-more ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; padding: 0 !important; margin: 0 0 6px !important; }
         html.s34-docpg-index #static-more li { list-style: none !important; margin: 0 !important; }
         html.s34-docpg-index #static-more li a { display: block; padding: 10px 14px; border-radius: 12px; font-weight: 600; text-decoration: none !important;
@@ -79,7 +85,7 @@
             max-width: 760px; margin: 10px 0 30px !important; padding: 22px 26px !important; box-sizing: border-box;
             background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; border-radius: 18px; line-height: 1.55;
         }
-        html.s34-formpg :is(#upload-form, #user-login) form { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+        html.s34-formpg #content :is(#upload-form, #user-login, #artist-create) form { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
         html.s34-formpg #user-login { max-width: 440px; }
         html.s34-formpg #user-login h4 { font-size: 22px !important; font-weight: 800; margin: 0 0 8px !important; }
         html.s34-formpg #content > div[style*="width"]:has(> form) { width: auto !important; }
@@ -95,7 +101,7 @@
         html.s34-formpg #content table { width: 100%; border-collapse: collapse; }
         html.s34-formpg #content table th { text-align: left; vertical-align: top; padding: 10px 12px 4px 0 !important; font-weight: 600; white-space: nowrap; background: none !important; }
         html.s34-formpg #content table td { padding: 6px 0 !important; background: none !important; }
-        html.s34-formpg #content :is(input[type="text"], input[type="url"], input[type="email"], input:not([type]), textarea, select) {
+        html.s34-formpg #content :is(input[type="text"], input[type="url"], input[type="email"], input[type="password"], input:not([type]), textarea, select) {
             width: 100%; max-width: 560px; box-sizing: border-box; padding: 8px 11px !important; border-radius: 10px; font-size: 14px;
         }
         html.s34-formpg #content textarea { min-height: 110px; line-height: 1.5; }
@@ -114,6 +120,6 @@
     if (CONFIG.sitePages && sitePageKind()) {
         const st = document.createElement('style');
         st.id = 's34-site-docs';
-        st.textContent = DOC_CSS;
+        st.textContent = pageCss(DOC_CSS);
         (document.head || document.documentElement).appendChild(st);
     }

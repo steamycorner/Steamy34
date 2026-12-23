@@ -320,4 +320,6 @@
             }
         });
         showDownloadedState(tiles);
+        // (3.29) your filter counts here too (a group's own search knows only its posts)
+        groups.forEach(g => keepFilter(tiles.filter(t => thumbArtists(t, g).length), groupQuery(g)));
     }

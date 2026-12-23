@@ -38,6 +38,17 @@
     }
     onReady(() => setTimeout(() => { try { setupForumList(); } catch (e) { console.warn('[steamy34] Forum:', e); } }, 0));
 
+    // (3.30) A topic: "Reply | Forum Index" under it become two buttons (rule34's own links)
+    function setupForumTopic() {
+        if (!CONFIG.sitePages || params.get('page') !== 'forum' || params.get('s') !== 'view') return;
+        const index = Array.from(document.querySelectorAll('center a[href*="page=forum"][href*="s=list"]')).pop();
+        const bar = index && index.closest('center');
+        if (!bar || bar.classList.contains('s34-frv-bar')) return;
+        bar.classList.add('s34-frv-bar');
+        Array.from(bar.childNodes).forEach(n => { if ((n.nodeType === 3 && /^[\s|]*$/.test(n.textContent)) || n.nodeName === 'BR') n.remove(); });
+    }
+    onReady(() => setTimeout(() => { try { setupForumTopic(); } catch (e) { console.warn('[steamy34] Forum topic:', e); } }, 0));
+
     const FR_CSS = `
         /* (4.0, 3.4) Forum - topic list */
         html.s34-frl #forum { max-width: 1100px; }
@@ -87,14 +98,37 @@
         html.s34-frv #forum .post .author h6, html.s34-frv .response-list > .post .author h6 { margin: 0 0 4px !important; font-size: 14px; }
         html.s34-frv #forum .post .content, html.s34-frv .response-list > .post .content { float: none !important; width: auto !important; margin: 0 !important; min-width: 0; }
         html.s34-frv #forum .post .body, html.s34-frv .response-list > .post .body { line-height: 1.6; overflow-wrap: anywhere; }
-        html.s34-frv #forum .post .footer, html.s34-frv .response-list > .post .footer { margin-top: 8px; font-size: 12px; opacity: .6; }
+        html.s34-frv #forum .post .footer, html.s34-frv .response-list > .post .footer { margin-top: 8px; font-size: 12px; opacity: .85; }
         html.s34-frv #forum .post:hover .footer, html.s34-frv .response-list > .post:hover .footer { opacity: 1; }
-        html.s34-frv :is(.quote, blockquote) { margin: 8px 0 !important; padding: 8px 12px !important; border-left: 3px solid #8b3dff !important; border-radius: 0 10px 10px 0;
+        html.s34-frv :is(.quote, blockquote) { margin: 8px 0 !important; padding: 8px 12px !important; border: 0 !important; border-left: 3px solid #8b3dff !important; background-image: none !important; font-style: normal !important; text-align: left !important; border-radius: 0 10px 10px 0;
             background-color: var(--s34-panel-2, #26262c) !important; color: var(--s34-muted, #9a9aa3) !important; font-size: 13px; }
+        html.s34-frv #forum { max-width: 1000px; }
+        html.s34-frv .post .content > h6.response-title { margin: 0 0 8px !important; font-size: 15px; font-weight: 700; }
+        html.s34-frv .post:first-child .content > h6.response-title { font-size: 21px; font-weight: 800; line-height: 1.25; }
+        html.s34-frv .post .content > h6.response-title:empty { display: none; }
+        html.s34-frv .post .body { font-size: 14px; }
+        html.s34-frv #forum > .content { float: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+        html.s34-frv #reply form { max-width: 760px; margin: 0 0 12px; padding: 16px 18px; box-sizing: border-box; border-radius: 14px; background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-frv #reply :is(table, tbody, tr, td) { display: block; width: auto !important; padding: 0 !important; border: 0 !important; background: none !important; }
+        html.s34-frv #reply tr { margin: 0 0 10px; }
+        html.s34-frv #reply tr:has(input[type="hidden"]):not(:has(.cf-turnstile)) { display: none; }
+        html.s34-frv #reply input[type="text"] { width: 100% !important; box-sizing: border-box; margin-top: 4px; padding: 9px 12px !important; border-radius: 10px; font-size: 14px; }
+        html.s34-frv #reply textarea { margin-top: 4px; }
+        html.s34-frv center.s34-frv-bar { display: flex; justify-content: center; gap: 10px; margin: 16px 0; }
+        html.s34-frv center.s34-frv-bar a { display: inline-block; padding: 9px 20px; border-radius: 12px; font: 700 14px/1.4 system-ui, sans-serif; text-decoration: none !important;
+            background-color: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important; }
+        html.s34-frv center.s34-frv-bar a:hover { border-color: #ff5f8f !important; }
         html.s34-frv form textarea { width: 100%; max-width: 760px; box-sizing: border-box; min-height: 140px; padding: 10px 12px !important; border-radius: 12px; font-size: 14px; line-height: 1.5; }
         html.s34-frv form input[type="submit"] { padding: 8px 20px !important; border-radius: 12px; font-weight: 700; cursor: pointer; }
         @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
             html.s34-frv #forum .post, html.s34-frv .response-list > .post { grid-template-columns: 1fr; gap: 6px; padding: 12px !important; }
+            html.s34-frv #content { padding: 14px 12px 0 !important; box-sizing: border-box; }
+            html.s34-frv .post div.author { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+            html.s34-frv .post .author h6 { margin: 0 !important; }
+            html.s34-frv .post .footer a { display: inline-block; padding: 6px 4px; }
+            html.s34-frv :is(form textarea, #reply input[type="text"]) { font-size: 16px; }
+            html.s34-frv center.s34-frv-bar a { min-height: 44px; padding: 11px 22px; box-sizing: border-box; }
+            html.s34-frv form input[type="submit"] { min-height: 44px; }
         }
             /* (4.0) White: the tag colours dark enough for a light page */
 `;
@@ -103,6 +137,6 @@
         if (view) document.documentElement.classList.add('s34-frv');
         const st = document.createElement('style');
         st.id = 's34-forum-page';
-        st.textContent = FR_CSS;
+        st.textContent = pageCss(FR_CSS);
         (document.head || document.documentElement).appendChild(st);
     }

@@ -146,7 +146,7 @@
             padding: 0 12px !important;
             border-radius: 7px;
             border: none !important;
-            background: linear-gradient(135deg, #ffb347, #ff5f8f) !important;
+            background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important;
             color: #fff !important;
             font-weight: 700;
             cursor: pointer;

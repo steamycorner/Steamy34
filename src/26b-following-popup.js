@@ -573,6 +573,7 @@
         thumbs.forEach(t => { t.querySelector('img').decoding = 'async'; });
         src.buf.push(...thumbs.filter(t => !t.classList.contains('s34-bl-hidden'))
             .map(t => ({ id: parseInt(thumbPostId(t), 10) || 0, score: thumbScoreOf(t), pos: (src.pos = (src.pos || 0) + 1), thumb: document.adoptNode(t) })));
+        keepFilter(thumbs, src.query); // (3.29)
         src.buf.sort((a, b) => fwRank(view, b) - fwRank(view, a) || b.id - a.id); // ((3.20) Top score: by score)
     }
 

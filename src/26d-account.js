@@ -35,11 +35,11 @@
     // own colours (so White / Dark / OLED all work), plus a few helpers. Every
     // site link and form stays as it is. Setting sitePages.
     const SITE_PAGE = (params.get('page') || '').toLowerCase();
-    if (CONFIG.sitePages && ['artist', 'wiki', 'alias', 'icame'].includes(SITE_PAGE) && !isPhoneLayout()) {
+    if (CONFIG.sitePages && ['artist', 'wiki', 'alias', 'icame'].includes(SITE_PAGE)) {
         document.documentElement.classList.add('s34-pg', 's34-pg-' + SITE_PAGE);
         const st = document.createElement('style');
         st.id = 's34-site-pages';
-        st.textContent = `
+        st.textContent = pageCss(`
             html.s34-pg table.highlightable { border-collapse: separate !important; border-spacing: 0 6px !important; width: 100% !important; max-width: 1100px; }
             html.s34-pg table.highlightable tr.tableheader th, html.s34-pg table.highlightable thead th { text-align: left; padding: 4px 14px !important; font: 600 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--s34-muted, #999) !important; background: none !important; border: 0 !important; }
             html.s34-pg table.highlightable tr:not(.tableheader) td { padding: 10px 14px !important; background: var(--s34-panel, #1c1c20) !important; border-top: 1px solid var(--s34-border, #33333b) !important; border-bottom: 1px solid var(--s34-border, #33333b) !important; vertical-align: middle; }
@@ -94,8 +94,52 @@
                 html.s34-pg-icame .s34-ic-step { order: 0 !important; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 14px !important; text-align: left; }
                 html.s34-pg-icame .s34-ic-step small { margin-left: auto; }
                 html.s34-pg-icame table.highlightable td.s34-ic-count { width: 38%; }
+                html.s34-pg-icame body > div[style*="margin-left"] { margin: 14px 12px 0 !important; }
+                html.s34-pg-icame h1 { font-size: 21px !important; line-height: 1.25; }
+                html.s34-pg-icame table.highlightable tr td { padding: 10px !important; }
+                html.s34-pg-icame table.highlightable tr td:first-child { width: 34px; }
+                html.s34-pg-icame table.highlightable td:nth-child(2) { overflow-wrap: anywhere; }
+                html.s34-pg-icame table.highlightable td:nth-child(2):has(.s34-ic-bell) { position: relative; padding-right: 40px !important; }
+                html.s34-pg-icame .s34-ic-bell { position: absolute; right: 4px; top: 50%; margin: 0; transform: translateY(-50%); }
+                html.s34-pg-icame table.highlightable td:nth-child(2) a, html.s34-pg-icame .s34-ic-step b { overflow-wrap: anywhere; }
+
+                /* (3.30) Artists, Wiki and Aliases on phones: every row a card */
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) #content { padding: 14px 12px 0 !important; box-sizing: border-box; }
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) table.highlightable, html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) table.highlightable tbody { display: block; width: 100% !important; }
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) table.highlightable :is(thead, tr.tableheader) { display: none; }
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) table.highlightable tr:not(.tableheader) {
+                    display: grid; align-items: center; gap: 4px 10px; margin: 0 0 8px; padding: 11px 14px; border-radius: 12px; box-sizing: border-box;
+                    background: var(--s34-panel, #1c1c20) !important; border: 1px solid var(--s34-border, #33333b) !important;
+                }
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) table.highlightable tr:not(.tableheader) td:is(td, :first-child) { display: block; width: auto !important; min-width: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; text-align: left !important; overflow-wrap: anywhere; }
+                html.s34-pg-artist table.highlightable tr:not(.tableheader) { grid-template: "name acts" auto "by acts" auto / minmax(0, 1fr) auto; }
+                html.s34-pg-artist table.highlightable tr:not(.tableheader) td:first-child { grid-area: acts; }
+                html.s34-pg-artist table.highlightable tr:not(.tableheader) td:first-child :is(a, .s34-pg-off) { min-width: 34px; margin: 0 0 0 4px; padding: 8px 0; border-radius: 9px; font-size: 13px; box-sizing: border-box; }
+                html.s34-pg-artist table.highlightable tr:not(.tableheader) td:nth-child(2) { grid-area: name; display: flex; align-items: center; }
+                html.s34-pg-artist .s34-pg-bell { flex: none; }
+                html.s34-pg-artist table.highlightable tr:not(.tableheader) td:nth-child(3) { grid-area: by; font-size: 12px; color: var(--s34-muted, #999) !important; }
+                html.s34-pg-artist table.highlightable tr:not(.tableheader) td:nth-child(3):not(:empty)::before { content: 'updated by '; opacity: .75; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) { grid-template-columns: minmax(0, 1fr); font-size: 14px; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) td:nth-child(-n+2), html.s34-pg-alias table.highlightable tr:not(.tableheader) td:nth-child(-n+2) a { font-size: 14px !important; line-height: 1.45; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) td:first-child::after { content: none; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) td:nth-child(2) { font-weight: 700; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) td:nth-child(2)::before { content: '→ '; opacity: .5; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) td:nth-child(3) { font-size: 12.5px; }
+                html.s34-pg-alias table.highlightable tr:not(.tableheader) td:nth-child(3):empty { display: none; }
+                html.s34-pg-wiki table.highlightable tr:not(.tableheader) { grid-template-columns: auto minmax(0, 1fr) auto; }
+                html.s34-pg-wiki table.highlightable td:nth-child(2) > a { font-size: 15px; }
+                /* the wiki's "Recent Changes" list goes under the articles */
+                html.s34-pg-wiki #post-list { display: flex; flex-direction: column; }
+                html.s34-pg-wiki #post-list > .content { order: 1; float: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; min-width: 0; }
+                html.s34-pg-wiki #post-list > .sidebar { order: 2; float: none !important; width: auto !important; margin: 18px 0 0 !important; }
+                /* search boxes: the field takes the row, 16px so iPhones don't zoom in */
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) #content form:has(> input[name="search"]) { display: flex; gap: 8px; }
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) #content form > input[name="search"] { flex: 1 1 auto; width: auto !important; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 14px !important; border-radius: 12px; font-size: 16px; }
+                html:is(.s34-pg-artist, .s34-pg-wiki, .s34-pg-alias) #content form > input[type="submit"] { flex: none; height: 44px; padding: 0 16px !important; border-radius: 12px; font-weight: 700; }
+                html.s34-pg-alias details.s34-pg-add summary { padding: 12px 0; }
+                html.s34-pg-alias details.s34-pg-add :is(input[type="text"], textarea) { width: 100% !important; box-sizing: border-box; font-size: 16px; }
             }
-        `;
+        `);
         (document.head || document.documentElement).appendChild(st);
         onReady(() => setTimeout(() => {
             try {

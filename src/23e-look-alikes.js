@@ -31,7 +31,11 @@
         laSaveTimer = setTimeout(() => {
             const h = laLoad();
             const ids = Object.keys(h);
-            if (ids.length > LA_LIMIT) ids.slice(0, ids.length - LA_LIMIT).forEach(k => delete h[k]);
+            // ((3.29) what you downloaded goes last: old posts have the lowest numbers, and those went first)
+            if (ids.length > LA_LIMIT) {
+                const dl = downloaded || loadDownloaded();
+                ids.filter(k => !dl[k]).concat(ids.filter(k => dl[k])).slice(0, ids.length - LA_LIMIT).forEach(k => delete h[k]);
+            }
             try { GM_setValue(LA_KEY, h); } catch (e) {}
         }, 500);
     }
@@ -363,6 +367,77 @@
         laHashOf(id, thumb).catch(() => {});
     }
 
+    // (3.29, a Discord wish) "Look at my older downloads too" in the Downloads
+    // window: fingerprints for downloads from before 3.25, from the thumbnails
+    // steamy34 knows (kept with a download since 3.8, or in a collection).
+    // Slowly, with Stop; what's done is kept, so it goes on where it stopped.
+    // It keeps running when the window is closed, as long as the page is open.
+    let laOldJob = null;
+    function laOldTodo() {
+        const h = laLoad(), dl = loadDownloaded() || {}, pics = Object.assign({}, getDlThumbs());
+        getCollections().forEach(c => c.posts.forEach(p => { if (p.thumb && !pics[p.id]) pics[p.id] = p.thumb; }));
+        const missing = Object.keys(dl).filter(id => !h[id]);
+        const todo = missing.filter(id => laThumbUrl(pics[id])).sort((a, b) => dl[b] - dl[a]);
+        return { todo, pics, known: Object.keys(dl).length - missing.length, noPic: missing.length - todo.length };
+    }
+    async function laOldRun() {
+        const { todo, pics } = laOldTodo();
+        const job = laOldJob = { stop: false, done: 0, failed: 0, total: todo.length, show: () => {} };
+        let next = 0;
+        const worker = async () => {
+            while (!job.stop && next < todo.length) {
+                const id = todo[next++];
+                while (cloudflarePaused() && !job.stop) await pause(1500);
+                if (job.stop) return;
+                if (!(await laHashOf(id, pics[id]).catch(() => null))) job.failed++;
+                job.done++;
+                job.show();
+                // (laSave waits for a quiet moment, and there is none here)
+                if (job.done % 50 === 0) { try { GM_setValue(LA_KEY, laLoad()); } catch (e) {} }
+                await pause(150);
+            }
+        };
+        await Promise.all([worker(), worker()]);
+        laSave();
+        laOldJob = null;
+        return job;
+    }
+    function addOlderLookAlikes(body) {
+        if (!CONFIG.lookAlikeWarn || !CONFIG.trackDownloads) return;
+        const at = body.querySelector('.s34-fi');
+        const row = document.createElement('div');
+        row.className = 's34-fi s34-la-old';
+        const num = n => n.toLocaleString('en-US');
+        const noPicText = n => (n ? ` ${num(n)} older one${n === 1 ? ' has' : 's have'} no picture steamy34 knows.` : '');
+        const running = () => {
+            row.innerHTML = '<div class="s34-la-prog"><div class="s34-la-prog-text"></div><div class="s34-la-bar"><i></i></div><button type="button" class="s34-btn">Stop</button></div>';
+            const job = laOldJob;
+            job.show = () => {
+                row.querySelector('.s34-la-prog-text').textContent = `Looking at your older downloads… ${num(job.done)} / ${num(job.total)}` + (job.failed ? ` · ${num(job.failed)} didn't load` : '');
+                row.querySelector('.s34-la-bar i').style.width = Math.round(job.done / job.total * 100) + '%';
+            };
+            row.querySelector('button').addEventListener('click', () => { job.stop = true; });
+            job.show();
+            job.end = job.end || job.run.then(() => {
+                const s = laOldTodo();
+                showToast(job.stop ? 'Stopped – it goes on from here next time.' : `Done – the look-alike question knows ${num(s.known)} of your downloads now.`);
+            });
+            job.end.then(() => { if (row.isConnected) idle(job); });
+        };
+        const idle = last => {
+            const s = laOldTodo();
+            if (!s.todo.length && !last) { row.remove(); return; }
+            row.innerHTML = (s.todo.length ? `<button type="button" class="s34-fi-pick">${LA_ICON}<span>Look at my older downloads too</span></button>` : '') + '<span class="s34-fi-hint"></span>';
+            row.querySelector('.s34-fi-hint').textContent = s.todo.length
+                ? `Before a download, steamy34 asks if you have the same picture under another number. It doesn't know ${num(s.todo.length)} of your older downloads yet – this looks at their thumbnails, slowly.` + noPicText(s.noPic)
+                : `The look-alike question knows ${num(s.known)} of your downloads now.` + noPicText(s.noPic);
+            const go = row.querySelector('button');
+            if (go) go.addEventListener('click', () => { if (!laOldJob) { const run = laOldRun(); laOldJob.run = run; } running(); });
+        };
+        if (at) at.after(row); else body.prepend(row);
+        if (laOldJob) running(); else idle(null);
+    }
+
     function confirmLookAlike(match, thumbSrc) {
         return new Promise(resolve => {
             const overlay = document.createElement('div');
@@ -455,4 +530,4 @@
         .s34-coll-la { margin: 4px 0 10px; }
         .s34-coll-import { margin-left: 8px; }
     `;
-    { const st = document.createElement('style'); st.id = 's34-look-alikes'; st.textContent = LA_CSS; (document.head || document.documentElement).appendChild(st); }
+    { const st = document.createElement('style'); st.id = 's34-look-alikes'; st.textContent = pageCss(LA_CSS); (document.head || document.documentElement).appendChild(st); }

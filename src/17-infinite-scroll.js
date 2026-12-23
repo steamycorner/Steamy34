@@ -367,8 +367,10 @@
         markFeedNew(thumbs); // Following feed: NEW on later pages too
         markNoteThumbs(thumbs);       // (3.18) the pin on posts with your notes
         markCollectionThumbs(thumbs); // (Beta 3.13) for "Hide posts in collections\"
+        keepFilter(thumbs, kfPageQuery()); // (3.29)
         groupVariants(thumbs).catch(() => {});
         scanPageLookAlikes(thumbs);   // (3.26) ≈ look-alikes
         scanVideoThumbs(thumbs);      // (3.28) video length + video frames for look-alikes
+        window.dispatchEvent(new CustomEvent('s34-thumbs-added')); // (3.29) the phone feed
     }
 

@@ -181,7 +181,7 @@
         step(() => { if (isPostView && CONFIG.showDownloadButton) addDownloadButton(); });
         step(() => { if (isPostView) setupPageNotes(); }); // your private notes on the picture (3.18)
         step(() => {
-            if (CONFIG.hideListTags && !isPostView) {
+            if (hidesTagList) {
                 hideListTagsHeading();
                 hideSidebarImagesBelowTags();
                 // Banners are sometimes inserted late - check again

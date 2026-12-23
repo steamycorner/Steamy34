@@ -114,7 +114,8 @@
         return 'other';
     }
 
-    function recolorCss(css, theme) {
+    // accentsOnly (3.31): greys stay as they are - the page styles take those from variables
+    function recolorCss(css, theme, accentsOnly) {
         const COLOR_RE = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
         const convert = role => (m, hex, r, g, b, a) => {
             let rgb;
@@ -130,6 +131,7 @@
             if (theme === 'white' && a != null && Math.max(rgb[0], rgb[1], rgb[2]) < 40) {
                 return parseFloat(a) >= 0.6 ? m : `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.round(parseFloat(a) * 50) / 100})`;
             }
+            if (accentsOnly && rgbToHsl(...rgb)[1] < 0.2) return m;
             const out = themeColor(rgb[0], rgb[1], rgb[2], a != null, theme, role);
             if (!out) return m;
             return a != null ? `rgba(${out[0]},${out[1]},${out[2]},${a})`
@@ -144,6 +146,36 @@
         return css.replace(/([^{}]*)\{([^{}]*)\}/g, (m, sel, decls) =>
             KEEP_DARK_RE.test(sel) || /^\s*(\d+%|from|to)\s*$/.test(sel) ? m : sel + '{' + fix(decls) + '}')
             .replace(/color-scheme:\s*dark/g, theme === 'white' ? 'color-scheme: light' : 'color-scheme: dark');
+    }
+    // (3.30) White words on a bright button: the button's colour gets just deep
+    // enough to read them (3.3 : 1 - the pinks were 2.9), in every colour mode.
+    // Also a :hover rule that only changes the background of a white-worded button.
+    const WHITE_TEXT_MIN = 3.3;
+    const whiteContrast = rgb => {
+        const [r, g, b] = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+    };
+    function readableButtons(css) {
+        const RULE = /([^{}]*)\{([^{}]*)\}/g;
+        const WHITE = /(?:^|[;{\s])color:\s*(?:#fff(?:fff)?|white)\b/i, ANY = /(?:^|[;{\s])color:/i;
+        const plain = decls => decls.replace(/\/\*[\s\S]*?\*\//g, '');
+        const names = sel => sel.replace(/\/\*[\s\S]*?\*\//g, '').split(',').map(x => x.replace(/:(?:hover|active|focus-visible)/g, '').trim());
+        const white = new Set();
+        css.replace(RULE, (m, sel, decls) => { if (WHITE.test(plain(decls))) names(sel).forEach(n => white.add(n)); return m; });
+        const deepen = (m, hex) => {
+            const x = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
+            const rgb = [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16));
+            const [h, s, l0] = rgbToHsl(...rgb);
+            if (s < 0.3 || whiteContrast(rgb) >= WHITE_TEXT_MIN) return m;
+            let l = l0, out = rgb;
+            while (l > 0.2 && whiteContrast(out) < WHITE_TEXT_MIN) { l -= 0.01; out = hslToRgb(h, s, l); }
+            return '#' + out.map(v => v.toString(16).padStart(2, '0')).join('');
+        };
+        return css.replace(RULE, (m, sel, decls) => {
+            const d = plain(decls);
+            if (!/background/.test(d) || !(WHITE.test(d) || (!ANY.test(d) && names(sel).some(n => white.has(n))))) return m;
+            return sel + '{' + decls.replace(/(background(?:-color|-image)?\s*:)([^;]*)/g, (x, prop, val) => prop + val.replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, deepen)) + '}';
+        });
     }
     // Hand-tuned spots the converter can't judge
     const THEME_FIX_CSS = {
@@ -210,6 +242,9 @@
             html.s34-theme-white #tag-sidebar > li[class*="tag-type-"] { background-color: #ffffff !important; }
             html.s34-theme-white #tag-sidebar > li[class*="tag-type-"] .tag-count { color: #4a4e57 !important; opacity: 1 !important; }
             html.s34-theme-white .s34-dl-btn .s34-dl-main, html.s34-theme-white .s34-dl-btn kbd { color: #fff !important; opacity: 1 !important; }
+            /* (3.30) white words on what turned light, light ticks on orange */
+            html.s34-theme-white .s34-blcover button, html.s34-theme-white .s34-kb-key.s34-kb-lit, html.s34-theme-white .s34-kb-key.s34-kb-lit i,
+            html.s34-theme-white .s34-cmenu-item.s34-on .s34-cmenu-check, html.s34-theme-white .s34-win .s34-tile-acts button.s34-tile-cover.s34-on { color: #1d1f24 !important; }
             html.s34-theme-white #tag-sidebar li a.r34-add-btn[data-state="in"] { color: #a35400 !important; }
         `,
         // (Beta 3.12, toned down in 3.13) Steamy – Steamy Design Guide → Steamy:
@@ -256,6 +291,18 @@
     };
 
 
+    // The brand gradient (pink to purple) in this colour mode's own colours
+    function brandGradient(css) {
+        // (Beta 3.17) Classic Dark: mint (deep enough for white text)
+        if (CONFIG.theme === 'classicdark') return css.replace(/#ff5f8f(\s*(?:\d+%)?\s*),\s*#8b3dff/gi, '#27a56f$1, #1d7c53').replace(/#8b3dff/gi, '#1d7c53');
+        // (Beta 3.12) Steamy: the logo's magenta → violet; labels quiet grey (Dark too since 3.17.1)
+        if (CONFIG.theme === 'steamy' || CONFIG.theme === 'dark') return css.replace(/#ff5f8f(\s*(?:\d+%)?\s*),\s*#8b3dff/gi, '#ff3df2$1, #9b3bff').replace(/#8b3dff/gi, '#9b3bff').replace(/#ff8fa3/gi, '#8f8b99');
+        return css;
+    }
+    // (3.31) The styles of single pages and windows (the files from 20 on): their
+    // buttons and accents follow the colour mode too (they stayed pink in all of them)
+    const pageCss = css => readableButtons(recolorCss(brandGradient(css), CONFIG.theme, true));
+
     function injectStyles() {
         const style = document.createElement('style');
         style.id = 'steamy34-styles';
@@ -265,19 +312,18 @@
             BUTTON_CSS + AC_CSS + (CONFIG.searchChips ? SEARCH_CSS : '') + SETTINGS_CSS +
             // the big extras block, in its original order (src\06a-06i)
             EXTRA_CSS + WINDOWS_CSS + CONTROLS_CSS + POPUP_SIDE_CSS + COLLECTIONS_CSS +
-            POPUP_INFO_CSS + MISC_CSS + PHONE_CSS + TOUR_CSS + FOLLOW_CSS + ACCOUNT_CSS +
-            (CONFIG.hideListTags && !isPostView ? HIDE_LIST_TAGS_CSS : '') +
+            POPUP_INFO_CSS + MISC_CSS + PHONE_CSS + TOUR_CSS + FOLLOW_CSS + ACCOUNT_CSS + SITE_FIX_CSS +
+            (hidesTagList ? HIDE_LIST_TAGS_CSS : '') +
             (!isPostView ? LIST_SIDEBAR_CSS : '') +
             (CONFIG.postTagChips && isPostView ? POST_TAGS_CSS : '');
-        // (Beta 3.17) Classic Dark: the brand gradient becomes mint (deep enough for white text)
-        if (CONFIG.theme === 'classicdark') css = css.replace(/#ff5f8f(\s*(?:\d+%)?\s*),\s*#8b3dff/gi, '#27a56f$1, #1d7c53').replace(/#8b3dff/gi, '#1d7c53');
-        // (Beta 3.12) Steamy: the brand gradient's pink → purple becomes the logo's magenta → violet; labels quiet grey
-        if (CONFIG.theme === 'steamy' || CONFIG.theme === 'dark') css = css.replace(/#ff5f8f(\s*(?:\d+%)?\s*),\s*#8b3dff/gi, '#ff3df2$1, #9b3bff').replace(/#8b3dff/gi, '#9b3bff').replace(/#ff8fa3/gi, '#8f8b99');   // (Dark too since 3.17.1)
+        css = brandGradient(css);
         css = recolorCss(css, CONFIG.theme) + THEME_FIX_CSS[CONFIG.theme];   // (every mode is converted - Dark too since 3.17.1)
-        style.textContent = css;
+        style.textContent = readableButtons(css);
         (document.head || document.documentElement).appendChild(style);
     }
     injectStyles();
+    // (3.31) rule34's list pages with a plain search row (Tags, Artists, Wiki, Aliases)
+    if (CONFIG.sitePages && /^(tags|artist|wiki|alias)$/.test(params.get('page') || '') && (params.get('s') || 'list') === 'list') document.documentElement.classList.add('s34-listpg');
 
     // Screenshot mode (20d) was on? Blur from the very first moment
     try {

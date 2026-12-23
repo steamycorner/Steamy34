@@ -59,7 +59,7 @@
         document.body.appendChild(ov);
         document.documentElement.classList.add('s34-feed-open');
         const st = feedState = { ov, list: ov.querySelector('.s34-feed-list'), sheet: ov.querySelector('.s34-feed-sheet'), ids: new Set(), items: [], active: -1,
-            sound: GM_getValue(FEED_SOUND_KEY, false) === true, poll: null, pushed: false, asked: 0, calm: null, tap: null, hold: null, held: false, touch: null, raf: 0 };
+            sound: GM_getValue(FEED_SOUND_KEY, false) === true, sync: null, pushed: false, asked: 0, calm: null, tap: null, hold: null, held: false, touch: null, raf: 0 };
         feedSoundBtn();
         thumbs.forEach(feedAdd);
         const start = startThumb || feedStartThumb();
@@ -71,7 +71,9 @@
         st.list.scrollTop = st.items[i] ? st.items[i].el.offsetTop : 0;
         feedActivate(i);
         // new posts on the page (the next page came in) join the feed
-        st.poll = setInterval(() => { if (feedState === st) feedThumbs().forEach(t => { const x = feedAdd(t); if (x) st.obs.observe(x.el); }); }, 900);
+        // ((3.29) told by the page - it used to look through the whole page every 0.9 s)
+        window.addEventListener('s34-thumbs-added', feedSync);
+        window.addEventListener('s34-layout-changed', feedSync);
         ov.addEventListener('click', feedClick);
         ov.addEventListener('touchstart', feedTouchStart, { passive: true });
         ov.addEventListener('touchmove', feedTouchMove, { passive: true });
@@ -112,7 +114,9 @@
         const st = feedState;
         if (!st) return Promise.resolve();
         feedState = null;
-        clearInterval(st.poll);
+        clearTimeout(st.sync);
+        window.removeEventListener('s34-thumbs-added', feedSync);
+        window.removeEventListener('s34-layout-changed', feedSync);
         clearTimeout(st.calm); clearTimeout(st.tap); clearTimeout(st.hold);
         cancelAnimationFrame(st.raf);
         try { st.obs.disconnect(); } catch (e) {}
@@ -143,6 +147,23 @@
         else if (k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); feedSwipe(-1); }
         else if (k === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); feedSwipe(1); }
     }, true);
+
+    // New posts on the page (or hidden ones shown again): they join at the end
+    function feedSync() {
+        const st = feedState;
+        if (!st) return;
+        clearTimeout(st.sync);
+        st.sync = setTimeout(() => {
+            if (feedState !== st) return;
+            feedThumbs().forEach(t => { const x = feedAdd(t); if (x) st.obs.observe(x.el); });
+            // (a page where everything is hidden: ask for the one after it)
+            if (st.active >= st.items.length - 1) st.sync = setTimeout(() => { if (feedState === st) feedAskMore(); }, 1600);
+        }, 100);
+    }
+    function feedAskMore() {
+        const st = feedState;
+        if (st.active >= st.items.length - 3 && PAGE_LIST.state() === 'more' && Date.now() - st.asked > 1500) { st.asked = Date.now(); PAGE_LIST.more(); }
+    }
 
     function feedGo(dir) {
         const st = feedState, x = st && st.items[st.active + dir];
@@ -188,7 +209,7 @@
         if (feedSheetOpen()) feedFillSheet(cur);
         try { rememberView(cur.id); setThumbViewed(cur.id, true); } catch (e) {}
         // near the end: the next page
-        if (i >= st.items.length - 3 && PAGE_LIST.state() === 'more' && Date.now() - st.asked > 1500) { st.asked = Date.now(); PAGE_LIST.more(); }
+        feedAskMore();
     }
 
     function feedLoad(x) {
@@ -576,5 +597,5 @@
         html.s34-feed-open .s34-toasts { z-index: 2147483100 !important; }
         html.s34-feed-open .s34-overlay, html.s34-feed-open .s34-cmenu { z-index: 2147483200 !important; }
     `;
-    { const st = document.createElement('style'); st.id = 's34-phone-feed'; st.textContent = FEED_CSS; (document.head || document.documentElement).appendChild(st); }
+    { const st = document.createElement('style'); st.id = 's34-phone-feed'; st.textContent = pageCss(FEED_CSS); (document.head || document.documentElement).appendChild(st); }
     onReady(() => setTimeout(() => { try { setupPhoneFeed(); } catch (e) { console.warn('[steamy34] Feed:', e); } }, 60));
