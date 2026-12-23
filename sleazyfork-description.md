@@ -6,6 +6,8 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.33, with your optional API key:** artist names on thumbnails without loading extra pages, and a check for deleted posts in your collections.
+>
 > **New in Beta 3.32: comments under a post as speech bubbles.** Profiles, My Mail, Suggest an alias and Other Sites have the new look too.
 >
 > **New in Beta 3.31: a clean-up of rule34's pages.** On phones, pools show their cover and creator again and My Mail its titles; the Wiki has its "Recent Changes" back; buttons follow your colour mode everywhere.
@@ -76,7 +78,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - **Keep a filter everywhere** (off by default): posts under your score or size are greyed out with the reason, on the posts page, in the Following window and on Home – or removed from the posts page. Pools and your own favourites are left alone
 - Hides viewed, downloaded or **collected** posts if you like – or greys them out in place; a post you open never jumps away
 - Collections: your own folders of posts – optionally on all your devices (their posts are favourited too, so they're on your phone). With one collection (or "the one used last") the button saves straight away. **Watch later** is ready-made; **"Out once downloaded"** takes posts out when you download them
-- Collection tools: search, shuffle, pick a cover, sort the posts or drag them into your own order, add a note
+- Collection tools: search, shuffle, pick a cover, sort the posts or drag them into your own order, add a note, find deleted posts (with your API key)
 - **Look-alikes:** the same picture or video uploaded again gets a ≈ mark – click it for every upload, oldest first. Grey them out if you like, find them in your collections and keep the best-tagged one; downloading one you already have asks first. Compared on your device, nothing is sent anywhere
 - **Import saved posts** from another app or site into a collection (a .json export or a list of links)
 - **Search and shuffle your favourites** – on your favourites page, by tags or post number
@@ -113,7 +115,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - Settings with a search box: type a word and jump straight to the right option
 - Works with the keyboard (Tab, Enter) as well
 - Backup and restore of all your settings and data – e.g. to move everything to your phone. Or without a file: **Copy sync code** here, **Paste sync code** there – you pick the parts
-- **Optional: your rule34 API key** (Settings → API key) for new-post counts and hover previews – fewer Cloudflare checks. The key only goes to rule34's own API, stays in your browser and is never in a backup. Without it only one thing is missing: versions of a picture aren't grouped as "+N versions" on the posts page
+- **Optional: your rule34 API key** (Settings → API key) for new-post counts, hover previews and artist names on thumbnails – fewer Cloudflare checks. The key only goes to rule34's own API, stays in your browser and is never in a backup. Without it only two things are missing: versions of a picture aren't grouped as "+N versions" on the posts page, and collections can't be checked for deleted posts
 
 ## Good to know: the Cloudflare check
 

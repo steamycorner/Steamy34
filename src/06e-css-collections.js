@@ -82,6 +82,14 @@
             font-weight: 600;
         }
         .s34-tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* (3.33) deleted from rule34 */
+        .s34-win .s34-gone-note { flex-direction: row; flex-wrap: wrap; align-items: center; opacity: 1; font-size: 12.5px; }
+        .s34-gone-note span { margin-right: auto; }
+        .s34-win .s34-gone-note button { padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent !important; color: inherit !important; border: 1px solid rgba(128,128,128,.55) !important; }
+        .s34-win .s34-gone-note button:hover { border-color: #ffb347 !important; }
+        @media (max-width: 640px) { .s34-gone-note span { flex-basis: 100%; } }
+        .s34-tile.s34-tile-gone .s34-tile-img { filter: grayscale(1); opacity: .45; }
+        .s34-tile-goneb { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 2px 7px; font-size: 10.5px; font-weight: 700; background: #b3261e !important; color: #fff !important; pointer-events: none; }
         .s34-tile-cap { padding: 6px 8px 8px; min-width: 0; }
         .s34-tile-title { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-tile-sub { font-size: 10.5px; opacity: .5; }

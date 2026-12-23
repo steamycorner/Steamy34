@@ -884,6 +884,7 @@
         ['steamy34_downloaded', 'Downloaded posts', 'Post numbers you downloaded (for the ⬇ mark)', {}],
         ['steamy34_dlhistory', 'Download tags', 'Artist / character / series of each download (for Stats)', []],
         ['steamy34_collections', 'Collections', 'Your own folders of saved posts', []],
+        ['steamy34_gone', 'Deleted posts check', 'Which posts in your collections were still on rule34 when you checked, and which are gone', {}],
         ['steamy34_viewed', 'Viewed posts', 'Post numbers you opened (for the eye mark)', {}],
         ['steamy34_favs', 'Favourite marks', 'Posts you added to favourites (the ♥ stays filled)', {}],
         ['steamy34_favindex', 'Your favourites list', 'Post numbers, tags and thumbnail addresses of your favourites, so you can search and shuffle them – read again from rule34 when needed, never in a backup', {}],

@@ -495,6 +495,7 @@
         const w = openWindow({ cls: 's34-coll-overlay', icon: FOLDER_SVG, title: 'Collections', width: 820 });
         let current = openId || null;
         let downloading = null; // { stop }
+        let goneJob = null, goneOnly = false; // ((3.33) the check for deleted posts: { stop, id, text })
         let showBlocked = false;              // (Beta 3.9.1) "Show blacklisted (N)"
         const shownNow = new Set();           // single posts uncovered with "Show"
         let allQuery = '', oneQuery = '';     // ((3.27) the search: in all collections / in the open one)
@@ -505,6 +506,7 @@
 
         function renderList() {
             current = null;
+            goneOnly = false;
             w.setTitle('Collections');
             const list = getCollections();
             const where = CONFIG.collectionsSync ? 'on all your devices (as favourites)' : 'only on this device';
@@ -627,6 +629,7 @@
                     <div class="s34-coll-menu" hidden>
                         <button type="button" data-a="rename">Rename</button>
                         <button type="button" data-a="lookalikes">Find look-alikes</button>
+                        <button type="button" data-a="gone" title="Asks rule34 which of these posts were deleted there (needs your API key)">Check for deleted posts</button>
                         <button type="button" data-a="dropdone" hidden></button>
                         <button type="button" data-a="delete" class="s34-coll-danger">Delete collection</button>
                     </div>
@@ -641,6 +644,31 @@
                 if (menu) menu.hidden = true;
                 if (act === 'back') { if (downloading) downloading.stop = true; renderList(); }
                 else if (act === 'lookalikes') { const lw = openLookAlikes({ collection: id }); if (lw) lw.onChange = () => { if (current === id) renderOne(id); }; }
+                else if (act === 'gone') {
+                    if (goneJob && goneJob.id !== id) { showToast('Another collection is being checked right now – this one after it.'); return; }
+                    if (goneJob) { goneJob.stop = true; return; }
+                    if (downloading) { showToast('The download comes first – check for deleted posts when it\'s done.'); return; }
+                    if (!hasApiKey()) {
+                        showToast('This needs your rule34 API key – only the API can say which posts were deleted.', 'Add a key', () => { w.close(); try { sessionStorage.setItem(SETTINGS_TAB_KEY, 'api'); } catch (err) {} openSettings(); }, 9000);
+                        return;
+                    }
+                    const job = goneJob = { stop: false, id };
+                    const say = (text, last) => {
+                        job.text = last ? '' : text;
+                        const s = current === id && w.body.querySelector('.s34-win-status');
+                        if (s) { s.hidden = false; s.textContent = text; }
+                    };
+                    const mb = bar.querySelector('[data-a="gone"]');
+                    mb.textContent = '■ Stop the check';
+                    const r = await checkGonePosts(c.posts.map(p => p.id), job, (done, total, wait) =>
+                        say(`Asking rule34 about each post: ${done} of ${total}` + (wait ? ' – a short break, rule34 only allows so many a minute' : '') + ' (⋯ stops it)'));
+                    goneJob = null;
+                    if (!w.overlay.isConnected) return;
+                    if (current === id) renderOne(id);
+                    const n = r.gone.length;
+                    const result = (r.error ? `Stopped: ${r.error}. ` : r.stopped ? 'Stopped. ' : '✓ ') + `Checked ${r.checked} post${r.checked === 1 ? '' : 's'}: ` + (n ? `${n} gone from rule34.` : r.error || r.stopped ? 'none marked as gone so far.' : 'all still there.');
+                    if (current === id) say(result, true); else showToast(`"${c.name}": ${result}`);
+                }
                 else if (act === 'dropdone') {
                     const all = getCollections();
                     const col = all.find(x => x.id === id);
@@ -731,8 +759,12 @@
             sortSel.addEventListener('change', () => setSort(sortSel.value));
             // (3.27) search + shuffle: only what you see - the saved order stays
             const test = postSearch(oneQuery);
-            let shown = c.posts.filter(p => !test || test(tagsOf(p), p.id));
-            const canDrag = sort === 'mine' && !test && shown.length > 1;
+            const gone = getGone();
+            const isGone = p => gone[p.id] < 0;
+            const goneN = c.posts.filter(isGone).length;
+            if (!goneN) goneOnly = false;
+            let shown = c.posts.filter(p => (!test || test(tagsOf(p), p.id)) && (!goneOnly || isGone(p)));
+            const canDrag = sort === 'mine' && !test && !goneOnly && shown.length > 1;
             const findRow = buildFindRow({
                 value: oneQuery, placeholder: 'Search this collection: tags or a post number', shuffled: sort === 'shuffle',
                 onSearch: v => { oneQuery = v; renderOne(id); },
@@ -953,17 +985,42 @@
                 });
                 acts.append(cv, rm);
                 tile.append(link, cap, acts);
+                if (isGone(p)) {
+                    tile.classList.add('s34-tile-gone');
+                    const gb = document.createElement('span');
+                    gb.className = 's34-tile-goneb';
+                    gb.textContent = 'Deleted';
+                    tile.appendChild(gb);
+                    cap.lastChild.textContent = CONFIG.trackDownloads && isDownloaded(p.id) ? 'gone – you have it' : 'gone from rule34';
+                }
                 const hit = hitOf(p);
                 if (hit.length && !showBlocked && !shownNow.has(p.id)) coverBlockedTile(tile, link, hit, () => { shownNow.add(p.id); uncoverTile(tile); });
                 tiles.appendChild(tile);
             });
             w.body.append(bar, findRow, note, status);
+            if (goneJob && goneJob.id === id) {
+                bar.querySelector('[data-a="gone"]').textContent = '■ Stop the check';
+                if (goneJob.text) { status.hidden = false; status.textContent = goneJob.text; }
+            }
+            if (goneN) w.body.appendChild(goneNote(goneN, goneOnly, () => { goneOnly = !goneOnly; renderOne(id); }, () => {
+                const all = getCollections();
+                const col = all.find(x => x.id === id);
+                const out = [];
+                col.posts.forEach((p, i) => { if (isGone(p)) out.push({ col: id, name: col.name, entry: p, index: i }); });
+                col.posts = col.posts.filter(p => !isGone(p));
+                saveCollections(all);
+                renderOne(id);
+                showToast(`Took ${out.length} deleted post${out.length === 1 ? '' : 's'} out of "${col.name}".`, 'Undo', () => {
+                    restoreToCollections(out);
+                    if (current === id) renderOne(id);
+                }, 9000);
+            }));
             const noTags = test ? c.posts.filter(p => !tagsOf(p)).length : 0;
             if (noTags) w.body.appendChild(noTagsNote(noTags));
             w.body.appendChild(tiles);
         }
 
-        w.onClose = () => { if (downloading) downloading.stop = true; };
+        w.onClose = () => { if (downloading) downloading.stop = true; if (goneJob) goneJob.stop = true; };
         if (current) renderOne(current); else renderList();
     }
 

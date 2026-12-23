@@ -44,11 +44,11 @@
     // Kept under rule34's limit: at most API_PER_MINUTE requests a minute -
     // past that, the normal pages take over until the minute is through
     const apiTimes = [];
-    const apiStats = { uses: 0, lastError: '' };
-    function apiRoom() {
+    const apiStats = { uses: 0, lastError: '', types: 0 }; // (types: tag types it brought along)
+    function apiRoom(keepFree = 0) { // (keepFree: leave that many for the rest)
         const now = Date.now();
         while (apiTimes.length && now - apiTimes[0] > 60000) apiTimes.shift();
-        return apiTimes.length < API_PER_MINUTE;
+        return apiTimes.length < API_PER_MINUTE - keepFree;
     }
 
     // One API request. The ONLY place the key is used: it goes into this
@@ -91,10 +91,46 @@
         });
     }
 
+    // (3.33) With fields=tag_info each post also says what its tags are (artist,
+    // character …): tag_info: [{ tag, type, count }]. Read carefully - anything
+    // unexpected is skipped, and the old ways to find the types take over.
+    const API_TAG_TYPES = { 0: 'general', 1: 'artist', 3: 'copyright', 4: 'character', 5: 'metadata',
+        tag: 'general', general: 'general', artist: 'artist', copyright: 'copyright', series: 'copyright', character: 'character', char: 'character', metadata: 'metadata', meta: 'metadata' };
+    function learnApiTypes(list) {
+        let seen = 0, learned = 0;
+        list.forEach(p => {
+            const info = p && p.tag_info;
+            (Array.isArray(info) ? info : []).forEach(t => {
+                const tag = unescapeHtml(String(t && (t.tag || t.name) || '')).toLowerCase().trim();
+                const type = API_TAG_TYPES[String(t && t.type != null ? t.type : '').toLowerCase().trim()];
+                if (!tag || /\s/.test(tag) || !type) return;
+                seen++;
+                if (tagTypes.get(tag) !== type) { tagTypes.set(tag, type); learned++; }
+            });
+        });
+        apiStats.types += seen;
+        if (learned) {
+            scheduleTagTypeSave();
+            if (CONFIG.thumbTagBar && !isPostView) refreshTagBars();
+        }
+        return seen;
+    }
+    const apiList = data => (Array.isArray(data) ? data : data && Array.isArray(data.post) ? data.post : []);
+
+    // One post by its number, tag types included - null: rule34 has none
+    async function apiPostById(id) {
+        const list = apiList(await apiGet({ s: 'post', id: String(id), fields: 'tag_info' }));
+        const raw = list.find(p => p && String(p.id) === String(id)) || null;
+        if (raw) learnApiTypes([raw]);
+        return raw;
+    }
+
     // Posts for a search, newest first (as rule34 sorts them, filters included)
-    async function apiPosts(tags, limit = 100, pid = 0) {
-        const data = await apiGet({ s: 'post', tags: tags || '', limit: String(limit), pid: String(pid) });
-        const list = Array.isArray(data) ? data : data && Array.isArray(data.post) ? data.post : [];
+    // withTypes: their tag types come along (learned right here)
+    async function apiPosts(tags, limit = 100, pid = 0, withTypes = false) {
+        const data = await apiGet(Object.assign({ s: 'post', tags: tags || '', limit: String(limit), pid: String(pid) }, withTypes ? { fields: 'tag_info' } : {}));
+        const list = apiList(data);
+        if (withTypes) learnApiTypes(list);
         return list.map(p => ({
             id: parseInt(p.id, 10) || 0,
             tags: unescapeHtml(String(p.tags || '')).toLowerCase().trim(),
@@ -117,8 +153,7 @@
         try { id = new URL(postUrl, location.href).searchParams.get('id') || ''; } catch (e) {}
         if (!/^\d+$/.test(id)) return null;
         try {
-            const data = await apiGet({ s: 'post', id });
-            const raw = (Array.isArray(data) ? data : data && Array.isArray(data.post) ? data.post : [])[0];
+            const raw = await apiPostById(id);
             const p = raw && { file: String(raw.file_url || '') };
             if (!p || !p.file) return null;
             const isVideo = /\.(mp4|webm)(\?|$)/i.test(p.file);
@@ -141,7 +176,9 @@
             <ul class="s34-api-list">
                 <li>counting new posts of the artists you follow and your saved searches</li>
                 <li>finding the file for hover previews</li>
+                <li>artist and character names on thumbnails, without opening each post</li>
                 <li>pictures for older downloads in your Downloads window</li>
+                <li>finding deleted posts in your collections (⋯ → "Check for deleted posts")</li>
             </ul>
             <p>That's far less for rule34 to send – so Cloudflare checks come less often, and these things get quicker. Anything that doesn't work through the API simply uses the normal pages.</p>
             <div class="s34-set-cardhead">What steamy34 promises</div>
@@ -172,7 +209,7 @@
             wrap.classList.toggle('s34-api-on', on);
             wrap.querySelector('[data-api="test"]').disabled = !on;
             wrap.querySelector('[data-api="remove"]').disabled = !on;
-            if (on) say('✓ A key is saved in this browser. In use for new-post counts and hover previews.', 'ok');
+            if (on) say('✓ A key is saved in this browser. In use for new-post counts, hover previews and artist names.', 'ok');
             else say('No key – steamy34 uses the normal pages, as always.', '');
         };
         wrap.addEventListener('click', async e => {
@@ -194,8 +231,11 @@
                 b.disabled = true;
                 say('Asking rule34…', '');
                 try {
-                    const posts = await apiPosts('', 1);
-                    say(posts.length ? '✓ It works – rule34 answered.' : '✓ rule34 answered (with nothing – unusual, but the key was accepted).', 'ok');
+                    const before = apiStats.types;
+                    const posts = await apiPosts('', 1, 0, true);
+                    let one = null;
+                    if (posts.length) { try { one = await apiPostById(posts[0].id); } catch (e) {} }
+                    say(posts.length ? '✓ It works – rule34 answered. Artist names: ' + (apiStats.types > before ? '✓' : '✗') + ' · Deleted posts: ' + (one ? '✓' : '✗') : '✓ rule34 answered (with nothing – unusual, but the key was accepted).', 'ok');
                 } catch (err) {
                     say(err.limit ? err.message : 'rule34 didn\'t accept it (' + (err.message || err) + '). Copy the line from Options again – or remove the key.', 'bad');
                 }

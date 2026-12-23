@@ -257,6 +257,10 @@
                 // scrolled past. Anything far off screen is dropped for now.
                 const thumb = lookupQueue.pop();
                 try {
+                    // (3.33) The page's own API request knows most names already: it goes first
+                    await Promise.race([pageTypesFirst.then(() => pageTypes), pageSleep(6000)]);
+                    lookupProgressAt = Date.now();
+                    if (myRun !== lookupRunId) { lookupQueue.push(thumb); break; }
                     const link = thumb.querySelector('a[href]');
                     if (!thumb.isConnected || !link || !nearViewport(thumb)) { unqueue(thumb); continue; }
 
@@ -265,6 +269,20 @@
 
                     const postId = new URL(link.href, location.href).searchParams.get('id');
                     let usedPostPage = false;
+
+                    // 0) (3.33) With an API key: one small request names all its tags
+                    if (hasApiKey() && apiRoom(API_KEEP_FREE * 2) && /^\d+$/.test(postId || '')) {
+                        const before = apiStats.types;
+                        try { await apiPostById(postId); } catch (e) {}
+                        lookupProgressAt = Date.now();
+                        if (myRun !== lookupRunId) { lookupQueue.push(thumb); break; }
+                        if (apiStats.types > before) {
+                            thumb.dataset.s34Lookup = 'done';
+                            renderTagBar(thumb);
+                            await pageSleep(400);
+                            continue;
+                        }
+                    }
 
                     // 1) Ask the suggestion server about the unknown tags
                     //    (not affected by the site's Cloudflare checks)

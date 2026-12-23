@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.32-beta
+// @version      3.33-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -3260,6 +3260,14 @@
             font-weight: 600;
         }
         .s34-tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* (3.33) deleted from rule34 */
+        .s34-win .s34-gone-note { flex-direction: row; flex-wrap: wrap; align-items: center; opacity: 1; font-size: 12.5px; }
+        .s34-gone-note span { margin-right: auto; }
+        .s34-win .s34-gone-note button { padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent !important; color: inherit !important; border: 1px solid rgba(128,128,128,.55) !important; }
+        .s34-win .s34-gone-note button:hover { border-color: #ffb347 !important; }
+        @media (max-width: 640px) { .s34-gone-note span { flex-basis: 100%; } }
+        .s34-tile.s34-tile-gone .s34-tile-img { filter: grayscale(1); opacity: .45; }
+        .s34-tile-goneb { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 2px 7px; font-size: 10.5px; font-weight: 700; background: #b3261e !important; color: #fff !important; pointer-events: none; }
         .s34-tile-cap { padding: 6px 8px 8px; min-width: 0; }
         .s34-tile-title { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .s34-tile-sub { font-size: 10.5px; opacity: .5; }
@@ -11998,8 +12006,18 @@
     // (Beta 3.9.4) Versions of one picture (parent / child) as one thumbnail:
     // the first one stays, the others fold into "+N versions". Only rule34's
     // API says which posts belong together, so this needs the API key.
-    async function groupVariants(thumbs) {
-        if (!CONFIG.groupVariants || isPostView || !hasApiKey() || !thumbs.length || favMix) return; // (shuffled favourites stay in their mix)
+    // (3.33) The same request brings the tag types of the whole page (artist and
+    // character names on thumbnails) - the name lookups wait for it (pageTypes).
+    const pageTypesFirst = isPostView ? Promise.resolve() : new Promise(r => onReady(() => setTimeout(r, 350)));
+    let pageTypes = Promise.resolve();
+    function groupVariants(thumbs) {
+        const job = groupPage(thumbs);
+        const all = pageTypes = Promise.all([pageTypes, job.catch(() => {})]).then(() => {});
+        return job.then(() => all);
+    }
+    async function groupPage(thumbs) {
+        const names = CONFIG.thumbTagBar && CONFIG.tagBarLookup && thumbs.some(t => thumbTagList(t).some(x => !tagTypes.has(x)));
+        if (!(CONFIG.groupVariants || names) || isPostView || !hasApiKey() || !thumbs.length || favMix) return; // (shuffled favourites stay in their mix)
         const ids = thumbs.map(t => parseInt(thumbPostId(t), 10)).filter(Boolean);
         if (ids.length < 2) return;
         // ((3.28.3, a Fable note) rule34 takes each special word once: the search's own
@@ -12007,8 +12025,8 @@
         const tags = (params.get('tags') || '').replace(/\+/g, ' ').replace(/(^|\s)-?id:\S+/gi, ' ').trim();
         const q = (tags === 'all' ? '' : tags) + ' id:>=' + Math.min(...ids) + ' id:<=' + Math.max(...ids);
         let posts = [];
-        try { posts = await apiPosts(q.trim(), 100); } catch (e) { return; }
-        if (favMix) return; // (shuffled meanwhile)
+        try { posts = await apiPosts(q.trim(), 100, 0, names); } catch (e) { return; }
+        if (!CONFIG.groupVariants || favMix) return; // (shuffled meanwhile)
         if (CONFIG.verAll) setTimeout(() => addFilteredVersions(posts).catch(() => {}), 0);
         const parentOf = {};
         posts.forEach(p => { parentOf[p.id] = p.parent || 0; });
@@ -12406,6 +12424,10 @@
                 // scrolled past. Anything far off screen is dropped for now.
                 const thumb = lookupQueue.pop();
                 try {
+                    // (3.33) The page's own API request knows most names already: it goes first
+                    await Promise.race([pageTypesFirst.then(() => pageTypes), pageSleep(6000)]);
+                    lookupProgressAt = Date.now();
+                    if (myRun !== lookupRunId) { lookupQueue.push(thumb); break; }
                     const link = thumb.querySelector('a[href]');
                     if (!thumb.isConnected || !link || !nearViewport(thumb)) { unqueue(thumb); continue; }
 
@@ -12414,6 +12436,20 @@
 
                     const postId = new URL(link.href, location.href).searchParams.get('id');
                     let usedPostPage = false;
+
+                    // 0) (3.33) With an API key: one small request names all its tags
+                    if (hasApiKey() && apiRoom(API_KEEP_FREE * 2) && /^\d+$/.test(postId || '')) {
+                        const before = apiStats.types;
+                        try { await apiPostById(postId); } catch (e) {}
+                        lookupProgressAt = Date.now();
+                        if (myRun !== lookupRunId) { lookupQueue.push(thumb); break; }
+                        if (apiStats.types > before) {
+                            thumb.dataset.s34Lookup = 'done';
+                            renderTagBar(thumb);
+                            await pageSleep(400);
+                            continue;
+                        }
+                    }
 
                     // 1) Ask the suggestion server about the unknown tags
                     //    (not affected by the site's Cloudflare checks)
@@ -14444,7 +14480,7 @@
         const count = o => { try { return Object.keys(o || {}).length; } catch (e) { return '?'; } };
         lines.push('Data: following ' + f.artists.length + ' (artists, characters, series) · viewed ' + count(loadViewed()) +
                    ' · downloaded ' + count(loadDownloaded()) + ' · blacklist ' + readBlocklist().length + ' tags · collections ' + getCollections().length +
-                   ' · saved searches ' + getSavedSearches().length + ' · API key ' + (hasApiKey() ? 'yes (used ' + apiStats.uses + 'x this page' + (apiStats.lastError ? ', last problem: ' + apiStats.lastError.replace(/[A-Za-z0-9]{24,}/g, '…') : '') + ')' : 'no')); // (never the key itself)
+                   ' · saved searches ' + getSavedSearches().length + ' · API key ' + (hasApiKey() ? 'yes (used ' + apiStats.uses + 'x this page, ' + apiStats.types + ' tag types' + (apiStats.lastError ? ', last problem: ' + apiStats.lastError.replace(/[A-Za-z0-9]{24,}/g, '…') : '') + ')' : 'no')); // (never the key itself)
         lines.push('Blacklist cookie: ' + readCookieBlocklist().length + ' tags' + (blCookieRepaired ? ' (was ' + blCookieRepaired + ' on this page – written fresh)' : ' · OK'));
         const site = siteShapeProblems();
         lines.push('Site check: ' + (site.length ? 'missing ' + site.join(', ') : 'OK'));
@@ -15576,11 +15612,11 @@
     // Kept under rule34's limit: at most API_PER_MINUTE requests a minute -
     // past that, the normal pages take over until the minute is through
     const apiTimes = [];
-    const apiStats = { uses: 0, lastError: '' };
-    function apiRoom() {
+    const apiStats = { uses: 0, lastError: '', types: 0 }; // (types: tag types it brought along)
+    function apiRoom(keepFree = 0) { // (keepFree: leave that many for the rest)
         const now = Date.now();
         while (apiTimes.length && now - apiTimes[0] > 60000) apiTimes.shift();
-        return apiTimes.length < API_PER_MINUTE;
+        return apiTimes.length < API_PER_MINUTE - keepFree;
     }
 
     // One API request. The ONLY place the key is used: it goes into this
@@ -15623,10 +15659,46 @@
         });
     }
 
+    // (3.33) With fields=tag_info each post also says what its tags are (artist,
+    // character …): tag_info: [{ tag, type, count }]. Read carefully - anything
+    // unexpected is skipped, and the old ways to find the types take over.
+    const API_TAG_TYPES = { 0: 'general', 1: 'artist', 3: 'copyright', 4: 'character', 5: 'metadata',
+        tag: 'general', general: 'general', artist: 'artist', copyright: 'copyright', series: 'copyright', character: 'character', char: 'character', metadata: 'metadata', meta: 'metadata' };
+    function learnApiTypes(list) {
+        let seen = 0, learned = 0;
+        list.forEach(p => {
+            const info = p && p.tag_info;
+            (Array.isArray(info) ? info : []).forEach(t => {
+                const tag = unescapeHtml(String(t && (t.tag || t.name) || '')).toLowerCase().trim();
+                const type = API_TAG_TYPES[String(t && t.type != null ? t.type : '').toLowerCase().trim()];
+                if (!tag || /\s/.test(tag) || !type) return;
+                seen++;
+                if (tagTypes.get(tag) !== type) { tagTypes.set(tag, type); learned++; }
+            });
+        });
+        apiStats.types += seen;
+        if (learned) {
+            scheduleTagTypeSave();
+            if (CONFIG.thumbTagBar && !isPostView) refreshTagBars();
+        }
+        return seen;
+    }
+    const apiList = data => (Array.isArray(data) ? data : data && Array.isArray(data.post) ? data.post : []);
+
+    // One post by its number, tag types included - null: rule34 has none
+    async function apiPostById(id) {
+        const list = apiList(await apiGet({ s: 'post', id: String(id), fields: 'tag_info' }));
+        const raw = list.find(p => p && String(p.id) === String(id)) || null;
+        if (raw) learnApiTypes([raw]);
+        return raw;
+    }
+
     // Posts for a search, newest first (as rule34 sorts them, filters included)
-    async function apiPosts(tags, limit = 100, pid = 0) {
-        const data = await apiGet({ s: 'post', tags: tags || '', limit: String(limit), pid: String(pid) });
-        const list = Array.isArray(data) ? data : data && Array.isArray(data.post) ? data.post : [];
+    // withTypes: their tag types come along (learned right here)
+    async function apiPosts(tags, limit = 100, pid = 0, withTypes = false) {
+        const data = await apiGet(Object.assign({ s: 'post', tags: tags || '', limit: String(limit), pid: String(pid) }, withTypes ? { fields: 'tag_info' } : {}));
+        const list = apiList(data);
+        if (withTypes) learnApiTypes(list);
         return list.map(p => ({
             id: parseInt(p.id, 10) || 0,
             tags: unescapeHtml(String(p.tags || '')).toLowerCase().trim(),
@@ -15649,8 +15721,7 @@
         try { id = new URL(postUrl, location.href).searchParams.get('id') || ''; } catch (e) {}
         if (!/^\d+$/.test(id)) return null;
         try {
-            const data = await apiGet({ s: 'post', id });
-            const raw = (Array.isArray(data) ? data : data && Array.isArray(data.post) ? data.post : [])[0];
+            const raw = await apiPostById(id);
             const p = raw && { file: String(raw.file_url || '') };
             if (!p || !p.file) return null;
             const isVideo = /\.(mp4|webm)(\?|$)/i.test(p.file);
@@ -15673,7 +15744,9 @@
             <ul class="s34-api-list">
                 <li>counting new posts of the artists you follow and your saved searches</li>
                 <li>finding the file for hover previews</li>
+                <li>artist and character names on thumbnails, without opening each post</li>
                 <li>pictures for older downloads in your Downloads window</li>
+                <li>finding deleted posts in your collections (⋯ → "Check for deleted posts")</li>
             </ul>
             <p>That's far less for rule34 to send – so Cloudflare checks come less often, and these things get quicker. Anything that doesn't work through the API simply uses the normal pages.</p>
             <div class="s34-set-cardhead">What steamy34 promises</div>
@@ -15704,7 +15777,7 @@
             wrap.classList.toggle('s34-api-on', on);
             wrap.querySelector('[data-api="test"]').disabled = !on;
             wrap.querySelector('[data-api="remove"]').disabled = !on;
-            if (on) say('✓ A key is saved in this browser. In use for new-post counts and hover previews.', 'ok');
+            if (on) say('✓ A key is saved in this browser. In use for new-post counts, hover previews and artist names.', 'ok');
             else say('No key – steamy34 uses the normal pages, as always.', '');
         };
         wrap.addEventListener('click', async e => {
@@ -15726,8 +15799,11 @@
                 b.disabled = true;
                 say('Asking rule34…', '');
                 try {
-                    const posts = await apiPosts('', 1);
-                    say(posts.length ? '✓ It works – rule34 answered.' : '✓ rule34 answered (with nothing – unusual, but the key was accepted).', 'ok');
+                    const before = apiStats.types;
+                    const posts = await apiPosts('', 1, 0, true);
+                    let one = null;
+                    if (posts.length) { try { one = await apiPostById(posts[0].id); } catch (e) {} }
+                    say(posts.length ? '✓ It works – rule34 answered. Artist names: ' + (apiStats.types > before ? '✓' : '✗') + ' · Deleted posts: ' + (one ? '✓' : '✗') : '✓ rule34 answered (with nothing – unusual, but the key was accepted).', 'ok');
                 } catch (err) {
                     say(err.limit ? err.message : 'rule34 didn\'t accept it (' + (err.message || err) + '). Copy the line from Options again – or remove the key.', 'bad');
                 }
@@ -16822,6 +16898,7 @@
         ['steamy34_downloaded', 'Downloaded posts', 'Post numbers you downloaded (for the ⬇ mark)', {}],
         ['steamy34_dlhistory', 'Download tags', 'Artist / character / series of each download (for Stats)', []],
         ['steamy34_collections', 'Collections', 'Your own folders of saved posts', []],
+        ['steamy34_gone', 'Deleted posts check', 'Which posts in your collections were still on rule34 when you checked, and which are gone', {}],
         ['steamy34_viewed', 'Viewed posts', 'Post numbers you opened (for the eye mark)', {}],
         ['steamy34_favs', 'Favourite marks', 'Posts you added to favourites (the ♥ stays filled)', {}],
         ['steamy34_favindex', 'Your favourites list', 'Post numbers, tags and thumbnail addresses of your favourites, so you can search and shuffle them – read again from rule34 when needed, never in a backup', {}],
@@ -18997,6 +19074,7 @@
         const w = openWindow({ cls: 's34-coll-overlay', icon: FOLDER_SVG, title: 'Collections', width: 820 });
         let current = openId || null;
         let downloading = null; // { stop }
+        let goneJob = null, goneOnly = false; // ((3.33) the check for deleted posts: { stop, id, text })
         let showBlocked = false;              // (Beta 3.9.1) "Show blacklisted (N)"
         const shownNow = new Set();           // single posts uncovered with "Show"
         let allQuery = '', oneQuery = '';     // ((3.27) the search: in all collections / in the open one)
@@ -19007,6 +19085,7 @@
 
         function renderList() {
             current = null;
+            goneOnly = false;
             w.setTitle('Collections');
             const list = getCollections();
             const where = CONFIG.collectionsSync ? 'on all your devices (as favourites)' : 'only on this device';
@@ -19129,6 +19208,7 @@
                     <div class="s34-coll-menu" hidden>
                         <button type="button" data-a="rename">Rename</button>
                         <button type="button" data-a="lookalikes">Find look-alikes</button>
+                        <button type="button" data-a="gone" title="Asks rule34 which of these posts were deleted there (needs your API key)">Check for deleted posts</button>
                         <button type="button" data-a="dropdone" hidden></button>
                         <button type="button" data-a="delete" class="s34-coll-danger">Delete collection</button>
                     </div>
@@ -19143,6 +19223,31 @@
                 if (menu) menu.hidden = true;
                 if (act === 'back') { if (downloading) downloading.stop = true; renderList(); }
                 else if (act === 'lookalikes') { const lw = openLookAlikes({ collection: id }); if (lw) lw.onChange = () => { if (current === id) renderOne(id); }; }
+                else if (act === 'gone') {
+                    if (goneJob && goneJob.id !== id) { showToast('Another collection is being checked right now – this one after it.'); return; }
+                    if (goneJob) { goneJob.stop = true; return; }
+                    if (downloading) { showToast('The download comes first – check for deleted posts when it\'s done.'); return; }
+                    if (!hasApiKey()) {
+                        showToast('This needs your rule34 API key – only the API can say which posts were deleted.', 'Add a key', () => { w.close(); try { sessionStorage.setItem(SETTINGS_TAB_KEY, 'api'); } catch (err) {} openSettings(); }, 9000);
+                        return;
+                    }
+                    const job = goneJob = { stop: false, id };
+                    const say = (text, last) => {
+                        job.text = last ? '' : text;
+                        const s = current === id && w.body.querySelector('.s34-win-status');
+                        if (s) { s.hidden = false; s.textContent = text; }
+                    };
+                    const mb = bar.querySelector('[data-a="gone"]');
+                    mb.textContent = '■ Stop the check';
+                    const r = await checkGonePosts(c.posts.map(p => p.id), job, (done, total, wait) =>
+                        say(`Asking rule34 about each post: ${done} of ${total}` + (wait ? ' – a short break, rule34 only allows so many a minute' : '') + ' (⋯ stops it)'));
+                    goneJob = null;
+                    if (!w.overlay.isConnected) return;
+                    if (current === id) renderOne(id);
+                    const n = r.gone.length;
+                    const result = (r.error ? `Stopped: ${r.error}. ` : r.stopped ? 'Stopped. ' : '✓ ') + `Checked ${r.checked} post${r.checked === 1 ? '' : 's'}: ` + (n ? `${n} gone from rule34.` : r.error || r.stopped ? 'none marked as gone so far.' : 'all still there.');
+                    if (current === id) say(result, true); else showToast(`"${c.name}": ${result}`);
+                }
                 else if (act === 'dropdone') {
                     const all = getCollections();
                     const col = all.find(x => x.id === id);
@@ -19233,8 +19338,12 @@
             sortSel.addEventListener('change', () => setSort(sortSel.value));
             // (3.27) search + shuffle: only what you see - the saved order stays
             const test = postSearch(oneQuery);
-            let shown = c.posts.filter(p => !test || test(tagsOf(p), p.id));
-            const canDrag = sort === 'mine' && !test && shown.length > 1;
+            const gone = getGone();
+            const isGone = p => gone[p.id] < 0;
+            const goneN = c.posts.filter(isGone).length;
+            if (!goneN) goneOnly = false;
+            let shown = c.posts.filter(p => (!test || test(tagsOf(p), p.id)) && (!goneOnly || isGone(p)));
+            const canDrag = sort === 'mine' && !test && !goneOnly && shown.length > 1;
             const findRow = buildFindRow({
                 value: oneQuery, placeholder: 'Search this collection: tags or a post number', shuffled: sort === 'shuffle',
                 onSearch: v => { oneQuery = v; renderOne(id); },
@@ -19455,17 +19564,42 @@
                 });
                 acts.append(cv, rm);
                 tile.append(link, cap, acts);
+                if (isGone(p)) {
+                    tile.classList.add('s34-tile-gone');
+                    const gb = document.createElement('span');
+                    gb.className = 's34-tile-goneb';
+                    gb.textContent = 'Deleted';
+                    tile.appendChild(gb);
+                    cap.lastChild.textContent = CONFIG.trackDownloads && isDownloaded(p.id) ? 'gone – you have it' : 'gone from rule34';
+                }
                 const hit = hitOf(p);
                 if (hit.length && !showBlocked && !shownNow.has(p.id)) coverBlockedTile(tile, link, hit, () => { shownNow.add(p.id); uncoverTile(tile); });
                 tiles.appendChild(tile);
             });
             w.body.append(bar, findRow, note, status);
+            if (goneJob && goneJob.id === id) {
+                bar.querySelector('[data-a="gone"]').textContent = '■ Stop the check';
+                if (goneJob.text) { status.hidden = false; status.textContent = goneJob.text; }
+            }
+            if (goneN) w.body.appendChild(goneNote(goneN, goneOnly, () => { goneOnly = !goneOnly; renderOne(id); }, () => {
+                const all = getCollections();
+                const col = all.find(x => x.id === id);
+                const out = [];
+                col.posts.forEach((p, i) => { if (isGone(p)) out.push({ col: id, name: col.name, entry: p, index: i }); });
+                col.posts = col.posts.filter(p => !isGone(p));
+                saveCollections(all);
+                renderOne(id);
+                showToast(`Took ${out.length} deleted post${out.length === 1 ? '' : 's'} out of "${col.name}".`, 'Undo', () => {
+                    restoreToCollections(out);
+                    if (current === id) renderOne(id);
+                }, 9000);
+            }));
             const noTags = test ? c.posts.filter(p => !tagsOf(p)).length : 0;
             if (noTags) w.body.appendChild(noTagsNote(noTags));
             w.body.appendChild(tiles);
         }
 
-        w.onClose = () => { if (downloading) downloading.stop = true; };
+        w.onClose = () => { if (downloading) downloading.stop = true; if (goneJob) goneJob.stop = true; };
         if (current) renderOne(current); else renderList();
     }
 
@@ -22208,6 +22342,100 @@
     `;
     if (location.hostname === 'localhost') window.__s34Peaks = cmpPeaks; // (for the checks only)
     { const s = document.createElement('style'); s.id = 's34-compare'; s.textContent = pageCss(LA_CMP_CSS); (document.head || document.documentElement).appendChild(s); }
+    // =====================================================================
+    //  DELETED POSTS IN COLLECTIONS (3.33) - needs the rule34 API key
+    //  Collection → ⋯ → "Check for deleted posts" asks rule34's API about each
+    //  post, one at a time. Gone ones get a mark, a filter and a "Take them out".
+    //  A post is only called gone when rule34 was asked twice AND answered
+    //  normally in between (its newest post) - a hiccup never marks anything.
+    //  Nothing is ever taken out by itself.
+    // =====================================================================
+    const GONE_KEY = 'steamy34_gone'; // { post number: when it was checked - below zero: gone }
+    const GONE_LIMIT = 20000;
+    const GONE_FRESH_MS = 7 * 864e5;
+    const GONE_GAP_MS = 1300;         // (about 45 a minute; API_KEEP_FREE leaves room for the rest)
+    const API_KEEP_FREE = 10;
+
+    function getGone() {
+        try { const v = GM_getValue(GONE_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+    }
+    function saveGone(found) { // (read again first: another tab may have checked too)
+        const all = Object.assign(getGone(), found);
+        const ids = Object.keys(all);
+        if (ids.length > GONE_LIMIT) ids.sort((a, b) => Math.abs(all[a]) - Math.abs(all[b])).slice(0, ids.length - GONE_LIMIT).forEach(k => delete all[k]);
+        GM_setValue(GONE_KEY, all);
+    }
+
+    // Is this post still there? (throws when rule34 gives no proper answer)
+    async function apiPostThere(id) {
+        const raw = await apiPostById(id);
+        return !!raw && String(raw.status || '').toLowerCase() !== 'deleted';
+    }
+
+    // Checks the posts; job.stop ends it. onStep(done, total, waiting)
+    // → { checked, gone: [ids], stopped, error }
+    async function checkGonePosts(ids, job, onStep) {
+        const now = Date.now(), known = getGone();
+        ids = Array.from(new Set(ids.map(String))).filter(x => /^\d+$/.test(x));
+        const due = ids.filter(id => !known[id] || now - Math.abs(known[id]) > GONE_FRESH_MS);
+        const list = due.length ? due : ids; // (all checked lately: you asked, so all of them again)
+        const res = { checked: 0, gone: [], stopped: false, error: '' };
+        const maybe = [];
+        let found = {}, misses = 0;
+        const save = () => { if (Object.keys(found).length) { saveGone(found); found = {}; } };
+        // One question: waits for room in the minute, tries again after a hiccup
+        const ask = async fn => {
+            for (;;) {
+                if (job.stop) return null;
+                if (!hasApiKey()) throw new Error('the API key was removed');
+                if (!apiRoom(API_KEEP_FREE)) { onStep(res.checked, list.length, true); await pageSleep(1000); continue; }
+                try { const v = await fn(); misses = 0; return { v }; } catch (e) {
+                    if (e && e.limit) { await pageSleep(1000); continue; }
+                    if (++misses >= 3) throw e;
+                    await pageSleep(1500);
+                }
+            }
+        };
+        try {
+            for (const id of list) {
+                if (job.stop) break;
+                onStep(res.checked, list.length, false);
+                const a = await ask(() => apiPostThere(id));
+                if (!a) break;
+                if (a.v) found[id] = Date.now(); else maybe.push(id);
+                res.checked++;
+                if (res.checked % 20 === 0) save();
+                await pageSleep(GONE_GAP_MS);
+            }
+            if (maybe.length && !job.stop) {
+                const n = await ask(() => apiPosts('', 1)); // (does rule34 answer normally?)
+                const newest = n && n.v[0] ? n.v[0].id : 0;
+                if (n && !newest) throw new Error('rule34 is sending empty answers right now');
+                for (const id of maybe) {
+                    if (job.stop) break;
+                    const a = await ask(() => apiPostThere(id));
+                    if (!a) break;
+                    if (a.v) found[id] = Date.now();
+                    else if (+id <= newest) { found[id] = -Date.now(); res.gone.push(id); }
+                    await pageSleep(GONE_GAP_MS);
+                }
+            }
+        } catch (e) { res.error = String(e && e.message || e).slice(0, 120); }
+        save();
+        res.stopped = !!job.stop;
+        return res;
+    }
+
+    // The line above the posts: "2 posts are gone from rule34 · Show only these · Take them out"
+    function goneNote(n, only, onOnly, onOut) {
+        const e = document.createElement('div');
+        e.className = 's34-win-note s34-gone-note';
+        const t = document.createElement('span');
+        t.textContent = `${n} post${n === 1 ? ' is' : 's are'} gone from rule34.`;
+        const mk = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); return b; };
+        e.append(t, mk(only ? 'Show all posts' : 'Show only these', onOnly), mk(n === 1 ? 'Take it out' : 'Take them out', onOut));
+        return e;
+    }
     // ---- Quick tips: the most important keys & clicks at a glance ----
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
@@ -22424,6 +22652,11 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.33', date: '2026-12-23', notify: true, items: [
+            'With your API key (Settings → API key): artist and character names on thumbnails come for the whole page in one go – no post pages loaded for them, so fewer Cloudflare checks.',
+            'With your API key: a collection\'s ⋯ → "Check for deleted posts" shows which of your saved posts are gone from rule34. Show only those, or take them out (with Undo). Nothing is removed by itself.',
+            '"Test the key" now also says whether both of these work.',
+        ] },
         { v: 'Beta 3.32', date: '2026-12-22', notify: true, items: [
             'Comments under a post are speech bubbles now, like on the Comments page: who, when, the vote beside each one, and "Write a comment" and "Edit post" as buttons. Voting, reporting and writing are still rule34\'s own.',
             'Profiles: the name on top, the numbers as tiles, recent favourites in a tidy row with "See all".',

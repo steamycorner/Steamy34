@@ -214,6 +214,11 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.33', date: '2026-12-23', notify: true, items: [
+            'With your API key (Settings → API key): artist and character names on thumbnails come for the whole page in one go – no post pages loaded for them, so fewer Cloudflare checks.',
+            'With your API key: a collection\'s ⋯ → "Check for deleted posts" shows which of your saved posts are gone from rule34. Show only those, or take them out (with Undo). Nothing is removed by itself.',
+            '"Test the key" now also says whether both of these work.',
+        ] },
         { v: 'Beta 3.32', date: '2026-12-22', notify: true, items: [
             'Comments under a post are speech bubbles now, like on the Comments page: who, when, the vote beside each one, and "Write a comment" and "Edit post" as buttons. Voting, reporting and writing are still rule34\'s own.',
             'Profiles: the name on top, the numbers as tiles, recent favourites in a tidy row with "See all".',

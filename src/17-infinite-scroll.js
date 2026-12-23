@@ -225,8 +225,18 @@
     // (Beta 3.9.4) Versions of one picture (parent / child) as one thumbnail:
     // the first one stays, the others fold into "+N versions". Only rule34's
     // API says which posts belong together, so this needs the API key.
-    async function groupVariants(thumbs) {
-        if (!CONFIG.groupVariants || isPostView || !hasApiKey() || !thumbs.length || favMix) return; // (shuffled favourites stay in their mix)
+    // (3.33) The same request brings the tag types of the whole page (artist and
+    // character names on thumbnails) - the name lookups wait for it (pageTypes).
+    const pageTypesFirst = isPostView ? Promise.resolve() : new Promise(r => onReady(() => setTimeout(r, 350)));
+    let pageTypes = Promise.resolve();
+    function groupVariants(thumbs) {
+        const job = groupPage(thumbs);
+        const all = pageTypes = Promise.all([pageTypes, job.catch(() => {})]).then(() => {});
+        return job.then(() => all);
+    }
+    async function groupPage(thumbs) {
+        const names = CONFIG.thumbTagBar && CONFIG.tagBarLookup && thumbs.some(t => thumbTagList(t).some(x => !tagTypes.has(x)));
+        if (!(CONFIG.groupVariants || names) || isPostView || !hasApiKey() || !thumbs.length || favMix) return; // (shuffled favourites stay in their mix)
         const ids = thumbs.map(t => parseInt(thumbPostId(t), 10)).filter(Boolean);
         if (ids.length < 2) return;
         // ((3.28.3, a Fable note) rule34 takes each special word once: the search's own
@@ -234,8 +244,8 @@
         const tags = (params.get('tags') || '').replace(/\+/g, ' ').replace(/(^|\s)-?id:\S+/gi, ' ').trim();
         const q = (tags === 'all' ? '' : tags) + ' id:>=' + Math.min(...ids) + ' id:<=' + Math.max(...ids);
         let posts = [];
-        try { posts = await apiPosts(q.trim(), 100); } catch (e) { return; }
-        if (favMix) return; // (shuffled meanwhile)
+        try { posts = await apiPosts(q.trim(), 100, 0, names); } catch (e) { return; }
+        if (!CONFIG.groupVariants || favMix) return; // (shuffled meanwhile)
         if (CONFIG.verAll) setTimeout(() => addFilteredVersions(posts).catch(() => {}), 0);
         const parentOf = {};
         posts.forEach(p => { parentOf[p.id] = p.parent || 0; });

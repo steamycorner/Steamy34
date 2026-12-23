@@ -115,6 +115,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - **Search your collections and favourites** (new in 3.27): type tags or a post number – in one collection, in all of them at once (Collections page), or in your favourites (on your favourites page). `-tag` leaves out, `*` and `a ~ b` work too. rule34 has no search for favourites, so steamy34 reads your list once – gently, page by page, a long list takes a few minutes the first time – and remembers it on your device; after that it only reads what's new
 - **Shuffle** (new in 3.27): "🔀 Shuffle" shows a collection or all your favourites in random order, and the popup goes through them in that order. On your favourites page, search and shuffle work right on the page (since 3.27.2) and go together: "🔀 Shuffle" mixes just what you found, "↩ Back to the list" brings the normal page back. Your own order in a collection stays as it is
 - **Look-alikes** (new in 3.25): the same picture saved more than once – also uploaded again under another post number. A collection's ⋯ → "Find look-alikes" (or all collections at once) shows each one's tag count and score and marks the best-tagged one with ★; "Keep ★, take the others out" tidies up, with Undo. Downloading a picture you already have under another number asks first. steamy34 compares the thumbnails on your computer – nothing is sent anywhere
+- **Find deleted posts** (new in 3.33, needs your API key): a collection's ⋯ → "Check for deleted posts" marks the ones that are gone from rule34 – show only those, or take them out
 - **Import saved posts** (new in 3.26): Collections → "Import saved posts…" turns a list of saved posts from another app or site (a .json export, or one link or post number per line) into a new collection – only rule34.xxx posts, the others are skipped and counted
 
 **Phone (Android)**
@@ -136,7 +137,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - Settings with a search box
 - Backup and restore of all settings and data
 - **Sync code** (new in 3.20): copy a code on one device, paste it on the other – no file needed. You pick what goes in (e.g. just Watch later and your collections); it's added there, nothing is removed. Nothing goes anywhere but your clipboard
-- **Optional: your rule34 API key** (Settings → API key). With it, new-post counts and hover previews use rule34's API – plain data instead of whole pages, so fewer Cloudflare checks. The key only goes to rule34's own API, stays in this browser and is never in a backup. Without it only one thing is missing: versions of a picture aren't grouped as "+N versions" on the posts page
+- **Optional: your rule34 API key** (Settings → API key). With it, new-post counts, hover previews and the artist names on thumbnails use rule34's API – plain data instead of whole pages, so fewer Cloudflare checks. The key only goes to rule34's own API, stays in this browser and is never in a backup. Without it only two things are missing: versions of a picture aren't grouped as "+N versions" on the posts page, and collections can't be checked for deleted posts
 
 ---
 
@@ -222,7 +223,7 @@ Yes. steamy34 has four colour modes: Steamy (clean black with the magenta of the
 Yes. rule34 keeps your blacklist in a single browser cookie, which holds about 4,000 characters – tags beyond that are silently lost in the browser. steamy34 keeps the whole list and hides the rest itself. Open My Account → Options once and it takes over every tag on your account.
 
 ### What does the API key do – and is it safe?
-It's optional. rule34's API sends the same posts as plain data instead of whole web pages. If you paste your key in Settings → API key, steamy34 uses it for new-post counts and hover previews, which means far less for rule34 to send and fewer Cloudflare checks. The key is only ever sent to rule34's own API (api.rule34.xxx), stays in your browser, isn't in backups or bug reports, and "Remove key" deletes it. steamy34 never reads it from your Options page. Not sure? Ask on the [Discord](https://discord.gg/Udg9sNTBHb).
+It's optional. rule34's API sends the same posts as plain data instead of whole web pages. If you paste your key in Settings → API key, steamy34 uses it for new-post counts, hover previews, the artist names on thumbnails and finding deleted posts in your collections, which means far less for rule34 to send and fewer Cloudflare checks. The key is only ever sent to rule34's own API (api.rule34.xxx), stays in your browser, isn't in backups or bug reports, and "Remove key" deletes it. steamy34 never reads it from your Options page. Not sure? Ask on the [Discord](https://discord.gg/Udg9sNTBHb).
 
 ### Videos stall or won't start. What can I do?
 Try another video server: Settings → Viewing posts → *Video server* (the same as "Preferred CDN location" in rule34's Options).
