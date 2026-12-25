@@ -43,6 +43,8 @@
         try { const v = GM_getValue(LA_NOT_KEY, {}); laNot = v && typeof v === 'object' ? v : {}; } catch (e) { laNotLoad(); }
         return laNot;
     }
+    // (3.33.2) your newer answer replaces "not a look-alike"
+    function laClearNotSame(a, b) { const n = laNotFresh(), k = laPairKey(a, b); if (!(k in n)) return; delete n[k]; try { GM_setValue(LA_NOT_KEY, n); } catch (e) {} }
     function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} }
 
     // Every known fingerprint, parsed once (grows as new ones come in)
@@ -79,7 +81,7 @@
         for (let i = 0; i < idx.ids.length; i++) {
             const k = idx.ids[i];
             if (k === id) continue;
-            // (3.28.3, Fable FC11) compare first, look the "not the same" answer up
+            // (3.28.3) compare first, look the "not the same" answer up
             // only for a hit - building a pair key for every stored print was slow
             for (const p of mine) {
                 const d = laSame(p, idx.p[i], LA_GROUP);
@@ -315,7 +317,7 @@
                 meta.append(idEl, what, facts);
                 card.append(link, meta);
                 if (k !== id) {
-                    // (3.28, F19 + F21 from Marie) compare with this one, and your answer
+                    // (3.28, F19 + F21) compare with this one, and your answer
                     const acts = document.createElement('div');
                     acts.className = 's34-la-acts';
                     const act = (text, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 's34-la-act'; b.textContent = text; b.setAttribute('aria-label', label); b.addEventListener('click', fn); acts.appendChild(b); return b; };

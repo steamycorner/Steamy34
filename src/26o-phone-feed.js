@@ -40,8 +40,10 @@
 
     function openPhoneFeed(startThumb) {
         if (feedState) return;
-        const thumbs = feedThumbs();
-        if (!thumbs.length) { showToast('No posts on this page'); return; }
+        const page = feedThumbs();
+        if (!page.length) { showToast('No posts on this page'); return; }
+        const thumbs = page.filter(t => feedBlock(t).mode !== 'hide');
+        if (!thumbs.length) { showToast('Every post here has a tag you blacklisted'); return; }
         if (popupState) closePopup();
         const ov = document.createElement('div');
         ov.className = 's34-feed';
@@ -62,8 +64,9 @@
             sound: GM_getValue(FEED_SOUND_KEY, false) === true, sync: null, pushed: false, asked: 0, calm: null, tap: null, hold: null, held: false, touch: null, raf: 0 };
         feedSoundBtn();
         thumbs.forEach(feedAdd);
-        const start = startThumb || feedStartThumb();
-        const i = Math.max(0, st.items.findIndex(x => x.thumb === start));
+        // (the post on screen - or the next one that isn't blacklisted)
+        const from = page.slice(Math.max(0, page.indexOf(startThumb || feedStartThumb()))).find(t => thumbs.includes(t));
+        const i = Math.max(0, st.items.findIndex(x => x.thumb === from));
         st.obs = new IntersectionObserver(es => {
             es.forEach(e => { if (e.isIntersecting && e.intersectionRatio >= 0.6) feedActivate(st.items.findIndex(x => x.el === e.target)); });
         }, { root: st.list, threshold: [0.6] });
@@ -100,7 +103,7 @@
         if (document.fullscreenElement) { st.wasFull = true; return; }
         if (!st.wasFull) return;
         st.wasFull = false;
-        // ((3.28.3, a Fable note) a download still running - its save can end the full screen late - never closes it)
+        // ((3.28.3, a note) a download still running - its save can end the full screen late - never closes it)
         if (document.visibilityState === 'visible' && Date.now() - (st.acted || 0) > 5000 && !dlBusy.size) closePhoneFeed();
     });
 
@@ -172,11 +175,45 @@
     const feedCur = () => feedState && feedState.items[feedState.active];
     const feedVideo = x => x && x.media && x.media.tagName === 'VIDEO' ? x.media : null;
 
+    // (3.33.1) Blocked stays blocked, here too: blacklisted or muted posts aren't in
+    // the feed, "blur, with Show" ones are covered, as in the popup
+    function feedBlock(thumb) {
+        const hit = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb));
+        return { hit, mode: blockModeOf(hit) };
+    }
+    function feedCover(x, hit) {
+        const key = hit.join(' ');
+        if (!hit.length || x.shownFor === key) { feedUncover(x); return; }
+        const old = x.el.querySelector('.s34-blcover');
+        if (old && x.coverFor === key) return;
+        if (old) old.remove();
+        x.coverFor = key;
+        x.covered = true;
+        x.el.classList.add('s34-feed-covered');
+        x.el.appendChild(makeBlockCover(hit, () => { x.shownFor = key; feedUncover(x); }));
+        const v = feedVideo(x);
+        if (v) { try { v.pause(); } catch (e) {} }
+    }
+    function feedUncover(x) {
+        if (!x.covered) return;
+        x.covered = false;
+        x.coverFor = '';
+        x.el.classList.remove('s34-feed-covered');
+        const c = x.el.querySelector('.s34-blcover');
+        if (c) c.remove();
+        if (feedCur() === x) feedPlay(x);
+    }
+    // A tag was blacklisted (or taken off) meanwhile: screens already there get
+    // their cover or lose it (none is taken out from under your finger)
+    function feedRecheck() { feedState.items.forEach(x => feedCover(x, feedBlock(x.thumb).hit)); }
+
     // One post as one screen: the post, and its own picture blurred behind it
     function feedAdd(thumb) {
         const st = feedState;
         const id = String(thumbPostId(thumb) || '');
         if (!id || st.ids.has(id)) return null;
+        const block = feedBlock(thumb);
+        if (block.mode === 'hide') return null;
         st.ids.add(id);
         const img = thumb.querySelector('img');
         const el = document.createElement('section');
@@ -189,6 +226,7 @@
         const x = { id, thumb, el, vid, media: null, loading: null };
         st.items.push(x);
         st.list.appendChild(el);
+        feedCover(x, block.hit);
         return x;
     }
 
@@ -243,7 +281,7 @@
             if (feedState.items[feedState.active] === x) feedPlay(x);
         }).catch(() => { x.loading = null; feedRetry(x); });
     }
-    // (3.28.3, Fable FC8) a post that didn't load (a network blip, a Cloudflare
+    // (3.28.3) a post that didn't load (a network blip, a Cloudflare
     // check) is tried again, and again once the check is solved
     function feedRetry(x) {
         x.fails = (x.fails || 0) + 1;
@@ -262,7 +300,7 @@
     }
     function feedPlay(x) {
         const v = feedVideo(x);
-        if (!v) return;
+        if (!v || x.covered) return;
         v.muted = !feedState.sound;
         const p = v.play();
         if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); // (sound needs a tap first)
@@ -487,7 +525,7 @@
             if (v) { v.muted = !st.sound; if (st.sound) feedPlay(x); }
         }
         else if (!x) return;
-        // (3.28.3, Fable FC10) its page was tidied away by infinite scroll: put it back first
+        // (3.28.3) its page was tidied away by infinite scroll: put it back first
         if (x && x.thumb && !x.thumb.isConnected && unparkPages && !['close', 'sheet-off', 'sound'].includes(what)) unparkPages(f => f.contains(x.thumb));
         if (what === 'fav') feedFav(x, false);
         else if (what === 'dl') { if (x.thumb.isConnected) thumbDownload(x.thumb, b); }
@@ -525,7 +563,7 @@
         .s34-feed button { -webkit-tap-highlight-color: transparent; }
         .s34-feed-list { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
         .s34-feed-list::-webkit-scrollbar { display: none; }
-        .s34-feed-item { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 100vh; } /* (3.28.3, Fable FC9: posts far off screen cost nothing to draw) */
+        .s34-feed-item { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 100vh; } /* (3.28.3: posts far off screen cost nothing to draw) */
         /* the post's own picture, blurred, fills the space around it: no black bars */
         .s34-feed-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(28px) brightness(.45) saturate(1.2); transform: translateZ(0); }
         .s34-feed-media { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -536,6 +574,8 @@
         .s34-feed-paused { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; display: none; align-items: center; justify-content: center;
             font-size: 34px; padding-left: 6px; box-sizing: border-box; color: #fff !important; background: rgba(0,0,0,.35) !important; backdrop-filter: blur(6px); pointer-events: none; }
         .s34-feed-item.s34-paused .s34-feed-paused { display: flex; }
+        .s34-feed-item.s34-feed-covered > :not(.s34-blcover) { visibility: hidden !important; }
+        .s34-feed-item .s34-blcover { border-radius: 0; }
 
         /* the few things on the screen */
         .s34-feed-chrome { position: absolute; inset: 0; pointer-events: none; transition: opacity .5s; }

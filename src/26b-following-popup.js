@@ -336,7 +336,9 @@
     // (width, height, changed, uploader, random) aren't on a thumbnail: each search
     // keeps rule34's own order, and "All" takes turns between its searches.
     function fwRank(view, p) {
-        const so = (view && view.filter && view.filter.sort) || '';
+        let so = (view && view.filter && view.filter.sort) || '';
+        // ((3.33.2) a saved search with a sort of its own: rule34's order stays)
+        if (!so && view && fwIsSearch(view.key)) { if (view.ownSort == null) view.ownSort = !!parseQuery((view.sources[0] || {}).query || '').f.sort; if (view.ownSort) return -p.pos; }
         if (!so) return p.id;
         if (so === 'sort:id:asc') return -p.id;
         if (so === 'sort:score:desc') return p.score;
@@ -496,6 +498,7 @@
         if (view.busy) el.innerHTML = '<span class="s34-spin"></span> Loading posts…';
         else if (view.state === 'cloudflare') el.appendChild(cloudflareInline('The posts wait for a quick Cloudflare check.'));
         else if (view.state === 'error') el.innerHTML = 'The posts couldn\'t be loaded. <button type="button" class="s34-fw-btn" data-fw="retry">Try again</button>';
+        else if (view.state === 'ask') el.innerHTML = 'The last posts are all hidden by your blacklist. <button type="button" class="s34-fw-btn" data-fw="retry">Keep looking</button>';
         else if (view.state === 'done') el.textContent = view.tiles.length ? 'That\'s all of them.' : 'No posts to show here.';
     }
 
@@ -503,7 +506,7 @@
     function fwListFor(view) {
         return {
             thumbs: () => view.tiles.filter(t => t.isConnected),
-            state: () => (view.busy ? 'loading' : view.state === 'done' ? 'done' : 'more'),
+            state: () => (view.busy ? 'loading' : view.state === 'done' || view.state === 'ask' ? view.state : 'more'),
             more: () => fwLoadMore(view)
         };
     }
@@ -525,12 +528,19 @@
         if (view.state !== 'more') view.state = 'more';
         fwRenderStatus(view);
         const added = [];
+        let ask = false;
         try {
             while (added.length < FW_PAGE) {
                 const live = view.sources.filter(s => s.buf.length || !s.done);
                 if (!live.length) break;
                 const empty = live.find(s => !s.buf.length);
-                if (empty) { await fwFetch(view, empty); continue; }
+                if (empty) {
+                    // (3.33.2) five pages in a row, all blacklisted: stop and ask, don't load on and on
+                    if ((empty.dry || 0) >= 5) { ask = true; break; }
+                    await fwFetch(view, empty);
+                    empty.dry = empty.buf.length ? 0 : (empty.dry || 0) + 1;
+                    continue;
+                }
                 let best = live[0];
                 live.forEach(s => { if (fwRank(view, s.buf[0]) > fwRank(view, best.buf[0])) best = s; });
                 const p = best.buf.shift();
@@ -539,6 +549,7 @@
                 added.push(p.thumb);
             }
             if (!view.sources.some(s => s.buf.length || !s.done)) view.state = 'done';
+            else if (ask) { view.state = 'ask'; view.sources.forEach(s => { s.dry = 0; }); }
         } catch (e) {
             view.state = e.cloudflare || e.paused ? 'cloudflare' : e.cancelled ? 'more' : 'error';
         } finally {

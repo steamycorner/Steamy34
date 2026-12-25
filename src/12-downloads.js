@@ -192,7 +192,7 @@
     // (3.28.3) The same two-tab guard as the viewed marks (3.28.1): another tab
     // saving its older copy at nearly the same moment could drop the marks this
     // tab just set. Each tab watches the list for 2 minutes and puts them back.
-    // (3.28.3, Fable FC1) A mark taken off on purpose is written down where every
+    // (3.28.3) A mark taken off on purpose is written down where every
     // tab sees it (3 minutes), so the guard never puts it back
     const UNMARKED_KEY = 'steamy34_unmarked'; // { v: { id: time }, d: { id: time } }
     function noteUnmarked(kind, ids) {
@@ -207,11 +207,23 @@
     function unmarkedSince(kind, id, since) {
         try { const v = GM_getValue(UNMARKED_KEY, {}) || {}; const t = v[kind] && v[kind][String(id)]; return !!t && t >= (since || 0); } catch (e) { return false; }
     }
+    // (3.33.2) The whole list was deleted (here or in another tab): the guards below
+    // forget their marks too - they used to bring the last 2 minutes back
+    function marksCleared(kind) {
+        if (kind === 'd') { downloadedRecent.clear(); downloaded = null; return; }
+        clearTimeout(viewedSaveTimer);
+        viewedSaveTimer = null;
+        Object.keys(viewedPending).forEach(k => delete viewedPending[k]);
+        viewedRecent.clear();
+        viewed = null;
+    }
+    const listGone = v => !v || (typeof v === 'object' && !Object.keys(v).length);
     const downloadedRecent = new Map();    // id → when this tab marked it
     const downloadedForgotten = new Set(); // unmarked here: never put back
     try {
         GM_addValueChangeListener(DOWNLOADED_KEY, (name, oldV, newV, remote) => {
-            if (!remote || !newV || typeof newV !== 'object' || downloadedUnreadable) return;
+            if (remote && listGone(newV)) { marksCleared('d'); return; }
+            if (!remote || typeof newV !== 'object' || downloadedUnreadable) return;
             const now = Date.now(), lost = [];
             downloadedRecent.forEach((t, id) => { if (now - t > 120000) downloadedRecent.delete(id); else if (!newV[id] && !downloadedForgotten.has(id) && !unmarkedSince('d', id, t)) lost.push(id); });
             downloaded = newV;
@@ -219,6 +231,7 @@
             setTimeout(() => {
                 loadDownloaded();
                 if (downloadedUnreadable) return;
+                lost.splice(0, lost.length, ...lost.filter(id => downloadedRecent.has(id))); // (deleted meanwhile)
                 let put = 0;
                 lost.forEach(id => { if (!downloaded[id] && !downloadedForgotten.has(id) && !unmarkedSince('d', id, downloadedRecent.get(id))) { downloaded[id] = downloadedRecent.get(id) || Date.now(); put++; } });
                 if (put) { GM_setValue(DOWNLOADED_KEY, downloaded); bumpMarksRev(); }
@@ -423,7 +436,8 @@
     const viewedForgotten = new Set();  // eye switched off here: never put back
     try {
         GM_addValueChangeListener(VIEWED_KEY, (name, oldV, newV, remote) => {
-            if (!remote || !newV || typeof newV !== 'object') return;
+            if (remote && listGone(newV)) { marksCleared('v'); return; }
+            if (!remote || typeof newV !== 'object') return;
             const now = Date.now(), lost = [];
             viewedRecent.forEach((t, id) => { if (now - t > 120000) viewedRecent.delete(id); else if (!newV[id] && !viewedForgotten.has(id) && !unmarkedSince('v', id, t)) lost.push(id); });
             viewed = newV;
@@ -451,7 +465,7 @@
         if (!viewedUnreadable) GM_setValue(VIEWED_KEY, viewed);
         bumpMarksRev();
     }
-    // (3.28.3, Fable FC18) leaving the page (or the tab going to the background)
+    // (3.28.3) leaving the page (or the tab going to the background)
     // writes marks that were still waiting, so nothing is lost
     const flushViewed = () => { if (viewedSaveTimer) { clearTimeout(viewedSaveTimer); saveViewed(); } };
     window.addEventListener('pagehide', flushViewed);
@@ -645,25 +659,37 @@
     }
 
     // Writes the file; an existing name gets " (1)", " (2)" … Resolves the name used.
+    // ((3.33.2) names being written right now are taken too: two downloads at once)
+    const namesTaken = new Set();
     async function writeToFolder(h, filename, blob) {
         const dot = filename.lastIndexOf('.');
         const base = dot > 0 ? filename.slice(0, dot) : filename;
         const ext = dot > 0 ? filename.slice(dot) : '';
-        let name = filename;
-        for (let i = 1; i < 500; i++) {
-            try {
-                await h.getFileHandle(name);              // exists -> try the next number
-            } catch (e) {
-                if (e && e.name === 'NotFoundError') break;
-                if (!e || e.name !== 'TypeMismatchError') throw e;   // a folder with that name: next number
+        let name = filename, mine = '';
+        try {
+            for (let i = 1; i < 500; i++) {
+                const key = (h.name + '/' + name).toLowerCase();
+                if (!namesTaken.has(key)) {
+                    namesTaken.add(mine = key);
+                    try {
+                        await h.getFileHandle(name);              // exists -> try the next number
+                    } catch (e) {
+                        if (e && e.name === 'NotFoundError') break;
+                        if (!e || e.name !== 'TypeMismatchError') throw e;   // a folder with that name: next number
+                    }
+                    namesTaken.delete(mine);
+                    mine = '';
+                }
+                name = base + ' (' + i + ')' + ext;
             }
-            name = base + ' (' + i + ')' + ext;
+            const file = await h.getFileHandle(name, { create: true });
+            const out = await file.createWritable();
+            await out.write(blob);
+            await out.close();
+            return name;
+        } finally {
+            if (mine) namesTaken.delete(mine);
         }
-        const file = await h.getFileHandle(name, { create: true });
-        const out = await file.createWritable();
-        await out.write(blob);
-        await out.close();
-        return name;
     }
 
     // The "Download folder" row in Settings → Downloads
@@ -721,7 +747,7 @@
                 try {
                     let dir = folder;
                     if (CONFIG.dlArtistFolders) {
-                        const sub = String(opts.artist || 'unknown artist').replace(/_/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'unknown artist';
+                        const sub = String(opts.artist || 'unknown artist').replace(/_/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).replace(/[. ]+$/, '') || 'unknown artist'; // ((3.33.2) no dot at the end: Windows refuses those)
                         dir = await folder.getDirectoryHandle(sub, { create: true });
                     }
                     const name = await writeToFolder(dir, filename, blob);

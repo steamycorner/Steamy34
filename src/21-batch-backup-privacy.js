@@ -67,7 +67,7 @@
         toggleSelected(thumb);
     }, true);
 
-    // (3.28.3, Fable FC2) The ticked posts in page order - also those on pages
+    // (3.28.3) The ticked posts in page order - also those on pages
     // that infinite scroll tidied away (they're put back first)
     function selectedThumbs() {
         if (selected.size && unparkPages) unparkPages(f => Array.from(f.querySelectorAll('span.thumb')).some(t => selected.has(t)));
@@ -376,12 +376,13 @@
         video.playbackRate = p.rate;
         if (video.dataset.s34Prefs) return;
         video.dataset.s34Prefs = '1';
-        // (3.28.3, a Fable cleanup) saved once the volume stops moving, not on every step of a drag
+        // (3.28.3, a cleanup) saved once the volume stops moving, not on every step of a drag
         let volTimer = null;
         video.addEventListener('volumechange', () => {
             if (video.dataset.s34AutoMuted) return;
             clearTimeout(volTimer);
-            volTimer = setTimeout(() => setVideoPrefs({ volume: video.volume, muted: video.muted }), 400);
+            const now = { volume: video.volume, muted: video.muted }; // ((3.33.2) as you set it, not as it is 0.4 s later)
+            volTimer = setTimeout(() => setVideoPrefs(now), 400);
         });
         // Some players reset the speed when a new source loads
         video.addEventListener('loadedmetadata', () => {
@@ -438,13 +439,16 @@
             if (b.dataset.v === 'back') step(-1);
             else if (b.dataset.v === 'fwd') step(1);
             else if (v) {
+                sameVideo(v);
                 if (ab.a == null) ab.a = v.currentTime;
                 else if (ab.b == null) { ab.b = Math.max(ab.a + 0.2, v.currentTime); v.currentTime = ab.a; v.play().catch(() => {}); }
                 else { ab.a = ab.b = null; }
                 showAb();
             }
         });
-        const keepLoop = () => { const v = getVideo(); if (v && ab.a != null && ab.b != null && v.currentTime >= ab.b) v.currentTime = ab.a; };
+        // (3.33.2) the loop belongs to one video: the next one starts without it
+        const sameVideo = v => { if (ab.v && v !== ab.v && ab.a != null) { ab.a = ab.b = null; showAb(); } ab.v = v; };
+        const keepLoop = () => { const v = getVideo(); sameVideo(v); if (v && ab.a != null && ab.b != null && v.currentTime >= ab.b) v.currentTime = ab.a; };
         const onFrameKey = e => {
             if (!box.isConnected || !getVideo() || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -502,9 +506,12 @@
             downloadPictures: getDlThumbs(), // (Beta 3.9: the Downloads window's pictures)
             notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
             privateNotes: getAllNotes(),     // (3.18) your notes on posts
-            // (3.28.3, Fable FC12) your look-alike answers and muted tags
+            // (3.28.3) your look-alike answers and muted tags
             lookAlikeAnswers: { user: GM_getValue('steamy34_la_user', {}) || {}, not: GM_getValue('steamy34_la_not', {}) || {} },
-            muted: getMutes()
+            muted: getMutes(),
+            // (3.33.2) your iCame marks and the pins of the Following window
+            iCame: GM_getValue(ICAME_KEY, {}) || {},
+            windowPins: fwPinsAll()
         };
     }
     function exportBackup() {
@@ -604,6 +611,13 @@
             const mutes = getMutes();
             Object.entries(obj(d.muted)).forEach(([t, until]) => { if (typeof until === 'number' && until > (mutes[t] || 0)) mutes[t] = until; });
             if (Object.keys(obj(d.muted)).length) GM_setValue(MUTE_KEY, mutes);
+        } catch (e) {}
+        // (3.33.2) iCame marks (the later time wins) and window pins (this device's win)
+        try {
+            const came = obj(GM_getValue(ICAME_KEY, {}));
+            Object.entries(obj(d.iCame)).forEach(([id, t]) => { if (/^\d+$/.test(id) && typeof t === 'number' && t > (came[id] || 0)) came[id] = t; });
+            if (Object.keys(obj(d.iCame)).length) GM_setValue(ICAME_KEY, came);
+            if (Object.keys(obj(d.windowPins)).length) { GM_setValue(FW_PINS_KEY, Object.assign({}, obj(d.windowPins), fwPinsAll())); GM_setValue(FW_PINS_KEY, fwPinsAll()); }
         } catch (e) {}
         // (3.18) private notes: the file's notes are added, the same note isn't doubled
         try {
@@ -722,11 +736,11 @@
     const SYNC_PARTS = [
         // [id, label, keys in the backup, on by default, a short hint]
         ['coll', 'Collections and Watch later', ['collections'], true, ''],
-        ['follow', 'Following and saved searches', ['following', 'savedSearches'], true, ''],
+        ['follow', 'Following and saved searches', ['following', 'savedSearches', 'windowPins'], true, ''],
         ['search', 'Recent searches, favourite tags, pins', ['history', 'favTags', 'pinnedFilters'], true, ''],
         ['bl', 'Blacklist', ['blacklist', 'blacklistDates', 'blurTags', 'muted'], true, 'with blur tags'],
         ['notes', 'Private notes', ['privateNotes'], true, ''],
-        ['marks', 'Viewed / downloaded marks, favourites, votes', ['downloaded', 'viewed', 'notViewed', 'downloadHistory', 'downloadPictures', 'favs', 'votes', 'tagTypes', 'lookAlikeAnswers'], false, 'makes it long'],
+        ['marks', 'Viewed / downloaded marks, favourites, votes', ['downloaded', 'viewed', 'notViewed', 'downloadHistory', 'downloadPictures', 'favs', 'votes', 'iCame', 'tagTypes', 'lookAlikeAnswers'], false, 'makes it long'],
         ['settings', 'Settings', ['settings', 'video', 'autoNext', 'theater'], false, 'each device has its own']
     ];
     function syncPartsText(d) {
@@ -908,7 +922,7 @@
         ['steamy34_dateprobes', 'Search by date: lookups', 'Upload dates of the posts looked up for it - they make the next date search quicker', []],
         ['steamy34_sync_parts', 'Sync code choice', 'Which parts you put into a sync code last time', null],
         ['steamy34_sbmenu_open', 'Small preferences', 'Whether lists are folded, sort order, which tips / news / guides you\'ve seen, whether an ad blocker was found', null],
-        // (3.28.3, Fable FC12) the rest of what steamy34 keeps
+        // (3.28.3) the rest of what steamy34 keeps
         ['steamy34_muted', 'Muted tags', 'Tags you muted for 24 hours or 7 days', {}],
         ['steamy34_la_user', 'Look-alike answers', 'Your "Same picture / Version / Not alike" answers', {}],
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
@@ -926,6 +940,7 @@
         ['steamy34_posts_row', 'Posts menu row', 'rule34\'s Posts menu as last seen (holds a link with your user number)', null],
         ['steamy34_coll_last', 'Last collection', 'The collection you used last', null],
         ['steamy34_collsync_last', 'Collections sync: last check', 'When your favourites list was last read', null],
+        ['steamy34_collsync_hold', 'Collections sync: pause', 'When your favourites list may be read again after a try that didn\'t work', 0],
         ['steamy34_unmarked', 'Marks taken off', 'Marks you took off in the last 3 minutes (so other tabs don\'t bring them back)', {}],
         ['steamy34_follow_claim', 'Following check running', 'Which tab is checking Following now (10 minutes at most)', null],
         ['steamy34_blsort', null, null, null]
@@ -1036,8 +1051,8 @@
                     if (!confirm(`Delete "${label}" from this computer? This can't be undone.${extra}`)) return;
                     keys.forEach(k => deleteStored(k, k === key ? empty : null));
                     // Forget the copies this page still holds in memory
-                    if (key === 'steamy34_downloaded') downloaded = null;
-                    if (key === 'steamy34_viewed') viewed = null;
+                    if (key === 'steamy34_downloaded') marksCleared('d');
+                    if (key === 'steamy34_viewed') marksCleared('v');
                     if (key === 'steamy34_tagtypes') tagTypes.clear();
                     if (key === 'steamy34_downloaded' || key === 'steamy34_viewed') showDownloadedState();
                     if (key === 'steamy34_notes') { try { markNoteThumbs(); if (activeNotes) activeNotes.refresh(); } catch (e) {} }
@@ -1057,14 +1072,18 @@
             else if (act.dataset.pv === 'all') {
                 if (!confirm('Delete ALL steamy34 data from this computer?\n\nSettings, saved & recent searches, favourite tags, ' +
                              'downloaded / viewed marks and everything else listed here will be gone. This can\'t be undone.\n\n' +
-                             'Your blacklist (kept by rule34.xxx) and your downloaded files are not touched.')) return;
+                             'Your blacklist and your downloaded files are not touched.')) return;
                 const keys = typeof GM_listValues === 'function'
                     ? GM_listValues()
                     : STORED_DATA.map(d => d[0]);
-                keys.forEach(k => {
+                // (3.33.1) the blacklist really stays: rule34's cookie holds only about 4,000
+                // characters of it, the whole list (and what is blurred) is kept here
+                const keep = [BL_FULL_KEY, SOFT_KEY, BL_TIMES_KEY, BL_ACCOUNT_KEY];
+                keys.filter(k => !keep.includes(k)).forEach(k => {
                     const def = STORED_DATA.find(d => d[0] === k);
                     deleteStored(k, def ? def[3] : null);
                 });
+                marksCleared('d'); marksCleared('v'); // ((3.33.2) nothing still waiting is written after this)
                 reloadWithMessage('All steamy34 data was deleted from this device.');
             }
         });

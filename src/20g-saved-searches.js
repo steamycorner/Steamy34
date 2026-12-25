@@ -187,14 +187,16 @@
     }
 
     // ---- Background: new posts per saved search (part of checkFollowing) ----
+    // false: a Cloudflare check came in between, the rest waits
     async function checkSavedSearches(force) {
+        let all = true;
         const queries = getSavedSearches().filter(s => searchCountable(s.query)).map(s => s.query);
         for (let i = 0; i < queries.length; i++) {
-            if (cloudflarePaused()) break;
+            if (cloudflarePaused()) { all = false; break; }
             // (through the API with a key - else the normal page; see postsForCounting in 20c)
             let got;
             try { got = await postsForCounting(queries[i], force); }
-            catch (e) { break; } // a Cloudflare check: the rest waits
+            catch (e) { all = false; break; } // a Cloudflare check: the rest waits
             if (!got) continue;
             const ids = got.posts.map(p => p.id).filter(Boolean);
             const max = ids.length ? Math.max(...ids) : 0;
@@ -207,7 +209,7 @@
                 // (3.26) re-uploads of older posts don't count as new - checked afterwards
                 if (s.count) laFixCountLater('search', queries[i], got.posts.filter(p => p.id > s.seen && postUnseen(p.id)), got.posts);
             }
-            s.more = s.count > 0 && s.count === ids.length && got.full;
+            s.more = s.count > 0 && got.full && got.oldest > s.seen; // ((3.33.2) "41+", also when you've seen one of them)
             s.latest = Math.max(s.latest || 0, max);
             if (got.posts.length) s.pic = got.posts[0].pic || s.pic;
             saveSavedSearches(list);
@@ -216,6 +218,7 @@
         }
         fwRefresh();
         updateTabBadge();
+        return all;
     }
 
     // A normal search that is a saved one (first page): NEW on what came

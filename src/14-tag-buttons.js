@@ -9,7 +9,7 @@
     // The site stores the blacklist like PHP does: tags HTML-escaped
     // (' -> &#039;), joined with "%20", and the whole thing URL-encoded
     // again ("%2520" between tags). So: decode until no %xx is left, split
-    // on spaces, and turn &#039; etc. back into normal characters.
+    // on spaces, and turn &#039; etc. back into normal characters (parseBlocklist).
     function unescapeHtml(s) {
         return s.replace(/&#0*39;|&#x0*27;/gi, "'").replace(/&quot;/g, '"')
                 .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -158,12 +158,17 @@
     }
 
     function parseBlocklist(cookieValue) {
+        // (3.33.1) First only until the gaps between the tags show, cut there, then
+        // each tag by itself: a tag with a % in it (100%_orange_juice) used to stop
+        // the decoding, and the whole list was read as one long nonsense tag
         let raw = cookieValue.replace(/\+/g, ' ');
-        for (let i = 0; i < 4 && /%[0-9a-f]{2}/i.test(raw); i++) {
-            try { raw = decodeURIComponent(raw); } catch (e) { break; }
-        }
+        for (let i = 0; i < 4 && !/\s|%20/.test(raw) && /%25/.test(raw); i++) raw = raw.replace(/%25/g, '%');
+        const decodeRuns = t => t.replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
         const seen = new Set();
-        return raw.split(/\s+/).map(unescapeHtml).filter(t => {
+        return raw.split(/\s+|%20/).flatMap(t => {
+            for (let i = 0; i < 4 && /%[0-9a-f]{2}/i.test(t); i++) t = decodeRuns(t);
+            return t.split(/\s+/);
+        }).map(unescapeHtml).filter(t => {
             const k = t.toLowerCase();
             if (!t || seen.has(k)) return false;
             seen.add(k);
@@ -206,8 +211,9 @@
     }
 
     // A real tag: no spaces, no leftover %-codes or HTML bits, not absurdly long
+    // ((3.33.1) a plain % is fine: 100%_orange_juice)
     function looksLikeTag(t) {
-        return typeof t === 'string' && /^[^\s%<>"]{1,150}$/.test(t);
+        return typeof t === 'string' && /^[^\s<>"]{1,150}$/.test(t) && !/%(?:%|[0-9a-f]{2}|[0-9a-f]$)/i.test(t);
     }
 
     // (Beta 3.8.3) rule34 now uses the blacklist cookie on its server, inside
@@ -257,6 +263,11 @@
         return !blocked;
     }
 
+    // After ⊘ / ↺ on a tag, wherever it was pressed: "Reload the page after blocking"
+    function afterBlocking() {
+        if (CONFIG.reloadAfterBlock) location.reload();
+    }
+
     function styleButton(btn, blocked) {
         btn.textContent = blocked ? '↺' : '⊘'; // ↺ unblock / ⊘ block
         btn.title = blocked ? 'Blacklisted - click to remove from the blacklist'
@@ -283,7 +294,7 @@
                 e.stopPropagation();
                 const nowBlocked = toggleBlock(tag);
                 styleButton(btn, nowBlocked);
-                if (CONFIG.reloadAfterBlock) location.reload();
+                afterBlocking();
             });
 
             // At the end of the tag, like on the thumbnail chips
@@ -300,6 +311,7 @@
 
     const LAST_SEARCH_KEY = 'steamy34_lastsearch';
 
+    document.addEventListener('input', e => { if (e.target && e.target === searchBox()) e.target._s34Edited = true; }, true);
     function searchBox() {
         return document.querySelector('textarea.s34-search, .sidebar input[name="tags"], input[name="tags"]');
     }
@@ -320,6 +332,7 @@
         const box = searchBox();
         const fromBox = box && box.value.trim();
         if (fromBox) return fromBox;
+        if (box && box._s34Edited) return ''; // ((3.33.2) you emptied it: no tags - not the old search again)
         return tagsFromUrl(location.href) || tagsFromUrl(document.referrer) ||
                (GM_getValue(LAST_SEARCH_KEY, '') || '');
     }

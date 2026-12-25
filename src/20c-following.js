@@ -419,6 +419,7 @@
     function renderFollowBox(d) {
         d = d || getFollowing();
         updateTabBadge(d);
+        refreshHomeFollow(d); // (the start page: 26c)
         const box = document.querySelector('.s34-follow-box');
         if (!box) return;
         const open = fwState ? fwState.key : ''; // what the Following window shows
@@ -513,8 +514,8 @@
     // window hide them, so a count with them would promise posts nobody sees
     // (Beta 3.7 - "7 new", but 3 NEW marks)
     async function postsForCounting(query, force) {
-        const blocked = new Set(readBlocklist().map(t => t.toLowerCase()));
-        const shown = got => Object.assign(got, { posts: got.posts.filter(p => ![...p.words].some(w => blocked.has(w))) });
+        const blocked = blockedTagSet(); // ((3.33.1) with muted tags and short ratings, like everywhere else)
+        const shown = got => Object.assign(got, { oldest: got.posts.reduce((m, p) => Math.min(m, p.id || Infinity), Infinity), posts: got.posts.filter(p => !blockedTagsOf([...p.words], blocked).length) });
         if (hasApiKey()) {
             try {
                 const list = await apiPosts(query, 100);
@@ -534,7 +535,7 @@
     }
 
     let followCheckRunning = false;
-    // (3.28.3, Fable FC15) one tab checks at a time: the others see its claim
+    // (3.28.3) one tab checks at a time: the others see its claim
     // (10 minutes at most) and leave it - five restored tabs used to load
     // every artist five times, which is what brings the Cloudflare check
     const FOLLOW_CLAIM_KEY = 'steamy34_follow_claim';
@@ -548,21 +549,25 @@
         await pause(300 + Math.random() * 700);
         try { const c = GM_getValue(FOLLOW_CLAIM_KEY, null); return !c || c.tok === tok; } catch (e) { return true; }
     }
+    // Answers 'done', 'busy' (one is running already), 'paused' (a Cloudflare check
+    // came in between - the time isn't saved, so it goes on later) or '' (nothing to do)
     async function checkFollowing(force) {
-        if (!CONFIG.checkFollowing || followCheckRunning) return;
+        if (followCheckRunning) return 'busy';
+        if (!CONFIG.checkFollowing && !force) return ''; // ((3.33.2) "Check now" always checks)
+        let paused = false;
         let d = getFollowing();
         const groups = followGroups(d);
         const searches = getSavedSearches().filter(s => searchCountable(s.query)).length; // (saved searches: 20g)
-        if ((!groups.length && !searches) || (!force && Date.now() - d.checkedAt < FOLLOW_CHECK_EVERY)) return;
+        if ((!groups.length && !searches) || (!force && Date.now() - d.checkedAt < FOLLOW_CHECK_EVERY)) return '';
         followCheckRunning = true;
-        if (!force && !(await claimFollowCheck())) { followCheckRunning = false; return; }
+        if (!force && !(await claimFollowCheck())) { followCheckRunning = false; return 'busy'; }
         try {
             for (let i = 0; i < groups.length; i++) {
-                if (cloudflarePaused()) break;
+                if (cloudflarePaused()) { paused = true; break; }
                 // (pages go through the shared line; on its own it waits until you're not clicking around)
                 let got;
                 try { got = await postsForCounting(groupQuery(groups[i]), force); }
-                catch (e) { break; } // a Cloudflare check: the rest waits
+                catch (e) { paused = true; break; } // a Cloudflare check: the rest waits
                 if (!got) continue;
                 const posts = got.posts;
                 const pageMax = posts.reduce((m, p) => Math.max(m, p.id), 0);
@@ -577,12 +582,18 @@
                         // First look: "new" starts after what's there now
                         a.seen = max || pageMax;
                         a.count = 0;
+                        a.more = false;
                     } else {
+                        const before = a.count || 0;
                         a.count = ids.filter(id => id > a.seen && postUnseen(id)).length; // ((3.28.2) seen ones aren't new)
+                        // (3.33.2) A busy artist can fill the whole page: then it doesn't reach back to
+                        // what you last saw of this one, and the count from before still stands
+                        a.more = got.full && got.oldest > a.seen;
+                        if (a.more && before > a.count) { a.count = before; a.latest = Math.max(a.latest || 0, max); return; }
                         // (3.26) re-uploads of older posts don't count as new - checked afterwards, then the count goes down
                         if (a.count) laFixCountLater('artist', tag, theirs.filter(p => p.id > a.seen && postUnseen(p.id)), posts);
                     }
-                    a.more = a.count > 0 && a.count === ids.length && got.full;
+                    a.more = !!a.more && a.count > 0;
                     a.latest = Math.max(a.latest || 0, max);
                     if (theirs.length) a.pic = theirs[0].pic || a.pic; // newest first
                 });
@@ -591,10 +602,12 @@
                 fwRefresh();
                 if (i < groups.length - 1) await pause(1500);
             }
-            if (searches && !cloudflarePaused()) await checkSavedSearches(force);
+            if (searches && !paused) paused = !(await checkSavedSearches(force));
+            if (paused) return 'paused';
             d = getFollowing();
             d.checkedAt = Date.now();
             saveFollowing(d);
+            return 'done';
         } finally {
             followCheckRunning = false;
             try { GM_deleteValue(FOLLOW_CLAIM_KEY); } catch (e) {}
@@ -706,10 +719,12 @@
             else if (b.dataset.a === 'check') {
                 b.disabled = true;
                 b.textContent = 'Checking…';
-                await checkFollowing(true);
+                const how = await checkFollowing(true);
                 b.textContent = 'Check now';
                 b.disabled = false;
                 refreshFollowUi();
+                if (how === 'busy') { showToast('Already checking…'); return; }
+                if (how === 'paused') { showToast('This waits for a quick Cloudflare check.', 'Solve check', openCloudflarePanel, 10000); return; }
                 const t = followTotals(null, true), st = savedTotals();
                 const all = t.n + st.n;
                 showToast(all ? `${all}${/\+/.test(t.text) || st.more ? '+' : ''} new in what you follow and save.` : 'Nothing new right now.');

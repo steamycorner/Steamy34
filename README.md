@@ -36,7 +36,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - Modern thumbnail layout (original ratios or square tiles) with a size slider
 - VID / GIF labels and artist / character tags on the thumbnails – or clean thumbnails, with tags only on hover or in a strip below
 - Square or rounded corners
-- A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow
+- A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow, with "Mark as read"
 - **A new top menu** (new in 3.21): rule34's sections in one row, each opens its pages when you point at it (Posts → Video, Random, My Favorites, Upload …), without the links that do nothing; Other Sites, Discord, X, My Account and steamy34 Settings in a small row at the top right. On phones the ☰ Menu has the same sections
 - **rule34's other pages in the new look** (new in 3.21): Comments as cards with speech bubbles and "Only posts I follow", Tags with type tabs, count bars and follow / blacklist on every row, Pools as a grid of covers, the Forum as a tidy topic list, Help / TOS / About in a readable column, Upload and the other forms as cards – always rule34's live page, only restyled
 - **My Account as one page** (new in 3.21): the same list beside every account page – Overview, Profile, Mail, your Favorites, Options, Password, E-Mail, Two-factor
@@ -97,7 +97,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - ⊘ next to any tag blacklists it; posts already on screen are greyed out, with Undo
 - **As long as you like:** rule34 keeps the blacklist in one browser cookie of about 4,000 characters, so longer lists get lost. steamy34 keeps the whole list and hides the rest itself, everywhere
 - Your account keeps a copy: tags not on it yet are marked, and Save on Options puts the list there
-- **Blocked stays blocked:** steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup and the Following window. A blacklisted post you open anyway (a link, a post page) is covered, with "Show anyway" if you really want to see it
+- **Blocked stays blocked:** steamy34 checks every post against your whole blacklist itself – on every list, while scrolling, in the popup, the Following window and the phone feed. A blacklisted post you open anyway (a link, a post page) is covered, with "Show anyway" if you really want to see it
 - **Mute for a while:** hide a tag for 24 hours or 7 days – it comes back by itself
 - **Blur instead of hide**, per tag: its posts show blurred with the tag named and a Show button (any other blacklisted tag still hides the post)
 
@@ -185,6 +185,8 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 | G | Open / close the Following window (anywhere; ← / → switch artists there) |
 | Q | Batch select on / off (on the posts page and favourites pages) |
 | Space or K · J / . | Videos: play / pause · 5 seconds back / on |
+| N | Hide / show your notes on the picture |
+| R | While a Cloudflare notice is up: opens the check |
 | Ctrl + scroll | Zoom a picture where the mouse is; long comic strips: wider / narrower (Ctrl + 0 goes back) |
 
 The letter keys B, F, C, V, M, T, L, G and Q can be changed in *Settings → Viewing posts*, *Settings → Following* and *Settings → Downloads*. The others (X, Esc, the video keys …) are fixed.

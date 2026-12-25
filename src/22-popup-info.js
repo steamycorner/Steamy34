@@ -100,7 +100,7 @@
             catch (e) { if (e.cloudflare) { showToast('Vote not counted – solve the quick check first.', 'Solve check', openCloudflarePanel, 10000); return null; } throw e; }
             const body = r.html.trim();
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            // (3.28.3, a Fable cleanup) rule34 answers a vote with the new score - anything
+            // (3.28.3, a cleanup) rule34 answers a vote with the new score - anything
             // else (a log-in page …) isn't a vote, and the ▲ isn't lit
             if (!/^-?\d+$/.test(body)) { showToast('Vote not counted – are you logged in on rule34?'); return null; }
             const votes = GM_getValue(VOTES_KEY, {}) || {};
@@ -377,6 +377,7 @@
             try {
                 const page = await loadPage(result.next, 'popup');
                 if (!popupState || popupState.id !== state.id) return;
+                if (!page.ok) throw new Error('HTTP ' + page.status); // ((3.33.2) the button stays, to try again)
                 const r = readComments(new DOMParser().parseFromString(page.html, 'text/html'));
                 const have = new Set(Array.from(wrap.children).map(el => el.dataset.cid).filter(Boolean));
                 r.comments.filter(c => !c.id || !have.has(c.id)).forEach(c => wrap.appendChild(commentElement(c)));
@@ -443,7 +444,8 @@
     }
 
     function autoPaused() {
-        return !popupState || document.hidden || !!document.querySelector('.s34-overlay') ||
+        return !popupState || document.hidden || !!document.querySelector('.s34-overlay:not(.s34-under-popup)') || // ((3.33.2) not the collection the popup came from)
+              
                !!popupState.overlay.querySelector('.s34-pv-zoomed') || !popupState.mediaReady;
     }
 

@@ -173,6 +173,7 @@
         }
 
         async function scan() {
+            job.stop = false; // ((3.33.2) a new look isn't "stopped early" because the last one was)
             const posts = gather();
             w.setSub(`In ${scopeName()} · ${posts.length} post${posts.length === 1 ? '' : 's'}`);
             w.body.replaceChildren();
@@ -243,7 +244,7 @@
         }
 
         function groupEl(g) {
-            const box = document.createElement('div');
+            const box = g.box = document.createElement('div');
             box.className = 's34-la-group';
             const best = bestOf(g);
             const top = document.createElement('div');
@@ -293,8 +294,21 @@
         async function fillScores(groups) {
             if (typeof hasApiKey !== 'function' || !hasApiKey()) return;
             const missing = groups.flat().filter(p => !p.tags).slice(0, 40);
-            for (const p of missing) {
+            // (3.33.2) ★ is picked again once a group's tags are here - "Keep ★" waits until then
+            const open = g => g.some(p => missing.includes(p));
+            const keepBtn = g => g.box.querySelector('.s34-la-keep');
+            if (!job.stop) groups.filter(open).forEach(g => { const k = keepBtn(g); k.disabled = true; k.textContent = 'Counting tags…'; });
+            const settle = g => {
+                if (!g.box.isConnected) return;
+                const old = g.box, out = Array.from(old.querySelectorAll('.s34-la-gone')).map(c => c.dataset.id), done = old.classList.contains('s34-la-settled');
+                old.replaceWith(groupEl(g));
+                g.box.querySelectorAll('.s34-la-card').forEach(c => { if (out.includes(c.dataset.id)) c.classList.add('s34-la-gone'); });
+                if (done) g.box.classList.add('s34-la-settled');
+            };
+            for (const p of missing.slice()) {
                 if (job.stop || !w.overlay.isConnected) return;
+                const mine = groups.find(g => g.includes(p));
+                if (!mine.box.isConnected) return; // (looked again meanwhile)
                 try {
                     const r = (await apiPosts('id:' + p.id, 1))[0];
                     if (!r) continue;
@@ -305,7 +319,11 @@
                         card.querySelector('.s34-la-tags').textContent = '🏷 ' + n + ' tag' + (n === 1 ? '' : 's');
                         card.querySelector('.s34-la-score').textContent = sc == null ? '' : '▲ ' + sc;
                     }
-                } catch (e) {}
+                } catch (e) {
+                } finally {
+                    missing.splice(missing.indexOf(p), 1);
+                    if (!open(mine)) settle(mine);
+                }
             }
         }
 

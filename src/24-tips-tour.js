@@ -94,7 +94,7 @@
                     [`${k('Tap')} the picture`, 'Full size – move around with your finger, tap again to fit'],
                     [`${k('▶ Auto next')}`, 'Slideshow – the slider sets the seconds per post; videos play to the end first'],
                     [`${k('✎ Note')} under More`, `${nu}A private note on the picture – tap a spot, type, save: a numbered pin; tap it to edit. Only you see them`],
-                    [`${k('Long-press')} a thumbnail`, 'Your browser\'s menu – e.g. open the full post in a new tab']
+                    [`${k('Hold')} a thumbnail`, 'steamy34\'s buttons: favourite, download, viewed, collection, Watch later']
                 ]],
                 ['Browsing', icon('posts'), [
                     [`${k(MENU_SVG.replace('width="20" height="20"', 'width="13" height="13"') + ' Menu')} top right`, `${nu}steamy34's tools (switches, Settings, Blacklist, tips) and all of rule34's pages`],
@@ -214,6 +214,24 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.33.2', date: '2026-12-24', notify: true, items: [
+            'Your blacklist is safe: opening rule34\'s Options page could take tags off it by itself, for example after a save that didn\'t go through. Now a tag only goes when the same account really lost it – and there\'s an Undo.',
+            '"Delete ALL steamy34 data" keeps your whole blacklist now, however long it is, with its blurred tags.',
+            'Tags with a % in them (100%_orange_juice) no longer break the list in a new browser.',
+            'Phone feed: blacklisted posts stay out, posts you set to "blur" are covered until you press Show. Home covers them too.',
+            '"Reload the page after blocking" works for every ⊘, and new-post counts leave out muted tags.',
+            'Nothing you made gets lost: two Undos in a row each bring back their own post, a half-typed note is kept, your notes on a post page come back after the popup, and backups carry your iCame marks and the Following window\'s pins.',
+            '♥, iCame and Report only say it worked when rule34 really took it. A ♥ you set while your favourites are being read stays.',
+            'A video in a collection no longer turns into a picture after one failed load, and a covered video doesn\'t mute the next ones.',
+            'Scrolling: the end only shows when it really is the end. After five pages with nothing new it stops and asks, also in the Following window.',
+            'Search: a box you emptied stays empty, names with brackets like ana_(overwatch) stay in one piece, and Enter never takes a suggestion for something you typed earlier.',
+            'Following: a quiet artist keeps its count when a busy one fills the page, and "Check now" says so when the Cloudflare check is in the way.',
+            'Start page: "Mark as read" next to More clears the new count of the artist you\'re on, or of everyone under All (with Undo). The count there also goes once you\'ve looked at an artist in the Following window.',
+            'Popup: Auto next works from a collection too, an A–B loop ends with its video, Space presses the button you tabbed to, and "More comments" can be tried again after an error.',
+            'Phones: holding a tag opens only the tag\'s menu, and "Load the next post in advance" can be switched on.',
+            'Esc closes only the window on top. In Compare your last answer counts, and "Keep ★" waits until the tags are counted.',
+            'Downloads: artists with a dot at the end get their folder, and two files with the same name are both kept.',
+        ] },
         { v: 'Beta 3.33', date: '2026-12-23', notify: true, items: [
             'With your API key (Settings → API key): artist and character names on thumbnails come for the whole page in one go – no post pages loaded for them, so fewer Cloudflare checks.',
             'With your API key: a collection\'s ⋯ → "Check for deleted posts" shows which of your saved posts are gone from rule34. Show only those, or take them out (with Undo). Nothing is removed by itself.',
@@ -969,7 +987,6 @@
         const k = t => `<kbd>${t}</kbd>`;
         const wasd = CONFIG.browseKeys !== 'arrows', arrows = CONFIG.browseKeys !== 'wasd';
         const L = code => keyLabel(code);
-        const ownKeys = [CONFIG.downloadKey, CONFIG.favKey, CONFIG.collectKey, CONFIG.theaterKey, CONFIG.followKey, CONFIG.followingKey];
         if (dev === 'phone') {
             return [
                 ['Posts', '#ff5f8f', [
@@ -1008,12 +1025,18 @@
                 [`${k('Shift')} + ${k(L(CONFIG.collectKey))}`, 'All your collections (when the key adds straight away)', [], ''],
                 ...(wasd ? [[`${k('W')} ${k('S')}`, 'Scroll to the comments and back', ['KeyW', 'KeyS'], 'Scroll']] : []),
                 [`${k('Shift')} + ${arrows ? `${k('←')} ${k('→')}` : `${k('A')} ${k('D')}`}`, 'Go through the Similar strip (More → Similar)', ['ShiftLeft'], 'Similar'],
-                [`${k(',')} ${k('.')}`, 'Video paused: one frame back / forward', ['Comma', 'Period'], 'Frame']
+                [`${k(',')} ${k('.')}`, 'Video paused: one frame back / forward', ['Comma', 'Period'], 'Frame'],
+                ...(!useSteamyControls() ? [] : [
+                    [ownKey('KeyK') ? k('Space') : `${k('Space')} or ${k('K')}`, 'Video: play / pause', ownKey('KeyK') ? [] : ['KeyK'], 'Play'],
+                    ...(ownKey('KeyJ') ? [] : [[k('J'), 'Video: 5 seconds back', ['KeyJ'], '−5 s']])
+                ]),
+                ...(ownKey('KeyN') ? [] : [[k('N'), 'Hide / show your notes on the picture', ['KeyN'], 'Notes']])
             ]],
             ['Anywhere', '#a77bff', [
                 [k(L(CONFIG.followingKey)), 'The Following window – your artists\' newest posts', [CONFIG.followingKey], 'Follow­ing'],
                 [k(L(CONFIG.selectKey)), 'Posts page and favourites pages: batch select on / off – pick posts, download them all', [CONFIG.selectKey], 'Select'],
-                ...(ownKeys.includes('KeyX') ? [] : [[k('X'), 'Censored mode – blurs every picture and video (safe screenshots)', ['KeyX'], 'Censor']]),
+                ...(ownKey('KeyX') ? [] : [[k('X'), 'Censored mode – blurs every picture and video (safe screenshots)', ['KeyX'], 'Censor']]),
+                ...(ownKey('KeyR') ? [] : [[k('R'), 'While a Cloudflare notice is up: opens the check', ['KeyR'], 'Check']]),
                 [k('Esc'), 'Close any steamy34 window', ['Escape'], 'Close'],
                 [`${k('Ctrl')} + click`, 'A thumbnail: the post page in a new tab instead of the popup', ['ControlLeft'], 'New tab']
             ]],
@@ -1378,7 +1401,7 @@
             const t = e.target;
             if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
             if (e.key === 'Escape') return; // (the window closes itself)
-            // (3.28.3, Fable FC28) Tab, and Enter / Space on a button, still work here
+            // (3.28.3) Tab, and Enter / Space on a button, still work here
             if (e.key === 'Tab' || ((e.key === 'Enter' || e.key === ' ') && t && t.closest && t.closest('button, a, [role="button"]'))) return;
             const stage = scroller.querySelector('.s34-wel-stage[data-chapter="controls"]');
             if (stage && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
@@ -1428,13 +1451,6 @@
     // - first install: the quick tips
     // - after a notable update: the changelog (small fixes stay quiet)
     function maybeShowQuickTips() {
-        if (isPostView || !document.querySelector('.image-list')) return;
-        let tipsSeen = 0, clSeen = null;
-        try {
-            tipsSeen = GM_getValue(TIPS_KEY, 0);
-            clSeen = GM_getValue(CHANGELOG_SEEN_KEY, null);
-        } catch (e) {}
-
         // Coming back from picking a colour mode in the welcome tour
         let resume = null;
         try { resume = sessionStorage.getItem(TOUR_RESUME_KEY); sessionStorage.removeItem(TOUR_RESUME_KEY); } catch (e) {}
@@ -1442,6 +1458,13 @@
             setTimeout(() => { if (!document.querySelector('.s34-overlay')) openWelcome(resume); }, 300);
             return;
         }
+        // ((3.33.2) below the guide: it comes back on every page, not only on a posts page)
+        if (isPostView || !document.querySelector('.image-list')) return;
+        let tipsSeen = 0, clSeen = null;
+        try {
+            tipsSeen = GM_getValue(TIPS_KEY, 0);
+            clSeen = GM_getValue(CHANGELOG_SEEN_KEY, null);
+        } catch (e) {}
 
         let show = null;
         if (!tipsSeen) {
@@ -1456,7 +1479,7 @@
             } else {
                 if (compareVersions(CURRENT_VERSION, since) > 0) {
                     // (Beta 3.8.2) A small update: no window, but a short note
-                    // once, so you know something changed. (3.28.3, Fable FC27)
+                    // once, so you know something changed. (3.28.3)
                     // ticked off when the note really shows, not before
                     setTimeout(() => {
                         if (document.hidden) return; // (next time)

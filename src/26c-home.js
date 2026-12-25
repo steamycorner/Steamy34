@@ -171,11 +171,11 @@
         const d = getFollowing();
         const items = fwItems(d);
         if (!items.length) { renderHomeStart(card); return; }
-        const tot = followTotals(d);
         card.innerHTML = `
             <div class="s34-home-follow-head">
                 <div class="s34-home-label">New from who you follow</div>
-                ${tot.n ? `<span class="s34-home-new">${escapeHtml(tot.text)}</span>` : ''}
+                <span class="s34-home-new" hidden></span>
+                <button type="button" class="s34-home-btn" data-h="read" hidden>Mark as read</button>
                 <button type="button" class="s34-home-btn" data-h="more" title="Open the Following window – more posts, older ones as you scroll (${escapeHtml(keyLabel(CONFIG.followingKey))})">More <kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd></button>
             </div>
             <div class="s34-fw-circles s34-home-circles"></div>
@@ -191,6 +191,7 @@
         card.addEventListener('click', e => {
             const c = e.target.closest('.s34-fw-c');
             if (c) { showHomeCircle(card, c.dataset.key); return; }
+            if (e.target.closest('[data-h="read"]')) { markHomeRead(card); return; }
             if (e.target.closest('[data-h="more"]')) { openFollowPopup(card._s34Key); return; }
             const a = e.target.closest('.s34-home-grid span.thumb a[href]');
             if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -209,7 +210,82 @@
             c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         card.querySelector('.s34-home-label').textContent = key === FW_ALL ? 'New from who you follow' : 'Newest from ' + prettyTag(key.slice(2));
+        refreshHomeFollow();
         loadHomePosts(card, getFollowing(), key);
+    }
+
+    // ---- (3.33.2) "Mark as read", and counts that keep up ----
+    // The label and the button are about the circle you're on (All: everyone). They follow every
+    // change of the counts - also what you looked at in the Following window (a Discord wish)
+    function refreshHomeFollow(d) {
+        const card = document.querySelector('.s34-home-follow');
+        if (!card || !card._s34Key) return;
+        d = d || getFollowing();
+        const items = fwItems(d);
+        items.forEach(it => {
+            const c = Array.from(card.querySelectorAll('.s34-home-circles .s34-fw-c')).find(x => x.dataset.key === it.key);
+            if (!c) return;
+            c.classList.toggle('s34-new', !!it.count);
+            c.title = it.label + (it.count ? ' – ' + it.count + (it.more ? '+' : '') + ' new' : '');
+        });
+        homeNewMarks(card, d);
+        const it = items.find(i => i.key === card._s34Key) || {};
+        const pill = card.querySelector('.s34-home-new');
+        pill.hidden = !it.count;
+        pill.textContent = it.count ? it.count + (it.more ? '+' : '') + ' new' : '';
+        const btn = card.querySelector('[data-h="read"]');
+        btn.hidden = !it.count && !card.querySelector('.s34-home-grid .s34-new-badge');
+        btn.title = card._s34Key === FW_ALL ? 'Clears the new counts of everyone you follow' : 'Clears the new count of ' + it.label;
+    }
+
+    // NEW: after what you last saw of that artist
+    function homeNewMarks(card, d) {
+        const seenOf = {};
+        d.artists.forEach(a => { seenOf[a.tag] = a.seen || 0; });
+        const tags = Object.keys(seenOf);
+        card.querySelectorAll('.s34-home-grid span.thumb').forEach(t => {
+            const id = parseInt(thumbPostId(t), 10) || 0;
+            const isNew = postUnseen(id) && thumbArtists(t, tags).some(tag => seenOf[tag] && id > seenOf[tag]); // ((3.28.3) seen ones aren't NEW)
+            const b = t.querySelector('.s34-new-badge');
+            if (b && !isNew) b.remove();
+            else if (!b && isNew) {
+                const n = document.createElement('span');
+                n.className = 's34-new-badge';
+                n.textContent = 'NEW';
+                t.appendChild(n);
+            }
+        });
+    }
+
+    function markHomeRead(card) {
+        const key = card._s34Key;
+        const d = getFollowing(), saved = getSavedSearches();
+        const search = fwIsSearch(key);
+        const list = search ? saved.filter(s => fwKeySearch(s.query) === key) : d.artists.filter(a => key === FW_ALL || fwKeyArtist(a.tag) === key);
+        if (!list.length) return;
+        const tiles = Array.from(card.querySelectorAll('.s34-home-grid span.thumb'));
+        const nameOf = x => (search ? x.query : x.tag);
+        const before = list.map(x => {
+            const was = { name: nameOf(x), seen: x.seen, count: x.count, more: x.more };
+            // (a post can be here before the background check knows it)
+            const shown = tiles.filter(t => search || thumbArtists(t, [x.tag]).length).map(t => parseInt(thumbPostId(t), 10) || 0);
+            x.seen = Math.max(x.seen || 0, x.latest || 0, ...shown);
+            x.count = 0; x.more = false;
+            was.now = x.seen;
+            return was;
+        });
+        if (search) saveSavedSearches(saved); else saveFollowing(d);
+        refreshFollowUi();
+        const label = key === FW_ALL ? 'Everyone you follow' : search ? '"' + searchLabel(list[0]) + '"' : prettyTag(list[0].tag);
+        showToast(label + ': marked as read.', 'Undo', () => {
+            const d2 = getFollowing(), saved2 = getSavedSearches();
+            before.forEach(w => {
+                const x = (search ? saved2 : d2.artists).find(y => nameOf(y) === w.name);
+                if (x && x.seen === w.now) { x.seen = w.seen; x.count = w.count; x.more = w.more; } // (looked at again since: stays read)
+            });
+            if (search) saveSavedSearches(saved2); else saveFollowing(d2);
+            refreshFollowUi();
+        });
     }
 
     // ---- Brand new: nothing followed yet - how to get going ----
@@ -283,11 +359,8 @@
         }
         if (stale()) return;
         status.textContent = posts.length ? '' : 'Nothing from them yet.';
-        // NEW: after what you last saw of that artist (counts stay as they are)
-        const seenOf = {};
-        d.artists.forEach(a => { seenOf[a.tag] = a.seen || 0; });
         const tags = d.artists.map(a => a.tag);
-        const tiles = posts.map(p => {
+        let tiles = posts.map(p => {
             const t = document.createElement('span');
             t.className = 'thumb s34-fw-tile';
             t.id = 's' + p.id;
@@ -297,6 +370,11 @@
             img.setAttribute('title', p.tags);
             return t;
         });
+        hideBlocklisted(tiles); // ((3.33.1) blurred ones covered - and the kept posts follow what you blacklisted since)
+        const free = t => !t.classList.contains('s34-bl-hidden');
+        if (tiles.length && !tiles.some(free)) status.textContent = 'Their newest posts all have a tag you blacklisted.';
+        posts = posts.filter((p, i) => free(tiles[i]));
+        tiles = tiles.filter(free);
         grid.replaceChildren(...tiles);
         setThumbRatios(tiles);
         removeTagTooltips(tiles);
@@ -304,14 +382,9 @@
         setupHoverInfo(tiles);
         addTagCounts(tiles);
         if (CONFIG.thumbBadges) addThumbBadges(tiles);
-        tiles.forEach((t, i) => {
+        refreshHomeFollow(); // NEW marks, "N new" (fresh: read or looked at while this was loading)
+        tiles.forEach(t => {
             const who = thumbArtists(t, tags);
-            if (who.some(tag => seenOf[tag] && posts[i].id > seenOf[tag]) && postUnseen(posts[i].id)) { // ((3.28.3) seen ones aren't NEW)
-                const b = document.createElement('span');
-                b.className = 's34-new-badge';
-                b.textContent = 'NEW';
-                t.appendChild(b);
-            }
             if (who.length) {
                 const by = document.createElement('span');
                 by.className = 's34-fw-by';

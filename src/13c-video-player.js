@@ -130,7 +130,7 @@
         video.addEventListener('volumechange', showVol);
         video.addEventListener('ratechange', showRate);
         const onFullChange = () => { showFull(); place(); };
-        document.addEventListener('fullscreenchange', onFullChange); // (taken off in destroy - 3.28.3, Fable FC25)
+        document.addEventListener('fullscreenchange', onFullChange); // (taken off in destroy - 3.28.3)
 
         // ---- actions ----
         function togglePlay() { if (video.paused || video.ended) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } else video.pause(); }
@@ -222,13 +222,20 @@
         const v = document.querySelector('#gelcomVideoPlayer, #content video');
         return v && v._s34Vp || null;
     }
+    // (3.33.2) Space on a button you went to with Tab presses that button, not the video.
+    // (A button you just clicked with the mouse keeps the focus too - there Space is the video's)
+    let mouseBtn = null;
+    const BUTTONISH = 'button, a[href], summary, [role="button"]';
+    document.addEventListener('pointerdown', e => { mouseBtn = e.target.closest ? e.target.closest(BUTTONISH) : null; }, true);
+    document.addEventListener('focusout', e => { if (e.target === mouseBtn) mouseBtn = null; }, true);
     document.addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         const t = e.target;
+        if (e.code === 'Space' && t && t.matches && t.matches(BUTTONISH) && t !== mouseBtn) return;
         if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
         if (t && t.closest && t.closest('.s34-vp') && (e.key === ' ' || e.key === 'Enter')) return; // the bar's own buttons
         if (e.code !== 'Space' && e.code !== 'KeyK' && e.code !== 'KeyJ' && e.code !== 'Period') return;
-        if ([CONFIG.downloadKey, CONFIG.favKey, CONFIG.collectKey, CONFIG.theaterKey, CONFIG.followKey, CONFIG.markViewedKey, CONFIG.markDlKey].includes(e.code)) return; // your own keys win
+        if (ownKey(e.code)) return; // your own keys win
         const c = activeVideoControls();
         if (!c) return;
         e.preventDefault();

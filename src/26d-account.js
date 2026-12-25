@@ -781,15 +781,25 @@
         // (added on another device). A tag you removed here is still on the
         // account until you save - it isn't put back.
         const last = getAccountBlacklist();
-        const lastKnown = new Set((last ? last.tags : []).map(t => unescapeHtml(String(t)).toLowerCase()));
+        const uid = myUserId();
+        const otherUser = !!(last && last.uid && uid && last.uid !== uid); // (its note says nothing about this account)
+        const lastKnown = new Set((last && !otherUser ? last.tags : []).map(t => unescapeHtml(String(t)).toLowerCase()));
         const pickedUp = account.filter(t => !known.has(t.toLowerCase()) && !lastKnown.has(t.toLowerCase()));
-        // (3.28.3, Fable FC17) and a tag that was on the account last time and is
-        // gone now was taken off on another device: it goes here too
+        // (3.28.3) and a tag that was on the account last time and is
+        // gone now was taken off on another device: it goes here too.
+        // (3.33.1) Only when that's certain: the same account as last time, and a
+        // list that isn't empty or cut off ("Max limit 100 tags") - it's your list.
+        const sameUser = !!(last && last.uid && uid && last.uid === uid);
+        const trusted = sameUser && account.length > 0 && account.length < 100;
         const accountKnown = new Set(account.map(t => t.toLowerCase()));
-        const droppedElsewhere = last ? before.filter(t => lastKnown.has(t.toLowerCase()) && !accountKnown.has(t.toLowerCase())) : [];
+        const droppedElsewhere = trusted ? before.filter(t => lastKnown.has(t.toLowerCase()) && !accountKnown.has(t.toLowerCase())) : [];
+        const dropTimes = getBlTimes();
         const dropSet = new Set(droppedElsewhere.map(t => t.toLowerCase()));
         if (pickedUp.length || droppedElsewhere.length) writeBlocklist(before.filter(t => !dropSet.has(t.toLowerCase())).concat(pickedUp), true); // (no "blacklisted now" dates)
-        setAccountBlacklist(account);
+        // Noted only from what rule34 itself shows here. ((3.33.1) It used to be noted
+        // on pressing Save, too: a save that failed then looked like "taken off
+        // elsewhere" on the next visit, and the tags went from this browser as well.)
+        setAccountBlacklist(account, uid);
 
         host.innerHTML = '<p class="s34-opt-picked" hidden></p><div class="s34-opt-blpanel"></div>';
         if (pickedUp.length || droppedElsewhere.length) {
@@ -799,6 +809,25 @@
             if (droppedElsewhere.length) parts.push(`✓ ${droppedElsewhere.length === 1 ? '1 tag was' : droppedElsewhere.length + ' tags were'} taken off your account elsewhere – off here too.`);
             p.textContent = parts.join(' ');
             p.hidden = false;
+            if (droppedElsewhere.length) {
+                const undo = document.createElement('button');
+                undo.type = 'button';
+                undo.className = 's34-opt-btn';
+                undo.textContent = 'Undo';
+                undo.addEventListener('click', () => {
+                    writeBlocklist(readBlocklist().concat(droppedElsewhere), true);
+                    try {
+                        const times = getBlTimes();
+                        droppedElsewhere.forEach(t => { const k = t.toLowerCase(); if (dropTimes[k]) times[k] = dropTimes[k]; });
+                        GM_setValue(BL_TIMES_KEY, times);
+                    } catch (e) {}
+                    p.textContent = `✓ ${droppedElsewhere.length === 1 ? '1 tag is' : droppedElsewhere.length + ' tags are'} back on your blacklist. Press Save to put ${droppedElsewhere.length === 1 ? 'it' : 'them'} on your account again.`;
+                    refreshBlockStates();
+                    panel.render();
+                    sync();
+                });
+                p.append(' ', undo);
+            }
         }
         const sync = () => {
             tagsBox.value = readBlocklist().join(' ');
@@ -808,7 +837,6 @@
         const panel = buildBlacklistPanel(host.querySelector('.s34-opt-blpanel'), { inline: true, onChange: sync });
         if (tagsBox.form) tagsBox.form.addEventListener('submit', () => {
             tagsBox.value = readBlocklist().join(' ');
-            setAccountBlacklist(readBlocklist()); // (what the account has after this save)
         });
         // after the page is put together (the dirty mark needs the save bar)
         setTimeout(() => {

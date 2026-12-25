@@ -175,7 +175,7 @@
     }
 
     onReady(() => {
-        // (3.28.3, Fable FC7) each step on its own: one that breaks (rule34 changed a
+        // (3.28.3) each step on its own: one that breaks (rule34 changed a
         // page, an odd stored value) no longer stops every step after it
         const step = fn => { try { fn(); } catch (e) { console.warn('[steamy34] a start-up step failed:', e); } };
         step(() => { if (isPostView && CONFIG.showDownloadButton) addDownloadButton(); });

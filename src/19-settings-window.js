@@ -10,7 +10,7 @@
 
     function openSettings() {
         if (document.querySelector('.s34-set-overlay')) return;
-        // (3.28.3, Fable FC13) another window open: say so instead of doing nothing
+        // (3.28.3) another window open: say so instead of doing nothing
         if (document.querySelector('.s34-overlay')) { showToast('Close the open window first, then open Settings.'); return; }
 
         const overlay = document.createElement('div');
@@ -423,6 +423,8 @@
         function onKey(e) {
             if (document.querySelector('.s34-tips-overlay, .s34-cl-overlay, .s34-mob-overlay, .s34-wel-overlay')) return; // Esc closes those first
             if (e.key !== 'Escape') return;
+            // (3.33.2) a small window on top (sync code, a question): Esc is that one's
+            if (Array.from(document.querySelectorAll('.s34-overlay:not(.s34-under-popup)')).some(o => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
             e.stopPropagation();
             // Setting a new hotkey? Esc just cancels that, not the whole window
             const active = document.activeElement;
@@ -456,7 +458,9 @@
                     if (el.max !== '') v = Math.min(v, parseFloat(el.max));
                 } else v = el.value;
                 // Only store what differs from the defaults
-                if (v !== def) out[key] = v;
+                // ((3.33.2) phones start with "next post in advance" off - see 01-settings)
+                const start = key === 'popupPreload' && isPhoneLayout() ? false : def;
+                if (v !== start) out[key] = v;
             }
             return out;
         }

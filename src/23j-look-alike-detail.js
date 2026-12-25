@@ -7,7 +7,7 @@
     //  a variant differs clearly in a few spots. Videos: frames taken at the
     //  same moment are compared, most of them decide.
     //  What the finer look measured per pair is kept (steamy34_la_vd), so the
-    //  line between "same" and "variant" can move later: (F21, Marie) your own
+    //  line between "same" and "variant" can move later: (F21) your own
     //  "Same picture" / "Alternative version" / "Not a look-alike" marks
     //  (steamy34_la_user) win for their pair, and teach where that line is.
     // ======================================================================
@@ -21,7 +21,7 @@
         if (!laStores[key]) { let v = {}; try { v = GM_getValue(key, {}) || {}; } catch (e) {} laStores[key] = { v: v && typeof v === 'object' ? v : {}, timer: null }; }
         return laStores[key].v;
     }
-    // id: the entry just set - (3.28.3, a Fable cleanup) entries used in this visit are
+    // id: the entry just set - (3.28.3, a cleanup) entries used in this visit are
     // kept when the store is trimmed (number-like keys sort by number, not by age)
     function laStoreSave(key, limit, id) {
         const s = laStores[key];

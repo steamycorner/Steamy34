@@ -245,7 +245,7 @@
     // the pinned filters? Add them right away - once, never in a loop.
     (function applyPinsOnArrival() {
         if (isPostView || params.get('page') !== 'post' || params.get('s') !== 'list' || params.get('pid')) return;
-        // (3.28.3, Fable FC23) arrived where the last redirect went: the guard has done its job
+        // (3.28.3) arrived where the last redirect went: the guard has done its job
         try { const t = sessionStorage.getItem('s34_pin_redirect'); if (t && location.pathname + location.search === t) sessionStorage.removeItem('s34_pin_redirect'); } catch (e) {}
         if (feedFromHash(location.hash)) return; // an old Following page: opens the Following window instead
         const q = (params.get('tags') || '').trim();
@@ -566,7 +566,10 @@
             if (ftEditing) ftInput.focus();
         });
 
+        let started = false;
         function sync() {
+            if (started) ta._s34Edited = true; // (you changed the search: see currentSearch)
+            started = true;
             ta.value = query();
             mirror.value = ta.value;
             renderPills();
@@ -615,11 +618,15 @@
         // a comma (or Enter) ends the tag - "lara croft, tomb raider" = lara_croft tomb_raider
         function wordsToTerms(chunk) {
             const out = [];
+            // (3.33.2) brackets are a group only around "a ~ b" - "ana (overwatch)" is one tag
+            const group = chunk.trim().match(/^\(\s*([^()]+\s~\s[^()]+)\)$/);
+            if (group) chunk = group[1];
+            else if (/(^|\s)\(\s/.test(chunk)) return splitQuery(chunk);
             chunk.split(/\s+~\s+/).forEach((part, i) => {
                 part = part.trim();
                 if (!part) return;
                 if (i) out.push('~');
-                if (/[():]/.test(part)) out.push(...splitQuery(part));
+                if (/:/.test(part)) out.push(...splitQuery(part));
                 else out.push(part.replace(/^-\s+/, '-').replace(/\s+/g, '_'));
             });
             return out;
@@ -1044,6 +1051,7 @@
         list.className = 's34-ac-list';
 
         let items = [];
+        let itemsFor = ''; // (3.33.2) the word this list belongs to
         let active = -1;
         let debounce = null;
         let reqId = 0;
@@ -1131,6 +1139,7 @@
             debounce = setTimeout(async () => {
                 const res = await fetchSuggestions(term);
                 if (myId !== reqId || document.activeElement !== ta) return;
+                itemsFor = term;
                 render(res);
             }, 150);
         }
@@ -1148,7 +1157,8 @@
                 e.preventDefault();
                 highlight((active - 1 + items.length) % items.length);
             } else if (e.key === 'Enter' || e.key === 'Tab') {
-                if (active >= 0) {
+                if (active >= 0 && currentToken().term !== itemsFor) close(); // (typed on since: what you typed counts)
+                else if (active >= 0) {
                     e.preventDefault();
                     pick(active);
                 }

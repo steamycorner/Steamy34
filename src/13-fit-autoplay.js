@@ -222,10 +222,10 @@
             if (!hit.length) return;
             root.classList.add('s34-post-blocked');
             const media = document.querySelector('#gelcomVideoPlayer, #content video');
-            const holdVideo = () => { if (media && root.classList.contains('s34-post-blocked')) { media.pause(); media.muted = true; } };
+            const holdVideo = () => { if (media && root.classList.contains('s34-post-blocked')) { media.pause(); if (!media.muted) autoMute(media); } }; // ((3.33.2) not remembered as your choice)
             if (media) { media.autoplay = false; holdVideo(); media.addEventListener('play', holdVideo); }
             const spot = document.querySelector('.fluid_video_wrapper, #fluid_video_wrapper_gelcomVideoPlayer, #image, #gelcomVideoPlayer');
-            const cover = makeBlockCover(hit, () => { root.classList.remove('s34-post-blocked'); cover.remove(); });
+            const cover = makeBlockCover(hit, () => { root.classList.remove('s34-post-blocked'); cover.remove(); if (media) media.muted = !!getVideoPrefs().muted; });
             cover.classList.add('s34-blcover-post');
             if (spot) spot.before(cover); else (document.querySelector('#content') || document.body).prepend(cover);
         } finally {

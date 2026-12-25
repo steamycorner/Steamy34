@@ -15,7 +15,8 @@
     const COLLFAV_FAILED_KEY = 'steamy34_collfav_failed'; // (when adding collection posts to favourites last failed)
     const USER_ID_KEY = 'steamy34_user_id';
     const COLLSYNC_EVERY_MS = 4 * 3600000;
-    const COLLSYNC_MAX_PAGES = 80;
+    const COLLSYNC_HOLD_KEY = 'steamy34_collsync_hold'; // (3.33.2) no new try before this time
+    const COLLSYNC_MAX_PAGES = 400; // (3.33.2, was 80: 4,000 favourites)
 
     // Your rule34 user number: the login cookie, the API key, or a link to
     // "My Favorites" seen earlier (My Account, the favourites page)
@@ -82,6 +83,12 @@
     const CLOCK_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const ICAME_KEY = 'steamy34_icame';
     function iCameDone(id) { try { return !!(GM_getValue(ICAME_KEY, {}) || {})[id]; } catch (e) { return false; } }
+    // (3.33.2) A real answer of rule34's small addresses is a few words, never a
+    // whole page (an error, the login page, a check)
+    function plainYes(r) {
+        const raw = String(r && r.html || '');
+        return !!r && r.ok && !/[?&]s=login\b/.test(r.url || '') && raw.length <= 300 && !/<(html|head|body|style|script|form|!doctype)/i.test(raw);
+    }
     async function sendICame(btn) {
         const id = popupState && postIdFrom(popupState.postUrl);
         if (!id || (btn && btn.classList.contains('s34-busy'))) return;
@@ -94,15 +101,18 @@
         const wait = last + 24 * 3600000 - Date.now();
         if (wait > 0) { showToast(`rule34 allows one iCame every 24 hours – the next one in about ${Math.max(1, Math.ceil(wait / 3600000))} h.`); return; }
         setBusy(btn, true);
-        let text = '';
+        let text = '', refused = false;
         try {
             const r = await loadPage('public/icame.php?postid=' + encodeURIComponent(id), 'action');
-            const raw = String(r && r.html || '');
+            // (3.33.2) an error, a login page or any other whole page isn't a yes:
+            // nothing is lit and no 24 hours start
+            if (!plainYes(r)) throw new Error('rule34 didn\'t take it');
             // only a short, plain answer is shown - a whole page never is
-            text = /<(html|head|body|style|script|!doctype)/i.test(raw) || raw.length > 300 ? '' : raw.replace(/<[^>]+>/g, '').trim();
+            text = String(r.html || '').replace(/<[^>]+>/g, '').trim();
+            refused = /\b(already|log ?in|logged|error|denied|failed)\b/i.test(text);
         } catch (e) { text = e && e.cloudflare ? 'Not sent – solve the quick check first.' : 'Not sent (' + (e.message || e) + ').'; }
         setBusy(btn, false);
-        if (/not sent/i.test(text)) { showToast(text); return; }
+        if (refused || /not sent/i.test(text)) { showToast(text); return; }
         try { m[id] = Date.now(); GM_setValue(ICAME_KEY, m); } catch (e) {}
         styleICame(btn, id);
         btn.classList.add('s34-pop');
@@ -244,10 +254,12 @@
         let thumbs = [];
         try {
             const r = await loadPage('index.php?page=post&s=list&tags=' + encodeURIComponent(q + ' sort:score'), 'popup');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
             const doc = new DOMParser().parseFromString(r.html, 'text/html');
             thumbs = Array.from(doc.querySelectorAll('.image-list span.thumb')).map(t => document.adoptNode(t));
         } catch (e) {
-            if (strip._q === myQ) rowEl.querySelector('.s34-pv-strip-wait').textContent = e && e.cloudflare ? 'Waiting for the Cloudflare check.' : 'Couldn\'t load similar posts.';
+            if (strip._q === myQ) strip._q = null; else return; // ((3.33.2) the next post of the same artist tries again)
+            rowEl.querySelector('.s34-pv-strip-wait').textContent = e && e.cloudflare ? 'Waiting for the Cloudflare check.' : 'Couldn\'t load similar posts.';
             return;
         }
         if (strip._q !== myQ || !strip.isConnected) return; // (moved on meanwhile)
@@ -314,7 +326,9 @@
             </div>`;
         const box = overlay.querySelector('textarea');
         box.addEventListener('keydown', e => e.stopPropagation());
-        const done = () => overlay.remove();
+        const done = () => { document.removeEventListener('keydown', onKey, true); overlay.remove(); };
+        const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } }; // (3.33.2)
+        document.addEventListener('keydown', onKey, true);
         overlay.addEventListener('click', async e => {
             const act = e.target.closest('[data-act]');
             if (e.target === overlay || (act && act.dataset.act === 'no')) { done(); return; }
@@ -325,12 +339,16 @@
             let res = '';
             try {
                 const r = await loadPage('public/report.php?type=post&rid=' + encodeURIComponent(id) + '&reason=' + encodeURIComponent(encodeURI(why)), 'action');
-                res = String(r && r.html || '').trim();
+                res = plainYes(r) ? String(r.html || '').trim() : 'error'; // ((3.33.2) an error page isn't a yes)
             } catch (err) { res = err && err.cloudflare ? 'cf' : 'error'; }
+            if (res === 'error') { // (what you wrote stays, try again right here)
+                act.disabled = false;
+                showToast('The report couldn\'t be sent – try again in a moment.');
+                return;
+            }
             done();
             if (res === 'limit') showToast('Report limit reached – your report was NOT sent. Try again later.');
             else if (res === 'cf') showToast('Not sent – solve the quick check first.', 'Solve check', openCloudflarePanel);
-            else if (res === 'error') showToast('The report couldn\'t be sent – try again in a moment.');
             else showToast('Report sent – thanks.');
         });
         document.body.appendChild(overlay);
@@ -462,19 +480,44 @@
         let last = 0;
         try { last = GM_getValue(COLLSYNC_LAST_KEY, 0); } catch (e) {}
         if (Date.now() - last < maxAgeMs) return;
+        // (3.33.2) A try that failed or was cut short waits before the next one - it
+        // used to start over on every page you opened
+        const hold = ms => { try { GM_setValue(COLLSYNC_HOLD_KEY, Date.now() + ms); } catch (e) {} };
+        try { if (Date.now() < (+GM_getValue(COLLSYNC_HOLD_KEY, 0) || 0)) return; } catch (e) {}
         const watched = [];
         getCollections().forEach(c => c.posts.forEach(p => { if (p.fav === true) watched.push(String(p.id)); }));
         const uid = myUserId();
         if (!uid || !watched.length) return;
         collSyncChecking = true;
+        hold(20 * 60000); // (you leave the page while it reads: not again at once)
+        const before = getFavs();
         let ids;
         try { ids = await readMyFavouriteIds(uid); }
-        catch (e) { console.log('[steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.'); collSyncChecking = false; return; }
+        catch (e) {
+            // (a check to solve or a login: soon again. Anything else: tomorrow)
+            hold(e && (e.cloudflare || e.paused || /not logged in/.test(e.message || '')) ? 3600000 : 24 * 3600000);
+            console.log('[steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.');
+            collSyncChecking = false;
+            return;
+        }
         collSyncChecking = false;
-        try { GM_setValue(COLLSYNC_LAST_KEY, Date.now()); } catch (e) {}
-        if (!ids.size) return; // never trust an empty list
-        // Hearts everywhere follow the real list (favourited on your phone = ♥ here)
         const old = getFavs();
+        // (3.33.2) ♥ set or taken off while the list was being read (that can take
+        // minutes): what you did wins over what was read
+        const setNow = Object.keys(old).filter(id => old[id] !== before[id]);
+        const offNow = Object.keys(before).filter(id => !old[id]);
+        if (offNow.length && ids.size) {
+            // Taking one off moves the rest up a place, so a post can slip past between
+            // two pages: nothing counts as missing this time, the next read decides
+            const favs = Object.assign({}, old);
+            ids.forEach(id => { if (!favs[id] && !offNow.includes(id)) favs[id] = Date.now(); });
+            GM_setValue(FAVS_KEY, favs);
+            return; // (the 20 minutes above stay)
+        }
+        try { GM_setValue(COLLSYNC_LAST_KEY, Date.now()); GM_deleteValue(COLLSYNC_HOLD_KEY); } catch (e) {}
+        if (!ids.size) return; // never trust an empty list
+        setNow.forEach(id => ids.add(id));
+        // Hearts everywhere follow the real list (favourited on your phone = ♥ here)
         const favs = {};
         ids.forEach(id => { favs[id] = old[id] || Date.now(); });
         GM_setValue(FAVS_KEY, favs);

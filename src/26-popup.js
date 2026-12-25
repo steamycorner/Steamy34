@@ -223,7 +223,7 @@
         }
         st.overlay.classList.add('s34-pv-blocked');
         stage.querySelectorAll('video').forEach(v => {
-            v.pause(); v.muted = true;
+            v.pause(); autoMute(v); // ((3.33.2) not remembered as your choice)
             if (!v._s34BlHold) { v._s34BlHold = true; v.addEventListener('play', () => { if (st.overlay.classList.contains('s34-pv-blocked')) v.pause(); }); }
         });
         if (old) old.remove();
@@ -232,6 +232,7 @@
             st.overlay.classList.remove('s34-pv-blocked');
             const c = stage.querySelector('.s34-blcover');
             if (c) c.remove();
+            stage.querySelectorAll('video').forEach(v => { v.muted = !!getVideoPrefs().muted; }); // (your sound again)
         }));
     }
     function renderPopupTags() {
@@ -410,6 +411,15 @@
             if (triedPost) return;
             triedPost = true;
             const media = await getPostMedia(link.href);
+            // (3.33.2) remembered as a picture, but the post is a video: play it, and remember that
+            if (!isVideo && media && media.video && popupState && popupState.id === myId) {
+                el.remove();
+                popupState.isVideo = true;
+                overlay.querySelector('.s34-pv-vopts').hidden = false;
+                if (thumb._s34OnType) thumb._s34OnType(true);
+                startMedia(true, media.video);
+                return;
+            }
             const url = media && (isVideo ? media.video : media.image);
             if (url && popupState && popupState.id === myId) {
                 el.src = url;
@@ -439,7 +449,8 @@
             popupState.isVideo = isVideo;
             overlay.querySelector('.s34-pv-vopts').hidden = !isVideo;
             startMedia(isVideo, m && (isVideo ? m.video : m.image));
-            if (thumb._s34OnType) thumb._s34OnType(isVideo);
+            // ((3.33.2) only when the page was really read - a failed load used to turn a video into a picture for good)
+            if (m && thumb._s34OnType) thumb._s34OnType(isVideo);
         });
 
         // ---- full tag list (with counts) from the post page ----
@@ -499,6 +510,9 @@
         // a window the popup was opened from (a collection) comes back
         // (a moment later: the Esc that closed the popup mustn't close the window too)
         setTimeout(() => document.querySelectorAll('.s34-under-popup').forEach(o => o.classList.remove('s34-under-popup')), 0);
+        // (3.33.2) a post page's own notes come back (the popup had taken their place)
+        if (activeNotes && activeNotes.host === s.overlay) activeNotes.destroy();
+        if (isPostView) { try { setupPageNotes(); } catch (e) {} }
         // Still on the post you opened? Back to exactly where you were.
         // (Browsed on with ← / →? Then the list stays at the last post.)
         if (s.thumb === s.startThumb) window.scrollTo(0, s.startScroll);
@@ -512,7 +526,7 @@
     }
 
     // Phones: the Back button closes the popup
-    // (3.28.3, Fable FC29) the late event of our own history.back() (closing by
+    // (3.28.3) the late event of our own history.back() (closing by
     // Esc / ✕) never closes a popup that was opened again right after
     let popBackOwn = false;
     window.addEventListener('popstate', () => { if (popBackOwn) { popBackOwn = false; return; } if (popupState) closePopup(true); });
@@ -555,14 +569,17 @@
         try {
             for (let attempt = 0; attempt < 3; attempt++) {
                 if (list.state() === 'done') { showToast('That was the last post.'); return; }
+                // (3.33.2) the pages stopped by themselves: say so at once, not after 45 s
+                if (list.state() === 'ask') { showToast('The last pages had nothing new to show – close this post and click "keep looking" at the end of the page.', null, null, 9000); return; }
                 if (cloudflarePaused()) { showToast('More posts wait for the quick Cloudflare check.', 'Solve check', openCloudflarePanel, 10000); return; }
                 if (attempt === 0) showToast('Loading more posts…');
                 askForMorePosts();
                 // wait for the page to arrive (up to ~15 s)
-                for (let t = 0; t < 60; t++) {
+                for (let t = 0, idle = 0; t < 60; t++) {
                     await new Promise(r => setTimeout(r, 250));
                     if (!popupState || popupState.thumb !== fromThumb) return; // closed or moved meanwhile
                     if (list.state() !== 'loading' && visibleThumbs().length > hadCount) break;
+                    if (list.state() === 'loading') idle = 0; else if (++idle > 8) break; // (2 s nothing going on: that page is in)
                 }
                 if (visibleThumbs().length > hadCount) { popupStep(1); return; }
                 // (a page where every post was hidden - try the next one)

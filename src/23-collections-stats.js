@@ -181,7 +181,8 @@
         const days = [];
         const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
         const today = dayStart(Date.now());
-        for (let i = 13; i >= 0; i--) days.push({ t: today - i * 86400000, v: 0, d: 0 });
+        // ((3.33.2) by date, not 24 hours back: a day with a clock change has 23 or 25)
+        for (let i = 13; i >= 0; i--) { const x = new Date(today); x.setDate(x.getDate() - i); days.push({ t: dayStart(x), v: 0, d: 0 }); }
         const bump = (map, key) => Object.values(map).forEach(t => {
             const day = days.find(x => x.t === dayStart(t));
             if (day) day[key]++;
@@ -240,7 +241,7 @@
     function getCollections() {
         try {
             const v = GM_getValue(COLL_KEY, []);
-            // ((3.28.3, a Fable note) post numbers always as text: an older backup or an import
+            // ((3.28.3, a note) post numbers always as text: an older backup or an import
             // with numbers made "is it in here?" miss and posts could be saved twice)
             if (!Array.isArray(v)) return [];
             const list = v.filter(c => c && c.id && Array.isArray(c.posts));
@@ -635,6 +636,7 @@
                     </div>
                 </div>
                 <button type="button" data-a="dl" class="s34-win-primary">⬇ Download all</button>`;
+            if (downloading) bar.querySelector('[data-a="dl"]').textContent = '■ Stop'; // ((3.33.2) drawn again while it runs)
             bar.addEventListener('click', async e => {
                 const a = e.target.closest('[data-a]');
                 if (!a) return;
@@ -702,7 +704,8 @@
                     const posts = getCollections().find(x => x.id === id).posts.filter(p => !find || find(tagsOf(p), p.id));
                     if (!posts.length) return;
                     downloading = { stop: false };
-                    const status = w.body.querySelector('.s34-win-status');
+                    // ((3.33.2) the window may be drawn again meanwhile - another order, a search)
+                    const say = text => { const s = w.body.querySelector('.s34-win-status'); if (s) { s.hidden = false; s.textContent = text; } };
                     a.textContent = '■ Stop';
                     let ok = 0, failed = 0;
                     const job = downloading;
@@ -710,12 +713,11 @@
                     for (let i = 0; i < posts.length && !job.stop; i++) {
                         await panel.waitWhilePaused();
                         if (job.stop) break;
-                        status.hidden = false;
-                        status.textContent = `Downloading ${i + 1} / ${posts.length}…`;
+                        say(`Downloading ${i + 1} / ${posts.length}…`);
                         panel.status(`Post ${i + 1} of ${posts.length}…`);
                         while (cloudflarePaused() && !job.stop) {
-                            status.textContent = 'Paused – solve the Cloudflare check to continue';
-                            panel.status(status.textContent);
+                            say('Paused – solve the Cloudflare check to continue');
+                            panel.status('Paused – solve the Cloudflare check to continue');
                             await pause(2000);
                         }
                         if (job.stop) break;
@@ -728,8 +730,7 @@
                     const sum = panel.finish(stopped);
                     downloading = null;
                     if (!w.overlay.isConnected) return;
-                    a.textContent = dlLabel;
-                    status.textContent = sum;
+                    if (current === id) { renderOne(id); say(sum); }
                 }
             });
             bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget)) { const m = bar.querySelector('.s34-coll-menu'); if (m) m.hidden = true; } });
@@ -776,7 +777,7 @@
                 dlLabel = `⬇ Download these ${shown.length}`;
                 const dlBtn = bar.querySelector('[data-a="dl"]');
                 if (!downloading) dlBtn.textContent = dlLabel;
-                dlBtn.disabled = !shown.length;
+                dlBtn.disabled = !shown.length && !downloading;
             }
             if (sort === 'shuffle') shown = shuffledPosts(shown, id);
             if (sort === 'new') shown.sort((a, b) => (b.time || 0) - (a.time || 0));

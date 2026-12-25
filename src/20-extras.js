@@ -31,6 +31,8 @@
         GM_setValue(FAVS_KEY, f);
     }
 
+    const loginAnswer = r => /[?&]s=login\b/.test(r.url || '') || /name=["']?pass(word)?["']?/i.test(r.html || '');
+
     // opts: { quiet: no "Added" message, kind: page-queue kind (collections use 'batch') }
     async function addFavourite(id, opts = {}) {
         if (!id) return false;
@@ -40,8 +42,10 @@
             catch (e) { if (e.cloudflare) { showToast('Favourite not saved – solve the quick check first.', 'Solve check', openCloudflarePanel, 10000); return false; } throw e; }
             const text = r.html.trim();
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            if (text === '2') {
-                showToast('Log in to rule34.xxx to use favourites.');
+            // (rule34 answers 1 = already there, 2 = not logged in, anything else = added -
+            // (3.33.2) but the login page isn't an answer)
+            if (text === '2' || loginAnswer(r)) {
+                showToast('You\'re not logged in – log in to rule34.xxx to use favourites.');
                 return false;
             }
             rememberFav(id);
@@ -69,8 +73,8 @@
             try { r = await loadPage('index.php?page=favorites&s=delete&id=' + encodeURIComponent(id) + '&return_pid=0', opts.kind || 'action'); }
             catch (e) { if (e.cloudflare) { showToast('Favourite not removed – solve the quick check first.', 'Solve check', openCloudflarePanel, 10000); return false; } throw e; }
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            if (/[?&]s=login\b/.test(r.url || '') || /name=["']?pass(word)?["']?/i.test(r.html)) {
-                showToast('Log in to rule34.xxx to use favourites.');
+            if (loginAnswer(r)) {
+                showToast('You\'re not logged in – log in to rule34.xxx to use favourites.');
                 return false;
             }
             forgetFav(id);
@@ -240,6 +244,7 @@
         document.addEventListener('touchstart', e => {
             const t = e.target.closest && e.target.closest('.image-list span.thumb');
             if (!t || e.touches.length !== 1) return;
+            if (tagMenuTarget(e.target)) { clearTimeout(timer); return; } // ((3.33.2) holding a tag: only the tag's menu)
             start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             clearTimeout(timer);
             timer = setTimeout(() => { longPressDone = Date.now(); try { navigator.vibrate && navigator.vibrate(12); } catch (err) {} openThumbSheet(t); }, 480);

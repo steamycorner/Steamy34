@@ -80,7 +80,7 @@
     function saveTagTypes() {
         clearTimeout(tagTypeSaveTimer);
         tagTypeSaveTimer = null;
-        // ((3.28.3, a Fable cleanup) what another tab learned meanwhile is kept, not overwritten)
+        // ((3.28.3, a cleanup) what another tab learned meanwhile is kept, not overwritten)
         try { const stored = GM_getValue(TAGTYPE_KEY, {}) || {}; Object.keys(stored).forEach(k => { if (!tagTypes.has(k)) tagTypes.set(k, stored[k]); }); } catch (e) {}
         // Keep the newest entries if the memory gets too big
         if (tagTypes.size > TAGTYPE_LIMIT) {
@@ -390,15 +390,17 @@
         } else {
             showToast(`Removed "${prettyTag(tag)}" from the blacklist`);
         }
+        afterBlocking();
     }
 
-    function markBlocklisted() {
+    // thumbs: only these (a page put back while scrolling) - else the whole page
+    function markBlocklisted(thumbs) {
         // (Beta 3.11.1) the same set as everywhere else - with muted tags, rating:e
         // as rating:explicit and names like freddy's. Before, posts hidden for
         // one of those came back on screen after ⊘ on any other tag.
         const blocked = blockedTagSet();
         const ctx = tagBarContext();
-        document.querySelectorAll('.image-list span.thumb').forEach(thumb => {
+        (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(thumb => {
             const hits = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb), blocked);
             let label = thumb.querySelector('.s34-bl-label');
 
@@ -430,7 +432,9 @@
             }
             if (thumb.dataset.s34Tagbar) renderTagBar(thumb, ctx); // update chip states (only if changed)
         });
+        if (thumbs) return;
         if (popupState) renderPopupTags(); // popup viewer shows the same states
+        if (feedState) feedRecheck(); // (3.33.1) and the phone feed
     }
 
     // Messages at the bottom. Several can be on screen at once (newest at the
@@ -459,7 +463,9 @@
             document.body.appendChild(stack);
         }
         const live = Array.from(stack.querySelectorAll('.s34-toast.s34-show'));
-        let toast = live.find(t => t._s34Text === text + '|' + (actionLabel || ''));
+        // (3.33.2) A message with a button keeps its own line: two "Removed … Undo" in a
+        // row used to share the first one's Undo. ("Solve check" always does the same.)
+        let toast = actionLabel && actionLabel !== 'Solve check' ? null : live.find(t => t._s34Text === text + '|' + (actionLabel || ''));
         if (!toast) {
             toast = document.createElement('div');
             toast.className = 's34-toast';
@@ -496,8 +502,9 @@
 
     // (Beta 3.12) The end of a search: a card instead of a grey line - what
     // happened, and where to go from here
-    function showEndCard(status) {
-        const n = document.querySelectorAll('.image-list span.thumb:not(.s34-bl-hidden)').length;
+    // away: posts on pages put away while scrolling ((3.33.2) they count too)
+    function showEndCard(status, away) {
+        const n = document.querySelectorAll('.image-list span.thumb:not(.s34-bl-hidden)').length + (away || 0);
         const card = document.createElement('div');
         card.className = 's34-end-card';
         card.innerHTML = '<h3>End of results</h3><p></p><div class="s34-end-acts"><button type="button" data-end="top">↑ Back to the top</button></div>';
@@ -534,7 +541,7 @@
     // page's own posts are put aside and load nothing until you go back
     let favMix = null;
 
-    // (3.28.3, Fable FC2) puts tidied-away pages back - all, or those whose
+    // (3.28.3) puts tidied-away pages back - all, or those whose
     // parked thumbnails pass test(fragment) - before acting on their posts
     let unparkPages = null;
 
@@ -553,6 +560,8 @@
         let nextPid = startPid + pageStep;
         let done = false;
         let failures = 0;
+        let sameAgain = 0; // (3.33.2) pages in a row with only posts you already have
+        const SAME_MAX = 5;
 
         function urlForPid(pid) {
             const u = new URL(location.href);
@@ -610,6 +619,13 @@
             });
             block.appendChild(frag);
             block.style.height = '';
+            // (3.33.2) what changed while it was away: ⊘, 👁, ⬇ and ♥
+            try {
+                const thumbs = Array.from(block.querySelectorAll('span.thumb')), favs = getFavs();
+                markBlocklisted(thumbs);
+                showDownloadedState(thumbs);
+                thumbs.forEach(t => { const b = t.querySelector('.s34-fav-btn'); if (b) styleFavButton(b, !!favs[thumbPostId(t)], false); });
+            } catch (e) { console.warn('[steamy34] marks of a page put back:', e); }
         }
         unparkPages = test => Array.from(parked.entries()).forEach(([b, f]) => { if (!test || test(f)) unpark(b); });
 
@@ -629,7 +645,7 @@
 
         function finish(reason) {
             done = true;
-            showEndCard(status);
+            showEndCard(status, Array.from(parked.values()).reduce((n, frag) => n + frag.querySelectorAll('span.thumb:not(.s34-bl-hidden)').length, 0));
             console.log('[steamy34] Infinite scroll finished:', reason);
         }
 
@@ -642,6 +658,11 @@
             if (kfDry()) {
                 status.textContent = `The last ${KF_DRY_PAGES} pages had nothing over your filter (${kfLabel()}) – click to keep looking`;
                 status.onclick = () => { kfKeepLooking(); loadNext(); };
+                return;
+            }
+            if (sameAgain >= SAME_MAX) {
+                status.textContent = `The last ${SAME_MAX} pages only had posts you already have – click to keep looking`;
+                status.onclick = () => { sameAgain = 0; loadNext(); };
                 return;
             }
             loading = true;
@@ -664,7 +685,9 @@
                 // between pages while you scroll) is only shown once
                 // (list.parentNode: a page arriving while your favourites are shuffled joins the posts put aside)
                 const onPage = new Set(Array.from((list.parentNode || document).querySelectorAll('.image-list span.thumb')).map(t => thumbPostId(t)));
-                const newThumbs = Array.from(doc.querySelectorAll('.image-list span.thumb'))
+                const pageThumbs = Array.from(doc.querySelectorAll('.image-list span.thumb'));
+                parked.forEach(frag => frag.querySelectorAll('span.thumb').forEach(t => onPage.add(thumbPostId(t)))); // ((3.33.2) also the pages put away)
+                const newThumbs = pageThumbs
                     .filter(t => !onPage.has(thumbPostId(t)))
                     .map(t => document.adoptNode(t));
 
@@ -672,9 +695,16 @@
                 const more = readPagination(doc, nextPid);
                 if (more.maxPid !== null && (maxPid === null || more.maxPid > maxPid)) maxPid = more.maxPid;
 
-                if (!newThumbs.length) {
+                if (!pageThumbs.length) {
                     finish('page ' + pageNumberOf(nextUrl) + ' was empty');
+                } else if (!newThumbs.length) {
+                    // (3.33.2) only posts you already have (they moved down while you were
+                    // scrolling): that's not the end - on to the next page
+                    sameAgain++;
+                    nextPid += pageStep;
+                    status.textContent = '';
                 } else {
+                    sameAgain = 0;
                     if (CONFIG.pageDividers) {
                         status.parentNode.insertBefore(makeDivider(pageNumberOf(nextUrl)), status);
                     }
@@ -738,7 +768,8 @@
         }, { rootMargin: `0px 0px ${CONFIG.infiniteScrollMargin}px 0px` }).observe(status);
 
         // The popup reached the end of the loaded posts
-        infiniteState = () => (done ? 'done' : loading ? 'loading' : 'more');
+        // ('ask': it stopped and waits for a click on "keep looking")
+        infiniteState = () => (done ? 'done' : loading ? 'loading' : sameAgain >= SAME_MAX || kfDry() ? 'ask' : 'more');
         window.addEventListener('s34-load-more', () => { if (!loading && !done) loadNext(); });
 
         // Posts were hidden (e.g. "Hide viewed" switched on) while the end of

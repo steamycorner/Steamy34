@@ -104,6 +104,7 @@
         try {
             v.src = url;
             if (!(await once('loadeddata', 8000))) return out;
+            if (isFinite(v.duration) && v.duration > 0) out.d = v.duration; // ((3.33.2) the browser reads a .webm's length)
             let until = playable;
             if (!until) { try { const b = v.buffered; until = b.length ? b.end(b.length - 1) : 0; } catch (e) {} }
             if (!until && isFinite(v.duration)) until = v.duration;
@@ -121,10 +122,10 @@
         return out;
     }
 
-    // (3.28.3, a Fable cleanup) "Data saver" on (phones, metered connections): only the
+    // (3.28.3, a cleanup) "Data saver" on (phones, metered connections): only the
     // small start of each video for its length - no frames (3 MB each)
     const vpSaveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
-    // (3.28.3, a Fable cleanup) a video whose frame grids were trimmed away is read again
+    // (3.28.3, a cleanup) a video whose frame grids were trimmed away is read again
     const vpGridsGone = id => { try { return !vpDetLoad()[id]; } catch (e) { return false; } };
     // Read one video: its length (and frames when look-alikes are on) - kept
     async function vpProbe(id, img) {
@@ -152,9 +153,11 @@
             const playable = d && part ? d * Math.min(1, part) * (part < 1 ? 0.85 : 1) : 0;
             const fr = await vpFrames(got.buf, type, playable);
             rec.f = fr.f; rec.ft = fr.ft;
+            if (!d && fr.d && (got.whole || type !== 'video/mp4')) d = fr.d;
             vpDetSet(id, fr.g);
         }
-        if (d) rec.d = Math.round(d * 10) / 10;
+        if (d) { rec.d = Math.round(d * 10) / 10; delete rec.nd; }
+        else rec.nd = Date.now(); // (3.33.2) no length in it: not loaded again for a month
         delete rec.x;
         vpLoad()[id] = rec;
         vpSave();
@@ -179,7 +182,7 @@
         const v = vpLoad()[id];
         if (!v) return true;
         if (v.x) return Date.now() - (v.t || 0) > 7 * 864e5; // couldn't read it: try again in a week
-        return (CONFIG.videoLength !== 'off' && !v.d) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
+        return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
     };
     function scanVideoThumbs(thumbs) {
         if (CONFIG.videoLength === 'off' && !CONFIG.lookAlikeMarks) return;

@@ -151,7 +151,7 @@
             const clean = {};
             for (const k in saved) {
                 if (!(k in DEFAULTS) || typeof saved[k] !== typeof DEFAULTS[k]) continue;
-                // (3.28.3, Fable FC3) a key setting is a key name, nothing else -
+                // (3.28.3) a key setting is a key name, nothing else -
                 // a backup or sync code from elsewhere can't put HTML in the page this way
                 if (/Key$/.test(k) && typeof saved[k] === 'string' && !/^[A-Za-z0-9]{1,24}$/.test(saved[k])) continue;
                 clean[k] = saved[k];
@@ -353,6 +353,9 @@
     }
     applyThumbSize();
     try { matchMedia(PHONE_MQ).addEventListener('change', applyThumbSize); } catch (e) {}
+
+    // (3.33.2) Is this one of the keys you can change in Settings? Those win over the fixed ones
+    const ownKey = code => Object.keys(CONFIG).some(k => /Key$/.test(k) && CONFIG[k] === code);
 
     // Phones: loading the next / previous post in advance costs mobile data,
     // so it's off there unless you switched it on yourself

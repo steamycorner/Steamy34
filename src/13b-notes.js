@@ -123,7 +123,7 @@
         function place() {
             if (dead) return;
             placeOnce();
-            // (3.28.3, Fable FC26) no notes and nothing being drawn: a slow check is enough
+            // (3.28.3) no notes and nothing being drawn: a slow check is enough
             if (!dead) raf = (layer.childElementCount || drawing || editing) ? requestAnimationFrame(place) : (setTimeout(place, 400), 0);
         }
         function placeOnce() {
@@ -141,6 +141,9 @@
                 }
             }
         }
+
+        // (3.33.2) pins without text were left behind when a page was closed mid-note
+        { const all = getNotes(postId), kept = all.filter(n => n && String(n.text || '').trim()); if (kept.length < all.length) saveNotes(postId, kept); }
 
         function refresh() {
             layer.querySelectorAll('.s34-pin').forEach(n => n.remove());
@@ -209,7 +212,7 @@
 
         // ---- the editor, next to the pin ----
         function openEditor(i, isNew) {
-            closeEditor();
+            keepTyped();
             const notes = getNotes(postId);
             const n = notes[i];
             if (!n) return;
@@ -255,9 +258,28 @@
                 if (n.text) showToast('Note deleted.');
             });
             layer.appendChild(ed);
-            editing = { ed, cancel };
+            // Moving on (next post, another pin, leaving the page): what you typed is kept,
+            // a new pin without a word goes
+            const keep = dropEmpty => {
+                const t = ta.value.trim().slice(0, NOTE_MAX);
+                if (t && t === n.text) return;
+                const list = getNotes(postId);
+                if (!list[i]) return;
+                if (t) { const p2 = notePoint(list[i]); list[i] = { x: p2.x, y: p2.y, text: t, at: Date.now() }; }
+                else if (dropEmpty && !list[i].text) list.splice(i, 1);
+                else return; // (an old note emptied but not saved: stays as it was)
+                saveNotes(postId, list);
+            };
+            editing = { ed, cancel, keep };
             setTimeout(() => ta.focus(), 0);
         }
+        function keepTyped() {
+            if (!editing) return;
+            editing.keep(true);
+            closeEditor(); refresh();
+        }
+        const onLeave = () => { if (editing) editing.keep(); };
+        window.addEventListener('pagehide', onLeave);
         function closeEditor() {
             if (!editing) return;
             editing.ed.remove();
@@ -276,6 +298,8 @@
         function destroy() {
             if (dead) return;
             dead = true;
+            if (editing) editing.keep(true); // (a half-typed note is kept)
+            window.removeEventListener('pagehide', onLeave);
             cancelAnimationFrame(raf);
             document.removeEventListener('keydown', onKey, true);
             layer.remove();
@@ -314,6 +338,7 @@
         const id = params.get('id');
         const getMedia = () => document.querySelector('.fluid_video_wrapper, #fluid_video_wrapper_gelcomVideoPlayer, #image, #gelcomVideoPlayer');
         if (!id || !getMedia()) return;
+        document.querySelectorAll('.s34-note-pagebtn').forEach(b => b.remove()); // (back from the popup: a fresh one)
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 's34-note-pagebtn';
@@ -331,7 +356,7 @@
         const t = e.target;
         if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
         if (!activeNotes || !activeNotes.count()) return;
-        if (Object.keys(CONFIG).some(k => /Key$/.test(k) && CONFIG[k] === 'KeyN')) return; // your own key wins
+        if (ownKey('KeyN')) return; // your own key wins
         e.preventDefault();
         e.stopPropagation();
         const hide = !notesHidden();

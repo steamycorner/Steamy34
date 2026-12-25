@@ -82,7 +82,7 @@
         return counts;
     }
 
-    // (3.25.3, F7 - MarieMooMoo) The post number and score on top of the card:
+    // (3.25.3, F7) The post number and score on top of the card:
     // "#9418207  ★ 412  ▲". A click on the number copies it; ▲ votes up
     // (post page - the popup has its own ▲ in the info row). score: text or null.
     function tagSumIdRow(id, score, vote) {

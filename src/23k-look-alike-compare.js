@@ -1,5 +1,5 @@
     // ======================================================================
-    //  (3.28, F19 + F20 + F21 from Marie) Compare two posts
+    //  (3.28, F19 + F20 + F21) Compare two posts
     //  - Slider: both on top of each other, a handle to drag across - left of
     //    it the first post, right of it the second. Or side by side.
     //  - Videos play together (one time bar for both); the sound comes from
@@ -11,7 +11,7 @@
     //    alternative version / not a look-alike.
     //  Opened from "View look-alikes" (⇆ Compare on a card).
     // ======================================================================
-    // (3.28.3, a Fable cleanup) two whole videos are held in memory for the waveforms:
+    // (3.28.3, a cleanup) two whole videos are held in memory for the waveforms:
     // phones get a lower limit, so a big pair can't crash the tab
     const LA_CMP_MAX_MB = isPhoneLayout() ? 60 : 200;
 
@@ -57,7 +57,7 @@
         // your answer
         const ans = el('div', 's34-cmp-answer');
         ans.appendChild(el('span', 's34-cmp-q', 'These two are…'));
-        const mark = (same, note) => { laMarkPair(a, b, same); if (same === false && note === 'not') laMarkNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
+        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
         const aSame = btn('', '✓ The same picture', () => mark(true, 'same'));
         const aVer = btn('', '◐ Alternative version', () => mark(false, 'version'));
         const aNot = btn('', '✕ Not a look-alike', () => mark(false, 'not'));

@@ -6,6 +6,8 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **Fixes in 3.33.2:** more than 40 of them. Your blacklist can't lose tags by itself any more, notes and Undo keep what you made, scrolling only ends at the real end, and the phone feed and Home cover posts you set to "blur".
+>
 > **New in Beta 3.33, with your optional API key:** artist names on thumbnails without loading extra pages, and a check for deleted posts in your collections.
 >
 > **New in Beta 3.32: comments under a post as speech bubbles.** Profiles, My Mail, Suggest an alias and Other Sites have the new look too.
@@ -31,7 +33,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - VID / GIF labels, plus artist and character tags right on the thumbnails – or keep the pictures clean: tags and buttons in a strip below, or only on hover
 - **Video length** on the ▶ VID label, and a **tag counter** ("🏷 42") on every thumbnail: amber when barely tagged, green when well tagged – handy for picking the best of several uploads
 - Rounded or square corners – your choice
-- A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow
+- A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow, with "Mark as read"
 - My Account as tiles and Options in tidy groups, with the API field folded away
 - rule34's other pages in the same look: Comments as cards, Tags with type tabs, Pools as a grid of covers, a tidy Forum, Help in a readable column; Artists, Wiki, Aliases and the iCame Top 100 too, on computers and phones
 

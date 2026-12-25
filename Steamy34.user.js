@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.33-beta
+// @version      3.33.2-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -294,7 +294,7 @@
             const clean = {};
             for (const k in saved) {
                 if (!(k in DEFAULTS) || typeof saved[k] !== typeof DEFAULTS[k]) continue;
-                // (3.28.3, Fable FC3) a key setting is a key name, nothing else -
+                // (3.28.3) a key setting is a key name, nothing else -
                 // a backup or sync code from elsewhere can't put HTML in the page this way
                 if (/Key$/.test(k) && typeof saved[k] === 'string' && !/^[A-Za-z0-9]{1,24}$/.test(saved[k])) continue;
                 clean[k] = saved[k];
@@ -496,6 +496,9 @@
     }
     applyThumbSize();
     try { matchMedia(PHONE_MQ).addEventListener('change', applyThumbSize); } catch (e) {}
+
+    // (3.33.2) Is this one of the keys you can change in Settings? Those win over the fixed ones
+    const ownKey = code => Object.keys(CONFIG).some(k => /Key$/.test(k) && CONFIG[k] === code);
 
     // Phones: loading the next / previous post in advance costs mobile data,
     // so it's off there unless you switched it on yourself
@@ -788,7 +791,7 @@
     // window. (Before 15.6 these sat in GRID_CSS, so turning the modern
     // layout off broke the popup.)
     const CORE_CSS = `
-        /* (3.28.3, a Fable cleanup) the White theme's tag colours, once for every page (were in four parts) -
+        /* (3.28.3, a cleanup) the White theme's tag colours, once for every page (were in four parts) -
            and the two small helpers early, so later rules can count on them */
         html.s34-theme-white { --s34-t-artist: #b3261e; --s34-t-char: #1e7b34; --s34-t-copy: #7b2fa8; --s34-t-gen: #2c5fcc; --s34-t-meta: #a35400; --s34-t-sticky: #b3245a; }
         .s34-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -2766,7 +2769,7 @@
         .s34-sw input:checked + .s34-sw-track { background: linear-gradient(135deg, #ff5f8f, #8b3dff) !important; }
         .s34-sw input:checked + .s34-sw-track::after { transform: translateX(18px); }
         .s34-sw input:focus-visible + .s34-sw-track { outline: 2px solid #8b3dff; outline-offset: 2px; }
-        /* (3.28.3, a Fable cleanup) 'all: unset' took the focus ring off steamy34's buttons:
+        /* (3.28.3, a cleanup) 'all: unset' took the focus ring off steamy34's buttons:
            keyboard users see where they are again (only on keyboard focus, never on a click) */
         :is(button, a, [role="button"], [tabindex], select, summary)[class*="s34-"]:focus-visible { outline: 2px solid #8b3dff !important; outline-offset: 2px !important; }
         .s34-set .s34-set-advbtn {
@@ -5289,6 +5292,7 @@
         .s34-home-follow-head { display: flex; align-items: center; gap: 10px; }
         .s34-home-follow-head .s34-home-label { flex: 1; min-width: 0; }
         .s34-home-new { flex: none; padding: 0 7px; border-radius: 4px; background-color: #e0457b !important; color: #fff !important; font: 700 11px/19px system-ui, sans-serif; }
+        .s34-home-new[hidden] { display: none !important; }
         /* room for the selected circle's ring (the row scrolls sideways and
            would cut it off) */
         .s34-home .s34-home-circles { padding: 6px 6px 4px; margin: -6px -6px 0; border: 0 !important; }
@@ -5310,6 +5314,9 @@
         /* Phones: one column - search, following, continue, recent */
         @media (max-width: 760px) {
             .s34-home { padding: 12px 12px 36px; }
+            /* (the name gets its own line when "N new" and "Mark as read" are there) */
+            .s34-home-follow-head:has([data-h="read"]:not([hidden])) { flex-wrap: wrap; }
+            .s34-home-follow-head:has([data-h="read"]:not([hidden])) .s34-home-label { flex: 1 1 100%; }
             .s34-home-head { justify-content: center; text-align: center; }
             .s34-home-head .s34-home-logo img { max-width: 220px !important; max-height: 80px; }
             .s34-home-head #links { justify-content: center; }
@@ -7236,7 +7243,7 @@
     // (3.28.3) The same two-tab guard as the viewed marks (3.28.1): another tab
     // saving its older copy at nearly the same moment could drop the marks this
     // tab just set. Each tab watches the list for 2 minutes and puts them back.
-    // (3.28.3, Fable FC1) A mark taken off on purpose is written down where every
+    // (3.28.3) A mark taken off on purpose is written down where every
     // tab sees it (3 minutes), so the guard never puts it back
     const UNMARKED_KEY = 'steamy34_unmarked'; // { v: { id: time }, d: { id: time } }
     function noteUnmarked(kind, ids) {
@@ -7251,11 +7258,23 @@
     function unmarkedSince(kind, id, since) {
         try { const v = GM_getValue(UNMARKED_KEY, {}) || {}; const t = v[kind] && v[kind][String(id)]; return !!t && t >= (since || 0); } catch (e) { return false; }
     }
+    // (3.33.2) The whole list was deleted (here or in another tab): the guards below
+    // forget their marks too - they used to bring the last 2 minutes back
+    function marksCleared(kind) {
+        if (kind === 'd') { downloadedRecent.clear(); downloaded = null; return; }
+        clearTimeout(viewedSaveTimer);
+        viewedSaveTimer = null;
+        Object.keys(viewedPending).forEach(k => delete viewedPending[k]);
+        viewedRecent.clear();
+        viewed = null;
+    }
+    const listGone = v => !v || (typeof v === 'object' && !Object.keys(v).length);
     const downloadedRecent = new Map();    // id → when this tab marked it
     const downloadedForgotten = new Set(); // unmarked here: never put back
     try {
         GM_addValueChangeListener(DOWNLOADED_KEY, (name, oldV, newV, remote) => {
-            if (!remote || !newV || typeof newV !== 'object' || downloadedUnreadable) return;
+            if (remote && listGone(newV)) { marksCleared('d'); return; }
+            if (!remote || typeof newV !== 'object' || downloadedUnreadable) return;
             const now = Date.now(), lost = [];
             downloadedRecent.forEach((t, id) => { if (now - t > 120000) downloadedRecent.delete(id); else if (!newV[id] && !downloadedForgotten.has(id) && !unmarkedSince('d', id, t)) lost.push(id); });
             downloaded = newV;
@@ -7263,6 +7282,7 @@
             setTimeout(() => {
                 loadDownloaded();
                 if (downloadedUnreadable) return;
+                lost.splice(0, lost.length, ...lost.filter(id => downloadedRecent.has(id))); // (deleted meanwhile)
                 let put = 0;
                 lost.forEach(id => { if (!downloaded[id] && !downloadedForgotten.has(id) && !unmarkedSince('d', id, downloadedRecent.get(id))) { downloaded[id] = downloadedRecent.get(id) || Date.now(); put++; } });
                 if (put) { GM_setValue(DOWNLOADED_KEY, downloaded); bumpMarksRev(); }
@@ -7467,7 +7487,8 @@
     const viewedForgotten = new Set();  // eye switched off here: never put back
     try {
         GM_addValueChangeListener(VIEWED_KEY, (name, oldV, newV, remote) => {
-            if (!remote || !newV || typeof newV !== 'object') return;
+            if (remote && listGone(newV)) { marksCleared('v'); return; }
+            if (!remote || typeof newV !== 'object') return;
             const now = Date.now(), lost = [];
             viewedRecent.forEach((t, id) => { if (now - t > 120000) viewedRecent.delete(id); else if (!newV[id] && !viewedForgotten.has(id) && !unmarkedSince('v', id, t)) lost.push(id); });
             viewed = newV;
@@ -7495,7 +7516,7 @@
         if (!viewedUnreadable) GM_setValue(VIEWED_KEY, viewed);
         bumpMarksRev();
     }
-    // (3.28.3, Fable FC18) leaving the page (or the tab going to the background)
+    // (3.28.3) leaving the page (or the tab going to the background)
     // writes marks that were still waiting, so nothing is lost
     const flushViewed = () => { if (viewedSaveTimer) { clearTimeout(viewedSaveTimer); saveViewed(); } };
     window.addEventListener('pagehide', flushViewed);
@@ -7689,25 +7710,37 @@
     }
 
     // Writes the file; an existing name gets " (1)", " (2)" … Resolves the name used.
+    // ((3.33.2) names being written right now are taken too: two downloads at once)
+    const namesTaken = new Set();
     async function writeToFolder(h, filename, blob) {
         const dot = filename.lastIndexOf('.');
         const base = dot > 0 ? filename.slice(0, dot) : filename;
         const ext = dot > 0 ? filename.slice(dot) : '';
-        let name = filename;
-        for (let i = 1; i < 500; i++) {
-            try {
-                await h.getFileHandle(name);              // exists -> try the next number
-            } catch (e) {
-                if (e && e.name === 'NotFoundError') break;
-                if (!e || e.name !== 'TypeMismatchError') throw e;   // a folder with that name: next number
+        let name = filename, mine = '';
+        try {
+            for (let i = 1; i < 500; i++) {
+                const key = (h.name + '/' + name).toLowerCase();
+                if (!namesTaken.has(key)) {
+                    namesTaken.add(mine = key);
+                    try {
+                        await h.getFileHandle(name);              // exists -> try the next number
+                    } catch (e) {
+                        if (e && e.name === 'NotFoundError') break;
+                        if (!e || e.name !== 'TypeMismatchError') throw e;   // a folder with that name: next number
+                    }
+                    namesTaken.delete(mine);
+                    mine = '';
+                }
+                name = base + ' (' + i + ')' + ext;
             }
-            name = base + ' (' + i + ')' + ext;
+            const file = await h.getFileHandle(name, { create: true });
+            const out = await file.createWritable();
+            await out.write(blob);
+            await out.close();
+            return name;
+        } finally {
+            if (mine) namesTaken.delete(mine);
         }
-        const file = await h.getFileHandle(name, { create: true });
-        const out = await file.createWritable();
-        await out.write(blob);
-        await out.close();
-        return name;
     }
 
     // The "Download folder" row in Settings → Downloads
@@ -7765,7 +7798,7 @@
                 try {
                     let dir = folder;
                     if (CONFIG.dlArtistFolders) {
-                        const sub = String(opts.artist || 'unknown artist').replace(/_/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'unknown artist';
+                        const sub = String(opts.artist || 'unknown artist').replace(/_/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).replace(/[. ]+$/, '') || 'unknown artist'; // ((3.33.2) no dot at the end: Windows refuses those)
                         dir = await folder.getDirectoryHandle(sub, { create: true });
                     }
                     const name = await writeToFolder(dir, filename, blob);
@@ -8166,7 +8199,7 @@
         function place() {
             if (dead) return;
             placeOnce();
-            // (3.28.3, Fable FC26) no notes and nothing being drawn: a slow check is enough
+            // (3.28.3) no notes and nothing being drawn: a slow check is enough
             if (!dead) raf = (layer.childElementCount || drawing || editing) ? requestAnimationFrame(place) : (setTimeout(place, 400), 0);
         }
         function placeOnce() {
@@ -8184,6 +8217,9 @@
                 }
             }
         }
+
+        // (3.33.2) pins without text were left behind when a page was closed mid-note
+        { const all = getNotes(postId), kept = all.filter(n => n && String(n.text || '').trim()); if (kept.length < all.length) saveNotes(postId, kept); }
 
         function refresh() {
             layer.querySelectorAll('.s34-pin').forEach(n => n.remove());
@@ -8252,7 +8288,7 @@
 
         // ---- the editor, next to the pin ----
         function openEditor(i, isNew) {
-            closeEditor();
+            keepTyped();
             const notes = getNotes(postId);
             const n = notes[i];
             if (!n) return;
@@ -8298,9 +8334,28 @@
                 if (n.text) showToast('Note deleted.');
             });
             layer.appendChild(ed);
-            editing = { ed, cancel };
+            // Moving on (next post, another pin, leaving the page): what you typed is kept,
+            // a new pin without a word goes
+            const keep = dropEmpty => {
+                const t = ta.value.trim().slice(0, NOTE_MAX);
+                if (t && t === n.text) return;
+                const list = getNotes(postId);
+                if (!list[i]) return;
+                if (t) { const p2 = notePoint(list[i]); list[i] = { x: p2.x, y: p2.y, text: t, at: Date.now() }; }
+                else if (dropEmpty && !list[i].text) list.splice(i, 1);
+                else return; // (an old note emptied but not saved: stays as it was)
+                saveNotes(postId, list);
+            };
+            editing = { ed, cancel, keep };
             setTimeout(() => ta.focus(), 0);
         }
+        function keepTyped() {
+            if (!editing) return;
+            editing.keep(true);
+            closeEditor(); refresh();
+        }
+        const onLeave = () => { if (editing) editing.keep(); };
+        window.addEventListener('pagehide', onLeave);
         function closeEditor() {
             if (!editing) return;
             editing.ed.remove();
@@ -8319,6 +8374,8 @@
         function destroy() {
             if (dead) return;
             dead = true;
+            if (editing) editing.keep(true); // (a half-typed note is kept)
+            window.removeEventListener('pagehide', onLeave);
             cancelAnimationFrame(raf);
             document.removeEventListener('keydown', onKey, true);
             layer.remove();
@@ -8357,6 +8414,7 @@
         const id = params.get('id');
         const getMedia = () => document.querySelector('.fluid_video_wrapper, #fluid_video_wrapper_gelcomVideoPlayer, #image, #gelcomVideoPlayer');
         if (!id || !getMedia()) return;
+        document.querySelectorAll('.s34-note-pagebtn').forEach(b => b.remove()); // (back from the popup: a fresh one)
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 's34-note-pagebtn';
@@ -8374,7 +8432,7 @@
         const t = e.target;
         if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
         if (!activeNotes || !activeNotes.count()) return;
-        if (Object.keys(CONFIG).some(k => /Key$/.test(k) && CONFIG[k] === 'KeyN')) return; // your own key wins
+        if (ownKey('KeyN')) return; // your own key wins
         e.preventDefault();
         e.stopPropagation();
         const hide = !notesHidden();
@@ -8514,7 +8572,7 @@
         video.addEventListener('volumechange', showVol);
         video.addEventListener('ratechange', showRate);
         const onFullChange = () => { showFull(); place(); };
-        document.addEventListener('fullscreenchange', onFullChange); // (taken off in destroy - 3.28.3, Fable FC25)
+        document.addEventListener('fullscreenchange', onFullChange); // (taken off in destroy - 3.28.3)
 
         // ---- actions ----
         function togglePlay() { if (video.paused || video.ended) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } else video.pause(); }
@@ -8606,13 +8664,20 @@
         const v = document.querySelector('#gelcomVideoPlayer, #content video');
         return v && v._s34Vp || null;
     }
+    // (3.33.2) Space on a button you went to with Tab presses that button, not the video.
+    // (A button you just clicked with the mouse keeps the focus too - there Space is the video's)
+    let mouseBtn = null;
+    const BUTTONISH = 'button, a[href], summary, [role="button"]';
+    document.addEventListener('pointerdown', e => { mouseBtn = e.target.closest ? e.target.closest(BUTTONISH) : null; }, true);
+    document.addEventListener('focusout', e => { if (e.target === mouseBtn) mouseBtn = null; }, true);
     document.addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         const t = e.target;
+        if (e.code === 'Space' && t && t.matches && t.matches(BUTTONISH) && t !== mouseBtn) return;
         if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
         if (t && t.closest && t.closest('.s34-vp') && (e.key === ' ' || e.key === 'Enter')) return; // the bar's own buttons
         if (e.code !== 'Space' && e.code !== 'KeyK' && e.code !== 'KeyJ' && e.code !== 'Period') return;
-        if ([CONFIG.downloadKey, CONFIG.favKey, CONFIG.collectKey, CONFIG.theaterKey, CONFIG.followKey, CONFIG.markViewedKey, CONFIG.markDlKey].includes(e.code)) return; // your own keys win
+        if (ownKey(e.code)) return; // your own keys win
         const c = activeVideoControls();
         if (!c) return;
         e.preventDefault();
@@ -8859,10 +8924,10 @@
             if (!hit.length) return;
             root.classList.add('s34-post-blocked');
             const media = document.querySelector('#gelcomVideoPlayer, #content video');
-            const holdVideo = () => { if (media && root.classList.contains('s34-post-blocked')) { media.pause(); media.muted = true; } };
+            const holdVideo = () => { if (media && root.classList.contains('s34-post-blocked')) { media.pause(); if (!media.muted) autoMute(media); } }; // ((3.33.2) not remembered as your choice)
             if (media) { media.autoplay = false; holdVideo(); media.addEventListener('play', holdVideo); }
             const spot = document.querySelector('.fluid_video_wrapper, #fluid_video_wrapper_gelcomVideoPlayer, #image, #gelcomVideoPlayer');
-            const cover = makeBlockCover(hit, () => { root.classList.remove('s34-post-blocked'); cover.remove(); });
+            const cover = makeBlockCover(hit, () => { root.classList.remove('s34-post-blocked'); cover.remove(); if (media) media.muted = !!getVideoPrefs().muted; });
             cover.classList.add('s34-blcover-post');
             if (spot) spot.before(cover); else (document.querySelector('#content') || document.body).prepend(cover);
         } finally {
@@ -9210,7 +9275,7 @@
     // The site stores the blacklist like PHP does: tags HTML-escaped
     // (' -> &#039;), joined with "%20", and the whole thing URL-encoded
     // again ("%2520" between tags). So: decode until no %xx is left, split
-    // on spaces, and turn &#039; etc. back into normal characters.
+    // on spaces, and turn &#039; etc. back into normal characters (parseBlocklist).
     function unescapeHtml(s) {
         return s.replace(/&#0*39;|&#x0*27;/gi, "'").replace(/&quot;/g, '"')
                 .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -9359,12 +9424,17 @@
     }
 
     function parseBlocklist(cookieValue) {
+        // (3.33.1) First only until the gaps between the tags show, cut there, then
+        // each tag by itself: a tag with a % in it (100%_orange_juice) used to stop
+        // the decoding, and the whole list was read as one long nonsense tag
         let raw = cookieValue.replace(/\+/g, ' ');
-        for (let i = 0; i < 4 && /%[0-9a-f]{2}/i.test(raw); i++) {
-            try { raw = decodeURIComponent(raw); } catch (e) { break; }
-        }
+        for (let i = 0; i < 4 && !/\s|%20/.test(raw) && /%25/.test(raw); i++) raw = raw.replace(/%25/g, '%');
+        const decodeRuns = t => t.replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
         const seen = new Set();
-        return raw.split(/\s+/).map(unescapeHtml).filter(t => {
+        return raw.split(/\s+|%20/).flatMap(t => {
+            for (let i = 0; i < 4 && /%[0-9a-f]{2}/i.test(t); i++) t = decodeRuns(t);
+            return t.split(/\s+/);
+        }).map(unescapeHtml).filter(t => {
             const k = t.toLowerCase();
             if (!t || seen.has(k)) return false;
             seen.add(k);
@@ -9407,8 +9477,9 @@
     }
 
     // A real tag: no spaces, no leftover %-codes or HTML bits, not absurdly long
+    // ((3.33.1) a plain % is fine: 100%_orange_juice)
     function looksLikeTag(t) {
-        return typeof t === 'string' && /^[^\s%<>"]{1,150}$/.test(t);
+        return typeof t === 'string' && /^[^\s<>"]{1,150}$/.test(t) && !/%(?:%|[0-9a-f]{2}|[0-9a-f]$)/i.test(t);
     }
 
     // (Beta 3.8.3) rule34 now uses the blacklist cookie on its server, inside
@@ -9458,6 +9529,11 @@
         return !blocked;
     }
 
+    // After ⊘ / ↺ on a tag, wherever it was pressed: "Reload the page after blocking"
+    function afterBlocking() {
+        if (CONFIG.reloadAfterBlock) location.reload();
+    }
+
     function styleButton(btn, blocked) {
         btn.textContent = blocked ? '↺' : '⊘'; // ↺ unblock / ⊘ block
         btn.title = blocked ? 'Blacklisted - click to remove from the blacklist'
@@ -9484,7 +9560,7 @@
                 e.stopPropagation();
                 const nowBlocked = toggleBlock(tag);
                 styleButton(btn, nowBlocked);
-                if (CONFIG.reloadAfterBlock) location.reload();
+                afterBlocking();
             });
 
             // At the end of the tag, like on the thumbnail chips
@@ -9501,6 +9577,7 @@
 
     const LAST_SEARCH_KEY = 'steamy34_lastsearch';
 
+    document.addEventListener('input', e => { if (e.target && e.target === searchBox()) e.target._s34Edited = true; }, true);
     function searchBox() {
         return document.querySelector('textarea.s34-search, .sidebar input[name="tags"], input[name="tags"]');
     }
@@ -9521,6 +9598,7 @@
         const box = searchBox();
         const fromBox = box && box.value.trim();
         if (fromBox) return fromBox;
+        if (box && box._s34Edited) return ''; // ((3.33.2) you emptied it: no tags - not the old search again)
         return tagsFromUrl(location.href) || tagsFromUrl(document.referrer) ||
                (GM_getValue(LAST_SEARCH_KEY, '') || '');
     }
@@ -9779,7 +9857,14 @@
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t =>
         window.addEventListener(t, () => { lastUserInputAt = Date.now(); }, { capture: true, passive: true }));
 
+    // (3.33.2) wakeable: a page you asked for doesn't wait until the line looks up again
     const pageSleep = ms => new Promise(r => setTimeout(r, ms));
+    let pageWake = null;
+    const pageRest = ms => new Promise(r => {
+        const t = setTimeout(go, ms);
+        function go() { clearTimeout(t); pageWake = null; r(); }
+        pageWake = go;
+    });
     const pageError = (msg, flags) => Object.assign(new Error(msg), flags);
 
     function logPage(kind) {
@@ -9805,6 +9890,7 @@
         });
         job.promise = promise;
         pageQueue.push(job);
+        if (pageWake && kind !== 'follow') pageWake();
         pumpPages();
         return promise;
     }
@@ -9813,7 +9899,7 @@
         const abs = new URL(url, location.href).href;
         const j = pageQueue.find(x => x.url === abs);
         if (!j) return;
-        if (pageKind(kind).prio < j.prio) { j.prio = pageKind(kind).prio; j.kind = kind; }
+        if (pageKind(kind).prio < j.prio) { j.prio = pageKind(kind).prio; j.kind = kind; if (pageWake) pageWake(); }
         if (!wanted) j.wanted = null; // needed for sure now
     }
 
@@ -9849,12 +9935,12 @@
                 if (!pageQueue.length) break;
                 pageQueue.sort((a, b) => a.prio - b.prio || a.n - b.n);
                 const job = pageQueue.find(j => j.kind !== 'follow' || now - lastUserInputAt > FOLLOW_IDLE_MS);
-                if (!job) { await pageSleep(2000); continue; }
+                if (!job) { await pageRest(2000); continue; }
                 // What you asked for may run next to one other load; extras one at a time
-                if (pagesInFlight >= (isUserKind(job.kind) ? 2 : 1)) { await pageSleep(100); continue; }
+                if (pagesInFlight >= (isUserKind(job.kind) ? 2 : 1)) { await pageRest(100); continue; }
                 const from = isUserKind(job.kind) ? pageStartedAt : Math.max(pageStartedAt, pageDoneAt);
                 const wait = Math.max(from + pageGap(job.kind) - now, pageKind(job.kind).prio >= 3 ? extrasWait(now) : 0);
-                if (wait > 0) { await pageSleep(Math.min(wait, 300)); continue; } // look again: something more important may have come in
+                if (wait > 0) { await pageRest(Math.min(wait, 300)); continue; } // look again: something more important may have come in
                 pageQueue.splice(pageQueue.indexOf(job), 1);
                 runPageJob(job);
             }
@@ -10855,7 +10941,7 @@
     // the pinned filters? Add them right away - once, never in a loop.
     (function applyPinsOnArrival() {
         if (isPostView || params.get('page') !== 'post' || params.get('s') !== 'list' || params.get('pid')) return;
-        // (3.28.3, Fable FC23) arrived where the last redirect went: the guard has done its job
+        // (3.28.3) arrived where the last redirect went: the guard has done its job
         try { const t = sessionStorage.getItem('s34_pin_redirect'); if (t && location.pathname + location.search === t) sessionStorage.removeItem('s34_pin_redirect'); } catch (e) {}
         if (feedFromHash(location.hash)) return; // an old Following page: opens the Following window instead
         const q = (params.get('tags') || '').trim();
@@ -11176,7 +11262,10 @@
             if (ftEditing) ftInput.focus();
         });
 
+        let started = false;
         function sync() {
+            if (started) ta._s34Edited = true; // (you changed the search: see currentSearch)
+            started = true;
             ta.value = query();
             mirror.value = ta.value;
             renderPills();
@@ -11225,11 +11314,15 @@
         // a comma (or Enter) ends the tag - "lara croft, tomb raider" = lara_croft tomb_raider
         function wordsToTerms(chunk) {
             const out = [];
+            // (3.33.2) brackets are a group only around "a ~ b" - "ana (overwatch)" is one tag
+            const group = chunk.trim().match(/^\(\s*([^()]+\s~\s[^()]+)\)$/);
+            if (group) chunk = group[1];
+            else if (/(^|\s)\(\s/.test(chunk)) return splitQuery(chunk);
             chunk.split(/\s+~\s+/).forEach((part, i) => {
                 part = part.trim();
                 if (!part) return;
                 if (i) out.push('~');
-                if (/[():]/.test(part)) out.push(...splitQuery(part));
+                if (/:/.test(part)) out.push(...splitQuery(part));
                 else out.push(part.replace(/^-\s+/, '-').replace(/\s+/g, '_'));
             });
             return out;
@@ -11654,6 +11747,7 @@
         list.className = 's34-ac-list';
 
         let items = [];
+        let itemsFor = ''; // (3.33.2) the word this list belongs to
         let active = -1;
         let debounce = null;
         let reqId = 0;
@@ -11741,6 +11835,7 @@
             debounce = setTimeout(async () => {
                 const res = await fetchSuggestions(term);
                 if (myId !== reqId || document.activeElement !== ta) return;
+                itemsFor = term;
                 render(res);
             }, 150);
         }
@@ -11758,7 +11853,8 @@
                 e.preventDefault();
                 highlight((active - 1 + items.length) % items.length);
             } else if (e.key === 'Enter' || e.key === 'Tab') {
-                if (active >= 0) {
+                if (active >= 0 && currentToken().term !== itemsFor) close(); // (typed on since: what you typed counts)
+                else if (active >= 0) {
                     e.preventDefault();
                     pick(active);
                 }
@@ -12020,7 +12116,7 @@
         if (!(CONFIG.groupVariants || names) || isPostView || !hasApiKey() || !thumbs.length || favMix) return; // (shuffled favourites stay in their mix)
         const ids = thumbs.map(t => parseInt(thumbPostId(t), 10)).filter(Boolean);
         if (ids.length < 2) return;
-        // ((3.28.3, a Fable note) rule34 takes each special word once: the search's own
+        // ((3.28.3, a note) rule34 takes each special word once: the search's own
         // id: words (a date filter …) make way - the page's posts already follow them)
         const tags = (params.get('tags') || '').replace(/\+/g, ' ').replace(/(^|\s)-?id:\S+/gi, ' ').trim();
         const q = (tags === 'all' ? '' : tags) + ' id:>=' + Math.min(...ids) + ' id:<=' + Math.max(...ids);
@@ -12247,7 +12343,7 @@
     function saveTagTypes() {
         clearTimeout(tagTypeSaveTimer);
         tagTypeSaveTimer = null;
-        // ((3.28.3, a Fable cleanup) what another tab learned meanwhile is kept, not overwritten)
+        // ((3.28.3, a cleanup) what another tab learned meanwhile is kept, not overwritten)
         try { const stored = GM_getValue(TAGTYPE_KEY, {}) || {}; Object.keys(stored).forEach(k => { if (!tagTypes.has(k)) tagTypes.set(k, stored[k]); }); } catch (e) {}
         // Keep the newest entries if the memory gets too big
         if (tagTypes.size > TAGTYPE_LIMIT) {
@@ -12557,15 +12653,17 @@
         } else {
             showToast(`Removed "${prettyTag(tag)}" from the blacklist`);
         }
+        afterBlocking();
     }
 
-    function markBlocklisted() {
+    // thumbs: only these (a page put back while scrolling) - else the whole page
+    function markBlocklisted(thumbs) {
         // (Beta 3.11.1) the same set as everywhere else - with muted tags, rating:e
         // as rating:explicit and names like freddy's. Before, posts hidden for
         // one of those came back on screen after ⊘ on any other tag.
         const blocked = blockedTagSet();
         const ctx = tagBarContext();
-        document.querySelectorAll('.image-list span.thumb').forEach(thumb => {
+        (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(thumb => {
             const hits = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb), blocked);
             let label = thumb.querySelector('.s34-bl-label');
 
@@ -12597,7 +12695,9 @@
             }
             if (thumb.dataset.s34Tagbar) renderTagBar(thumb, ctx); // update chip states (only if changed)
         });
+        if (thumbs) return;
         if (popupState) renderPopupTags(); // popup viewer shows the same states
+        if (feedState) feedRecheck(); // (3.33.1) and the phone feed
     }
 
     // Messages at the bottom. Several can be on screen at once (newest at the
@@ -12626,7 +12726,9 @@
             document.body.appendChild(stack);
         }
         const live = Array.from(stack.querySelectorAll('.s34-toast.s34-show'));
-        let toast = live.find(t => t._s34Text === text + '|' + (actionLabel || ''));
+        // (3.33.2) A message with a button keeps its own line: two "Removed … Undo" in a
+        // row used to share the first one's Undo. ("Solve check" always does the same.)
+        let toast = actionLabel && actionLabel !== 'Solve check' ? null : live.find(t => t._s34Text === text + '|' + (actionLabel || ''));
         if (!toast) {
             toast = document.createElement('div');
             toast.className = 's34-toast';
@@ -12663,8 +12765,9 @@
 
     // (Beta 3.12) The end of a search: a card instead of a grey line - what
     // happened, and where to go from here
-    function showEndCard(status) {
-        const n = document.querySelectorAll('.image-list span.thumb:not(.s34-bl-hidden)').length;
+    // away: posts on pages put away while scrolling ((3.33.2) they count too)
+    function showEndCard(status, away) {
+        const n = document.querySelectorAll('.image-list span.thumb:not(.s34-bl-hidden)').length + (away || 0);
         const card = document.createElement('div');
         card.className = 's34-end-card';
         card.innerHTML = '<h3>End of results</h3><p></p><div class="s34-end-acts"><button type="button" data-end="top">↑ Back to the top</button></div>';
@@ -12701,7 +12804,7 @@
     // page's own posts are put aside and load nothing until you go back
     let favMix = null;
 
-    // (3.28.3, Fable FC2) puts tidied-away pages back - all, or those whose
+    // (3.28.3) puts tidied-away pages back - all, or those whose
     // parked thumbnails pass test(fragment) - before acting on their posts
     let unparkPages = null;
 
@@ -12720,6 +12823,8 @@
         let nextPid = startPid + pageStep;
         let done = false;
         let failures = 0;
+        let sameAgain = 0; // (3.33.2) pages in a row with only posts you already have
+        const SAME_MAX = 5;
 
         function urlForPid(pid) {
             const u = new URL(location.href);
@@ -12777,6 +12882,13 @@
             });
             block.appendChild(frag);
             block.style.height = '';
+            // (3.33.2) what changed while it was away: ⊘, 👁, ⬇ and ♥
+            try {
+                const thumbs = Array.from(block.querySelectorAll('span.thumb')), favs = getFavs();
+                markBlocklisted(thumbs);
+                showDownloadedState(thumbs);
+                thumbs.forEach(t => { const b = t.querySelector('.s34-fav-btn'); if (b) styleFavButton(b, !!favs[thumbPostId(t)], false); });
+            } catch (e) { console.warn('[steamy34] marks of a page put back:', e); }
         }
         unparkPages = test => Array.from(parked.entries()).forEach(([b, f]) => { if (!test || test(f)) unpark(b); });
 
@@ -12796,7 +12908,7 @@
 
         function finish(reason) {
             done = true;
-            showEndCard(status);
+            showEndCard(status, Array.from(parked.values()).reduce((n, frag) => n + frag.querySelectorAll('span.thumb:not(.s34-bl-hidden)').length, 0));
             console.log('[steamy34] Infinite scroll finished:', reason);
         }
 
@@ -12809,6 +12921,11 @@
             if (kfDry()) {
                 status.textContent = `The last ${KF_DRY_PAGES} pages had nothing over your filter (${kfLabel()}) – click to keep looking`;
                 status.onclick = () => { kfKeepLooking(); loadNext(); };
+                return;
+            }
+            if (sameAgain >= SAME_MAX) {
+                status.textContent = `The last ${SAME_MAX} pages only had posts you already have – click to keep looking`;
+                status.onclick = () => { sameAgain = 0; loadNext(); };
                 return;
             }
             loading = true;
@@ -12831,7 +12948,9 @@
                 // between pages while you scroll) is only shown once
                 // (list.parentNode: a page arriving while your favourites are shuffled joins the posts put aside)
                 const onPage = new Set(Array.from((list.parentNode || document).querySelectorAll('.image-list span.thumb')).map(t => thumbPostId(t)));
-                const newThumbs = Array.from(doc.querySelectorAll('.image-list span.thumb'))
+                const pageThumbs = Array.from(doc.querySelectorAll('.image-list span.thumb'));
+                parked.forEach(frag => frag.querySelectorAll('span.thumb').forEach(t => onPage.add(thumbPostId(t)))); // ((3.33.2) also the pages put away)
+                const newThumbs = pageThumbs
                     .filter(t => !onPage.has(thumbPostId(t)))
                     .map(t => document.adoptNode(t));
 
@@ -12839,9 +12958,16 @@
                 const more = readPagination(doc, nextPid);
                 if (more.maxPid !== null && (maxPid === null || more.maxPid > maxPid)) maxPid = more.maxPid;
 
-                if (!newThumbs.length) {
+                if (!pageThumbs.length) {
                     finish('page ' + pageNumberOf(nextUrl) + ' was empty');
+                } else if (!newThumbs.length) {
+                    // (3.33.2) only posts you already have (they moved down while you were
+                    // scrolling): that's not the end - on to the next page
+                    sameAgain++;
+                    nextPid += pageStep;
+                    status.textContent = '';
                 } else {
+                    sameAgain = 0;
                     if (CONFIG.pageDividers) {
                         status.parentNode.insertBefore(makeDivider(pageNumberOf(nextUrl)), status);
                     }
@@ -12905,7 +13031,8 @@
         }, { rootMargin: `0px 0px ${CONFIG.infiniteScrollMargin}px 0px` }).observe(status);
 
         // The popup reached the end of the loaded posts
-        infiniteState = () => (done ? 'done' : loading ? 'loading' : 'more');
+        // ('ask': it stopped and waits for a click on "keep looking")
+        infiniteState = () => (done ? 'done' : loading ? 'loading' : sameAgain >= SAME_MAX || kfDry() ? 'ask' : 'more');
         window.addEventListener('s34-load-more', () => { if (!loading && !done) loadNext(); });
 
         // Posts were hidden (e.g. "Hide viewed" switched on) while the end of
@@ -12930,7 +13057,7 @@
 
     function openSettings() {
         if (document.querySelector('.s34-set-overlay')) return;
-        // (3.28.3, Fable FC13) another window open: say so instead of doing nothing
+        // (3.28.3) another window open: say so instead of doing nothing
         if (document.querySelector('.s34-overlay')) { showToast('Close the open window first, then open Settings.'); return; }
 
         const overlay = document.createElement('div');
@@ -13343,6 +13470,8 @@
         function onKey(e) {
             if (document.querySelector('.s34-tips-overlay, .s34-cl-overlay, .s34-mob-overlay, .s34-wel-overlay')) return; // Esc closes those first
             if (e.key !== 'Escape') return;
+            // (3.33.2) a small window on top (sync code, a question): Esc is that one's
+            if (Array.from(document.querySelectorAll('.s34-overlay:not(.s34-under-popup)')).some(o => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
             e.stopPropagation();
             // Setting a new hotkey? Esc just cancels that, not the whole window
             const active = document.activeElement;
@@ -13376,7 +13505,9 @@
                     if (el.max !== '') v = Math.min(v, parseFloat(el.max));
                 } else v = el.value;
                 // Only store what differs from the defaults
-                if (v !== def) out[key] = v;
+                // ((3.33.2) phones start with "next post in advance" off - see 01-settings)
+                const start = key === 'popupPreload' && isPhoneLayout() ? false : def;
+                if (v !== start) out[key] = v;
             }
             return out;
         }
@@ -13955,6 +14086,7 @@
     function renderFollowBox(d) {
         d = d || getFollowing();
         updateTabBadge(d);
+        refreshHomeFollow(d); // (the start page: 26c)
         const box = document.querySelector('.s34-follow-box');
         if (!box) return;
         const open = fwState ? fwState.key : ''; // what the Following window shows
@@ -14049,8 +14181,8 @@
     // window hide them, so a count with them would promise posts nobody sees
     // (Beta 3.7 - "7 new", but 3 NEW marks)
     async function postsForCounting(query, force) {
-        const blocked = new Set(readBlocklist().map(t => t.toLowerCase()));
-        const shown = got => Object.assign(got, { posts: got.posts.filter(p => ![...p.words].some(w => blocked.has(w))) });
+        const blocked = blockedTagSet(); // ((3.33.1) with muted tags and short ratings, like everywhere else)
+        const shown = got => Object.assign(got, { oldest: got.posts.reduce((m, p) => Math.min(m, p.id || Infinity), Infinity), posts: got.posts.filter(p => !blockedTagsOf([...p.words], blocked).length) });
         if (hasApiKey()) {
             try {
                 const list = await apiPosts(query, 100);
@@ -14070,7 +14202,7 @@
     }
 
     let followCheckRunning = false;
-    // (3.28.3, Fable FC15) one tab checks at a time: the others see its claim
+    // (3.28.3) one tab checks at a time: the others see its claim
     // (10 minutes at most) and leave it - five restored tabs used to load
     // every artist five times, which is what brings the Cloudflare check
     const FOLLOW_CLAIM_KEY = 'steamy34_follow_claim';
@@ -14084,21 +14216,25 @@
         await pause(300 + Math.random() * 700);
         try { const c = GM_getValue(FOLLOW_CLAIM_KEY, null); return !c || c.tok === tok; } catch (e) { return true; }
     }
+    // Answers 'done', 'busy' (one is running already), 'paused' (a Cloudflare check
+    // came in between - the time isn't saved, so it goes on later) or '' (nothing to do)
     async function checkFollowing(force) {
-        if (!CONFIG.checkFollowing || followCheckRunning) return;
+        if (followCheckRunning) return 'busy';
+        if (!CONFIG.checkFollowing && !force) return ''; // ((3.33.2) "Check now" always checks)
+        let paused = false;
         let d = getFollowing();
         const groups = followGroups(d);
         const searches = getSavedSearches().filter(s => searchCountable(s.query)).length; // (saved searches: 20g)
-        if ((!groups.length && !searches) || (!force && Date.now() - d.checkedAt < FOLLOW_CHECK_EVERY)) return;
+        if ((!groups.length && !searches) || (!force && Date.now() - d.checkedAt < FOLLOW_CHECK_EVERY)) return '';
         followCheckRunning = true;
-        if (!force && !(await claimFollowCheck())) { followCheckRunning = false; return; }
+        if (!force && !(await claimFollowCheck())) { followCheckRunning = false; return 'busy'; }
         try {
             for (let i = 0; i < groups.length; i++) {
-                if (cloudflarePaused()) break;
+                if (cloudflarePaused()) { paused = true; break; }
                 // (pages go through the shared line; on its own it waits until you're not clicking around)
                 let got;
                 try { got = await postsForCounting(groupQuery(groups[i]), force); }
-                catch (e) { break; } // a Cloudflare check: the rest waits
+                catch (e) { paused = true; break; } // a Cloudflare check: the rest waits
                 if (!got) continue;
                 const posts = got.posts;
                 const pageMax = posts.reduce((m, p) => Math.max(m, p.id), 0);
@@ -14113,12 +14249,18 @@
                         // First look: "new" starts after what's there now
                         a.seen = max || pageMax;
                         a.count = 0;
+                        a.more = false;
                     } else {
+                        const before = a.count || 0;
                         a.count = ids.filter(id => id > a.seen && postUnseen(id)).length; // ((3.28.2) seen ones aren't new)
+                        // (3.33.2) A busy artist can fill the whole page: then it doesn't reach back to
+                        // what you last saw of this one, and the count from before still stands
+                        a.more = got.full && got.oldest > a.seen;
+                        if (a.more && before > a.count) { a.count = before; a.latest = Math.max(a.latest || 0, max); return; }
                         // (3.26) re-uploads of older posts don't count as new - checked afterwards, then the count goes down
                         if (a.count) laFixCountLater('artist', tag, theirs.filter(p => p.id > a.seen && postUnseen(p.id)), posts);
                     }
-                    a.more = a.count > 0 && a.count === ids.length && got.full;
+                    a.more = !!a.more && a.count > 0;
                     a.latest = Math.max(a.latest || 0, max);
                     if (theirs.length) a.pic = theirs[0].pic || a.pic; // newest first
                 });
@@ -14127,10 +14269,12 @@
                 fwRefresh();
                 if (i < groups.length - 1) await pause(1500);
             }
-            if (searches && !cloudflarePaused()) await checkSavedSearches(force);
+            if (searches && !paused) paused = !(await checkSavedSearches(force));
+            if (paused) return 'paused';
             d = getFollowing();
             d.checkedAt = Date.now();
             saveFollowing(d);
+            return 'done';
         } finally {
             followCheckRunning = false;
             try { GM_deleteValue(FOLLOW_CLAIM_KEY); } catch (e) {}
@@ -14242,10 +14386,12 @@
             else if (b.dataset.a === 'check') {
                 b.disabled = true;
                 b.textContent = 'Checking…';
-                await checkFollowing(true);
+                const how = await checkFollowing(true);
                 b.textContent = 'Check now';
                 b.disabled = false;
                 refreshFollowUi();
+                if (how === 'busy') { showToast('Already checking…'); return; }
+                if (how === 'paused') { showToast('This waits for a quick Cloudflare check.', 'Solve check', openCloudflarePanel, 10000); return; }
                 const t = followTotals(null, true), st = savedTotals();
                 const all = t.n + st.n;
                 showToast(all ? `${all}${/\+/.test(t.text) || st.more ? '+' : ''} new in what you follow and save.` : 'Nothing new right now.');
@@ -14359,7 +14505,7 @@
             const t = e.target;
             if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
             if (document.querySelector('.s34-overlay:not(.s34-pv-overlay):not(.s34-under-popup)')) return; // settings etc. open
-            if ([CONFIG.downloadKey, CONFIG.favKey, CONFIG.collectKey, CONFIG.theaterKey, CONFIG.followKey, CONFIG.followingKey].includes('KeyX')) return; // your own key wins
+            if (ownKey('KeyX')) return; // your own key wins
             e.preventDefault();
             setScreenshotMode(!sfwOn());
         }, true);
@@ -14473,7 +14619,7 @@
                    (NO_HOVER ? ' · touch' : '') + (sfwOn() ? ' · censored mode on' : ''));
         // Settings that differ from the defaults (no folder names or texts)
         const changed = Object.keys(DEFAULTS).filter(k => CONFIG[k] !== DEFAULTS[k] && !/Joiner|Separator|darkMode/.test(k))
-            .map(k => k + '=' + CONFIG[k]);
+            .map(k => k + '=' + (k === 'fileNamePattern' ? 'an own pattern' : CONFIG[k])); // ((3.33.2) not what you typed)
         lines.push('Changed settings: ' + (changed.length ? changed.join(', ') : 'none'));
         let f = { artists: [], searches: [] };
         try { f = getFollowing(); } catch (e) {}
@@ -14644,6 +14790,8 @@
         GM_setValue(FAVS_KEY, f);
     }
 
+    const loginAnswer = r => /[?&]s=login\b/.test(r.url || '') || /name=["']?pass(word)?["']?/i.test(r.html || '');
+
     // opts: { quiet: no "Added" message, kind: page-queue kind (collections use 'batch') }
     async function addFavourite(id, opts = {}) {
         if (!id) return false;
@@ -14653,8 +14801,10 @@
             catch (e) { if (e.cloudflare) { showToast('Favourite not saved – solve the quick check first.', 'Solve check', openCloudflarePanel, 10000); return false; } throw e; }
             const text = r.html.trim();
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            if (text === '2') {
-                showToast('Log in to rule34.xxx to use favourites.');
+            // (rule34 answers 1 = already there, 2 = not logged in, anything else = added -
+            // (3.33.2) but the login page isn't an answer)
+            if (text === '2' || loginAnswer(r)) {
+                showToast('You\'re not logged in – log in to rule34.xxx to use favourites.');
                 return false;
             }
             rememberFav(id);
@@ -14682,8 +14832,8 @@
             try { r = await loadPage('index.php?page=favorites&s=delete&id=' + encodeURIComponent(id) + '&return_pid=0', opts.kind || 'action'); }
             catch (e) { if (e.cloudflare) { showToast('Favourite not removed – solve the quick check first.', 'Solve check', openCloudflarePanel, 10000); return false; } throw e; }
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            if (/[?&]s=login\b/.test(r.url || '') || /name=["']?pass(word)?["']?/i.test(r.html)) {
-                showToast('Log in to rule34.xxx to use favourites.');
+            if (loginAnswer(r)) {
+                showToast('You\'re not logged in – log in to rule34.xxx to use favourites.');
                 return false;
             }
             forgetFav(id);
@@ -14853,6 +15003,7 @@
         document.addEventListener('touchstart', e => {
             const t = e.target.closest && e.target.closest('.image-list span.thumb');
             if (!t || e.touches.length !== 1) return;
+            if (tagMenuTarget(e.target)) { clearTimeout(timer); return; } // ((3.33.2) holding a tag: only the tag's menu)
             start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             clearTimeout(timer);
             timer = setTimeout(() => { longPressDone = Date.now(); try { navigator.vibrate && navigator.vibrate(12); } catch (err) {} openThumbSheet(t); }, 480);
@@ -15506,14 +15657,16 @@
     }
 
     // ---- Background: new posts per saved search (part of checkFollowing) ----
+    // false: a Cloudflare check came in between, the rest waits
     async function checkSavedSearches(force) {
+        let all = true;
         const queries = getSavedSearches().filter(s => searchCountable(s.query)).map(s => s.query);
         for (let i = 0; i < queries.length; i++) {
-            if (cloudflarePaused()) break;
+            if (cloudflarePaused()) { all = false; break; }
             // (through the API with a key - else the normal page; see postsForCounting in 20c)
             let got;
             try { got = await postsForCounting(queries[i], force); }
-            catch (e) { break; } // a Cloudflare check: the rest waits
+            catch (e) { all = false; break; } // a Cloudflare check: the rest waits
             if (!got) continue;
             const ids = got.posts.map(p => p.id).filter(Boolean);
             const max = ids.length ? Math.max(...ids) : 0;
@@ -15526,7 +15679,7 @@
                 // (3.26) re-uploads of older posts don't count as new - checked afterwards
                 if (s.count) laFixCountLater('search', queries[i], got.posts.filter(p => p.id > s.seen && postUnseen(p.id)), got.posts);
             }
-            s.more = s.count > 0 && s.count === ids.length && got.full;
+            s.more = s.count > 0 && got.full && got.oldest > s.seen; // ((3.33.2) "41+", also when you've seen one of them)
             s.latest = Math.max(s.latest || 0, max);
             if (got.posts.length) s.pic = got.posts[0].pic || s.pic;
             saveSavedSearches(list);
@@ -15535,6 +15688,7 @@
         }
         fwRefresh();
         updateTabBadge();
+        return all;
     }
 
     // A normal search that is a saved one (first page): NEW on what came
@@ -16081,7 +16235,7 @@
         toggleSelected(thumb);
     }, true);
 
-    // (3.28.3, Fable FC2) The ticked posts in page order - also those on pages
+    // (3.28.3) The ticked posts in page order - also those on pages
     // that infinite scroll tidied away (they're put back first)
     function selectedThumbs() {
         if (selected.size && unparkPages) unparkPages(f => Array.from(f.querySelectorAll('span.thumb')).some(t => selected.has(t)));
@@ -16390,12 +16544,13 @@
         video.playbackRate = p.rate;
         if (video.dataset.s34Prefs) return;
         video.dataset.s34Prefs = '1';
-        // (3.28.3, a Fable cleanup) saved once the volume stops moving, not on every step of a drag
+        // (3.28.3, a cleanup) saved once the volume stops moving, not on every step of a drag
         let volTimer = null;
         video.addEventListener('volumechange', () => {
             if (video.dataset.s34AutoMuted) return;
             clearTimeout(volTimer);
-            volTimer = setTimeout(() => setVideoPrefs({ volume: video.volume, muted: video.muted }), 400);
+            const now = { volume: video.volume, muted: video.muted }; // ((3.33.2) as you set it, not as it is 0.4 s later)
+            volTimer = setTimeout(() => setVideoPrefs(now), 400);
         });
         // Some players reset the speed when a new source loads
         video.addEventListener('loadedmetadata', () => {
@@ -16452,13 +16607,16 @@
             if (b.dataset.v === 'back') step(-1);
             else if (b.dataset.v === 'fwd') step(1);
             else if (v) {
+                sameVideo(v);
                 if (ab.a == null) ab.a = v.currentTime;
                 else if (ab.b == null) { ab.b = Math.max(ab.a + 0.2, v.currentTime); v.currentTime = ab.a; v.play().catch(() => {}); }
                 else { ab.a = ab.b = null; }
                 showAb();
             }
         });
-        const keepLoop = () => { const v = getVideo(); if (v && ab.a != null && ab.b != null && v.currentTime >= ab.b) v.currentTime = ab.a; };
+        // (3.33.2) the loop belongs to one video: the next one starts without it
+        const sameVideo = v => { if (ab.v && v !== ab.v && ab.a != null) { ab.a = ab.b = null; showAb(); } ab.v = v; };
+        const keepLoop = () => { const v = getVideo(); sameVideo(v); if (v && ab.a != null && ab.b != null && v.currentTime >= ab.b) v.currentTime = ab.a; };
         const onFrameKey = e => {
             if (!box.isConnected || !getVideo() || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -16516,9 +16674,12 @@
             downloadPictures: getDlThumbs(), // (Beta 3.9: the Downloads window's pictures)
             notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
             privateNotes: getAllNotes(),     // (3.18) your notes on posts
-            // (3.28.3, Fable FC12) your look-alike answers and muted tags
+            // (3.28.3) your look-alike answers and muted tags
             lookAlikeAnswers: { user: GM_getValue('steamy34_la_user', {}) || {}, not: GM_getValue('steamy34_la_not', {}) || {} },
-            muted: getMutes()
+            muted: getMutes(),
+            // (3.33.2) your iCame marks and the pins of the Following window
+            iCame: GM_getValue(ICAME_KEY, {}) || {},
+            windowPins: fwPinsAll()
         };
     }
     function exportBackup() {
@@ -16618,6 +16779,13 @@
             const mutes = getMutes();
             Object.entries(obj(d.muted)).forEach(([t, until]) => { if (typeof until === 'number' && until > (mutes[t] || 0)) mutes[t] = until; });
             if (Object.keys(obj(d.muted)).length) GM_setValue(MUTE_KEY, mutes);
+        } catch (e) {}
+        // (3.33.2) iCame marks (the later time wins) and window pins (this device's win)
+        try {
+            const came = obj(GM_getValue(ICAME_KEY, {}));
+            Object.entries(obj(d.iCame)).forEach(([id, t]) => { if (/^\d+$/.test(id) && typeof t === 'number' && t > (came[id] || 0)) came[id] = t; });
+            if (Object.keys(obj(d.iCame)).length) GM_setValue(ICAME_KEY, came);
+            if (Object.keys(obj(d.windowPins)).length) { GM_setValue(FW_PINS_KEY, Object.assign({}, obj(d.windowPins), fwPinsAll())); GM_setValue(FW_PINS_KEY, fwPinsAll()); }
         } catch (e) {}
         // (3.18) private notes: the file's notes are added, the same note isn't doubled
         try {
@@ -16736,11 +16904,11 @@
     const SYNC_PARTS = [
         // [id, label, keys in the backup, on by default, a short hint]
         ['coll', 'Collections and Watch later', ['collections'], true, ''],
-        ['follow', 'Following and saved searches', ['following', 'savedSearches'], true, ''],
+        ['follow', 'Following and saved searches', ['following', 'savedSearches', 'windowPins'], true, ''],
         ['search', 'Recent searches, favourite tags, pins', ['history', 'favTags', 'pinnedFilters'], true, ''],
         ['bl', 'Blacklist', ['blacklist', 'blacklistDates', 'blurTags', 'muted'], true, 'with blur tags'],
         ['notes', 'Private notes', ['privateNotes'], true, ''],
-        ['marks', 'Viewed / downloaded marks, favourites, votes', ['downloaded', 'viewed', 'notViewed', 'downloadHistory', 'downloadPictures', 'favs', 'votes', 'tagTypes', 'lookAlikeAnswers'], false, 'makes it long'],
+        ['marks', 'Viewed / downloaded marks, favourites, votes', ['downloaded', 'viewed', 'notViewed', 'downloadHistory', 'downloadPictures', 'favs', 'votes', 'iCame', 'tagTypes', 'lookAlikeAnswers'], false, 'makes it long'],
         ['settings', 'Settings', ['settings', 'video', 'autoNext', 'theater'], false, 'each device has its own']
     ];
     function syncPartsText(d) {
@@ -16922,7 +17090,7 @@
         ['steamy34_dateprobes', 'Search by date: lookups', 'Upload dates of the posts looked up for it - they make the next date search quicker', []],
         ['steamy34_sync_parts', 'Sync code choice', 'Which parts you put into a sync code last time', null],
         ['steamy34_sbmenu_open', 'Small preferences', 'Whether lists are folded, sort order, which tips / news / guides you\'ve seen, whether an ad blocker was found', null],
-        // (3.28.3, Fable FC12) the rest of what steamy34 keeps
+        // (3.28.3) the rest of what steamy34 keeps
         ['steamy34_muted', 'Muted tags', 'Tags you muted for 24 hours or 7 days', {}],
         ['steamy34_la_user', 'Look-alike answers', 'Your "Same picture / Version / Not alike" answers', {}],
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
@@ -16940,6 +17108,7 @@
         ['steamy34_posts_row', 'Posts menu row', 'rule34\'s Posts menu as last seen (holds a link with your user number)', null],
         ['steamy34_coll_last', 'Last collection', 'The collection you used last', null],
         ['steamy34_collsync_last', 'Collections sync: last check', 'When your favourites list was last read', null],
+        ['steamy34_collsync_hold', 'Collections sync: pause', 'When your favourites list may be read again after a try that didn\'t work', 0],
         ['steamy34_unmarked', 'Marks taken off', 'Marks you took off in the last 3 minutes (so other tabs don\'t bring them back)', {}],
         ['steamy34_follow_claim', 'Following check running', 'Which tab is checking Following now (10 minutes at most)', null],
         ['steamy34_blsort', null, null, null]
@@ -17050,8 +17219,8 @@
                     if (!confirm(`Delete "${label}" from this computer? This can't be undone.${extra}`)) return;
                     keys.forEach(k => deleteStored(k, k === key ? empty : null));
                     // Forget the copies this page still holds in memory
-                    if (key === 'steamy34_downloaded') downloaded = null;
-                    if (key === 'steamy34_viewed') viewed = null;
+                    if (key === 'steamy34_downloaded') marksCleared('d');
+                    if (key === 'steamy34_viewed') marksCleared('v');
                     if (key === 'steamy34_tagtypes') tagTypes.clear();
                     if (key === 'steamy34_downloaded' || key === 'steamy34_viewed') showDownloadedState();
                     if (key === 'steamy34_notes') { try { markNoteThumbs(); if (activeNotes) activeNotes.refresh(); } catch (e) {} }
@@ -17071,14 +17240,18 @@
             else if (act.dataset.pv === 'all') {
                 if (!confirm('Delete ALL steamy34 data from this computer?\n\nSettings, saved & recent searches, favourite tags, ' +
                              'downloaded / viewed marks and everything else listed here will be gone. This can\'t be undone.\n\n' +
-                             'Your blacklist (kept by rule34.xxx) and your downloaded files are not touched.')) return;
+                             'Your blacklist and your downloaded files are not touched.')) return;
                 const keys = typeof GM_listValues === 'function'
                     ? GM_listValues()
                     : STORED_DATA.map(d => d[0]);
-                keys.forEach(k => {
+                // (3.33.1) the blacklist really stays: rule34's cookie holds only about 4,000
+                // characters of it, the whole list (and what is blurred) is kept here
+                const keep = [BL_FULL_KEY, SOFT_KEY, BL_TIMES_KEY, BL_ACCOUNT_KEY];
+                keys.filter(k => !keep.includes(k)).forEach(k => {
                     const def = STORED_DATA.find(d => d[0] === k);
                     deleteStored(k, def ? def[3] : null);
                 });
+                marksCleared('d'); marksCleared('v'); // ((3.33.2) nothing still waiting is written after this)
                 reloadWithMessage('All steamy34 data was deleted from this device.');
             }
         });
@@ -17189,7 +17362,7 @@
             catch (e) { if (e.cloudflare) { showToast('Vote not counted – solve the quick check first.', 'Solve check', openCloudflarePanel, 10000); return null; } throw e; }
             const body = r.html.trim();
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            // (3.28.3, a Fable cleanup) rule34 answers a vote with the new score - anything
+            // (3.28.3, a cleanup) rule34 answers a vote with the new score - anything
             // else (a log-in page …) isn't a vote, and the ▲ isn't lit
             if (!/^-?\d+$/.test(body)) { showToast('Vote not counted – are you logged in on rule34?'); return null; }
             const votes = GM_getValue(VOTES_KEY, {}) || {};
@@ -17466,6 +17639,7 @@
             try {
                 const page = await loadPage(result.next, 'popup');
                 if (!popupState || popupState.id !== state.id) return;
+                if (!page.ok) throw new Error('HTTP ' + page.status); // ((3.33.2) the button stays, to try again)
                 const r = readComments(new DOMParser().parseFromString(page.html, 'text/html'));
                 const have = new Set(Array.from(wrap.children).map(el => el.dataset.cid).filter(Boolean));
                 r.comments.filter(c => !c.id || !have.has(c.id)).forEach(c => wrap.appendChild(commentElement(c)));
@@ -17532,7 +17706,8 @@
     }
 
     function autoPaused() {
-        return !popupState || document.hidden || !!document.querySelector('.s34-overlay') ||
+        return !popupState || document.hidden || !!document.querySelector('.s34-overlay:not(.s34-under-popup)') || // ((3.33.2) not the collection the popup came from)
+              
                !!popupState.overlay.querySelector('.s34-pv-zoomed') || !popupState.mediaReady;
     }
 
@@ -17652,7 +17827,8 @@
     const COLLFAV_FAILED_KEY = 'steamy34_collfav_failed'; // (when adding collection posts to favourites last failed)
     const USER_ID_KEY = 'steamy34_user_id';
     const COLLSYNC_EVERY_MS = 4 * 3600000;
-    const COLLSYNC_MAX_PAGES = 80;
+    const COLLSYNC_HOLD_KEY = 'steamy34_collsync_hold'; // (3.33.2) no new try before this time
+    const COLLSYNC_MAX_PAGES = 400; // (3.33.2, was 80: 4,000 favourites)
 
     // Your rule34 user number: the login cookie, the API key, or a link to
     // "My Favorites" seen earlier (My Account, the favourites page)
@@ -17719,6 +17895,12 @@
     const CLOCK_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const ICAME_KEY = 'steamy34_icame';
     function iCameDone(id) { try { return !!(GM_getValue(ICAME_KEY, {}) || {})[id]; } catch (e) { return false; } }
+    // (3.33.2) A real answer of rule34's small addresses is a few words, never a
+    // whole page (an error, the login page, a check)
+    function plainYes(r) {
+        const raw = String(r && r.html || '');
+        return !!r && r.ok && !/[?&]s=login\b/.test(r.url || '') && raw.length <= 300 && !/<(html|head|body|style|script|form|!doctype)/i.test(raw);
+    }
     async function sendICame(btn) {
         const id = popupState && postIdFrom(popupState.postUrl);
         if (!id || (btn && btn.classList.contains('s34-busy'))) return;
@@ -17731,15 +17913,18 @@
         const wait = last + 24 * 3600000 - Date.now();
         if (wait > 0) { showToast(`rule34 allows one iCame every 24 hours – the next one in about ${Math.max(1, Math.ceil(wait / 3600000))} h.`); return; }
         setBusy(btn, true);
-        let text = '';
+        let text = '', refused = false;
         try {
             const r = await loadPage('public/icame.php?postid=' + encodeURIComponent(id), 'action');
-            const raw = String(r && r.html || '');
+            // (3.33.2) an error, a login page or any other whole page isn't a yes:
+            // nothing is lit and no 24 hours start
+            if (!plainYes(r)) throw new Error('rule34 didn\'t take it');
             // only a short, plain answer is shown - a whole page never is
-            text = /<(html|head|body|style|script|!doctype)/i.test(raw) || raw.length > 300 ? '' : raw.replace(/<[^>]+>/g, '').trim();
+            text = String(r.html || '').replace(/<[^>]+>/g, '').trim();
+            refused = /\b(already|log ?in|logged|error|denied|failed)\b/i.test(text);
         } catch (e) { text = e && e.cloudflare ? 'Not sent – solve the quick check first.' : 'Not sent (' + (e.message || e) + ').'; }
         setBusy(btn, false);
-        if (/not sent/i.test(text)) { showToast(text); return; }
+        if (refused || /not sent/i.test(text)) { showToast(text); return; }
         try { m[id] = Date.now(); GM_setValue(ICAME_KEY, m); } catch (e) {}
         styleICame(btn, id);
         btn.classList.add('s34-pop');
@@ -17881,10 +18066,12 @@
         let thumbs = [];
         try {
             const r = await loadPage('index.php?page=post&s=list&tags=' + encodeURIComponent(q + ' sort:score'), 'popup');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
             const doc = new DOMParser().parseFromString(r.html, 'text/html');
             thumbs = Array.from(doc.querySelectorAll('.image-list span.thumb')).map(t => document.adoptNode(t));
         } catch (e) {
-            if (strip._q === myQ) rowEl.querySelector('.s34-pv-strip-wait').textContent = e && e.cloudflare ? 'Waiting for the Cloudflare check.' : 'Couldn\'t load similar posts.';
+            if (strip._q === myQ) strip._q = null; else return; // ((3.33.2) the next post of the same artist tries again)
+            rowEl.querySelector('.s34-pv-strip-wait').textContent = e && e.cloudflare ? 'Waiting for the Cloudflare check.' : 'Couldn\'t load similar posts.';
             return;
         }
         if (strip._q !== myQ || !strip.isConnected) return; // (moved on meanwhile)
@@ -17951,7 +18138,9 @@
             </div>`;
         const box = overlay.querySelector('textarea');
         box.addEventListener('keydown', e => e.stopPropagation());
-        const done = () => overlay.remove();
+        const done = () => { document.removeEventListener('keydown', onKey, true); overlay.remove(); };
+        const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } }; // (3.33.2)
+        document.addEventListener('keydown', onKey, true);
         overlay.addEventListener('click', async e => {
             const act = e.target.closest('[data-act]');
             if (e.target === overlay || (act && act.dataset.act === 'no')) { done(); return; }
@@ -17962,12 +18151,16 @@
             let res = '';
             try {
                 const r = await loadPage('public/report.php?type=post&rid=' + encodeURIComponent(id) + '&reason=' + encodeURIComponent(encodeURI(why)), 'action');
-                res = String(r && r.html || '').trim();
+                res = plainYes(r) ? String(r.html || '').trim() : 'error'; // ((3.33.2) an error page isn't a yes)
             } catch (err) { res = err && err.cloudflare ? 'cf' : 'error'; }
+            if (res === 'error') { // (what you wrote stays, try again right here)
+                act.disabled = false;
+                showToast('The report couldn\'t be sent – try again in a moment.');
+                return;
+            }
             done();
             if (res === 'limit') showToast('Report limit reached – your report was NOT sent. Try again later.');
             else if (res === 'cf') showToast('Not sent – solve the quick check first.', 'Solve check', openCloudflarePanel);
-            else if (res === 'error') showToast('The report couldn\'t be sent – try again in a moment.');
             else showToast('Report sent – thanks.');
         });
         document.body.appendChild(overlay);
@@ -18099,19 +18292,44 @@
         let last = 0;
         try { last = GM_getValue(COLLSYNC_LAST_KEY, 0); } catch (e) {}
         if (Date.now() - last < maxAgeMs) return;
+        // (3.33.2) A try that failed or was cut short waits before the next one - it
+        // used to start over on every page you opened
+        const hold = ms => { try { GM_setValue(COLLSYNC_HOLD_KEY, Date.now() + ms); } catch (e) {} };
+        try { if (Date.now() < (+GM_getValue(COLLSYNC_HOLD_KEY, 0) || 0)) return; } catch (e) {}
         const watched = [];
         getCollections().forEach(c => c.posts.forEach(p => { if (p.fav === true) watched.push(String(p.id)); }));
         const uid = myUserId();
         if (!uid || !watched.length) return;
         collSyncChecking = true;
+        hold(20 * 60000); // (you leave the page while it reads: not again at once)
+        const before = getFavs();
         let ids;
         try { ids = await readMyFavouriteIds(uid); }
-        catch (e) { console.log('[steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.'); collSyncChecking = false; return; }
+        catch (e) {
+            // (a check to solve or a login: soon again. Anything else: tomorrow)
+            hold(e && (e.cloudflare || e.paused || /not logged in/.test(e.message || '')) ? 3600000 : 24 * 3600000);
+            console.log('[steamy34] Favourites list not read (' + (e.message || e) + ') – collections unchanged.');
+            collSyncChecking = false;
+            return;
+        }
         collSyncChecking = false;
-        try { GM_setValue(COLLSYNC_LAST_KEY, Date.now()); } catch (e) {}
-        if (!ids.size) return; // never trust an empty list
-        // Hearts everywhere follow the real list (favourited on your phone = ♥ here)
         const old = getFavs();
+        // (3.33.2) ♥ set or taken off while the list was being read (that can take
+        // minutes): what you did wins over what was read
+        const setNow = Object.keys(old).filter(id => old[id] !== before[id]);
+        const offNow = Object.keys(before).filter(id => !old[id]);
+        if (offNow.length && ids.size) {
+            // Taking one off moves the rest up a place, so a post can slip past between
+            // two pages: nothing counts as missing this time, the next read decides
+            const favs = Object.assign({}, old);
+            ids.forEach(id => { if (!favs[id] && !offNow.includes(id)) favs[id] = Date.now(); });
+            GM_setValue(FAVS_KEY, favs);
+            return; // (the 20 minutes above stay)
+        }
+        try { GM_setValue(COLLSYNC_LAST_KEY, Date.now()); GM_deleteValue(COLLSYNC_HOLD_KEY); } catch (e) {}
+        if (!ids.size) return; // never trust an empty list
+        setNow.forEach(id => ids.add(id));
+        // Hearts everywhere follow the real list (favourited on your phone = ♥ here)
         const favs = {};
         ids.forEach(id => { favs[id] = old[id] || Date.now(); });
         GM_setValue(FAVS_KEY, favs);
@@ -18352,7 +18570,7 @@
         const all = getDlThumbs();
         all[id] = src;
         const ids = Object.keys(all);
-        // (3.28.3, a Fable cleanup) the oldest downloads go first, not the lowest post numbers
+        // (3.28.3, a cleanup) the oldest downloads go first, not the lowest post numbers
         if (ids.length > DLTHUMBS_LIMIT) { const when = loadDownloaded() || {}; ids.sort((a, b) => (when[a] || 0) - (when[b] || 0)).slice(0, ids.length - DLTHUMBS_LIMIT).forEach(k => delete all[k]); }
         GM_setValue(DLTHUMBS_KEY, all);
     }
@@ -18760,7 +18978,8 @@
         const days = [];
         const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
         const today = dayStart(Date.now());
-        for (let i = 13; i >= 0; i--) days.push({ t: today - i * 86400000, v: 0, d: 0 });
+        // ((3.33.2) by date, not 24 hours back: a day with a clock change has 23 or 25)
+        for (let i = 13; i >= 0; i--) { const x = new Date(today); x.setDate(x.getDate() - i); days.push({ t: dayStart(x), v: 0, d: 0 }); }
         const bump = (map, key) => Object.values(map).forEach(t => {
             const day = days.find(x => x.t === dayStart(t));
             if (day) day[key]++;
@@ -18819,7 +19038,7 @@
     function getCollections() {
         try {
             const v = GM_getValue(COLL_KEY, []);
-            // ((3.28.3, a Fable note) post numbers always as text: an older backup or an import
+            // ((3.28.3, a note) post numbers always as text: an older backup or an import
             // with numbers made "is it in here?" miss and posts could be saved twice)
             if (!Array.isArray(v)) return [];
             const list = v.filter(c => c && c.id && Array.isArray(c.posts));
@@ -19214,6 +19433,7 @@
                     </div>
                 </div>
                 <button type="button" data-a="dl" class="s34-win-primary">⬇ Download all</button>`;
+            if (downloading) bar.querySelector('[data-a="dl"]').textContent = '■ Stop'; // ((3.33.2) drawn again while it runs)
             bar.addEventListener('click', async e => {
                 const a = e.target.closest('[data-a]');
                 if (!a) return;
@@ -19281,7 +19501,8 @@
                     const posts = getCollections().find(x => x.id === id).posts.filter(p => !find || find(tagsOf(p), p.id));
                     if (!posts.length) return;
                     downloading = { stop: false };
-                    const status = w.body.querySelector('.s34-win-status');
+                    // ((3.33.2) the window may be drawn again meanwhile - another order, a search)
+                    const say = text => { const s = w.body.querySelector('.s34-win-status'); if (s) { s.hidden = false; s.textContent = text; } };
                     a.textContent = '■ Stop';
                     let ok = 0, failed = 0;
                     const job = downloading;
@@ -19289,12 +19510,11 @@
                     for (let i = 0; i < posts.length && !job.stop; i++) {
                         await panel.waitWhilePaused();
                         if (job.stop) break;
-                        status.hidden = false;
-                        status.textContent = `Downloading ${i + 1} / ${posts.length}…`;
+                        say(`Downloading ${i + 1} / ${posts.length}…`);
                         panel.status(`Post ${i + 1} of ${posts.length}…`);
                         while (cloudflarePaused() && !job.stop) {
-                            status.textContent = 'Paused – solve the Cloudflare check to continue';
-                            panel.status(status.textContent);
+                            say('Paused – solve the Cloudflare check to continue');
+                            panel.status('Paused – solve the Cloudflare check to continue');
                             await pause(2000);
                         }
                         if (job.stop) break;
@@ -19307,8 +19527,7 @@
                     const sum = panel.finish(stopped);
                     downloading = null;
                     if (!w.overlay.isConnected) return;
-                    a.textContent = dlLabel;
-                    status.textContent = sum;
+                    if (current === id) { renderOne(id); say(sum); }
                 }
             });
             bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget)) { const m = bar.querySelector('.s34-coll-menu'); if (m) m.hidden = true; } });
@@ -19355,7 +19574,7 @@
                 dlLabel = `⬇ Download these ${shown.length}`;
                 const dlBtn = bar.querySelector('[data-a="dl"]');
                 if (!downloading) dlBtn.textContent = dlLabel;
-                dlBtn.disabled = !shown.length;
+                dlBtn.disabled = !shown.length && !downloading;
             }
             if (sort === 'shuffle') shown = shuffledPosts(shown, id);
             if (sort === 'new') shown.sort((a, b) => (b.time || 0) - (a.time || 0));
@@ -19884,7 +20103,7 @@
     // A Discord wish (2026-11-30).
     const FI_PATTERNS = [
         /(?:^|[^a-z0-9])(?:rule34\.xxx|r34\.xxx|rule34xxx)[ _-]+\[?(\d{2,9})\]?(?!\d)/i,
-        // ((3.28.3, a Fable cleanup) only the " #1234567" steamy34 puts at the end of its own names
+        // ((3.28.3, a cleanup) only the " #1234567" steamy34 puts at the end of its own names
         // (a " (2)" copy number may follow) - not any "#1" somewhere in a name)
         /(?:^|\s)#(\d{2,9})(?:\s*\(\d+\))?(?:\.[a-z0-9]{2,5})?$/i
     ];
@@ -20192,6 +20411,7 @@
         }
 
         async function scan() {
+            job.stop = false; // ((3.33.2) a new look isn't "stopped early" because the last one was)
             const posts = gather();
             w.setSub(`In ${scopeName()} · ${posts.length} post${posts.length === 1 ? '' : 's'}`);
             w.body.replaceChildren();
@@ -20262,7 +20482,7 @@
         }
 
         function groupEl(g) {
-            const box = document.createElement('div');
+            const box = g.box = document.createElement('div');
             box.className = 's34-la-group';
             const best = bestOf(g);
             const top = document.createElement('div');
@@ -20312,8 +20532,21 @@
         async function fillScores(groups) {
             if (typeof hasApiKey !== 'function' || !hasApiKey()) return;
             const missing = groups.flat().filter(p => !p.tags).slice(0, 40);
-            for (const p of missing) {
+            // (3.33.2) ★ is picked again once a group's tags are here - "Keep ★" waits until then
+            const open = g => g.some(p => missing.includes(p));
+            const keepBtn = g => g.box.querySelector('.s34-la-keep');
+            if (!job.stop) groups.filter(open).forEach(g => { const k = keepBtn(g); k.disabled = true; k.textContent = 'Counting tags…'; });
+            const settle = g => {
+                if (!g.box.isConnected) return;
+                const old = g.box, out = Array.from(old.querySelectorAll('.s34-la-gone')).map(c => c.dataset.id), done = old.classList.contains('s34-la-settled');
+                old.replaceWith(groupEl(g));
+                g.box.querySelectorAll('.s34-la-card').forEach(c => { if (out.includes(c.dataset.id)) c.classList.add('s34-la-gone'); });
+                if (done) g.box.classList.add('s34-la-settled');
+            };
+            for (const p of missing.slice()) {
                 if (job.stop || !w.overlay.isConnected) return;
+                const mine = groups.find(g => g.includes(p));
+                if (!mine.box.isConnected) return; // (looked again meanwhile)
                 try {
                     const r = (await apiPosts('id:' + p.id, 1))[0];
                     if (!r) continue;
@@ -20324,7 +20557,11 @@
                         card.querySelector('.s34-la-tags').textContent = '🏷 ' + n + ' tag' + (n === 1 ? '' : 's');
                         card.querySelector('.s34-la-score').textContent = sc == null ? '' : '▲ ' + sc;
                     }
-                } catch (e) {}
+                } catch (e) {
+                } finally {
+                    missing.splice(missing.indexOf(p), 1);
+                    if (!open(mine)) settle(mine);
+                }
             }
         }
 
@@ -20595,6 +20832,8 @@
         try { const v = GM_getValue(LA_NOT_KEY, {}); laNot = v && typeof v === 'object' ? v : {}; } catch (e) { laNotLoad(); }
         return laNot;
     }
+    // (3.33.2) your newer answer replaces "not a look-alike"
+    function laClearNotSame(a, b) { const n = laNotFresh(), k = laPairKey(a, b); if (!(k in n)) return; delete n[k]; try { GM_setValue(LA_NOT_KEY, n); } catch (e) {} }
     function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} }
 
     // Every known fingerprint, parsed once (grows as new ones come in)
@@ -20631,7 +20870,7 @@
         for (let i = 0; i < idx.ids.length; i++) {
             const k = idx.ids[i];
             if (k === id) continue;
-            // (3.28.3, Fable FC11) compare first, look the "not the same" answer up
+            // (3.28.3) compare first, look the "not the same" answer up
             // only for a hit - building a pair key for every stored print was slow
             for (const p of mine) {
                 const d = laSame(p, idx.p[i], LA_GROUP);
@@ -20867,7 +21106,7 @@
                 meta.append(idEl, what, facts);
                 card.append(link, meta);
                 if (k !== id) {
-                    // (3.28, F19 + F21 from Marie) compare with this one, and your answer
+                    // (3.28, F19 + F21) compare with this one, and your answer
                     const acts = document.createElement('div');
                     acts.className = 's34-la-acts';
                     const act = (text, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 's34-la-act'; b.textContent = text; b.setAttribute('aria-label', label); b.addEventListener('click', fn); acts.appendChild(b); return b; };
@@ -21303,7 +21542,7 @@
             if (!r.ok) { save(); throw new Error('HTTP ' + r.status); }
             if (/[?&]s=login\b/.test(r.url || '')) throw new Error('not logged in');
             const page = readFavPage(r.html);
-            // (3.28.3, Fable FC16) an empty page without rule34's list on it is an
+            // (3.28.3) an empty page without rule34's list on it is an
             // error page, not the end - the list isn't saved as complete then
             if (!page.length && !/class="image-list|id="paginator"/.test(r.html)) { save(); throw new Error('favourites page ' + (n + 1) + ' looked wrong'); }
             if (!n) pageSize = page.length;
@@ -21706,6 +21945,7 @@
         try {
             v.src = url;
             if (!(await once('loadeddata', 8000))) return out;
+            if (isFinite(v.duration) && v.duration > 0) out.d = v.duration; // ((3.33.2) the browser reads a .webm's length)
             let until = playable;
             if (!until) { try { const b = v.buffered; until = b.length ? b.end(b.length - 1) : 0; } catch (e) {} }
             if (!until && isFinite(v.duration)) until = v.duration;
@@ -21723,10 +21963,10 @@
         return out;
     }
 
-    // (3.28.3, a Fable cleanup) "Data saver" on (phones, metered connections): only the
+    // (3.28.3, a cleanup) "Data saver" on (phones, metered connections): only the
     // small start of each video for its length - no frames (3 MB each)
     const vpSaveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
-    // (3.28.3, a Fable cleanup) a video whose frame grids were trimmed away is read again
+    // (3.28.3, a cleanup) a video whose frame grids were trimmed away is read again
     const vpGridsGone = id => { try { return !vpDetLoad()[id]; } catch (e) { return false; } };
     // Read one video: its length (and frames when look-alikes are on) - kept
     async function vpProbe(id, img) {
@@ -21754,9 +21994,11 @@
             const playable = d && part ? d * Math.min(1, part) * (part < 1 ? 0.85 : 1) : 0;
             const fr = await vpFrames(got.buf, type, playable);
             rec.f = fr.f; rec.ft = fr.ft;
+            if (!d && fr.d && (got.whole || type !== 'video/mp4')) d = fr.d;
             vpDetSet(id, fr.g);
         }
-        if (d) rec.d = Math.round(d * 10) / 10;
+        if (d) { rec.d = Math.round(d * 10) / 10; delete rec.nd; }
+        else rec.nd = Date.now(); // (3.33.2) no length in it: not loaded again for a month
         delete rec.x;
         vpLoad()[id] = rec;
         vpSave();
@@ -21781,7 +22023,7 @@
         const v = vpLoad()[id];
         if (!v) return true;
         if (v.x) return Date.now() - (v.t || 0) > 7 * 864e5; // couldn't read it: try again in a week
-        return (CONFIG.videoLength !== 'off' && !v.d) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
+        return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
     };
     function scanVideoThumbs(thumbs) {
         if (CONFIG.videoLength === 'off' && !CONFIG.lookAlikeMarks) return;
@@ -21842,7 +22084,7 @@
     //  a variant differs clearly in a few spots. Videos: frames taken at the
     //  same moment are compared, most of them decide.
     //  What the finer look measured per pair is kept (steamy34_la_vd), so the
-    //  line between "same" and "variant" can move later: (F21, Marie) your own
+    //  line between "same" and "variant" can move later: (F21) your own
     //  "Same picture" / "Alternative version" / "Not a look-alike" marks
     //  (steamy34_la_user) win for their pair, and teach where that line is.
     // ======================================================================
@@ -21856,7 +22098,7 @@
         if (!laStores[key]) { let v = {}; try { v = GM_getValue(key, {}) || {}; } catch (e) {} laStores[key] = { v: v && typeof v === 'object' ? v : {}, timer: null }; }
         return laStores[key].v;
     }
-    // id: the entry just set - (3.28.3, a Fable cleanup) entries used in this visit are
+    // id: the entry just set - (3.28.3, a cleanup) entries used in this visit are
     // kept when the store is trimmed (number-like keys sort by number, not by age)
     function laStoreSave(key, limit, id) {
         const s = laStores[key];
@@ -22044,7 +22286,7 @@
         }
     }
     // ======================================================================
-    //  (3.28, F19 + F20 + F21 from Marie) Compare two posts
+    //  (3.28, F19 + F20 + F21) Compare two posts
     //  - Slider: both on top of each other, a handle to drag across - left of
     //    it the first post, right of it the second. Or side by side.
     //  - Videos play together (one time bar for both); the sound comes from
@@ -22056,7 +22298,7 @@
     //    alternative version / not a look-alike.
     //  Opened from "View look-alikes" (⇆ Compare on a card).
     // ======================================================================
-    // (3.28.3, a Fable cleanup) two whole videos are held in memory for the waveforms:
+    // (3.28.3, a cleanup) two whole videos are held in memory for the waveforms:
     // phones get a lower limit, so a big pair can't crash the tab
     const LA_CMP_MAX_MB = isPhoneLayout() ? 60 : 200;
 
@@ -22102,7 +22344,7 @@
         // your answer
         const ans = el('div', 's34-cmp-answer');
         ans.appendChild(el('span', 's34-cmp-q', 'These two are…'));
-        const mark = (same, note) => { laMarkPair(a, b, same); if (same === false && note === 'not') laMarkNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
+        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
         const aSame = btn('', '✓ The same picture', () => mark(true, 'same'));
         const aVer = btn('', '◐ Alternative version', () => mark(false, 'version'));
         const aNot = btn('', '✕ Not a look-alike', () => mark(false, 'not'));
@@ -22532,7 +22774,7 @@
                     [`${k('Tap')} the picture`, 'Full size – move around with your finger, tap again to fit'],
                     [`${k('▶ Auto next')}`, 'Slideshow – the slider sets the seconds per post; videos play to the end first'],
                     [`${k('✎ Note')} under More`, `${nu}A private note on the picture – tap a spot, type, save: a numbered pin; tap it to edit. Only you see them`],
-                    [`${k('Long-press')} a thumbnail`, 'Your browser\'s menu – e.g. open the full post in a new tab']
+                    [`${k('Hold')} a thumbnail`, 'steamy34\'s buttons: favourite, download, viewed, collection, Watch later']
                 ]],
                 ['Browsing', icon('posts'), [
                     [`${k(MENU_SVG.replace('width="20" height="20"', 'width="13" height="13"') + ' Menu')} top right`, `${nu}steamy34's tools (switches, Settings, Blacklist, tips) and all of rule34's pages`],
@@ -22652,6 +22894,24 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.33.2', date: '2026-12-24', notify: true, items: [
+            'Your blacklist is safe: opening rule34\'s Options page could take tags off it by itself, for example after a save that didn\'t go through. Now a tag only goes when the same account really lost it – and there\'s an Undo.',
+            '"Delete ALL steamy34 data" keeps your whole blacklist now, however long it is, with its blurred tags.',
+            'Tags with a % in them (100%_orange_juice) no longer break the list in a new browser.',
+            'Phone feed: blacklisted posts stay out, posts you set to "blur" are covered until you press Show. Home covers them too.',
+            '"Reload the page after blocking" works for every ⊘, and new-post counts leave out muted tags.',
+            'Nothing you made gets lost: two Undos in a row each bring back their own post, a half-typed note is kept, your notes on a post page come back after the popup, and backups carry your iCame marks and the Following window\'s pins.',
+            '♥, iCame and Report only say it worked when rule34 really took it. A ♥ you set while your favourites are being read stays.',
+            'A video in a collection no longer turns into a picture after one failed load, and a covered video doesn\'t mute the next ones.',
+            'Scrolling: the end only shows when it really is the end. After five pages with nothing new it stops and asks, also in the Following window.',
+            'Search: a box you emptied stays empty, names with brackets like ana_(overwatch) stay in one piece, and Enter never takes a suggestion for something you typed earlier.',
+            'Following: a quiet artist keeps its count when a busy one fills the page, and "Check now" says so when the Cloudflare check is in the way.',
+            'Start page: "Mark as read" next to More clears the new count of the artist you\'re on, or of everyone under All (with Undo). The count there also goes once you\'ve looked at an artist in the Following window.',
+            'Popup: Auto next works from a collection too, an A–B loop ends with its video, Space presses the button you tabbed to, and "More comments" can be tried again after an error.',
+            'Phones: holding a tag opens only the tag\'s menu, and "Load the next post in advance" can be switched on.',
+            'Esc closes only the window on top. In Compare your last answer counts, and "Keep ★" waits until the tags are counted.',
+            'Downloads: artists with a dot at the end get their folder, and two files with the same name are both kept.',
+        ] },
         { v: 'Beta 3.33', date: '2026-12-23', notify: true, items: [
             'With your API key (Settings → API key): artist and character names on thumbnails come for the whole page in one go – no post pages loaded for them, so fewer Cloudflare checks.',
             'With your API key: a collection\'s ⋯ → "Check for deleted posts" shows which of your saved posts are gone from rule34. Show only those, or take them out (with Undo). Nothing is removed by itself.',
@@ -23407,7 +23667,6 @@
         const k = t => `<kbd>${t}</kbd>`;
         const wasd = CONFIG.browseKeys !== 'arrows', arrows = CONFIG.browseKeys !== 'wasd';
         const L = code => keyLabel(code);
-        const ownKeys = [CONFIG.downloadKey, CONFIG.favKey, CONFIG.collectKey, CONFIG.theaterKey, CONFIG.followKey, CONFIG.followingKey];
         if (dev === 'phone') {
             return [
                 ['Posts', '#ff5f8f', [
@@ -23446,12 +23705,18 @@
                 [`${k('Shift')} + ${k(L(CONFIG.collectKey))}`, 'All your collections (when the key adds straight away)', [], ''],
                 ...(wasd ? [[`${k('W')} ${k('S')}`, 'Scroll to the comments and back', ['KeyW', 'KeyS'], 'Scroll']] : []),
                 [`${k('Shift')} + ${arrows ? `${k('←')} ${k('→')}` : `${k('A')} ${k('D')}`}`, 'Go through the Similar strip (More → Similar)', ['ShiftLeft'], 'Similar'],
-                [`${k(',')} ${k('.')}`, 'Video paused: one frame back / forward', ['Comma', 'Period'], 'Frame']
+                [`${k(',')} ${k('.')}`, 'Video paused: one frame back / forward', ['Comma', 'Period'], 'Frame'],
+                ...(!useSteamyControls() ? [] : [
+                    [ownKey('KeyK') ? k('Space') : `${k('Space')} or ${k('K')}`, 'Video: play / pause', ownKey('KeyK') ? [] : ['KeyK'], 'Play'],
+                    ...(ownKey('KeyJ') ? [] : [[k('J'), 'Video: 5 seconds back', ['KeyJ'], '−5 s']])
+                ]),
+                ...(ownKey('KeyN') ? [] : [[k('N'), 'Hide / show your notes on the picture', ['KeyN'], 'Notes']])
             ]],
             ['Anywhere', '#a77bff', [
                 [k(L(CONFIG.followingKey)), 'The Following window – your artists\' newest posts', [CONFIG.followingKey], 'Follow­ing'],
                 [k(L(CONFIG.selectKey)), 'Posts page and favourites pages: batch select on / off – pick posts, download them all', [CONFIG.selectKey], 'Select'],
-                ...(ownKeys.includes('KeyX') ? [] : [[k('X'), 'Censored mode – blurs every picture and video (safe screenshots)', ['KeyX'], 'Censor']]),
+                ...(ownKey('KeyX') ? [] : [[k('X'), 'Censored mode – blurs every picture and video (safe screenshots)', ['KeyX'], 'Censor']]),
+                ...(ownKey('KeyR') ? [] : [[k('R'), 'While a Cloudflare notice is up: opens the check', ['KeyR'], 'Check']]),
                 [k('Esc'), 'Close any steamy34 window', ['Escape'], 'Close'],
                 [`${k('Ctrl')} + click`, 'A thumbnail: the post page in a new tab instead of the popup', ['ControlLeft'], 'New tab']
             ]],
@@ -23816,7 +24081,7 @@
             const t = e.target;
             if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
             if (e.key === 'Escape') return; // (the window closes itself)
-            // (3.28.3, Fable FC28) Tab, and Enter / Space on a button, still work here
+            // (3.28.3) Tab, and Enter / Space on a button, still work here
             if (e.key === 'Tab' || ((e.key === 'Enter' || e.key === ' ') && t && t.closest && t.closest('button, a, [role="button"]'))) return;
             const stage = scroller.querySelector('.s34-wel-stage[data-chapter="controls"]');
             if (stage && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
@@ -23866,13 +24131,6 @@
     // - first install: the quick tips
     // - after a notable update: the changelog (small fixes stay quiet)
     function maybeShowQuickTips() {
-        if (isPostView || !document.querySelector('.image-list')) return;
-        let tipsSeen = 0, clSeen = null;
-        try {
-            tipsSeen = GM_getValue(TIPS_KEY, 0);
-            clSeen = GM_getValue(CHANGELOG_SEEN_KEY, null);
-        } catch (e) {}
-
         // Coming back from picking a colour mode in the welcome tour
         let resume = null;
         try { resume = sessionStorage.getItem(TOUR_RESUME_KEY); sessionStorage.removeItem(TOUR_RESUME_KEY); } catch (e) {}
@@ -23880,6 +24138,13 @@
             setTimeout(() => { if (!document.querySelector('.s34-overlay')) openWelcome(resume); }, 300);
             return;
         }
+        // ((3.33.2) below the guide: it comes back on every page, not only on a posts page)
+        if (isPostView || !document.querySelector('.image-list')) return;
+        let tipsSeen = 0, clSeen = null;
+        try {
+            tipsSeen = GM_getValue(TIPS_KEY, 0);
+            clSeen = GM_getValue(CHANGELOG_SEEN_KEY, null);
+        } catch (e) {}
 
         let show = null;
         if (!tipsSeen) {
@@ -23894,7 +24159,7 @@
             } else {
                 if (compareVersions(CURRENT_VERSION, since) > 0) {
                     // (Beta 3.8.2) A small update: no window, but a short note
-                    // once, so you know something changed. (3.28.3, Fable FC27)
+                    // once, so you know something changed. (3.28.3)
                     // ticked off when the note really shows, not before
                     setTimeout(() => {
                         if (document.hidden) return; // (next time)
@@ -23976,7 +24241,7 @@
     // One blacklist: the one in this browser (steamy34's full list - see
     // readBlocklist). The account holds a copy, saved with rule34's Options
     // form. steamy34 remembers what the account had the last time Options
-    // was open (or saved), so the panel can say what isn't on it yet.
+    // was open, so the panel can say what isn't on it yet.
     const BL_ACCOUNT_KEY = 'steamy34_bl_account';
     const BL_OPTIONS_URL = '/index.php?page=account&s=options#s34-blacklist';
 
@@ -23986,8 +24251,9 @@
             return v && Array.isArray(v.tags) ? v : null;
         } catch (e) { return null; }
     }
-    function setAccountBlacklist(tags) {
-        try { GM_setValue(BL_ACCOUNT_KEY, { tags: tags.map(unescapeHtml), at: Date.now() }); } catch (e) {}
+    // (3.33.1) uid: whose account it was (another account's list says nothing about this one)
+    function setAccountBlacklist(tags, uid) {
+        try { GM_setValue(BL_ACCOUNT_KEY, { tags: tags.map(unescapeHtml), at: Date.now(), uid: uid || '' }); } catch (e) {}
     }
     // { add: tags here but not on the account, gone: on the account but not here } - null: not known
     function accountDiff(list) {
@@ -24393,7 +24659,7 @@
             s.textContent = text || '';
         }
         async function lookupUnknownTypes() {
-            // (3.28.3, a Fable cleanup) a tag the server didn't know is asked again after a day, not on every open
+            // (3.28.3, a cleanup) a tag the server didn't know is asked again after a day, not on every open
             const BL_UNKNOWN_KEY = 'steamy34_bl_unknown';
             let gaveUp = {};
             try { gaveUp = GM_getValue(BL_UNKNOWN_KEY, {}) || {}; } catch (e) {}
@@ -24813,7 +25079,9 @@
     // (width, height, changed, uploader, random) aren't on a thumbnail: each search
     // keeps rule34's own order, and "All" takes turns between its searches.
     function fwRank(view, p) {
-        const so = (view && view.filter && view.filter.sort) || '';
+        let so = (view && view.filter && view.filter.sort) || '';
+        // ((3.33.2) a saved search with a sort of its own: rule34's order stays)
+        if (!so && view && fwIsSearch(view.key)) { if (view.ownSort == null) view.ownSort = !!parseQuery((view.sources[0] || {}).query || '').f.sort; if (view.ownSort) return -p.pos; }
         if (!so) return p.id;
         if (so === 'sort:id:asc') return -p.id;
         if (so === 'sort:score:desc') return p.score;
@@ -24973,6 +25241,7 @@
         if (view.busy) el.innerHTML = '<span class="s34-spin"></span> Loading posts…';
         else if (view.state === 'cloudflare') el.appendChild(cloudflareInline('The posts wait for a quick Cloudflare check.'));
         else if (view.state === 'error') el.innerHTML = 'The posts couldn\'t be loaded. <button type="button" class="s34-fw-btn" data-fw="retry">Try again</button>';
+        else if (view.state === 'ask') el.innerHTML = 'The last posts are all hidden by your blacklist. <button type="button" class="s34-fw-btn" data-fw="retry">Keep looking</button>';
         else if (view.state === 'done') el.textContent = view.tiles.length ? 'That\'s all of them.' : 'No posts to show here.';
     }
 
@@ -24980,7 +25249,7 @@
     function fwListFor(view) {
         return {
             thumbs: () => view.tiles.filter(t => t.isConnected),
-            state: () => (view.busy ? 'loading' : view.state === 'done' ? 'done' : 'more'),
+            state: () => (view.busy ? 'loading' : view.state === 'done' || view.state === 'ask' ? view.state : 'more'),
             more: () => fwLoadMore(view)
         };
     }
@@ -25002,12 +25271,19 @@
         if (view.state !== 'more') view.state = 'more';
         fwRenderStatus(view);
         const added = [];
+        let ask = false;
         try {
             while (added.length < FW_PAGE) {
                 const live = view.sources.filter(s => s.buf.length || !s.done);
                 if (!live.length) break;
                 const empty = live.find(s => !s.buf.length);
-                if (empty) { await fwFetch(view, empty); continue; }
+                if (empty) {
+                    // (3.33.2) five pages in a row, all blacklisted: stop and ask, don't load on and on
+                    if ((empty.dry || 0) >= 5) { ask = true; break; }
+                    await fwFetch(view, empty);
+                    empty.dry = empty.buf.length ? 0 : (empty.dry || 0) + 1;
+                    continue;
+                }
                 let best = live[0];
                 live.forEach(s => { if (fwRank(view, s.buf[0]) > fwRank(view, best.buf[0])) best = s; });
                 const p = best.buf.shift();
@@ -25016,6 +25292,7 @@
                 added.push(p.thumb);
             }
             if (!view.sources.some(s => s.buf.length || !s.done)) view.state = 'done';
+            else if (ask) { view.state = 'ask'; view.sources.forEach(s => { s.dry = 0; }); }
         } catch (e) {
             view.state = e.cloudflare || e.paused ? 'cloudflare' : e.cancelled ? 'more' : 'error';
         } finally {
@@ -25333,11 +25610,11 @@
         const d = getFollowing();
         const items = fwItems(d);
         if (!items.length) { renderHomeStart(card); return; }
-        const tot = followTotals(d);
         card.innerHTML = `
             <div class="s34-home-follow-head">
                 <div class="s34-home-label">New from who you follow</div>
-                ${tot.n ? `<span class="s34-home-new">${escapeHtml(tot.text)}</span>` : ''}
+                <span class="s34-home-new" hidden></span>
+                <button type="button" class="s34-home-btn" data-h="read" hidden>Mark as read</button>
                 <button type="button" class="s34-home-btn" data-h="more" title="Open the Following window – more posts, older ones as you scroll (${escapeHtml(keyLabel(CONFIG.followingKey))})">More <kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd></button>
             </div>
             <div class="s34-fw-circles s34-home-circles"></div>
@@ -25353,6 +25630,7 @@
         card.addEventListener('click', e => {
             const c = e.target.closest('.s34-fw-c');
             if (c) { showHomeCircle(card, c.dataset.key); return; }
+            if (e.target.closest('[data-h="read"]')) { markHomeRead(card); return; }
             if (e.target.closest('[data-h="more"]')) { openFollowPopup(card._s34Key); return; }
             const a = e.target.closest('.s34-home-grid span.thumb a[href]');
             if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -25371,7 +25649,82 @@
             c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         card.querySelector('.s34-home-label').textContent = key === FW_ALL ? 'New from who you follow' : 'Newest from ' + prettyTag(key.slice(2));
+        refreshHomeFollow();
         loadHomePosts(card, getFollowing(), key);
+    }
+
+    // ---- (3.33.2) "Mark as read", and counts that keep up ----
+    // The label and the button are about the circle you're on (All: everyone). They follow every
+    // change of the counts - also what you looked at in the Following window (a Discord wish)
+    function refreshHomeFollow(d) {
+        const card = document.querySelector('.s34-home-follow');
+        if (!card || !card._s34Key) return;
+        d = d || getFollowing();
+        const items = fwItems(d);
+        items.forEach(it => {
+            const c = Array.from(card.querySelectorAll('.s34-home-circles .s34-fw-c')).find(x => x.dataset.key === it.key);
+            if (!c) return;
+            c.classList.toggle('s34-new', !!it.count);
+            c.title = it.label + (it.count ? ' – ' + it.count + (it.more ? '+' : '') + ' new' : '');
+        });
+        homeNewMarks(card, d);
+        const it = items.find(i => i.key === card._s34Key) || {};
+        const pill = card.querySelector('.s34-home-new');
+        pill.hidden = !it.count;
+        pill.textContent = it.count ? it.count + (it.more ? '+' : '') + ' new' : '';
+        const btn = card.querySelector('[data-h="read"]');
+        btn.hidden = !it.count && !card.querySelector('.s34-home-grid .s34-new-badge');
+        btn.title = card._s34Key === FW_ALL ? 'Clears the new counts of everyone you follow' : 'Clears the new count of ' + it.label;
+    }
+
+    // NEW: after what you last saw of that artist
+    function homeNewMarks(card, d) {
+        const seenOf = {};
+        d.artists.forEach(a => { seenOf[a.tag] = a.seen || 0; });
+        const tags = Object.keys(seenOf);
+        card.querySelectorAll('.s34-home-grid span.thumb').forEach(t => {
+            const id = parseInt(thumbPostId(t), 10) || 0;
+            const isNew = postUnseen(id) && thumbArtists(t, tags).some(tag => seenOf[tag] && id > seenOf[tag]); // ((3.28.3) seen ones aren't NEW)
+            const b = t.querySelector('.s34-new-badge');
+            if (b && !isNew) b.remove();
+            else if (!b && isNew) {
+                const n = document.createElement('span');
+                n.className = 's34-new-badge';
+                n.textContent = 'NEW';
+                t.appendChild(n);
+            }
+        });
+    }
+
+    function markHomeRead(card) {
+        const key = card._s34Key;
+        const d = getFollowing(), saved = getSavedSearches();
+        const search = fwIsSearch(key);
+        const list = search ? saved.filter(s => fwKeySearch(s.query) === key) : d.artists.filter(a => key === FW_ALL || fwKeyArtist(a.tag) === key);
+        if (!list.length) return;
+        const tiles = Array.from(card.querySelectorAll('.s34-home-grid span.thumb'));
+        const nameOf = x => (search ? x.query : x.tag);
+        const before = list.map(x => {
+            const was = { name: nameOf(x), seen: x.seen, count: x.count, more: x.more };
+            // (a post can be here before the background check knows it)
+            const shown = tiles.filter(t => search || thumbArtists(t, [x.tag]).length).map(t => parseInt(thumbPostId(t), 10) || 0);
+            x.seen = Math.max(x.seen || 0, x.latest || 0, ...shown);
+            x.count = 0; x.more = false;
+            was.now = x.seen;
+            return was;
+        });
+        if (search) saveSavedSearches(saved); else saveFollowing(d);
+        refreshFollowUi();
+        const label = key === FW_ALL ? 'Everyone you follow' : search ? '"' + searchLabel(list[0]) + '"' : prettyTag(list[0].tag);
+        showToast(label + ': marked as read.', 'Undo', () => {
+            const d2 = getFollowing(), saved2 = getSavedSearches();
+            before.forEach(w => {
+                const x = (search ? saved2 : d2.artists).find(y => nameOf(y) === w.name);
+                if (x && x.seen === w.now) { x.seen = w.seen; x.count = w.count; x.more = w.more; } // (looked at again since: stays read)
+            });
+            if (search) saveSavedSearches(saved2); else saveFollowing(d2);
+            refreshFollowUi();
+        });
     }
 
     // ---- Brand new: nothing followed yet - how to get going ----
@@ -25445,11 +25798,8 @@
         }
         if (stale()) return;
         status.textContent = posts.length ? '' : 'Nothing from them yet.';
-        // NEW: after what you last saw of that artist (counts stay as they are)
-        const seenOf = {};
-        d.artists.forEach(a => { seenOf[a.tag] = a.seen || 0; });
         const tags = d.artists.map(a => a.tag);
-        const tiles = posts.map(p => {
+        let tiles = posts.map(p => {
             const t = document.createElement('span');
             t.className = 'thumb s34-fw-tile';
             t.id = 's' + p.id;
@@ -25459,6 +25809,11 @@
             img.setAttribute('title', p.tags);
             return t;
         });
+        hideBlocklisted(tiles); // ((3.33.1) blurred ones covered - and the kept posts follow what you blacklisted since)
+        const free = t => !t.classList.contains('s34-bl-hidden');
+        if (tiles.length && !tiles.some(free)) status.textContent = 'Their newest posts all have a tag you blacklisted.';
+        posts = posts.filter((p, i) => free(tiles[i]));
+        tiles = tiles.filter(free);
         grid.replaceChildren(...tiles);
         setThumbRatios(tiles);
         removeTagTooltips(tiles);
@@ -25466,14 +25821,9 @@
         setupHoverInfo(tiles);
         addTagCounts(tiles);
         if (CONFIG.thumbBadges) addThumbBadges(tiles);
-        tiles.forEach((t, i) => {
+        refreshHomeFollow(); // NEW marks, "N new" (fresh: read or looked at while this was loading)
+        tiles.forEach(t => {
             const who = thumbArtists(t, tags);
-            if (who.some(tag => seenOf[tag] && posts[i].id > seenOf[tag]) && postUnseen(posts[i].id)) { // ((3.28.3) seen ones aren't NEW)
-                const b = document.createElement('span');
-                b.className = 's34-new-badge';
-                b.textContent = 'NEW';
-                t.appendChild(b);
-            }
             if (who.length) {
                 const by = document.createElement('span');
                 by.className = 's34-fw-by';
@@ -26268,15 +26618,25 @@
         // (added on another device). A tag you removed here is still on the
         // account until you save - it isn't put back.
         const last = getAccountBlacklist();
-        const lastKnown = new Set((last ? last.tags : []).map(t => unescapeHtml(String(t)).toLowerCase()));
+        const uid = myUserId();
+        const otherUser = !!(last && last.uid && uid && last.uid !== uid); // (its note says nothing about this account)
+        const lastKnown = new Set((last && !otherUser ? last.tags : []).map(t => unescapeHtml(String(t)).toLowerCase()));
         const pickedUp = account.filter(t => !known.has(t.toLowerCase()) && !lastKnown.has(t.toLowerCase()));
-        // (3.28.3, Fable FC17) and a tag that was on the account last time and is
-        // gone now was taken off on another device: it goes here too
+        // (3.28.3) and a tag that was on the account last time and is
+        // gone now was taken off on another device: it goes here too.
+        // (3.33.1) Only when that's certain: the same account as last time, and a
+        // list that isn't empty or cut off ("Max limit 100 tags") - it's your list.
+        const sameUser = !!(last && last.uid && uid && last.uid === uid);
+        const trusted = sameUser && account.length > 0 && account.length < 100;
         const accountKnown = new Set(account.map(t => t.toLowerCase()));
-        const droppedElsewhere = last ? before.filter(t => lastKnown.has(t.toLowerCase()) && !accountKnown.has(t.toLowerCase())) : [];
+        const droppedElsewhere = trusted ? before.filter(t => lastKnown.has(t.toLowerCase()) && !accountKnown.has(t.toLowerCase())) : [];
+        const dropTimes = getBlTimes();
         const dropSet = new Set(droppedElsewhere.map(t => t.toLowerCase()));
         if (pickedUp.length || droppedElsewhere.length) writeBlocklist(before.filter(t => !dropSet.has(t.toLowerCase())).concat(pickedUp), true); // (no "blacklisted now" dates)
-        setAccountBlacklist(account);
+        // Noted only from what rule34 itself shows here. ((3.33.1) It used to be noted
+        // on pressing Save, too: a save that failed then looked like "taken off
+        // elsewhere" on the next visit, and the tags went from this browser as well.)
+        setAccountBlacklist(account, uid);
 
         host.innerHTML = '<p class="s34-opt-picked" hidden></p><div class="s34-opt-blpanel"></div>';
         if (pickedUp.length || droppedElsewhere.length) {
@@ -26286,6 +26646,25 @@
             if (droppedElsewhere.length) parts.push(`✓ ${droppedElsewhere.length === 1 ? '1 tag was' : droppedElsewhere.length + ' tags were'} taken off your account elsewhere – off here too.`);
             p.textContent = parts.join(' ');
             p.hidden = false;
+            if (droppedElsewhere.length) {
+                const undo = document.createElement('button');
+                undo.type = 'button';
+                undo.className = 's34-opt-btn';
+                undo.textContent = 'Undo';
+                undo.addEventListener('click', () => {
+                    writeBlocklist(readBlocklist().concat(droppedElsewhere), true);
+                    try {
+                        const times = getBlTimes();
+                        droppedElsewhere.forEach(t => { const k = t.toLowerCase(); if (dropTimes[k]) times[k] = dropTimes[k]; });
+                        GM_setValue(BL_TIMES_KEY, times);
+                    } catch (e) {}
+                    p.textContent = `✓ ${droppedElsewhere.length === 1 ? '1 tag is' : droppedElsewhere.length + ' tags are'} back on your blacklist. Press Save to put ${droppedElsewhere.length === 1 ? 'it' : 'them'} on your account again.`;
+                    refreshBlockStates();
+                    panel.render();
+                    sync();
+                });
+                p.append(' ', undo);
+            }
         }
         const sync = () => {
             tagsBox.value = readBlocklist().join(' ');
@@ -26295,7 +26674,6 @@
         const panel = buildBlacklistPanel(host.querySelector('.s34-opt-blpanel'), { inline: true, onChange: sync });
         if (tagsBox.form) tagsBox.form.addEventListener('submit', () => {
             tagsBox.value = readBlocklist().join(' ');
-            setAccountBlacklist(readBlocklist()); // (what the account has after this save)
         });
         // after the page is put together (the dirty mark needs the save bar)
         setTimeout(() => {
@@ -26411,7 +26789,7 @@
         if (verCache.has(parentId)) return verCache.get(parentId);
         const get = async q => {
             const r = await loadPage('index.php?page=post&s=list&tags=' + encodeURIComponent(q), 'popup');
-            if (!r || !r.ok) throw new Error('versions page did not load'); // (3.28.3, a Fable cleanup: an error page isn't "no versions")
+            if (!r || !r.ok) throw new Error('versions page did not load'); // (3.28.3, a cleanup: an error page isn't "no versions")
             const doc = new DOMParser().parseFromString(r.html, 'text/html');
             return Array.from(doc.querySelectorAll('.image-list span.thumb')).map(t => document.adoptNode(t));
         };
@@ -27750,7 +28128,7 @@
         return counts;
     }
 
-    // (3.25.3, F7 - MarieMooMoo) The post number and score on top of the card:
+    // (3.25.3, F7) The post number and score on top of the card:
     // "#9418207  ★ 412  ▲". A click on the number copies it; ▲ votes up
     // (post page - the popup has its own ▲ in the info row). score: text or null.
     function tagSumIdRow(id, score, vote) {
@@ -28019,8 +28397,10 @@
 
     function openPhoneFeed(startThumb) {
         if (feedState) return;
-        const thumbs = feedThumbs();
-        if (!thumbs.length) { showToast('No posts on this page'); return; }
+        const page = feedThumbs();
+        if (!page.length) { showToast('No posts on this page'); return; }
+        const thumbs = page.filter(t => feedBlock(t).mode !== 'hide');
+        if (!thumbs.length) { showToast('Every post here has a tag you blacklisted'); return; }
         if (popupState) closePopup();
         const ov = document.createElement('div');
         ov.className = 's34-feed';
@@ -28041,8 +28421,9 @@
             sound: GM_getValue(FEED_SOUND_KEY, false) === true, sync: null, pushed: false, asked: 0, calm: null, tap: null, hold: null, held: false, touch: null, raf: 0 };
         feedSoundBtn();
         thumbs.forEach(feedAdd);
-        const start = startThumb || feedStartThumb();
-        const i = Math.max(0, st.items.findIndex(x => x.thumb === start));
+        // (the post on screen - or the next one that isn't blacklisted)
+        const from = page.slice(Math.max(0, page.indexOf(startThumb || feedStartThumb()))).find(t => thumbs.includes(t));
+        const i = Math.max(0, st.items.findIndex(x => x.thumb === from));
         st.obs = new IntersectionObserver(es => {
             es.forEach(e => { if (e.isIntersecting && e.intersectionRatio >= 0.6) feedActivate(st.items.findIndex(x => x.el === e.target)); });
         }, { root: st.list, threshold: [0.6] });
@@ -28079,7 +28460,7 @@
         if (document.fullscreenElement) { st.wasFull = true; return; }
         if (!st.wasFull) return;
         st.wasFull = false;
-        // ((3.28.3, a Fable note) a download still running - its save can end the full screen late - never closes it)
+        // ((3.28.3, a note) a download still running - its save can end the full screen late - never closes it)
         if (document.visibilityState === 'visible' && Date.now() - (st.acted || 0) > 5000 && !dlBusy.size) closePhoneFeed();
     });
 
@@ -28151,11 +28532,45 @@
     const feedCur = () => feedState && feedState.items[feedState.active];
     const feedVideo = x => x && x.media && x.media.tagName === 'VIDEO' ? x.media : null;
 
+    // (3.33.1) Blocked stays blocked, here too: blacklisted or muted posts aren't in
+    // the feed, "blur, with Show" ones are covered, as in the popup
+    function feedBlock(thumb) {
+        const hit = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb));
+        return { hit, mode: blockModeOf(hit) };
+    }
+    function feedCover(x, hit) {
+        const key = hit.join(' ');
+        if (!hit.length || x.shownFor === key) { feedUncover(x); return; }
+        const old = x.el.querySelector('.s34-blcover');
+        if (old && x.coverFor === key) return;
+        if (old) old.remove();
+        x.coverFor = key;
+        x.covered = true;
+        x.el.classList.add('s34-feed-covered');
+        x.el.appendChild(makeBlockCover(hit, () => { x.shownFor = key; feedUncover(x); }));
+        const v = feedVideo(x);
+        if (v) { try { v.pause(); } catch (e) {} }
+    }
+    function feedUncover(x) {
+        if (!x.covered) return;
+        x.covered = false;
+        x.coverFor = '';
+        x.el.classList.remove('s34-feed-covered');
+        const c = x.el.querySelector('.s34-blcover');
+        if (c) c.remove();
+        if (feedCur() === x) feedPlay(x);
+    }
+    // A tag was blacklisted (or taken off) meanwhile: screens already there get
+    // their cover or lose it (none is taken out from under your finger)
+    function feedRecheck() { feedState.items.forEach(x => feedCover(x, feedBlock(x.thumb).hit)); }
+
     // One post as one screen: the post, and its own picture blurred behind it
     function feedAdd(thumb) {
         const st = feedState;
         const id = String(thumbPostId(thumb) || '');
         if (!id || st.ids.has(id)) return null;
+        const block = feedBlock(thumb);
+        if (block.mode === 'hide') return null;
         st.ids.add(id);
         const img = thumb.querySelector('img');
         const el = document.createElement('section');
@@ -28168,6 +28583,7 @@
         const x = { id, thumb, el, vid, media: null, loading: null };
         st.items.push(x);
         st.list.appendChild(el);
+        feedCover(x, block.hit);
         return x;
     }
 
@@ -28222,7 +28638,7 @@
             if (feedState.items[feedState.active] === x) feedPlay(x);
         }).catch(() => { x.loading = null; feedRetry(x); });
     }
-    // (3.28.3, Fable FC8) a post that didn't load (a network blip, a Cloudflare
+    // (3.28.3) a post that didn't load (a network blip, a Cloudflare
     // check) is tried again, and again once the check is solved
     function feedRetry(x) {
         x.fails = (x.fails || 0) + 1;
@@ -28241,7 +28657,7 @@
     }
     function feedPlay(x) {
         const v = feedVideo(x);
-        if (!v) return;
+        if (!v || x.covered) return;
         v.muted = !feedState.sound;
         const p = v.play();
         if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); // (sound needs a tap first)
@@ -28466,7 +28882,7 @@
             if (v) { v.muted = !st.sound; if (st.sound) feedPlay(x); }
         }
         else if (!x) return;
-        // (3.28.3, Fable FC10) its page was tidied away by infinite scroll: put it back first
+        // (3.28.3) its page was tidied away by infinite scroll: put it back first
         if (x && x.thumb && !x.thumb.isConnected && unparkPages && !['close', 'sheet-off', 'sound'].includes(what)) unparkPages(f => f.contains(x.thumb));
         if (what === 'fav') feedFav(x, false);
         else if (what === 'dl') { if (x.thumb.isConnected) thumbDownload(x.thumb, b); }
@@ -28504,7 +28920,7 @@
         .s34-feed button { -webkit-tap-highlight-color: transparent; }
         .s34-feed-list { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
         .s34-feed-list::-webkit-scrollbar { display: none; }
-        .s34-feed-item { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 100vh; } /* (3.28.3, Fable FC9: posts far off screen cost nothing to draw) */
+        .s34-feed-item { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 100vh; } /* (3.28.3: posts far off screen cost nothing to draw) */
         /* the post's own picture, blurred, fills the space around it: no black bars */
         .s34-feed-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(28px) brightness(.45) saturate(1.2); transform: translateZ(0); }
         .s34-feed-media { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -28515,6 +28931,8 @@
         .s34-feed-paused { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; display: none; align-items: center; justify-content: center;
             font-size: 34px; padding-left: 6px; box-sizing: border-box; color: #fff !important; background: rgba(0,0,0,.35) !important; backdrop-filter: blur(6px); pointer-events: none; }
         .s34-feed-item.s34-paused .s34-feed-paused { display: flex; }
+        .s34-feed-item.s34-feed-covered > :not(.s34-blcover) { visibility: hidden !important; }
+        .s34-feed-item .s34-blcover { border-radius: 0; }
 
         /* the few things on the screen */
         .s34-feed-chrome { position: absolute; inset: 0; pointer-events: none; transition: opacity .5s; }
@@ -28803,7 +29221,7 @@
         }
         st.overlay.classList.add('s34-pv-blocked');
         stage.querySelectorAll('video').forEach(v => {
-            v.pause(); v.muted = true;
+            v.pause(); autoMute(v); // ((3.33.2) not remembered as your choice)
             if (!v._s34BlHold) { v._s34BlHold = true; v.addEventListener('play', () => { if (st.overlay.classList.contains('s34-pv-blocked')) v.pause(); }); }
         });
         if (old) old.remove();
@@ -28812,6 +29230,7 @@
             st.overlay.classList.remove('s34-pv-blocked');
             const c = stage.querySelector('.s34-blcover');
             if (c) c.remove();
+            stage.querySelectorAll('video').forEach(v => { v.muted = !!getVideoPrefs().muted; }); // (your sound again)
         }));
     }
     function renderPopupTags() {
@@ -28990,6 +29409,15 @@
             if (triedPost) return;
             triedPost = true;
             const media = await getPostMedia(link.href);
+            // (3.33.2) remembered as a picture, but the post is a video: play it, and remember that
+            if (!isVideo && media && media.video && popupState && popupState.id === myId) {
+                el.remove();
+                popupState.isVideo = true;
+                overlay.querySelector('.s34-pv-vopts').hidden = false;
+                if (thumb._s34OnType) thumb._s34OnType(true);
+                startMedia(true, media.video);
+                return;
+            }
             const url = media && (isVideo ? media.video : media.image);
             if (url && popupState && popupState.id === myId) {
                 el.src = url;
@@ -29019,7 +29447,8 @@
             popupState.isVideo = isVideo;
             overlay.querySelector('.s34-pv-vopts').hidden = !isVideo;
             startMedia(isVideo, m && (isVideo ? m.video : m.image));
-            if (thumb._s34OnType) thumb._s34OnType(isVideo);
+            // ((3.33.2) only when the page was really read - a failed load used to turn a video into a picture for good)
+            if (m && thumb._s34OnType) thumb._s34OnType(isVideo);
         });
 
         // ---- full tag list (with counts) from the post page ----
@@ -29079,6 +29508,9 @@
         // a window the popup was opened from (a collection) comes back
         // (a moment later: the Esc that closed the popup mustn't close the window too)
         setTimeout(() => document.querySelectorAll('.s34-under-popup').forEach(o => o.classList.remove('s34-under-popup')), 0);
+        // (3.33.2) a post page's own notes come back (the popup had taken their place)
+        if (activeNotes && activeNotes.host === s.overlay) activeNotes.destroy();
+        if (isPostView) { try { setupPageNotes(); } catch (e) {} }
         // Still on the post you opened? Back to exactly where you were.
         // (Browsed on with ← / →? Then the list stays at the last post.)
         if (s.thumb === s.startThumb) window.scrollTo(0, s.startScroll);
@@ -29092,7 +29524,7 @@
     }
 
     // Phones: the Back button closes the popup
-    // (3.28.3, Fable FC29) the late event of our own history.back() (closing by
+    // (3.28.3) the late event of our own history.back() (closing by
     // Esc / ✕) never closes a popup that was opened again right after
     let popBackOwn = false;
     window.addEventListener('popstate', () => { if (popBackOwn) { popBackOwn = false; return; } if (popupState) closePopup(true); });
@@ -29135,14 +29567,17 @@
         try {
             for (let attempt = 0; attempt < 3; attempt++) {
                 if (list.state() === 'done') { showToast('That was the last post.'); return; }
+                // (3.33.2) the pages stopped by themselves: say so at once, not after 45 s
+                if (list.state() === 'ask') { showToast('The last pages had nothing new to show – close this post and click "keep looking" at the end of the page.', null, null, 9000); return; }
                 if (cloudflarePaused()) { showToast('More posts wait for the quick Cloudflare check.', 'Solve check', openCloudflarePanel, 10000); return; }
                 if (attempt === 0) showToast('Loading more posts…');
                 askForMorePosts();
                 // wait for the page to arrive (up to ~15 s)
-                for (let t = 0; t < 60; t++) {
+                for (let t = 0, idle = 0; t < 60; t++) {
                     await new Promise(r => setTimeout(r, 250));
                     if (!popupState || popupState.thumb !== fromThumb) return; // closed or moved meanwhile
                     if (list.state() !== 'loading' && visibleThumbs().length > hadCount) break;
+                    if (list.state() === 'loading') idle = 0; else if (++idle > 8) break; // (2 s nothing going on: that page is in)
                 }
                 if (visibleThumbs().length > hadCount) { popupStep(1); return; }
                 // (a page where every post was hidden - try the next one)
@@ -29883,7 +30318,7 @@
     }
 
     onReady(() => {
-        // (3.28.3, Fable FC7) each step on its own: one that breaks (rule34 changed a
+        // (3.28.3) each step on its own: one that breaks (rule34 changed a
         // page, an odd stored value) no longer stops every step after it
         const step = fn => { try { fn(); } catch (e) { console.warn('[steamy34] a start-up step failed:', e); } };
         step(() => { if (isPostView && CONFIG.showDownloadButton) addDownloadButton(); });

@@ -129,7 +129,14 @@
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t =>
         window.addEventListener(t, () => { lastUserInputAt = Date.now(); }, { capture: true, passive: true }));
 
+    // (3.33.2) wakeable: a page you asked for doesn't wait until the line looks up again
     const pageSleep = ms => new Promise(r => setTimeout(r, ms));
+    let pageWake = null;
+    const pageRest = ms => new Promise(r => {
+        const t = setTimeout(go, ms);
+        function go() { clearTimeout(t); pageWake = null; r(); }
+        pageWake = go;
+    });
     const pageError = (msg, flags) => Object.assign(new Error(msg), flags);
 
     function logPage(kind) {
@@ -155,6 +162,7 @@
         });
         job.promise = promise;
         pageQueue.push(job);
+        if (pageWake && kind !== 'follow') pageWake();
         pumpPages();
         return promise;
     }
@@ -163,7 +171,7 @@
         const abs = new URL(url, location.href).href;
         const j = pageQueue.find(x => x.url === abs);
         if (!j) return;
-        if (pageKind(kind).prio < j.prio) { j.prio = pageKind(kind).prio; j.kind = kind; }
+        if (pageKind(kind).prio < j.prio) { j.prio = pageKind(kind).prio; j.kind = kind; if (pageWake) pageWake(); }
         if (!wanted) j.wanted = null; // needed for sure now
     }
 
@@ -199,12 +207,12 @@
                 if (!pageQueue.length) break;
                 pageQueue.sort((a, b) => a.prio - b.prio || a.n - b.n);
                 const job = pageQueue.find(j => j.kind !== 'follow' || now - lastUserInputAt > FOLLOW_IDLE_MS);
-                if (!job) { await pageSleep(2000); continue; }
+                if (!job) { await pageRest(2000); continue; }
                 // What you asked for may run next to one other load; extras one at a time
-                if (pagesInFlight >= (isUserKind(job.kind) ? 2 : 1)) { await pageSleep(100); continue; }
+                if (pagesInFlight >= (isUserKind(job.kind) ? 2 : 1)) { await pageRest(100); continue; }
                 const from = isUserKind(job.kind) ? pageStartedAt : Math.max(pageStartedAt, pageDoneAt);
                 const wait = Math.max(from + pageGap(job.kind) - now, pageKind(job.kind).prio >= 3 ? extrasWait(now) : 0);
-                if (wait > 0) { await pageSleep(Math.min(wait, 300)); continue; } // look again: something more important may have come in
+                if (wait > 0) { await pageRest(Math.min(wait, 300)); continue; } // look again: something more important may have come in
                 pageQueue.splice(pageQueue.indexOf(job), 1);
                 runPageJob(job);
             }

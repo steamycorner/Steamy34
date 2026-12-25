@@ -628,6 +628,7 @@
         .s34-home-follow-head { display: flex; align-items: center; gap: 10px; }
         .s34-home-follow-head .s34-home-label { flex: 1; min-width: 0; }
         .s34-home-new { flex: none; padding: 0 7px; border-radius: 4px; background-color: #e0457b !important; color: #fff !important; font: 700 11px/19px system-ui, sans-serif; }
+        .s34-home-new[hidden] { display: none !important; }
         /* room for the selected circle's ring (the row scrolls sideways and
            would cut it off) */
         .s34-home .s34-home-circles { padding: 6px 6px 4px; margin: -6px -6px 0; border: 0 !important; }
@@ -649,6 +650,9 @@
         /* Phones: one column - search, following, continue, recent */
         @media (max-width: 760px) {
             .s34-home { padding: 12px 12px 36px; }
+            /* (the name gets its own line when "N new" and "Mark as read" are there) */
+            .s34-home-follow-head:has([data-h="read"]:not([hidden])) { flex-wrap: wrap; }
+            .s34-home-follow-head:has([data-h="read"]:not([hidden])) .s34-home-label { flex: 1 1 100%; }
             .s34-home-head { justify-content: center; text-align: center; }
             .s34-home-head .s34-home-logo img { max-width: 220px !important; max-height: 80px; }
             .s34-home-head #links { justify-content: center; }

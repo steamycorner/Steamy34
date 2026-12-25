@@ -9,7 +9,7 @@
     // A Discord wish (2026-11-30).
     const FI_PATTERNS = [
         /(?:^|[^a-z0-9])(?:rule34\.xxx|r34\.xxx|rule34xxx)[ _-]+\[?(\d{2,9})\]?(?!\d)/i,
-        // ((3.28.3, a Fable cleanup) only the " #1234567" steamy34 puts at the end of its own names
+        // ((3.28.3, a cleanup) only the " #1234567" steamy34 puts at the end of its own names
         // (a " (2)" copy number may follow) - not any "#1" somewhere in a name)
         /(?:^|\s)#(\d{2,9})(?:\s*\(\d+\))?(?:\.[a-z0-9]{2,5})?$/i
     ];

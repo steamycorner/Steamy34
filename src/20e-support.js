@@ -107,7 +107,7 @@
                    (NO_HOVER ? ' · touch' : '') + (sfwOn() ? ' · censored mode on' : ''));
         // Settings that differ from the defaults (no folder names or texts)
         const changed = Object.keys(DEFAULTS).filter(k => CONFIG[k] !== DEFAULTS[k] && !/Joiner|Separator|darkMode/.test(k))
-            .map(k => k + '=' + CONFIG[k]);
+            .map(k => k + '=' + (k === 'fileNamePattern' ? 'an own pattern' : CONFIG[k])); // ((3.33.2) not what you typed)
         lines.push('Changed settings: ' + (changed.length ? changed.join(', ') : 'none'));
         let f = { artists: [], searches: [] };
         try { f = getFollowing(); } catch (e) {}

@@ -105,7 +105,7 @@
         if (verCache.has(parentId)) return verCache.get(parentId);
         const get = async q => {
             const r = await loadPage('index.php?page=post&s=list&tags=' + encodeURIComponent(q), 'popup');
-            if (!r || !r.ok) throw new Error('versions page did not load'); // (3.28.3, a Fable cleanup: an error page isn't "no versions")
+            if (!r || !r.ok) throw new Error('versions page did not load'); // (3.28.3, a cleanup: an error page isn't "no versions")
             const doc = new DOMParser().parseFromString(r.html, 'text/html');
             return Array.from(doc.querySelectorAll('.image-list span.thumb')).map(t => document.adoptNode(t));
         };

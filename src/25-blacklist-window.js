@@ -53,7 +53,7 @@
     // One blacklist: the one in this browser (steamy34's full list - see
     // readBlocklist). The account holds a copy, saved with rule34's Options
     // form. steamy34 remembers what the account had the last time Options
-    // was open (or saved), so the panel can say what isn't on it yet.
+    // was open, so the panel can say what isn't on it yet.
     const BL_ACCOUNT_KEY = 'steamy34_bl_account';
     const BL_OPTIONS_URL = '/index.php?page=account&s=options#s34-blacklist';
 
@@ -63,8 +63,9 @@
             return v && Array.isArray(v.tags) ? v : null;
         } catch (e) { return null; }
     }
-    function setAccountBlacklist(tags) {
-        try { GM_setValue(BL_ACCOUNT_KEY, { tags: tags.map(unescapeHtml), at: Date.now() }); } catch (e) {}
+    // (3.33.1) uid: whose account it was (another account's list says nothing about this one)
+    function setAccountBlacklist(tags, uid) {
+        try { GM_setValue(BL_ACCOUNT_KEY, { tags: tags.map(unescapeHtml), at: Date.now(), uid: uid || '' }); } catch (e) {}
     }
     // { add: tags here but not on the account, gone: on the account but not here } - null: not known
     function accountDiff(list) {
@@ -470,7 +471,7 @@
             s.textContent = text || '';
         }
         async function lookupUnknownTypes() {
-            // (3.28.3, a Fable cleanup) a tag the server didn't know is asked again after a day, not on every open
+            // (3.28.3, a cleanup) a tag the server didn't know is asked again after a day, not on every open
             const BL_UNKNOWN_KEY = 'steamy34_bl_unknown';
             let gaveUp = {};
             try { gaveUp = GM_getValue(BL_UNKNOWN_KEY, {}) || {}; } catch (e) {}
