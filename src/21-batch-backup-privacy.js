@@ -662,6 +662,7 @@
             } else colls.push(Object.assign({ id: c.id || 'c' + Date.now().toString(36) + colls.length, name: c.name, created: c.created || Date.now(), posts: c.posts.filter(p => p && p.id) }, extras(c)));
         });
         GM_setValue(COLL_KEY, colls);
+        collIndexNow = null;
 
         const dlHist = getDlHistory();
         const have = new Set(dlHist.map(h => h.id));
@@ -928,8 +929,8 @@
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
         ['steamy34_lookalikes', 'Look-alike fingerprints', 'A small fingerprint of each picture, to find look-alikes', {}],
         ['steamy34_la_thumbs', 'Look-alike thumbnails', 'Thumbnail addresses of posts with a fingerprint', {}],
-        ['steamy34_la_detail', 'Look-alike second look', 'A finer colour grid per post, to tell variants apart', {}],
-        ['steamy34_la_vd', 'Look-alike measurements', 'How different each pair measured', {}],
+        ['steamy34_la_pics', 'Look-alike second look', 'A tiny 32 × 32 picture per post, to tell variants apart', {}],
+        ['steamy34_la_vd2', 'Look-alike measurements', 'How different each pair measured', {}],
         ['steamy34_videoinfo', 'Video lengths', 'The length of each video read so far (for ▶ VID 0:42)', {}],
         ['steamy34_videodetail', 'Video frames', 'Fingerprints of a few frames per video (look-alikes for videos)', {}],
         ['steamy34_dlthumbs', 'Download pictures', 'The thumbnail of each download (for the Downloads window)', {}],

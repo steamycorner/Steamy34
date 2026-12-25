@@ -6,6 +6,8 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.34: look-alikes are much better at it.** A brighter, more colourful or slightly cropped copy counts as a re-upload now, and one changed part (a face, a text bubble) is more often seen as another version. Phones with big collections no longer freeze while pages load, and your own file name pattern never loses the post number.
+>
 > **Fixes in 3.33.2:** more than 40 of them. Your blacklist can't lose tags by itself any more, notes and Undo keep what you made, scrolling only ends at the real end, and the phone feed and Home cover posts you set to "blur".
 >
 > **New in Beta 3.33, with your optional API key:** artist names on thumbnails without loading extra pages, and a check for deleted posts in your collections.

@@ -164,6 +164,10 @@
 
     const CONFIG = Object.assign({}, DEFAULTS, loadSaved());
 
+    // What thumbnails really show: "below" needs the modern layout. (3.34) Only
+    // a fallback for the page - CONFIG.thumbExtras stays what was chosen.
+    let thumbExtrasShown;
+
     // Colour mode. All of them are built from the dark design (each is
     // converted from it - see recolorCss). "darkMode" is only read to
     // move people over from the old on/off switch.
@@ -176,8 +180,8 @@
         document.documentElement.classList.add('s34-theme-' + CONFIG.theme);
         // Thumbnail extras ("below" needs the modern layout - without it, they stay on the picture)
         if (!['on', 'hover', 'below'].includes(CONFIG.thumbExtras)) CONFIG.thumbExtras = 'hover';
-        if (CONFIG.thumbExtras === 'below' && !CONFIG.thumbGrid) CONFIG.thumbExtras = 'on';
-        document.documentElement.classList.add('s34-tx-' + CONFIG.thumbExtras);
+        thumbExtrasShown = CONFIG.thumbExtras === 'below' && !CONFIG.thumbGrid ? 'on' : CONFIG.thumbExtras;
+        document.documentElement.classList.add('s34-tx-' + thumbExtrasShown);
         if (!CONFIG.roundCorners) document.documentElement.classList.add('s34-square');
     }
 

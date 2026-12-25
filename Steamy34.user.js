@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.33.2-beta
+// @version      3.34-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -307,6 +307,10 @@
 
     const CONFIG = Object.assign({}, DEFAULTS, loadSaved());
 
+    // What thumbnails really show: "below" needs the modern layout. (3.34) Only
+    // a fallback for the page - CONFIG.thumbExtras stays what was chosen.
+    let thumbExtrasShown;
+
     // Colour mode. All of them are built from the dark design (each is
     // converted from it - see recolorCss). "darkMode" is only read to
     // move people over from the old on/off switch.
@@ -319,8 +323,8 @@
         document.documentElement.classList.add('s34-theme-' + CONFIG.theme);
         // Thumbnail extras ("below" needs the modern layout - without it, they stay on the picture)
         if (!['on', 'hover', 'below'].includes(CONFIG.thumbExtras)) CONFIG.thumbExtras = 'hover';
-        if (CONFIG.thumbExtras === 'below' && !CONFIG.thumbGrid) CONFIG.thumbExtras = 'on';
-        document.documentElement.classList.add('s34-tx-' + CONFIG.thumbExtras);
+        thumbExtrasShown = CONFIG.thumbExtras === 'below' && !CONFIG.thumbGrid ? 'on' : CONFIG.thumbExtras;
+        document.documentElement.classList.add('s34-tx-' + thumbExtrasShown);
         if (!CONFIG.roundCorners) document.documentElement.classList.add('s34-square');
     }
 
@@ -743,7 +747,7 @@
             margin: 0 !important;
             padding: 0 !important;
         }
-        ${CONFIG.thumbExtras === 'below' ? `
+        ${thumbExtrasShown === 'below' ? `
         /* Thumbnail extras BELOW the picture: the picture keeps its shape in
            the link, the tile grows by a strip that holds the VIDEO / GIF label,
            the tag chips, ♥ and the viewed / downloaded mark. */
@@ -2713,6 +2717,12 @@
         .s34-set-label span, .s34-set-label small { white-space: normal !important; overflow-wrap: anywhere; }
         .s34-set-label span { font-weight: 600; font-size: 13px; }
         .s34-set-label small { font-size: 11.5px; opacity: .55; margin-top: 1px; line-height: 1.4; }
+        .s34-set-label small.s34-set-needs { opacity: .9; font-weight: 600; margin-top: 3px; }
+        .s34-set-label small.s34-set-needs[hidden] { display: none; }
+        .s34-set-row[data-key="thumbExtras"] select { max-width: 190px; }
+        .s34-set-row[data-key="thumbExtras"] { flex-wrap: wrap; }
+        .s34-set-row[data-key="thumbExtras"] .s34-set-label { flex: 1 1 170px; }
+        .s34-set-row.s34-set-waits select { opacity: .45; }
         .s34-set-plain p, .s34-set-row { white-space: normal !important; }
         .s34-set-ctl { flex: none; display: flex; align-items: center; gap: 6px; }
         /* (Beta 3.14) your own file name pattern: field, placeholders, ready-made ones, the example */
@@ -4631,6 +4641,8 @@
         .s34-wel-gcard span { display: block; font-size: 13px; line-height: 1.45; color: #b9b9c3 !important; }
         .s34-wel-big .s34-wel-themes { flex-wrap: wrap; }
         .s34-wel-big .s34-wel-themes button { min-width: 120px; }
+        .s34-win .s34-wel-themes button:disabled { opacity: .45; cursor: default; }
+        .s34-win .s34-wel-themes button small { display: block; font-size: 10.5px; font-weight: 400; white-space: normal; }
         .s34-wel-big .s34-wel-foot { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
         .s34-wel-progress { flex: 1; height: 4px; margin: 0 6px; border-radius: 4px; overflow: hidden; background-color: rgba(255,255,255,0.08) !important; }
         .s34-wel-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5f8f, #8b3dff) !important; transition: width .3s; }
@@ -7159,7 +7171,7 @@
         return out;
     }
 
-    function buildBracketFilename(url, tagsOf, postId) {
+    function buildBracketFilename(url, tagsOf, postId, limit = CONFIG.maxFilenameLength) {
         const ext = ((getOriginalFilename(url).match(/\.[a-z0-9]{2,5}$/i) || ['.jpg'])[0]).toLowerCase();
         const idPart = CONFIG.fileNamePostId && /^\d+$/.test(String(postId || '')) ? ' #' + postId : '';
         const groups = ['character', 'copyright', 'artist'].map(type =>
@@ -7171,10 +7183,10 @@
         };
         let name = make();
         // Too long: drop tags from the end of the biggest group (never cut a name in half)
-        while (name.length + idPart.length + ext.length > CONFIG.maxFilenameLength) {
+        while (name.length + idPart.length + ext.length > limit) {
             const big = groups.reduce((a, b) => (b.length > a.length ? b : a));
             if (big.length > 1) big.pop();
-            else { name = name.slice(0, CONFIG.maxFilenameLength - idPart.length - ext.length); break; }
+            else { name = name.slice(0, Math.max(0, limit - idPart.length - ext.length)); break; }
             name = make();
         }
         return (name || 'rule34') + idPart + ext;
@@ -7193,27 +7205,51 @@
         ['date', 'today', '2026-11-28'],
         ['hash', 'rule34\'s own file name', 'a1b2c3d4e5f6']
     ];
+    const patternText = (pattern, values) => String(pattern || '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m))
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[. ]+|[. ]+$/g, '');
+    const patternRoom = ext => Math.max(10, CONFIG.maxFilenameLength - ext.length);
+    const cutText = (s, n) => s.slice(0, Math.max(0, n)).replace(/[\uD800-\uDBFF]$/, '').replace(/[ ._,-]+$/, '');
     function patternName(pattern, values, ext) {
-        let name = String(pattern || '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
-        name = name.replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[. ]+|[. ]+$/g, '');
-        const room = Math.max(10, CONFIG.maxFilenameLength - ext.length);
-        if (name.length > room) name = name.slice(0, room).replace(/[ ._-]+$/, '');
+        let name = patternText(pattern, values);
+        const room = patternRoom(ext);
+        if (name.length > room) {
+            // (3.34) the post number is never what gets cut off
+            const id = values.id && /\{id\}/.test(pattern) ? String(values.id) : '';
+            const cut = cutText(name, room);
+            name = id && !cut.includes(id) ? (cutText(name, room - id.length - 1) + ' ' + id).trim() : cut;
+        }
         return (name || ('rule34_' + (values.id || 'post'))) + ext;
     }
     function buildPatternFilename(url, tagsOf, size, postId) {
         const ext = ((getOriginalFilename(url).match(/\.[a-z0-9]{2,5}$/i) || ['.jpg'])[0]).toLowerCase();
-        const group = type => tidyNameGroup(Array.from(new Set(tagsOf(type).map(bracketTag).filter(Boolean))), type).slice(0, CONFIG.maxTagsPerGroup).join(', ');
-        const bracket = buildBracketFilename(url, tagsOf, '').replace(/\.[a-z0-9]{2,5}$/i, '');
+        const group = type => tidyNameGroup(Array.from(new Set(tagsOf(type).map(bracketTag).filter(Boolean))), type).slice(0, CONFIG.maxTagsPerGroup);
+        const bracketOf = limit => { const b = buildBracketFilename(url, tagsOf, '', limit).slice(0, -ext.length); return b === 'rule34' ? '' : b; };
+        const lists = { artist: group('artist'), character: group('character'), series: group('copyright') };
         const d = new Date();
         const values = {
             id: /^\d+$/.test(String(postId || '')) ? String(postId) : '',
-            artist: group('artist'), character: group('character'), series: group('copyright'),
-            tags: bracket === 'rule34' ? '' : bracket,
+            artist: lists.artist.join(', '), character: lists.character.join(', '), series: lists.series.join(', '),
+            tags: bracketOf(CONFIG.maxFilenameLength),
             size: String(size || '').replace(/\s*[×x]\s*/i, 'x'),
             date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
             hash: getOriginalFilename(url).replace(/\.[a-z0-9]{2,5}$/i, '')
         };
-        return patternName(CONFIG.fileNamePattern || 'rule34_{id}', values, ext);
+        const pattern = CONFIG.fileNamePattern || 'rule34_{id}';
+        // (3.34) Too long: shorter names, not a cut-off end (the post number often stands
+        // there) - whole tags first, off the longest group, then the longest text itself
+        const over = () => patternText(pattern, values).length - patternRoom(ext);
+        const used = k => pattern.includes('{' + k + '}') && values[k];
+        for (let n = over(), i = 0; n > 0 && i < 60; n = over(), i++) {
+            const longest = keys => keys.filter(used).sort((a, b) => values[b].length - values[a].length)[0];
+            const list = longest(Object.keys(lists).filter(k => lists[k].length > 1));
+            if (list) { lists[list].pop(); values[list] = lists[list].join(', '); continue; }
+            const text = longest(['artist', 'character', 'series', 'tags']);
+            if (!text) break; // (only fixed text is left: patternName cuts that)
+            const was = values[text], want = was.length - n;
+            values[text] = text === 'tags' ? bracketOf(Math.max(0, want) + ext.length) : cutText(was, want);
+            if (values[text].length >= was.length) break;
+        }
+        return patternName(pattern, values, ext);
     }
     // What a pattern gives, with example values (Settings shows it live)
     function patternPreview(pattern) {
@@ -13265,6 +13301,24 @@
             if (rowOf('fileNamePostId')) rowOf('fileNamePostId').hidden = style !== 'brackets';
         }
 
+        // (3.34) "Below the picture" only works with the modern layout: greyed out without it, the choice stays
+        function syncThumbExtras() {
+            const sel = fields.thumbExtras, grid = fields.thumbGrid;
+            if (!sel || !grid) return;
+            const o = Array.from(sel.options).find(x => x.value === 'below');
+            o.disabled = !grid.checked;
+            o.textContent = 'Below the picture' + (grid.checked ? '' : ' – needs the modern thumbnail layout');
+            const row = rowEls.thumbExtras;
+            let note = row.querySelector('.s34-set-needs');
+            if (!note) {
+                note = Object.assign(document.createElement('small'), { className: 's34-set-needs', textContent: '"Below the picture" needs the modern thumbnail layout – until then they are on the picture. Your choice stays.' });
+                row.querySelector('.s34-set-label').appendChild(note);
+            }
+            const off = !grid.checked && sel.value === 'below';
+            note.hidden = !off;
+            row.classList.toggle('s34-set-waits', off);
+        }
+
         // ---- the setting sections ----
         const openAdvanced = {};   // section id -> unfolds its "advanced" card
         SETTINGS_UI.forEach(sec => {
@@ -13294,6 +13348,8 @@
         });
         syncFileNameRows();
         if (fields.fileNameStyle) fields.fileNameStyle.addEventListener('change', syncFileNameRows);
+        syncThumbExtras();
+        [fields.thumbGrid, fields.thumbExtras].forEach(el => { if (el) el.addEventListener('change', syncThumbExtras); });
 
         // ---- Privacy & data: what is stored, backup, reset ----
         {
@@ -16830,6 +16886,7 @@
             } else colls.push(Object.assign({ id: c.id || 'c' + Date.now().toString(36) + colls.length, name: c.name, created: c.created || Date.now(), posts: c.posts.filter(p => p && p.id) }, extras(c)));
         });
         GM_setValue(COLL_KEY, colls);
+        collIndexNow = null;
 
         const dlHist = getDlHistory();
         const have = new Set(dlHist.map(h => h.id));
@@ -17096,8 +17153,8 @@
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
         ['steamy34_lookalikes', 'Look-alike fingerprints', 'A small fingerprint of each picture, to find look-alikes', {}],
         ['steamy34_la_thumbs', 'Look-alike thumbnails', 'Thumbnail addresses of posts with a fingerprint', {}],
-        ['steamy34_la_detail', 'Look-alike second look', 'A finer colour grid per post, to tell variants apart', {}],
-        ['steamy34_la_vd', 'Look-alike measurements', 'How different each pair measured', {}],
+        ['steamy34_la_pics', 'Look-alike second look', 'A tiny 32 × 32 picture per post, to tell variants apart', {}],
+        ['steamy34_la_vd2', 'Look-alike measurements', 'How different each pair measured', {}],
         ['steamy34_videoinfo', 'Video lengths', 'The length of each video read so far (for ▶ VID 0:42)', {}],
         ['steamy34_videodetail', 'Video frames', 'Fingerprints of a few frames per video (look-alikes for videos)', {}],
         ['steamy34_dlthumbs', 'Download pictures', 'The thumbnail of each download (for the Downloads window)', {}],
@@ -17849,7 +17906,8 @@
     }
 
     function collectionNamesOf(id) {
-        return getCollections().filter(c => c.posts.some(p => String(p.id) === String(id))).map(c => c.name);
+        const e = collIndex().get(String(id));
+        return e ? e.names.slice() : [];
     }
 
     function markCollectionFavs(ids, fav) {
@@ -18578,7 +18636,8 @@
     // A picture we already know from somewhere: kept, a collection, this page
     function knownThumb(id, thumbs) {
         if (thumbs[id]) return thumbs[id];
-        for (const c of getCollections()) { const p = c.posts.find(x => String(x.id) === String(id)); if (p && p.thumb) return p.thumb; }
+        const inColl = collIndex().get(String(id));
+        if (inColl && inColl.thumb) return inColl.thumb;
         const t = allThumbs().find(x => String(thumbPostId(x)) === String(id));
         const img = t && t.querySelector('img');
         return img ? img.getAttribute('src') : '';
@@ -19047,8 +19106,30 @@
         } catch (e) { return []; }
     }
 
+    // (3.34) post → the names of its collections, and a picture of it. Reading all
+    // collections once per thumbnail froze phones with big collections on every page.
+    // Only kept for the batch that is drawn right now, and never past a save.
+    let collIndexNow = null;
+    function collIndex() {
+        if (collIndexNow) return collIndexNow;
+        const m = collIndexNow = new Map();
+        setTimeout(() => { if (collIndexNow === m) collIndexNow = null; }, 0);
+        getCollections().forEach(c => {
+            c.posts.forEach(p => {
+                if (!p) return;
+                const id = String(p.id);
+                let e = m.get(id);
+                if (!e) m.set(id, e = { names: [], last: null, thumb: '' });
+                if (e.last !== c) { e.names.push(c.name); e.last = c; } // (twice in one collection counts once)
+                if (!e.thumb && p.thumb) e.thumb = p.thumb;
+            });
+        });
+        return m;
+    }
+
     function saveCollections(list) {
         GM_setValue(COLL_KEY, list);
+        collIndexNow = null;
         updateHubCounts();
         try { refreshCollThumbButtons(); } catch (e) {}
     }
@@ -22083,17 +22164,28 @@
     //  a 12 × 12 grid of colours. Re-uploads differ nowhere (only compression);
     //  a variant differs clearly in a few spots. Videos: frames taken at the
     //  same moment are compared, most of them decide.
-    //  What the finer look measured per pair is kept (steamy34_la_vd), so the
+    //  (3.34) Pictures get a better ruler: 24 × 24 spots, brightness and colour
+    //  strength evened out first, a small crop or border allowed for, and only
+    //  the biggest clump of different spots counts. So a brighter or slightly
+    //  cropped copy is "the same", and one small changed part is a variant.
+    //  Frames of videos keep the 12 × 12 grid (a better one would mean loading
+    //  3 MB of every known video again).
+    //  What the finer look measured per pair is kept (steamy34_la_vd2), so the
     //  line between "same" and "variant" can move later: (F21) your own
     //  "Same picture" / "Alternative version" / "Not a look-alike" marks
     //  (steamy34_la_user) win for their pair, and teach where that line is.
     // ======================================================================
-    const LA_DET_KEY = 'steamy34_la_detail';   // post → colour grid of its thumbnail (only posts that had a look-alike)
-    const LA_VAR_KEY = 'steamy34_la_vd';       // "a|b" → the measured differences (one per frame pair; pictures: one)
+    const LA_DET_KEY = 'steamy34_la_pics';     // post → its thumbnail, 32 × 32 (only posts that had a look-alike)
+    const LA_VAR_KEY = 'steamy34_la_vd2';      // "a|b" → the measured differences (one per frame pair; pictures: one)
     const LA_USER_KEY = 'steamy34_la_user';    // "a|b" → your mark: 1 the same picture, 0 a variant / not a look-alike
     const VP_DET_KEY = 'steamy34_videodetail'; // video → colour grids of its frames (lined up with its frame times)
-    const LA_DET_MAX = 3;                      // grid cells that may differ for "the same picture"
+    const LA_DET_MAX = 2;                      // the biggest clump of different spots that is still "the same picture"
+    const LA_PIC = 32, LA_CELLS = 24;          // the kept picture, and the grid it is compared with
+    const LA_SPOT = 60;                        // a spot differs: red, green and blue together, of 765
+    const LA_TRIES = [1, 0.97, 0.94, 0.9];     // how much of one picture is compared with the whole other one (crops, borders)
     const laStores = {};
+    // (3.34) What the old ruler measured means something else now: not kept. Your answers stay.
+    try { ['steamy34_la_detail', 'steamy34_la_vd'].forEach(k => { if (GM_getValue(k, null) !== null) GM_deleteValue(k); }); } catch (e) {}
     function laStore(key) {
         if (!laStores[key]) { let v = {}; try { v = GM_getValue(key, {}) || {}; } catch (e) {} laStores[key] = { v: v && typeof v === 'object' ? v : {}, timer: null }; }
         return laStores[key].v;
@@ -22114,7 +22206,7 @@
     }
     const laVarLoad = () => laStore(LA_VAR_KEY);
     const laUserLoad = () => laStore(LA_USER_KEY);
-    // The line: how many cells may differ for "the same picture" - 3, or what your marks say
+    // The line: how big a clump may be for "the same picture" - 2, or what your marks say
     let laDetMaxCache = null;
     function laDetMax() {
         if (laDetMaxCache != null) return laDetMaxCache;
@@ -22126,7 +22218,7 @@
             samples.push({ d: s[Math.floor((s.length - 1) / 2)], same: u[k] === 1 });
         }
         let best = LA_DET_MAX, err = Infinity;
-        for (let t = 1; t <= 12; t++) {
+        for (let t = 0; t <= 8; t++) {
             const e = samples.reduce((n, x) => n + ((x.d <= t) !== x.same ? 1 : 0), 0);
             if (e < err || (e === err && Math.abs(t - LA_DET_MAX) < Math.abs(best - LA_DET_MAX))) { err = e; best = t; }
         }
@@ -22157,13 +22249,124 @@
         laDetMaxCache = null;
         if (same) { try { const n = laNotFresh(); if (n[key]) { delete n[key]; GM_setValue(LA_NOT_KEY, n); } } catch (e) {} }
         // measure it too (if it isn't yet), so the mark can teach the line
-        if (!Array.isArray(laVarLoad()[key])) laVerdict(a, b).then(() => { laDetMaxCache = null; }).catch(() => {});
+        if (!Array.isArray(laVarLoad()[key])) laMeasure(a, b).catch(() => {});
         if (typeof laRepaintSoon === 'function') laRepaintSoon();
     }
     const vpDetLoad = () => laStore(VP_DET_KEY);
     function vpDetSet(id, grids) { vpDetLoad()[id] = grids; laStoreSave(VP_DET_KEY, 1500, id); }
 
-    // A picture (blob) or a video's current frame → 12 × 12 cells, R G B as one hex digit each
+    // A picture (blob) → 32 × 32 dots, one character each (5 bits of red, green and blue)
+    async function laPicBlob(src) {
+        let bmp;
+        try { bmp = await createImageBitmap(src); } catch (e) { return null; }
+        const S = LA_PIC, F = 3, c = document.createElement('canvas'); // (drawn 3 times as big, then averaged: the same in every browser)
+        c.width = c.height = S * F;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.imageSmoothingEnabled = true;
+        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
+        g.drawImage(bmp, 0, 0, S * F, S * F);
+        try { bmp.close(); } catch (e) {}
+        let d;
+        try { d = g.getImageData(0, 0, S * F, S * F).data; } catch (e) { return null; }
+        let out = '';
+        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+            let v = 0;
+            for (let q = 0; q < 3; q++) {
+                let sum = 0;
+                for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) sum += d[((y * F + j) * S * F + x * F + i) * 4 + q];
+                v = v * 32 + Math.round(sum / (F * F) / 255 * 31);
+            }
+            out += String.fromCharCode(0x4E00 + v);
+        }
+        return out;
+    }
+    // … and back, ready to compare: { s: the sums, g: its grids }
+    function laPicOpen(str) {
+        const px = new Float32Array(LA_PIC * LA_PIC * 3);
+        for (let i = 0; i < LA_PIC * LA_PIC; i++) {
+            const v = str.charCodeAt(i) - 0x4E00;
+            px[i * 3] = (v >> 10) * 255 / 31; px[i * 3 + 1] = ((v >> 5) & 31) * 255 / 31; px[i * 3 + 2] = (v & 31) * 255 / 31;
+        }
+        return { s: laSums(px), g: [] };
+    }
+    // The same picture as a video frame's grid (12 × 12), to compare it with one
+    function laPicOld(p) {
+        const g = laGrid(p.s, 1, 12);
+        let out = '';
+        for (let k = 0; k < g.length; k++) out += Math.min(15, Math.round(g[k] / 16)).toString(16);
+        return out;
+    }
+    // A small picture (S x S, r g b bytes) with running sums: the average colour of any
+    // rectangle of it is then a handful of additions (also with borders in the middle of a dot)
+    function laSums(px) {
+        const S = LA_PIC, W = S + 1, t = new Float64Array(W * W * 3);
+        for (let y = 0; y < S; y++) for (let q = 0; q < 3; q++) {
+            let row = 0;
+            for (let x = 0; x < S; x++) { row += px[(y * S + x) * 3 + q]; t[((y + 1) * W + x + 1) * 3 + q] = t[(y * W + x + 1) * 3 + q] + row; }
+        }
+        return t;
+    }
+    // G x G average colours of the picture's middle (z = 1: all of it, 0.9: without the outer 5% on each side)
+    function laGrid(sums, z, G) {
+        const S = LA_PIC, W = S + 1, side = S * z, step = side / G, o = (S - side) / 2;
+        const out = new Float32Array(G * G * 3), rows = new Float64Array((G + 1) * (G + 1) * 3);
+        for (let j = 0; j <= G; j++) {
+            const y = Math.min(S, o + j * step), y0 = Math.min(S - 1, Math.floor(y)), fy = y - y0;
+            for (let i = 0; i <= G; i++) {
+                const x = Math.min(S, o + i * step), x0 = Math.min(S - 1, Math.floor(x)), fx = x - x0;
+                const a = (y0 * W + x0) * 3, b = a + 3, c = a + W * 3, d = c + 3, r = (j * (G + 1) + i) * 3;
+                for (let q = 0; q < 3; q++) rows[r + q] = (sums[a + q] * (1 - fx) + sums[b + q] * fx) * (1 - fy) + (sums[c + q] * (1 - fx) + sums[d + q] * fx) * fy;
+            }
+        }
+        const area = step * step, L = (G + 1) * 3;
+        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) for (let q = 0; q < 3; q++) {
+            const r = (j * (G + 1) + i) * 3 + q;
+            out[(j * G + i) * 3 + q] = (rows[r + L + 3] - rows[r + L] - rows[r + 3] + rows[r]) / area;
+        }
+        return out;
+    }
+    // Two grids: brightness and colour strength evened out first (spots that differ a lot
+    // hardly count for that), then the biggest clump of clearly different spots
+    function laClump(a, b) {
+        const G = LA_CELLS, n = G * G, off = new Float32Array(n), w = new Float32Array(n);
+        for (let q = 0; q < 3; q++) {
+            let k = 1, add = 0;
+            w.fill(1);
+            for (let it = 0; it < 6; it++) {
+                let sw = 0, ma = 0, mb = 0, xx = 0, xy = 0;
+                for (let i = 0; i < n; i++) { sw += w[i]; ma += w[i] * a[i * 3 + q]; mb += w[i] * b[i * 3 + q]; }
+                ma /= sw; mb /= sw;
+                for (let i = 0; i < n; i++) { const u = a[i * 3 + q] - ma; xx += w[i] * u * u; xy += w[i] * u * (b[i * 3 + q] - mb); }
+                k = xx > 1 ? Math.min(1.6, Math.max(0.6, xy / xx)) : 1;
+                add = mb - k * ma;
+                for (let i = 0; i < n; i++) { const e = Math.abs(b[i * 3 + q] - (k * a[i * 3 + q] + add)); w[i] = e < 10 ? 1 : 10 / e; }
+            }
+            for (let i = 0; i < n; i++) off[i] += Math.abs(b[i * 3 + q] - Math.max(0, Math.min(255, k * a[i * 3 + q] + add)));
+        }
+        const todo = [];
+        let best = 0;
+        for (let i = 0; i < n; i++) {
+            if (off[i] <= LA_SPOT) continue;
+            let size = 0;
+            todo.push(i); off[i] = 0;
+            while (todo.length) {
+                const c = todo.pop(), x = c % G;
+                size++;
+                for (const m of [x ? c - 1 : -1, x < G - 1 ? c + 1 : -1, c - G, c + G]) if (m >= 0 && m < n && off[m] > LA_SPOT) { off[m] = 0; todo.push(m); }
+            }
+            best = Math.max(best, size);
+        }
+        return best;
+    }
+    // How different two pictures are: as they are, then one of them a little cropped (a border, a crop)
+    function laPicDiff(a, b) {
+        const grid = (p, i) => p.g[i] || (p.g[i] = laGrid(p.s, LA_TRIES[i], LA_CELLS));
+        let best = laClump(grid(a, 0), grid(b, 0));
+        for (let i = 1; i < LA_TRIES.length && best > 0; i++) best = Math.min(best, laClump(grid(a, i), grid(b, 0)), laClump(grid(a, 0), grid(b, i)));
+        return best;
+    }
+
+    // A video's current frame → 12 × 12 cells, R G B as one hex digit each
     async function laDetailBlob(src) {
         let bmp;
         try { bmp = await createImageBitmap(src); } catch (e) { return null; }
@@ -22185,7 +22388,7 @@
         for (let k = 0; k < sum.length; k++) out += Math.min(15, Math.round(sum[k] / 16 / 16)).toString(16);
         return out;
     }
-    // How many cells clearly differ (all three colours together, in 16 steps each)
+    // Video frames: how many cells clearly differ (all three colours together, in 16 steps each)
     function laDetDiff(a, b) {
         if (!a || !b || a.length !== b.length) return 999;
         let n = 0;
@@ -22193,10 +22396,10 @@
             const s = Math.abs(parseInt(a[i], 16) - parseInt(b[i], 16)) + Math.abs(parseInt(a[i + 1], 16) - parseInt(b[i + 1], 16)) + Math.abs(parseInt(a[i + 2], 16) - parseInt(b[i + 2], 16));
             if (s >= 4) n++;
         }
-        return n;
+        return n <= 1 ? n : n <= 3 ? 2 : n; // (3.34: up to 3 is "the same" here - said in the pictures' numbers)
     }
 
-    // The colour grid of a post's thumbnail (loaded again only for posts that had a look-alike)
+    // The small picture of a post's thumbnail (loaded again only for posts that had a look-alike)
     const laDetWait = new Map();
     function laPicDetail(id, hint) {
         const d = laStore(LA_DET_KEY);
@@ -22206,8 +22409,8 @@
             const url = laThumbUrl(hint || laThumbsLoad()[id] || '');
             if (!url) return null;
             const blob = await laFetch(url, 15000);
-            const g = blob && await laDetailBlob(blob);
-            if (g) { d[id] = g; laStoreSave(LA_DET_KEY, 4000, id); }
+            const g = blob && await laPicBlob(blob);
+            if (g) { d[id] = g; laStoreSave(LA_DET_KEY, 1200, id); }
             return g || null;
         })().catch(() => null).finally(() => laDetWait.delete(id));
         laDetWait.set(id, p);
@@ -22218,17 +22421,22 @@
         const out = [], rec = typeof vpLoad === 'function' ? vpLoad()[id] : null, grids = vpDetLoad()[id];
         if (rec && rec.ft && grids) rec.ft.forEach((t, i) => { if (grids[i]) out.push({ t, g: grids[i], h: laParse(rec.f[i]) }); });
         const p = await laPicDetail(id, hint);
-        if (p) out.push({ t: 'p', g: p, h: laParse(laLoad()[id]) });
+        if (p) { const pic = laPicOpen(p); out.push({ t: 'p', p: pic, g: rec && rec.ft && grids ? laPicOld(pic) : '', h: laParse(laLoad()[id]) }); }
         return out;
     }
 
     // Same picture (1), a variant (0), or can't tell (null - then the rough match stands)
     async function laVerdict(a, b, hints) {
         a = String(a); b = String(b);
+        const key = laPairKey(a, b);
+        if (Array.isArray(laVarLoad()[key]) || key in laUserLoad()) return laVarOf(key);
+        return await laMeasure(a, b, hints) ? laVarOf(key) : null;
+    }
+    // Measures a pair and keeps it (also one you marked: it teaches the line). false: couldn't
+    async function laMeasure(a, b, hints) {
         const key = laPairKey(a, b), m = laVarLoad();
-        if (Array.isArray(m[key]) || key in laUserLoad()) return laVarOf(key);
         const [ea, eb] = await Promise.all([laEntries(a, hints && hints[a]), laEntries(b, hints && hints[b])]);
-        if (!ea.length || !eb.length) return null;
+        if (!ea.length || !eb.length) return false;
         const diffs = [];
         const fa = ea.filter(e => e.t !== 'p'), fb = eb.filter(e => e.t !== 'p');
         // two videos: the frames of the same moment (only those that show the same scene)
@@ -22240,14 +22448,14 @@
         if (!diffs.length) {
             // pictures, or a picture and a video: the closest pair decides
             let best = Infinity;
-            ea.forEach(x => eb.forEach(y => { if (x.h && y.h && laSame(x.h, y.h, LA_GROUP) < 0) return; best = Math.min(best, laDetDiff(x.g, y.g)); }));
-            if (best === Infinity) return null;
+            ea.forEach(x => eb.forEach(y => { if (x.h && y.h && laSame(x.h, y.h, LA_GROUP) < 0) return; best = Math.min(best, x.p && y.p ? laPicDiff(x.p, y.p) : laDetDiff(x.g || laPicOld(x.p), y.g || laPicOld(y.p))); }));
+            if (best === Infinity) return false;
             diffs.push(best);
         }
         m[key] = diffs;
         laStoreSave(LA_VAR_KEY, 20000, key);
         if (key in laUserLoad()) laDetMaxCache = null;
-        return laVarOf(key);
+        return true;
     }
 
     // Pairs the marks are waiting on: checked in the background, two at a time
@@ -22255,10 +22463,11 @@
     let laVarWorkers = 0;
     function laPairKnown(a, b) {
         const key = laPairKey(String(a), String(b)), v = laVarOf(key);
-        if (v !== undefined) return v === 1;
+        // (3.34: one you marked before the new ruler is measured once too, it teaches the line)
+        if (v !== undefined && (Array.isArray(laVarLoad()[key]) || laVarTried.has(key))) return v === 1;
         if (laVarTried.has(key)) return true; // couldn't tell: the rough match stands
         if (!laVarQueued.has(key)) { laVarQueued.add(key); laVarQueue.push([String(a), String(b)]); while (laVarWorkers < 2 && laVarQueue.length) laVarWork(); }
-        return null;
+        return v === undefined ? null : v === 1;
     }
     async function laVarWork() {
         laVarWorkers++;
@@ -22266,9 +22475,9 @@
             while (laVarQueue.length) {
                 while (typeof cloudflarePaused === 'function' && cloudflarePaused()) await new Promise(r => setTimeout(r, 2000));
                 const [a, b] = laVarQueue.shift();
-                let v = null;
-                try { v = await laVerdict(a, b); } catch (e) {}
-                if (v == null) laVarTried.add(laPairKey(a, b));
+                let ok = false;
+                try { ok = await laMeasure(a, b); } catch (e) {}
+                if (!ok) laVarTried.add(laPairKey(a, b));
                 if (typeof laRepaintSoon === 'function') laRepaintSoon();
                 await new Promise(r => setTimeout(r, 40));
             }
@@ -22894,6 +23103,13 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.34', date: '2026-12-25', notify: true, items: [
+            'Look-alikes tell much better what is the same picture: a brighter, more colourful or slightly cropped copy, or one with a thin border, counts as a re-upload now.',
+            'And one small changed part (a face, a body part, a text bubble) is more often seen as another version. Your own answers stay and always win. Pairs are measured again as you meet them.',
+            'Phones with big collections no longer freeze for a moment on every loaded page.',
+            'Your own file name pattern never loses the post number: when a name gets too long, it drops tags instead.',
+            '"Below the picture" for tags and buttons keeps your choice: without the modern thumbnail layout it is greyed out, and it comes back with it.',
+        ] },
         { v: 'Beta 3.33.2', date: '2026-12-24', notify: true, items: [
             'Your blacklist is safe: opening rule34\'s Options page could take tags off it by itself, for example after a save that didn\'t go through. Now a tag only goes when the same account really lost it – and there\'s an Undo.',
             '"Delete ALL steamy34 data" keeps your whole blacklist now, however long it is, with its blurred tags.',
@@ -24027,6 +24243,10 @@
                 row.querySelectorAll('button').forEach(b => {
                     const v = p.options[+b.dataset.o][0];
                     b.classList.toggle('s34-on', CONFIG[p.key] === v);
+                    if (p.key === 'thumbExtras' && v === 'below' && !CONFIG.thumbGrid) { // (3.34)
+                        b.disabled = true;
+                        b.appendChild(Object.assign(document.createElement('small'), { textContent: 'needs the modern thumbnail layout' }));
+                    }
                     b.addEventListener('click', () => {
                         if (CONFIG[p.key] === v) return;
                         saveSettingsNow({ [p.key]: v });

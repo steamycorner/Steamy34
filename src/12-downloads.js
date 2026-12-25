@@ -108,7 +108,7 @@
         return out;
     }
 
-    function buildBracketFilename(url, tagsOf, postId) {
+    function buildBracketFilename(url, tagsOf, postId, limit = CONFIG.maxFilenameLength) {
         const ext = ((getOriginalFilename(url).match(/\.[a-z0-9]{2,5}$/i) || ['.jpg'])[0]).toLowerCase();
         const idPart = CONFIG.fileNamePostId && /^\d+$/.test(String(postId || '')) ? ' #' + postId : '';
         const groups = ['character', 'copyright', 'artist'].map(type =>
@@ -120,10 +120,10 @@
         };
         let name = make();
         // Too long: drop tags from the end of the biggest group (never cut a name in half)
-        while (name.length + idPart.length + ext.length > CONFIG.maxFilenameLength) {
+        while (name.length + idPart.length + ext.length > limit) {
             const big = groups.reduce((a, b) => (b.length > a.length ? b : a));
             if (big.length > 1) big.pop();
-            else { name = name.slice(0, CONFIG.maxFilenameLength - idPart.length - ext.length); break; }
+            else { name = name.slice(0, Math.max(0, limit - idPart.length - ext.length)); break; }
             name = make();
         }
         return (name || 'rule34') + idPart + ext;
@@ -142,27 +142,51 @@
         ['date', 'today', '2026-11-28'],
         ['hash', 'rule34\'s own file name', 'a1b2c3d4e5f6']
     ];
+    const patternText = (pattern, values) => String(pattern || '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m))
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[. ]+|[. ]+$/g, '');
+    const patternRoom = ext => Math.max(10, CONFIG.maxFilenameLength - ext.length);
+    const cutText = (s, n) => s.slice(0, Math.max(0, n)).replace(/[\uD800-\uDBFF]$/, '').replace(/[ ._,-]+$/, '');
     function patternName(pattern, values, ext) {
-        let name = String(pattern || '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
-        name = name.replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[. ]+|[. ]+$/g, '');
-        const room = Math.max(10, CONFIG.maxFilenameLength - ext.length);
-        if (name.length > room) name = name.slice(0, room).replace(/[ ._-]+$/, '');
+        let name = patternText(pattern, values);
+        const room = patternRoom(ext);
+        if (name.length > room) {
+            // (3.34) the post number is never what gets cut off
+            const id = values.id && /\{id\}/.test(pattern) ? String(values.id) : '';
+            const cut = cutText(name, room);
+            name = id && !cut.includes(id) ? (cutText(name, room - id.length - 1) + ' ' + id).trim() : cut;
+        }
         return (name || ('rule34_' + (values.id || 'post'))) + ext;
     }
     function buildPatternFilename(url, tagsOf, size, postId) {
         const ext = ((getOriginalFilename(url).match(/\.[a-z0-9]{2,5}$/i) || ['.jpg'])[0]).toLowerCase();
-        const group = type => tidyNameGroup(Array.from(new Set(tagsOf(type).map(bracketTag).filter(Boolean))), type).slice(0, CONFIG.maxTagsPerGroup).join(', ');
-        const bracket = buildBracketFilename(url, tagsOf, '').replace(/\.[a-z0-9]{2,5}$/i, '');
+        const group = type => tidyNameGroup(Array.from(new Set(tagsOf(type).map(bracketTag).filter(Boolean))), type).slice(0, CONFIG.maxTagsPerGroup);
+        const bracketOf = limit => { const b = buildBracketFilename(url, tagsOf, '', limit).slice(0, -ext.length); return b === 'rule34' ? '' : b; };
+        const lists = { artist: group('artist'), character: group('character'), series: group('copyright') };
         const d = new Date();
         const values = {
             id: /^\d+$/.test(String(postId || '')) ? String(postId) : '',
-            artist: group('artist'), character: group('character'), series: group('copyright'),
-            tags: bracket === 'rule34' ? '' : bracket,
+            artist: lists.artist.join(', '), character: lists.character.join(', '), series: lists.series.join(', '),
+            tags: bracketOf(CONFIG.maxFilenameLength),
             size: String(size || '').replace(/\s*[×x]\s*/i, 'x'),
             date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
             hash: getOriginalFilename(url).replace(/\.[a-z0-9]{2,5}$/i, '')
         };
-        return patternName(CONFIG.fileNamePattern || 'rule34_{id}', values, ext);
+        const pattern = CONFIG.fileNamePattern || 'rule34_{id}';
+        // (3.34) Too long: shorter names, not a cut-off end (the post number often stands
+        // there) - whole tags first, off the longest group, then the longest text itself
+        const over = () => patternText(pattern, values).length - patternRoom(ext);
+        const used = k => pattern.includes('{' + k + '}') && values[k];
+        for (let n = over(), i = 0; n > 0 && i < 60; n = over(), i++) {
+            const longest = keys => keys.filter(used).sort((a, b) => values[b].length - values[a].length)[0];
+            const list = longest(Object.keys(lists).filter(k => lists[k].length > 1));
+            if (list) { lists[list].pop(); values[list] = lists[list].join(', '); continue; }
+            const text = longest(['artist', 'character', 'series', 'tags']);
+            if (!text) break; // (only fixed text is left: patternName cuts that)
+            const was = values[text], want = was.length - n;
+            values[text] = text === 'tags' ? bracketOf(Math.max(0, want) + ext.length) : cutText(was, want);
+            if (values[text].length >= was.length) break;
+        }
+        return patternName(pattern, values, ext);
     }
     // What a pattern gives, with example values (Settings shows it live)
     function patternPreview(pattern) {

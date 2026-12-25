@@ -214,6 +214,13 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.34', date: '2026-12-25', notify: true, items: [
+            'Look-alikes tell much better what is the same picture: a brighter, more colourful or slightly cropped copy, or one with a thin border, counts as a re-upload now.',
+            'And one small changed part (a face, a body part, a text bubble) is more often seen as another version. Your own answers stay and always win. Pairs are measured again as you meet them.',
+            'Phones with big collections no longer freeze for a moment on every loaded page.',
+            'Your own file name pattern never loses the post number: when a name gets too long, it drops tags instead.',
+            '"Below the picture" for tags and buttons keeps your choice: without the modern thumbnail layout it is greyed out, and it comes back with it.',
+        ] },
         { v: 'Beta 3.33.2', date: '2026-12-24', notify: true, items: [
             'Your blacklist is safe: opening rule34\'s Options page could take tags off it by itself, for example after a save that didn\'t go through. Now a tag only goes when the same account really lost it – and there\'s an Undo.',
             '"Delete ALL steamy34 data" keeps your whole blacklist now, however long it is, with its blurred tags.',
@@ -1347,6 +1354,10 @@
                 row.querySelectorAll('button').forEach(b => {
                     const v = p.options[+b.dataset.o][0];
                     b.classList.toggle('s34-on', CONFIG[p.key] === v);
+                    if (p.key === 'thumbExtras' && v === 'below' && !CONFIG.thumbGrid) { // (3.34)
+                        b.disabled = true;
+                        b.appendChild(Object.assign(document.createElement('small'), { textContent: 'needs the modern thumbnail layout' }));
+                    }
                     b.addEventListener('click', () => {
                         if (CONFIG[p.key] === v) return;
                         saveSettingsNow({ [p.key]: v });

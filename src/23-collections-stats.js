@@ -250,8 +250,30 @@
         } catch (e) { return []; }
     }
 
+    // (3.34) post → the names of its collections, and a picture of it. Reading all
+    // collections once per thumbnail froze phones with big collections on every page.
+    // Only kept for the batch that is drawn right now, and never past a save.
+    let collIndexNow = null;
+    function collIndex() {
+        if (collIndexNow) return collIndexNow;
+        const m = collIndexNow = new Map();
+        setTimeout(() => { if (collIndexNow === m) collIndexNow = null; }, 0);
+        getCollections().forEach(c => {
+            c.posts.forEach(p => {
+                if (!p) return;
+                const id = String(p.id);
+                let e = m.get(id);
+                if (!e) m.set(id, e = { names: [], last: null, thumb: '' });
+                if (e.last !== c) { e.names.push(c.name); e.last = c; } // (twice in one collection counts once)
+                if (!e.thumb && p.thumb) e.thumb = p.thumb;
+            });
+        });
+        return m;
+    }
+
     function saveCollections(list) {
         GM_setValue(COLL_KEY, list);
+        collIndexNow = null;
         updateHubCounts();
         try { refreshCollThumbButtons(); } catch (e) {}
     }

@@ -167,6 +167,12 @@
         .s34-set-label span, .s34-set-label small { white-space: normal !important; overflow-wrap: anywhere; }
         .s34-set-label span { font-weight: 600; font-size: 13px; }
         .s34-set-label small { font-size: 11.5px; opacity: .55; margin-top: 1px; line-height: 1.4; }
+        .s34-set-label small.s34-set-needs { opacity: .9; font-weight: 600; margin-top: 3px; }
+        .s34-set-label small.s34-set-needs[hidden] { display: none; }
+        .s34-set-row[data-key="thumbExtras"] select { max-width: 190px; }
+        .s34-set-row[data-key="thumbExtras"] { flex-wrap: wrap; }
+        .s34-set-row[data-key="thumbExtras"] .s34-set-label { flex: 1 1 170px; }
+        .s34-set-row.s34-set-waits select { opacity: .45; }
         .s34-set-plain p, .s34-set-row { white-space: normal !important; }
         .s34-set-ctl { flex: none; display: flex; align-items: center; gap: 6px; }
         /* (Beta 3.14) your own file name pattern: field, placeholders, ready-made ones, the example */

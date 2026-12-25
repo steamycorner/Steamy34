@@ -37,7 +37,8 @@
     }
 
     function collectionNamesOf(id) {
-        return getCollections().filter(c => c.posts.some(p => String(p.id) === String(id))).map(c => c.name);
+        const e = collIndex().get(String(id));
+        return e ? e.names.slice() : [];
     }
 
     function markCollectionFavs(ids, fav) {

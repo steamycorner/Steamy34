@@ -28,7 +28,8 @@
     // A picture we already know from somewhere: kept, a collection, this page
     function knownThumb(id, thumbs) {
         if (thumbs[id]) return thumbs[id];
-        for (const c of getCollections()) { const p = c.posts.find(x => String(x.id) === String(id)); if (p && p.thumb) return p.thumb; }
+        const inColl = collIndex().get(String(id));
+        if (inColl && inColl.thumb) return inColl.thumb;
         const t = allThumbs().find(x => String(thumbPostId(x)) === String(id));
         const img = t && t.querySelector('img');
         return img ? img.getAttribute('src') : '';

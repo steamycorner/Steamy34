@@ -85,7 +85,7 @@
             margin: 0 !important;
             padding: 0 !important;
         }
-        ${CONFIG.thumbExtras === 'below' ? `
+        ${thumbExtrasShown === 'below' ? `
         /* Thumbnail extras BELOW the picture: the picture keeps its shape in
            the link, the tile grows by a strip that holds the VIDEO / GIF label,
            the tag chips, ♥ and the viewed / downloaded mark. */

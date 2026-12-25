@@ -218,6 +218,24 @@
             if (rowOf('fileNamePostId')) rowOf('fileNamePostId').hidden = style !== 'brackets';
         }
 
+        // (3.34) "Below the picture" only works with the modern layout: greyed out without it, the choice stays
+        function syncThumbExtras() {
+            const sel = fields.thumbExtras, grid = fields.thumbGrid;
+            if (!sel || !grid) return;
+            const o = Array.from(sel.options).find(x => x.value === 'below');
+            o.disabled = !grid.checked;
+            o.textContent = 'Below the picture' + (grid.checked ? '' : ' – needs the modern thumbnail layout');
+            const row = rowEls.thumbExtras;
+            let note = row.querySelector('.s34-set-needs');
+            if (!note) {
+                note = Object.assign(document.createElement('small'), { className: 's34-set-needs', textContent: '"Below the picture" needs the modern thumbnail layout – until then they are on the picture. Your choice stays.' });
+                row.querySelector('.s34-set-label').appendChild(note);
+            }
+            const off = !grid.checked && sel.value === 'below';
+            note.hidden = !off;
+            row.classList.toggle('s34-set-waits', off);
+        }
+
         // ---- the setting sections ----
         const openAdvanced = {};   // section id -> unfolds its "advanced" card
         SETTINGS_UI.forEach(sec => {
@@ -247,6 +265,8 @@
         });
         syncFileNameRows();
         if (fields.fileNameStyle) fields.fileNameStyle.addEventListener('change', syncFileNameRows);
+        syncThumbExtras();
+        [fields.thumbGrid, fields.thumbExtras].forEach(el => { if (el) el.addEventListener('change', syncThumbExtras); });
 
         // ---- Privacy & data: what is stored, backup, reset ----
         {

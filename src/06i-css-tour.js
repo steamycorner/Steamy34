@@ -227,6 +227,8 @@
         .s34-wel-gcard span { display: block; font-size: 13px; line-height: 1.45; color: #b9b9c3 !important; }
         .s34-wel-big .s34-wel-themes { flex-wrap: wrap; }
         .s34-wel-big .s34-wel-themes button { min-width: 120px; }
+        .s34-win .s34-wel-themes button:disabled { opacity: .45; cursor: default; }
+        .s34-win .s34-wel-themes button small { display: block; font-size: 10.5px; font-weight: 400; white-space: normal; }
         .s34-wel-big .s34-wel-foot { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
         .s34-wel-progress { flex: 1; height: 4px; margin: 0 6px; border-radius: 4px; overflow: hidden; background-color: rgba(255,255,255,0.08) !important; }
         .s34-wel-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5f8f, #8b3dff) !important; transition: width .3s; }
