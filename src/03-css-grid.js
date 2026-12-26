@@ -100,6 +100,7 @@
             ${CONFIG.thumbLayout === 'justified' ? `max-height: calc(var(--s34-row, ${CONFIG.thumbRowHeight}px) * 1.8);` : ''}
             overflow: hidden;
         }
+        html.s34-tx-below .image-list span.thumb > img.s34-sharp { bottom: auto; height: calc(100% - var(--s34-strip)) !important; }
         html.s34-tx-below .image-list span.thumb .s34-hover-video { bottom: var(--s34-strip); height: auto !important; }
         html.s34-tx-below .image-list span.thumb.s34-loading::before { bottom: var(--s34-strip); }
         html.s34-tx-below span.thumb .s34-tagbar {

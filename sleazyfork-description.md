@@ -6,6 +6,10 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.35: find your old downloads.** The Downloads window goes by month, with a bar at the side that jumps to any year or month. Tiles say artist, character and day, the search shows whom it found while you type, and the tags of your last 30,000 downloads are remembered (it was 3,000).
+>
+> **Also in 3.35: sharp pictures on phones.** Posts on screen load rule34's medium picture instead of a stretched thumbnail (a setting; off with Data saver), and every setting has room for its text on phones.
+>
 > **New in Beta 3.34: look-alikes are much better at it.** A brighter, more colourful or slightly cropped copy counts as a re-upload now, and one changed part (a face, a text bubble) is more often seen as another version. Phones with big collections no longer freeze while pages load, and your own file name pattern never loses the post number.
 >
 > **Fixes in 3.33.2:** more than 40 of them. Your blacklist can't lose tags by itself any more, notes and Undo keep what you made, scrolling only ends at the real end, and the phone feed and Home cover posts you set to "blur".
@@ -87,7 +91,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - **Import saved posts** from another app or site into a collection (a .json export or a list of links)
 - **Search and shuffle your favourites** – on your favourites page, by tags or post number
 - **Batch select** (Q): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go. Also on other people's favourites pages (since 3.27.3). The ♥ / 👁 / ⬇ on a ticked thumbnail work for every ticked post
-- A Downloads window with every post you downloaded, newest first
+- A Downloads window with every post you downloaded, by month, with a bar to jump, sorting and a search
 - **Mark a folder as downloaded:** posts you saved before steamy34 get the ⬇ mark too – only the file names are read
 - Your stats: top artists, characters and series you've downloaded
 

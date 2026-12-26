@@ -64,6 +64,15 @@
             transition: opacity .15s ease;
         }
         .s34-hover-video.s34-playing { opacity: 1; }
+        /* (3.34.1) the sharp picture on phones: same place, no fade needed */
+        span.thumb > img.s34-sharp {
+            position: absolute !important;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 1;
+            pointer-events: none;
+        }
         .s34-loading::before {
             content: '';
             position: absolute;

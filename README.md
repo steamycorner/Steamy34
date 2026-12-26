@@ -110,7 +110,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - Collection tools: search, shuffle, pick a cover, sort the posts or drag them into your own order, add a note
 - **Private notes** (new in 3.18): click a spot of the picture and type – in the popup (More → ✎ Note) and on post pages. A numbered pin on the picture, hover to read, N hides them. Posts with your notes get a small ✎ mark on their thumbnail. Only you see them: kept in steamy34 and your backup, nothing goes to rule34
 - **Batch select** (Q, or the button in the sidebar): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go. Works on other people's favourites pages too (new in 3.27.3): download, collect or add them to your own favourites. The ♥ / 👁 / ⬇ on a ticked thumbnail work for every ticked post (new in 3.19)
-- A Downloads window with every post you downloaded, newest first
+- **A Downloads window** with every post you downloaded, by month (new in 3.35): a bar at the side jumps to any year or month, every tile says artist, character and day, sort by newest, oldest or artist, and the search shows whom it found while you type. Remembers the tags of your last 30,000 downloads
 - Stats: your top artists, characters and series
 - **Search your collections and favourites** (new in 3.27): type tags or a post number – in one collection, in all of them at once (Collections page), or in your favourites (on your favourites page). `-tag` leaves out, `*` and `a ~ b` work too. rule34 has no search for favourites, so steamy34 reads your list once – gently, page by page, a long list takes a few minutes the first time – and remembers it on your device; after that it only reads what's new
 - **Shuffle** (new in 3.27): "🔀 Shuffle" shows a collection or all your favourites in random order, and the popup goes through them in that order. On your favourites page, search and shuffle work right on the page (since 3.27.2) and go together: "🔀 Shuffle" mixes just what you found, "↩ Back to the list" brings the normal page back. Your own order in a collection stays as it is
@@ -119,6 +119,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 - **Import saved posts** (new in 3.26): Collections → "Import saved posts…" turns a list of saved posts from another app or site (a .json export, or one link or post number per line) into a new collection – only rule34.xxx posts, the others are skipped and counted
 
 **Phone (Android)**
+- **Sharp pictures in the list** (new in 3.35): posts on screen load rule34's medium picture instead of a stretched thumbnail. Uses more data; Settings → Posts page turns it off, and so does your browser's Data saver
 - **▶ Feed** (new in 3.28, redone in 3.28.1): one post per screen, swipe up for the next – like TikTok or Shorts. Full screen with nothing but the post: swipe left for the details (♥, download, collection, follow, look-alikes, tags), swipe right puts them away, ✕ or Back leaves. Videos play on their own (the speaker turns the sound on), a tap pauses, hold for 2×, double tap = ♥ favourite. The next pages load as you go
 - Picture on top in the popup, info and comments below
 - Swipe left / right to browse, swipe down or press Back to close

@@ -368,6 +368,7 @@
         if (CONFIG.thumbGrid && CONFIG.thumbLayout === 'justified') setThumbRatios(thumbs);
         if (CONFIG.thumbGrid && CONFIG.thumbBadges) addThumbBadges(thumbs);
         if (CONFIG.hoverPreview || CONFIG.hoverHighRes) setupHoverPreview(thumbs);
+        setupSharpThumbs(thumbs);
         if (CONFIG.thumbTagBar) setupTagBars(thumbs);
         showDownloadedState(thumbs);
         addFavButtons(thumbs);

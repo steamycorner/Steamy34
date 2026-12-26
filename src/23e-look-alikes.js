@@ -428,6 +428,7 @@
         const num = n => n.toLocaleString('en-US');
         const noPicText = n => (n ? ` ${num(n)} older one${n === 1 ? ' has' : 's have'} no picture steamy34 knows.` : '');
         const running = () => {
+            row.classList.add('s34-fi-say');
             row.innerHTML = '<div class="s34-la-prog"><div class="s34-la-prog-text"></div><div class="s34-la-bar"><i></i></div><button type="button" class="s34-btn">Stop</button></div>';
             const job = laOldJob;
             job.show = () => {
@@ -444,6 +445,7 @@
         };
         const idle = last => {
             const s = laOldTodo();
+            row.classList.toggle('s34-fi-say', !!last); // ((3.35) the Downloads window shows the text only when it's news)
             if (!s.todo.length && !last) { row.remove(); return; }
             row.innerHTML = (s.todo.length ? `<button type="button" class="s34-fi-pick">${LA_ICON}<span>Look at my older downloads too</span></button>` : '') + '<span class="s34-fi-hint"></span>';
             row.querySelector('.s34-fi-hint').textContent = s.todo.length

@@ -214,6 +214,16 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.35', date: '2026-12-25', notify: true, items: [
+            'Find your old downloads: the Downloads window goes by month now, with a bar at the side – click a year or a month and you\'re there.',
+            'Every tile says who it is: artist, character, post number and day. "Sort" turns the months round or lists everything by artist, A–Z.',
+            'The search in it shows the artists, characters and series it found while you type, each with how many you have.',
+            'steamy34 remembers the artist, characters and series of your last 30,000 downloads (it was 3,000), and as many of their pictures – also for Stats. What was already forgotten says "no artist known".',
+            '← / → in the popup go through all your downloads, not only the ones on screen.',
+            'Phones: pictures in the list are sharp now. Posts on screen load rule34\'s medium picture instead of a stretched thumbnail (Settings → Posts page → "Phones: sharp pictures in the list" turns it off; Data saver does too).',
+            'Phones: settings with a long menu no longer squeeze their text to one letter per line.',
+            'Scrolling to the end of a window no longer scrolls the page behind it.'
+        ] },
         { v: 'Beta 3.34', date: '2026-12-25', notify: true, items: [
             'Look-alikes tell much better what is the same picture: a brighter, more colourful or slightly cropped copy, or one with a thin border, counts as a re-upload now.',
             'And one small changed part (a face, a body part, a text bubble) is more often seen as another version. Your own answers stay and always win. Pairs are measured again as you meet them.',

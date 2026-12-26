@@ -33,11 +33,13 @@ All parts share one scope (the script is one big function), so a part can use an
 | `21-batch-backup-privacy` | Batch download, download panel, video options, backup, privacy list |
 | `22-popup-info` | Popup: post info, comments, auto next |
 | `23-collections-stats` | Theater mode, windows, collections, stats, sidebar order, preloading, full-size view |
+| `23c-downloads-window` | Downloads window (3.35: months, side bar, Sort, search). Long lists in parts: `addPart` / `readParts` in file 23 |
 | `24-tips-tour` | Quick tips, **CHANGELOG**, phone guide, welcome tour |
 | `25-blacklist-window` | The Blacklist panel (window and inline on Options), the account's copy, the sidebar button |
 | `26-popup` | The popup viewer itself |
 | `26b-following-popup` | The Following window: circles, header, grid of the newest posts (G) |
 | `26c-home` | Home: rule34's start page in two columns (search, continue, recent, following) |
+| `15b-sharp-thumbs` | (3.34.1) Phones: rule34's medium picture on top of the thumbnail for posts on screen |
 | `23j-look-alike-detail` | (3.28) Look-alikes: the finer colour check per pair (variants aren't the same), your own answers teach it |
 | `23k-look-alike-compare` | (3.28) Compare two posts: slider / side by side, videos in sync, sound waveforms, your answer |
 | `23i-video-probe` | (3.28) Videos: length on the ▶ VID label and frames for look-alikes, read from the start of the file (a range) once per video |

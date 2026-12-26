@@ -601,7 +601,7 @@
         try {
             const pics = getDlThumbs();
             Object.entries(obj(d.downloadPictures)).forEach(([id, src]) => { if (!pics[id] && typeof src === 'string') pics[id] = src; });
-            GM_setValue(DLTHUMBS_KEY, pics);
+            setDlThumbs(pics);
             GM_setValue(UNSEEN_KEY, Object.assign({}, obj(d.notViewed), getUnseen()));
             // (3.28.3, FC12) look-alike answers: this device's win for the same pair
             const la = obj(d.lookAlikeAnswers);
@@ -668,7 +668,7 @@
         const have = new Set(dlHist.map(h => h.id));
         arr(d.downloadHistory).forEach(h => { if (h && h.id && !have.has(h.id)) dlHist.push(h); });
         dlHist.sort((a, b) => (b.time || 0) - (a.time || 0));
-        GM_setValue(DLHIST_KEY, dlHist.slice(0, DLHIST_LIMIT));
+        setDlHistory(dlHist);
 
         GM_setValue(DOWNLOADED_KEY, Object.assign({}, obj(d.downloaded), loadDownloaded()));
         GM_setValue(VIEWED_KEY, Object.assign({}, obj(d.viewed), loadViewed()));
@@ -897,7 +897,7 @@
         ['steamy34_favtags', 'Favourite tags', 'Tags in the ★ Favourite tags area', []],
         ['steamy34_pinned', 'Pinned filters', 'Search filters kept for every new search', {}],
         ['steamy34_downloaded', 'Downloaded posts', 'Post numbers you downloaded (for the ⬇ mark)', {}],
-        ['steamy34_dlhistory', 'Download tags', 'Artist / character / series of each download (for Stats)', []],
+        ['steamy34_dlhistory', 'Download tags', 'Artist / character / series of each download (for Stats and the Downloads window)', []],
         ['steamy34_collections', 'Collections', 'Your own folders of saved posts', []],
         ['steamy34_gone', 'Deleted posts check', 'Which posts in your collections were still on rule34 when you checked, and which are gone', {}],
         ['steamy34_viewed', 'Viewed posts', 'Post numbers you opened (for the eye mark)', {}],
@@ -1018,14 +1018,15 @@
                 let v;
                 try { v = GM_getValue(key, undefined); } catch (e) { v = undefined; }
                 // The small preferences row covers several keys
-                const keys = key === 'steamy34_sbmenu_open' ? SMALL_PREF_KEYS : [key];
+                const inParts = key === DLHIST_KEY || key === DLTHUMBS_KEY; // ((3.35) kept in several parts)
+                const keys = key === 'steamy34_sbmenu_open' ? SMALL_PREF_KEYS : inParts ? partKeys(key) : [key];
                 const size = keys.reduce((s, k) => {
                     let x; try { x = GM_getValue(k, undefined); } catch (e) {}
                     return s + (x === undefined ? 0 : storedSize(x));
                 }, 0);
                 total += size;
                 const count = ['steamy34_sbmenu_open', 'steamy34_video', 'steamy34_settings', 'steamy34_lastsearch'].includes(key)
-                    ? null : key === 'steamy34_api' ? null : key === 'steamy34_favindex' ? (v && Array.isArray(v.posts) ? v.posts.length : 0) : key === 'steamy34_bl_account' ? (v && Array.isArray(v.tags) ? v.tags.length : 0) : storedCount(v);
+                    ? null : key === 'steamy34_api' ? null : key === 'steamy34_favindex' ? (v && Array.isArray(v.posts) ? v.posts.length : 0) : key === 'steamy34_bl_account' ? (v && Array.isArray(v.tags) ? v.tags.length : 0) : storedCount(key === DLHIST_KEY ? getDlHistory() : key === DLTHUMBS_KEY ? getDlThumbs() : v);
 
                 const row = document.createElement('div');
                 row.className = 's34-privacy-row' + (size ? '' : ' s34-privacy-empty');
@@ -1076,7 +1077,7 @@
                              'Your blacklist and your downloaded files are not touched.')) return;
                 const keys = typeof GM_listValues === 'function'
                     ? GM_listValues()
-                    : STORED_DATA.map(d => d[0]);
+                    : STORED_DATA.map(d => d[0]).concat(partKeys(DLHIST_KEY), partKeys(DLTHUMBS_KEY));
                 // (3.33.1) the blacklist really stays: rule34's cookie holds only about 4,000
                 // characters of it, the whole list (and what is blurred) is kept here
                 const keep = [BL_FULL_KEY, SOFT_KEY, BL_TIMES_KEY, BL_ACCOUNT_KEY];

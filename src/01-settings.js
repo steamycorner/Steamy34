@@ -120,6 +120,7 @@
         hoverDelay: 250,         // ms to hover before loading (avoids loading while just moving the mouse past)
         hoverVideoDelay: 500,    // ms for videos - they're bigger, so a quick mouse pass never starts one
         hoverMuted: true,        // browsers block sound until you click the page, so muted is most reliable
+        sharpThumbs: true,       // (3.34.1) phones: rule34's medium picture instead of the stretched thumbnail
         hoverHighRes: true,      // show the full-quality image when hovering an image thumbnail
         thumbTagBar: true,       // artist & character tags at the bottom of each thumbnail
         tagBarLookup: true,      // load post pages in the background to find missing artist/character tags
@@ -225,6 +226,7 @@
         { id: 'posts', title: 'Posts page', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', rows: [
             ['hoverPreview', 'Play videos on hover'],
             ['hoverHighRes', 'Full-quality image on hover'],
+            ['sharpThumbs', 'Phones: sharp pictures in the list', { hint: 'Phones can\'t hover, so posts on screen load rule34\'s medium picture instead of the small thumbnail. Uses more data – off while your browser\'s Data saver is on' }],
             ['hoverInfo', 'Score & resolution on hover'],
             ['thumbTagBar', 'Artist & character tags on thumbnails'],
             ['favButtons', '♥ Favourite buttons', { hint: 'On thumbnails and in the popup – needs a rule34 login' }],

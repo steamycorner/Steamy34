@@ -158,23 +158,23 @@
             align-items: center;
             gap: 14px;
             min-height: 52px;
+            flex-wrap: wrap;
             padding: 8px 14px;
             border-top: 1px solid rgba(255,255,255,0.06) !important;
         }
         .s34-set-row:first-child { border-top: none !important; }
-        .s34-set-label { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+        /* (3.34.1) a long menu goes under its text when there's no room beside it (phones: the text was squeezed to a letter per line) */
+        .s34-set-label { flex: 1 1 190px; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
         /* always wrap (the site's own label styles would keep them on one line) */
         .s34-set-label span, .s34-set-label small { white-space: normal !important; overflow-wrap: anywhere; }
         .s34-set-label span { font-weight: 600; font-size: 13px; }
         .s34-set-label small { font-size: 11.5px; opacity: .55; margin-top: 1px; line-height: 1.4; }
         .s34-set-label small.s34-set-needs { opacity: .9; font-weight: 600; margin-top: 3px; }
         .s34-set-label small.s34-set-needs[hidden] { display: none; }
-        .s34-set-row[data-key="thumbExtras"] select { max-width: 190px; }
-        .s34-set-row[data-key="thumbExtras"] { flex-wrap: wrap; }
-        .s34-set-row[data-key="thumbExtras"] .s34-set-label { flex: 1 1 170px; }
+        .s34-set .s34-set-row[data-key="thumbExtras"] select { max-width: 190px; }
         .s34-set-row.s34-set-waits select { opacity: .45; }
         .s34-set-plain p, .s34-set-row { white-space: normal !important; }
-        .s34-set-ctl { flex: none; display: flex; align-items: center; gap: 6px; }
+        .s34-set-ctl { flex: none; max-width: 100%; display: flex; align-items: center; gap: 6px; }
         /* (Beta 3.14) your own file name pattern: field, placeholders, ready-made ones, the example */
         .s34-set-row:has(.s34-fn-ctl) { flex-wrap: wrap; }
         .s34-set-row[hidden] { display: none !important; }
@@ -199,7 +199,7 @@
             border: 1px solid rgba(255,255,255,0.12) !important;
             color: #e8e8ee !important;
         }
-        .s34-set .s34-set-ctl select { min-width: 170px; cursor: pointer; }
+        .s34-set .s34-set-ctl select { min-width: 170px; max-width: 100%; cursor: pointer; }
         .s34-set .s34-set-ctl input[type="number"] { width: 84px; }
         .s34-set .s34-set-ctl input[type="text"] { width: 84px; text-align: center; }
         .s34-set .s34-set-ctl .s34-hotkey { width: 110px !important; font-weight: 700; cursor: pointer; }

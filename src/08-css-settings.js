@@ -279,6 +279,8 @@
             align-items: center;
             justify-content: center;
         }
+        /* (3.35) A swipe beside a window's list doesn't move the page behind it */
+        .s34-overlay { touch-action: pinch-zoom; }
         /* A window that opened the popup viewer (a collection) waits invisibly
            underneath, scroll position kept, until the popup closes */
         .s34-overlay.s34-under-popup { visibility: hidden !important; }

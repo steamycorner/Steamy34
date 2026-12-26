@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.34-beta
+// @version      3.35-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -263,6 +263,7 @@
         hoverDelay: 250,         // ms to hover before loading (avoids loading while just moving the mouse past)
         hoverVideoDelay: 500,    // ms for videos - they're bigger, so a quick mouse pass never starts one
         hoverMuted: true,        // browsers block sound until you click the page, so muted is most reliable
+        sharpThumbs: true,       // (3.34.1) phones: rule34's medium picture instead of the stretched thumbnail
         hoverHighRes: true,      // show the full-quality image when hovering an image thumbnail
         thumbTagBar: true,       // artist & character tags at the bottom of each thumbnail
         tagBarLookup: true,      // load post pages in the background to find missing artist/character tags
@@ -368,6 +369,7 @@
         { id: 'posts', title: 'Posts page', icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', rows: [
             ['hoverPreview', 'Play videos on hover'],
             ['hoverHighRes', 'Full-quality image on hover'],
+            ['sharpThumbs', 'Phones: sharp pictures in the list', { hint: 'Phones can\'t hover, so posts on screen load rule34\'s medium picture instead of the small thumbnail. Uses more data – off while your browser\'s Data saver is on' }],
             ['hoverInfo', 'Score & resolution on hover'],
             ['thumbTagBar', 'Artist & character tags on thumbnails'],
             ['favButtons', '♥ Favourite buttons', { hint: 'On thumbnails and in the popup – needs a rule34 login' }],
@@ -762,6 +764,7 @@
             ${CONFIG.thumbLayout === 'justified' ? `max-height: calc(var(--s34-row, ${CONFIG.thumbRowHeight}px) * 1.8);` : ''}
             overflow: hidden;
         }
+        html.s34-tx-below .image-list span.thumb > img.s34-sharp { bottom: auto; height: calc(100% - var(--s34-strip)) !important; }
         html.s34-tx-below .image-list span.thumb .s34-hover-video { bottom: var(--s34-strip); height: auto !important; }
         html.s34-tx-below .image-list span.thumb.s34-loading::before { bottom: var(--s34-strip); }
         html.s34-tx-below span.thumb .s34-tagbar {
@@ -860,6 +863,15 @@
             transition: opacity .15s ease;
         }
         .s34-hover-video.s34-playing { opacity: 1; }
+        /* (3.34.1) the sharp picture on phones: same place, no fade needed */
+        span.thumb > img.s34-sharp {
+            position: absolute !important;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 1;
+            pointer-events: none;
+        }
         .s34-loading::before {
             content: '';
             position: absolute;
@@ -2708,23 +2720,23 @@
             align-items: center;
             gap: 14px;
             min-height: 52px;
+            flex-wrap: wrap;
             padding: 8px 14px;
             border-top: 1px solid rgba(255,255,255,0.06) !important;
         }
         .s34-set-row:first-child { border-top: none !important; }
-        .s34-set-label { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+        /* (3.34.1) a long menu goes under its text when there's no room beside it (phones: the text was squeezed to a letter per line) */
+        .s34-set-label { flex: 1 1 190px; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
         /* always wrap (the site's own label styles would keep them on one line) */
         .s34-set-label span, .s34-set-label small { white-space: normal !important; overflow-wrap: anywhere; }
         .s34-set-label span { font-weight: 600; font-size: 13px; }
         .s34-set-label small { font-size: 11.5px; opacity: .55; margin-top: 1px; line-height: 1.4; }
         .s34-set-label small.s34-set-needs { opacity: .9; font-weight: 600; margin-top: 3px; }
         .s34-set-label small.s34-set-needs[hidden] { display: none; }
-        .s34-set-row[data-key="thumbExtras"] select { max-width: 190px; }
-        .s34-set-row[data-key="thumbExtras"] { flex-wrap: wrap; }
-        .s34-set-row[data-key="thumbExtras"] .s34-set-label { flex: 1 1 170px; }
+        .s34-set .s34-set-row[data-key="thumbExtras"] select { max-width: 190px; }
         .s34-set-row.s34-set-waits select { opacity: .45; }
         .s34-set-plain p, .s34-set-row { white-space: normal !important; }
-        .s34-set-ctl { flex: none; display: flex; align-items: center; gap: 6px; }
+        .s34-set-ctl { flex: none; max-width: 100%; display: flex; align-items: center; gap: 6px; }
         /* (Beta 3.14) your own file name pattern: field, placeholders, ready-made ones, the example */
         .s34-set-row:has(.s34-fn-ctl) { flex-wrap: wrap; }
         .s34-set-row[hidden] { display: none !important; }
@@ -2749,7 +2761,7 @@
             border: 1px solid rgba(255,255,255,0.12) !important;
             color: #e8e8ee !important;
         }
-        .s34-set .s34-set-ctl select { min-width: 170px; cursor: pointer; }
+        .s34-set .s34-set-ctl select { min-width: 170px; max-width: 100%; cursor: pointer; }
         .s34-set .s34-set-ctl input[type="number"] { width: 84px; }
         .s34-set .s34-set-ctl input[type="text"] { width: 84px; text-align: center; }
         .s34-set .s34-set-ctl .s34-hotkey { width: 110px !important; font-weight: 700; cursor: pointer; }
@@ -6308,6 +6320,8 @@
             align-items: center;
             justify-content: center;
         }
+        /* (3.35) A swipe beside a window's list doesn't move the page behind it */
+        .s34-overlay { touch-action: pinch-zoom; }
         /* A window that opened the popup viewer (a collection) waits invisibly
            underneath, scroll position kept, until the popup closes */
         .s34-overlay.s34-under-popup { visibility: hidden !important; }
@@ -9762,6 +9776,90 @@
         refreshSearchButtons();
     }
 
+
+    // =====================================================================
+    //  Sharp pictures on phones (Beta 3.34.1, a Discord bug report). On a
+    //  computer, hovering a thumbnail shows the full picture. Phones have no
+    //  hover, and there one post often fills the whole width: rule34's small
+    //  thumbnail (250 px) was stretched to four times its size. Now posts that
+    //  come on screen get rule34's medium picture (its "sample") on top.
+    //  The address comes from the thumbnail - no post page is loaded.
+    // =====================================================================
+    const SHARP_AT_ONCE = 3;    // pictures loading at the same time
+    const SHARP_GIVE_UP = 6;    // posts in a row without one: stop for this page
+    let sharpSeen = null, sharpBusy = 0, sharpMissed = 0;
+    const sharpQueue = [];
+
+    const sharpOn = () => CONFIG.sharpThumbs && (NO_HOVER || isPhoneLayout()) && !vpSaveData();
+
+    // Same address as the thumbnail, other folder. Small pictures have no
+    // sample - there the original is the medium one.
+    function sharpCandidates(img) {
+        let u;
+        try { u = new URL(img.getAttribute('src') || '', location.href); } catch (e) { return []; }
+        const m = u.pathname.match(/\/thumbnails\/+(\d+)\/+thumbnail_([0-9a-f]{16,})\.\w+$/i);
+        if (!m) return [];
+        const out = [`${u.origin}/samples/${m[1]}/sample_${m[2]}.jpg`];
+        // (a very tall strip's original can be huge - those keep the thumbnail)
+        const tall = img.naturalWidth && img.naturalHeight / img.naturalWidth > 3;
+        if (!tall) ['jpeg', 'jpg', 'png'].forEach(ext => out.push(`${u.origin}/images/${m[1]}/${m[2]}.${ext}`));
+        return out;
+    }
+
+    // Is the thumbnail really stretched on this screen?
+    function sharpNeeded(img) {
+        const px = img.getBoundingClientRect().width * (window.devicePixelRatio || 1);
+        return px > (img.naturalWidth > 20 ? img.naturalWidth : 150) * 1.25;
+    }
+
+    const sharpCovered = t => t.classList.contains('s34-bl-marked') && !t.classList.contains('s34-bl-unblur');
+
+    function sharpNext() {
+        while (sharpBusy < SHARP_AT_ONCE && sharpQueue.length && sharpMissed < SHARP_GIVE_UP) {
+            const thumb = sharpQueue.shift();
+            const img = thumb.querySelector('img');
+            if (!img || !thumb.isConnected || sharpCovered(thumb) || !sharpNeeded(img)) continue;
+            const list = sharpCandidates(img);
+            if (!list.length) continue;
+            sharpSeen.unobserve(thumb);
+            sharpBusy++;
+            const el = new Image();
+            el.className = 's34-sharp';
+            el.alt = '';
+            el.decoding = 'async';
+            const done = ok => {
+                sharpBusy--;
+                sharpMissed = ok ? 0 : sharpMissed + 1;
+                if (ok && thumb.isConnected) thumb.appendChild(el);
+                sharpNext();
+            };
+            el.addEventListener('load', () => done(true), { once: true });
+            el.addEventListener('error', () => { if (list.length) el.src = list.shift(); else done(false); });
+            el.src = list.shift();
+        }
+    }
+
+    function setupSharpThumbs(thumbs) {
+        if (!sharpOn() || typeof IntersectionObserver !== 'function') return;
+        if (!sharpSeen) {
+            sharpSeen = new IntersectionObserver(es => {
+                es.forEach(e => {
+                    const at = sharpQueue.indexOf(e.target);
+                    if (e.isIntersecting) { if (at < 0) sharpQueue.push(e.target); }
+                    else if (at >= 0) sharpQueue.splice(at, 1); // scrolled past before its turn
+                });
+                sharpNext();
+            }, { rootMargin: '300px 0px' });
+        }
+        (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(t => {
+            if (t.dataset.s34Sharp) return;
+            const img = t.querySelector('img');
+            // videos and GIFs have no medium picture
+            if (!img || isVideoThumb(img) || /\s(animated|gif|animated_gif)\s/.test(thumbTags(img))) return;
+            t.dataset.s34Sharp = '1';
+            sharpSeen.observe(t);
+        });
+    }
     // =====================================================================
     //  5. HOVER VIDEO PREVIEW (posts page)
     //  The list page doesn't contain the video URL, so on hover we fetch
@@ -12281,6 +12379,7 @@
         if (CONFIG.thumbGrid && CONFIG.thumbLayout === 'justified') setThumbRatios(thumbs);
         if (CONFIG.thumbGrid && CONFIG.thumbBadges) addThumbBadges(thumbs);
         if (CONFIG.hoverPreview || CONFIG.hoverHighRes) setupHoverPreview(thumbs);
+        setupSharpThumbs(thumbs);
         if (CONFIG.thumbTagBar) setupTagBars(thumbs);
         showDownloadedState(thumbs);
         addFavButtons(thumbs);
@@ -16825,7 +16924,7 @@
         try {
             const pics = getDlThumbs();
             Object.entries(obj(d.downloadPictures)).forEach(([id, src]) => { if (!pics[id] && typeof src === 'string') pics[id] = src; });
-            GM_setValue(DLTHUMBS_KEY, pics);
+            setDlThumbs(pics);
             GM_setValue(UNSEEN_KEY, Object.assign({}, obj(d.notViewed), getUnseen()));
             // (3.28.3, FC12) look-alike answers: this device's win for the same pair
             const la = obj(d.lookAlikeAnswers);
@@ -16892,7 +16991,7 @@
         const have = new Set(dlHist.map(h => h.id));
         arr(d.downloadHistory).forEach(h => { if (h && h.id && !have.has(h.id)) dlHist.push(h); });
         dlHist.sort((a, b) => (b.time || 0) - (a.time || 0));
-        GM_setValue(DLHIST_KEY, dlHist.slice(0, DLHIST_LIMIT));
+        setDlHistory(dlHist);
 
         GM_setValue(DOWNLOADED_KEY, Object.assign({}, obj(d.downloaded), loadDownloaded()));
         GM_setValue(VIEWED_KEY, Object.assign({}, obj(d.viewed), loadViewed()));
@@ -17121,7 +17220,7 @@
         ['steamy34_favtags', 'Favourite tags', 'Tags in the ★ Favourite tags area', []],
         ['steamy34_pinned', 'Pinned filters', 'Search filters kept for every new search', {}],
         ['steamy34_downloaded', 'Downloaded posts', 'Post numbers you downloaded (for the ⬇ mark)', {}],
-        ['steamy34_dlhistory', 'Download tags', 'Artist / character / series of each download (for Stats)', []],
+        ['steamy34_dlhistory', 'Download tags', 'Artist / character / series of each download (for Stats and the Downloads window)', []],
         ['steamy34_collections', 'Collections', 'Your own folders of saved posts', []],
         ['steamy34_gone', 'Deleted posts check', 'Which posts in your collections were still on rule34 when you checked, and which are gone', {}],
         ['steamy34_viewed', 'Viewed posts', 'Post numbers you opened (for the eye mark)', {}],
@@ -17242,14 +17341,15 @@
                 let v;
                 try { v = GM_getValue(key, undefined); } catch (e) { v = undefined; }
                 // The small preferences row covers several keys
-                const keys = key === 'steamy34_sbmenu_open' ? SMALL_PREF_KEYS : [key];
+                const inParts = key === DLHIST_KEY || key === DLTHUMBS_KEY; // ((3.35) kept in several parts)
+                const keys = key === 'steamy34_sbmenu_open' ? SMALL_PREF_KEYS : inParts ? partKeys(key) : [key];
                 const size = keys.reduce((s, k) => {
                     let x; try { x = GM_getValue(k, undefined); } catch (e) {}
                     return s + (x === undefined ? 0 : storedSize(x));
                 }, 0);
                 total += size;
                 const count = ['steamy34_sbmenu_open', 'steamy34_video', 'steamy34_settings', 'steamy34_lastsearch'].includes(key)
-                    ? null : key === 'steamy34_api' ? null : key === 'steamy34_favindex' ? (v && Array.isArray(v.posts) ? v.posts.length : 0) : key === 'steamy34_bl_account' ? (v && Array.isArray(v.tags) ? v.tags.length : 0) : storedCount(v);
+                    ? null : key === 'steamy34_api' ? null : key === 'steamy34_favindex' ? (v && Array.isArray(v.posts) ? v.posts.length : 0) : key === 'steamy34_bl_account' ? (v && Array.isArray(v.tags) ? v.tags.length : 0) : storedCount(key === DLHIST_KEY ? getDlHistory() : key === DLTHUMBS_KEY ? getDlThumbs() : v);
 
                 const row = document.createElement('div');
                 row.className = 's34-privacy-row' + (size ? '' : ' s34-privacy-empty');
@@ -17300,7 +17400,7 @@
                              'Your blacklist and your downloaded files are not touched.')) return;
                 const keys = typeof GM_listValues === 'function'
                     ? GM_listValues()
-                    : STORED_DATA.map(d => d[0]);
+                    : STORED_DATA.map(d => d[0]).concat(partKeys(DLHIST_KEY), partKeys(DLTHUMBS_KEY));
                 // (3.33.1) the blacklist really stays: rule34's cookie holds only about 4,000
                 // characters of it, the whole list (and what is blurred) is kept here
                 const keep = [BL_FULL_KEY, SOFT_KEY, BL_TIMES_KEY, BL_ACCOUNT_KEY];
@@ -18607,7 +18707,7 @@
         }, 6000);
     }
     // =====================================================================
-    //  DOWNLOADS WINDOW (Beta 3.8) - every post you downloaded, newest first
+    //  DOWNLOADS WINDOW (Beta 3.8) - every post you downloaded, by month (3.35)
     // =====================================================================
     // The sidebar tile where Settings used to be (Settings moved into the top
     // menu: "steamy34 Settings", on every page). Pictures: kept with each new
@@ -18615,22 +18715,42 @@
     // key the picture is looked up through the API (only for tiles you can
     // see), without one they show their number.
     const DLTHUMBS_KEY = 'steamy34_dlthumbs';
-    const DLTHUMBS_LIMIT = 6000;
+    const DLTHUMBS_LIMIT = 30000; // ((3.35) was 6,000 - in parts, like the download tags in file 23)
+    const DLTHUMBS_NEW = 4000;
+    const DLTHUMBS_PART = 2000;
     const DL_ICON_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>';
     const DLW_PAGE = 120;
+    const DLW_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-    function getDlThumbs() {
+    function newestDlThumbs() {
         try { const v = GM_getValue(DLTHUMBS_KEY, {}); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
     }
+    function getDlThumbs() {
+        const parts = readParts(DLTHUMBS_KEY);
+        return parts.length ? Object.assign({}, ...parts.reverse(), newestDlThumbs()) : newestDlThumbs();
+    }
+    // (3.28.3, a cleanup) the oldest downloads go first, not the lowest post numbers
+    // (newId: the download just made - its picture comes in before its date does)
+    function saveNewestDlThumbs(all, newId) {
+        let ids = Object.keys(all);
+        if (ids.length > DLTHUMBS_NEW) {
+            const dates = loadDownloaded() || {}, when = id => (id === String(newId) ? Date.now() : dates[id] || 0);
+            ids.sort((a, b) => when(a) - when(b));
+            while (ids.length > DLTHUMBS_NEW) {
+                const part = {};
+                ids.splice(0, DLTHUMBS_PART).forEach(id => { part[id] = all[id]; delete all[id]; });
+                addPart(DLTHUMBS_KEY, part, (DLTHUMBS_LIMIT - DLTHUMBS_NEW) / DLTHUMBS_PART);
+            }
+        }
+        GM_setValue(DLTHUMBS_KEY, all);
+    }
+    function setDlThumbs(all) { dropParts(DLTHUMBS_KEY); saveNewestDlThumbs(all); }
 
     function rememberDlThumb(id, src) {
         if (!id || !src || /^data:/.test(src)) return;
-        const all = getDlThumbs();
+        const all = newestDlThumbs();
         all[id] = src;
-        const ids = Object.keys(all);
-        // (3.28.3, a cleanup) the oldest downloads go first, not the lowest post numbers
-        if (ids.length > DLTHUMBS_LIMIT) { const when = loadDownloaded() || {}; ids.sort((a, b) => (when[a] || 0) - (when[b] || 0)).slice(0, ids.length - DLTHUMBS_LIMIT).forEach(k => delete all[k]); }
-        GM_setValue(DLTHUMBS_KEY, all);
+        saveNewestDlThumbs(all, id);
     }
 
     // A picture we already know from somewhere: kept, a collection, this page
@@ -18655,159 +18775,404 @@
         b.textContent = n ? n + (n === 1 ? ' post' : ' posts') : 'none yet';
     }
 
+    // Every download with what steamy34 knows about it: artist, characters and
+    // series from the download tags, the rest from collections that hold the post
+    function downloadsModel() {
+        const hist = new Map(getDlHistory().map(h => [String(h.id), h]));
+        const inColls = new Map();
+        getCollections().forEach(c => c.posts.forEach(p => { if (p.tags) inColls.set(String(p.id), (inColls.has(String(p.id)) ? inColls.get(String(p.id)) + ' ' : '') + p.tags); }));
+        const bl = blockedTagSet();
+        return downloadedList().map(p => {
+            const h = hist.get(p.id) || {}, extra = inColls.get(p.id) || '';
+            const typed = { artist: [].concat(h.artist || []), character: [].concat(h.character || []), copyright: [].concat(h.copyright || []) };
+            if (extra) extra.split(/\s+/).forEach(t => { const k = typed[tagTypes.get(t.toLowerCase())]; if (k && !k.includes(t)) k.push(t); });
+            const tags = typed.artist.concat(typed.character, typed.copyright);
+            const all = extra ? tags.join(' ') + ' ' + extra : tags.join(' ');
+            const day = new Date(p.time);
+            return Object.assign(p, typed, {
+                text: all.toLowerCase().replace(/_/g, ' '),
+                hit: all && bl.size ? blockedTagsOf(all, bl) : [],
+                // (very old marks may have no real date)
+                month: p.time > 9e11 ? day.getFullYear() * 12 + day.getMonth() : -1
+            });
+        });
+    }
+
+    // (3.35, the user's pick "mix of A and C") Months with a bar at the side to
+    // jump, tiles that say who it is, Sort, and a search box that shows whom it
+    // found. Only the months near what you see get their tiles: all others keep
+    // the exact space free, so the scroll bar and the jumps stay right.
     function openDownloadsWindow() {
         if (document.querySelector('.s34-dlw-overlay')) return;
         const w = openWindow({ cls: 's34-dlw-overlay s34-coll-overlay', icon: DL_ICON_SVG, title: 'Downloads', width: 820 });
-        let shown = DLW_PAGE;
-        let lookups = 0;
-        let showBlocked = false;      // (Beta 3.9.1) "Show blacklisted (N)"
-        let filterText = '';          // (Beta 3.9.2) filter by artist / character / series / #number
-        const shownNow = new Set();
-        // What's known about each download's tags: the download history (artist /
-        // character / series) and collections that hold the post
-        function knownTags() {
-            const map = {};
-            getDlHistory().forEach(h => { map[h.id] = [].concat(h.artist || [], h.character || [], h.copyright || []).join(' '); });
-            getCollections().forEach(c => c.posts.forEach(p => { if (p.tags) map[p.id] = (map[p.id] ? map[p.id] + ' ' : '') + p.tags; }));
-            return map;
+        const num = n => n.toLocaleString('en-US');
+        const phone = isPhoneLayout();
+        const CUT = phone ? 6 : 15; // tiles per month before "Show more"
+        const SORTS = { new: 'Newest first', old: 'Oldest first', az: 'Artist A–Z' };
+        const make = (cls, tag, text) => { const e = document.createElement(tag || 'div'); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
+        let model = [], thumbs = {}, known = [], list = [], sections = [];
+        let query = '', pick = null, sort = 'new', shown = DLW_PAGE, showBlocked = false;
+        let lookups = 0, onMonth = null, tileHeight = 0, io = null;
+        const more = {}, shownNow = new Set();
+        let scroller, bar, tools, ops, slim, input, hitList, sortMenu;
+
+        function load() {
+            model = CONFIG.trackDownloads ? downloadedList().length ? downloadsModel() : [] : [];
+            thumbs = getDlThumbs();
+            countKnown();
+        }
+        // Who's in there, most downloaded first (for the search box)
+        function countKnown() {
+            const count = new Map();
+            model.forEach(p => ['artist', 'character', 'copyright'].forEach(kind => p[kind].forEach(tag => {
+                const k = kind + ' ' + tag, x = count.get(k);
+                if (x) x.n++; else count.set(k, { kind, tag, name: prettyTag(tag).toLowerCase(), n: 1 });
+            })));
+            known = Array.from(count.values()).sort((a, b) => b.n - a.n);
         }
 
-        function render() {
-            const list = CONFIG.trackDownloads ? downloadedList() : [];
-            const thumbs = getDlThumbs();
-            w.setSub(list.length ? `${list.length} post${list.length === 1 ? '' : 's'} you downloaded · newest first` : 'Posts you download show up here');
+        // ---- Searching ----
+        function found() {
+            if (pick) return model.filter(p => p[pick.kind].includes(pick.tag));
+            const q = query.trim().toLowerCase().replace(/^#/, '');
+            if (!q) return model.slice();
+            if (/^\d+$/.test(q)) return model.filter(p => String(p.id).startsWith(q));
+            const words = q.replace(/_/g, ' ').split(/\s+/);
+            return model.filter(p => words.every(x => p.text.includes(x)));
+        }
+        const hitsOpen = () => hitList && hitList.style.display === 'block';
+        function closeHits() { if (hitList) hitList.style.display = 'none'; }
+        function showHits() {
+            const q = query.trim().toLowerCase().replace(/_/g, ' ');
+            const hits = !q || pick || /^#?\d+$/.test(q) ? [] : known.filter(k => k.name.includes(q)).slice(0, 7);
+            hitList.replaceChildren(...hits.map(k => {
+                const li = make('s34-ac-' + k.kind, 'li');
+                li.append(make('', 'b', prettyTag(k.tag)), make('', 'small', k.kind === 'copyright' ? 'series' : k.kind), make('', 'i', num(k.n)));
+                li.addEventListener('mousedown', e => { e.preventDefault(); choose(k); });
+                return li;
+            }));
+            hitList._hits = hits;
+            hitList.style.display = hits.length ? 'block' : 'none';
+        }
+        function choose(k) {
+            pick = k; query = prettyTag(k.tag); input.value = query;
+            clearTimeout(input._t);
+            closeHits(); fromStart();
+        }
+        function moveHit(step) {
+            const all = Array.from(hitList.children), at = all.findIndex(x => x.classList.contains('s34-ac-active'));
+            if (at >= 0) all[at].classList.remove('s34-ac-active');
+            const to = at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length;
+            all[to].classList.add('s34-ac-active');
+            all[to].scrollIntoView({ block: 'nearest' });
+        }
+        function buildSearch() {
+            const wrap = make('s34-ac-wrap s34-dlw-find');
+            input = make('s34-dlw-filter', 'input');
+            input.type = 'search'; input.autocomplete = 'off'; input.spellcheck = false;
+            input.placeholder = phone ? 'Artist, character, series, #number' : 'Filter: artist, character, series or #number';
+            input.setAttribute('aria-label', 'Search your downloads');
+            hitList = make('s34-ac-list', 'ul');
+            input.addEventListener('input', () => {
+                query = input.value; pick = null; showHits();
+                clearTimeout(input._t);
+                input._t = setTimeout(fromStart, 200);
+            });
+            input.addEventListener('focus', showHits);
+            input.addEventListener('blur', closeHits);
+            input.addEventListener('keydown', e => {
+                e.stopPropagation();
+                if (!hitsOpen()) return;
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); moveHit(e.key === 'ArrowDown' ? 1 : -1); }
+                else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const at = Array.from(hitList.children).findIndex(x => x.classList.contains('s34-ac-active'));
+                    choose(hitList._hits[Math.max(0, at)]);
+                }
+            });
+            wrap.append(input, hitList);
+            return wrap;
+        }
+        // Esc closes the open list first, then the window
+        function onEsc(e) {
+            if (e.key !== 'Escape' || w.overlay.classList.contains('s34-under-popup')) return;
+            if (!hitsOpen() && !(sortMenu && !sortMenu.hidden)) return;
+            e.preventDefault(); e.stopPropagation();
+            closeHits(); if (sortMenu) sortMenu.hidden = true;
+        }
+        function onAnyClick(e) { if (sortMenu && !sortMenu.hidden && !e.target.closest('.s34-dlw-sort')) sortMenu.hidden = true; }
+        window.addEventListener('keydown', onEsc, true);
+        document.addEventListener('click', onAnyClick, true);
+        w.onClose = () => { window.removeEventListener('keydown', onEsc, true); document.removeEventListener('click', onAnyClick, true); clearTimeout(input && input._t); if (io) io.disconnect(); };
+
+        function buildSort() {
+            const wrap = make('s34-coll-morewrap s34-dlw-sort'), open = make('', 'button', 'Sort: ' + SORTS[sort] + ' ▾');
+            sortMenu = make('s34-coll-menu');
+            sortMenu.hidden = true;
+            Object.keys(SORTS).forEach(k => {
+                const b = make('', 'button', (sort === k ? '✓ ' : '') + SORTS[k]);
+                b.dataset.sort = k;
+                b.addEventListener('click', () => { sort = k; buildOps(); fromStart(); });
+                sortMenu.appendChild(b);
+            });
+            open.addEventListener('click', () => { sortMenu.hidden = !sortMenu.hidden; });
+            wrap.append(open, sortMenu);
+            return wrap;
+        }
+        function buildOps() {
+            ops.replaceChildren(buildSort());
+            blacklistToggle(ops, model.filter(p => p.hit.length).length, showBlocked, v => { showBlocked = v; buildOps(); draw(); });
+        }
+        // "Mark a folder as downloaded" + "Look at my older downloads too"
+        function buildSlim() {
+            slim.replaceChildren();
+            addFolderImport(slim, reload); // (3.23)
+            addOlderLookAlikes(slim);      // (3.29)
+        }
+
+        // ---- The window ----
+        function build() {
             w.body.replaceChildren();
+            w.overlay.classList.toggle('s34-dlw-full', !!model.length);
+            scroller = make('s34-dlw-scroll'); bar = make('s34-dlw-bar'); slim = make('s34-dlw-slim');
             if (!CONFIG.trackDownloads) {
-                const e = document.createElement('div');
-                e.className = 's34-win-empty';
-                e.textContent = '"Remember downloaded posts" is off (Settings → Downloads) – turn it on and your downloads collect here.';
-                w.body.appendChild(e);
+                w.setSub('Posts you download show up here');
+                w.body.appendChild(make('s34-win-empty', 'div', '"Remember downloaded posts" is off (Settings → Downloads) – turn it on and your downloads collect here.'));
                 return;
             }
-            const tagsOf = knownTags();
-            const blSet = blockedTagSet();
-            const hitOf = id => (tagsOf[id] ? blockedTagsOf(tagsOf[id], blSet) : []);
-            const blCount = list.filter(p => hitOf(p.id).length).length;
-            if (list.length) {
-                const bar = document.createElement('div');
-                bar.className = 's34-win-tools';
-                bar.innerHTML = '<input type="search" class="s34-dlw-filter" placeholder="Filter: artist, character, series or #number" autocomplete="off" spellcheck="false"><span class="s34-grow"></span>';
-                const fi = bar.querySelector('input');
-                fi.value = filterText;
-                fi.addEventListener('keydown', e => e.stopPropagation());
-                fi.addEventListener('input', () => {
-                    filterText = fi.value;
-                    clearTimeout(fi._t);
-                    fi._t = setTimeout(() => { render(); const again = w.body.querySelector('.s34-dlw-filter'); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } }, 250);
+            buildSlim();
+            if (!model.length) {
+                w.setSub('Posts you download show up here');
+                w.body.append(slim, make('s34-win-empty', 'div', 'Nothing yet – download a post (popup, post page, or the ⬇ on a thumbnail) and it shows up here.'));
+                return;
+            }
+            tools = make('s34-win-tools');
+            ops = make('s34-win-tools s34-dlw-ops');
+            tools.appendChild(buildSearch());
+            if (!phone) tools.appendChild(ops); // (on a phone they scroll with the list, see draw)
+            buildOps();
+            const split = make('s34-dlw-split');
+            split.append(scroller, bar);
+            w.body.append(tools, split);
+            let waiting = false;
+            scroller.addEventListener('scroll', () => {
+                if (waiting) return;
+                waiting = true;
+                requestAnimationFrame(() => { waiting = false; if (scroller.isConnected) { fillNear(); markMonth(); } });
+            }, { passive: true });
+            draw();
+        }
+        function fromStart() {
+            shown = DLW_PAGE;
+            Object.keys(more).forEach(k => delete more[k]);
+            draw(); scroller.scrollTop = 0; fillNear(); markMonth();
+        }
+        // (a new list of downloads: marked, undone)
+        function reload() {
+            const y = scroller ? scroller.scrollTop : 0;
+            load(); build();
+            if (model.length) { scroller.scrollTop = y; fillNear(); markMonth(); }
+        }
+        // Only this one post went or came back: search, sorting and place stay
+        function changeOne(p, back) {
+            model = model.filter(x => x.id !== p.id);
+            if (back) { const at = model.findIndex(x => x.time < p.time); model.splice(at < 0 ? model.length : at, 0, p); }
+            countKnown();
+            if (!model.length || !scroller || !scroller.isConnected) { build(); return; }
+            buildOps(); draw();
+        }
+
+        function draw() {
+            const y = scroller.scrollTop;
+            if (io) io.disconnect();
+            io = lookupWatcher();
+            list = found();
+            sections = []; onMonth = null;
+            const total = model.length, posts = num(total) + ' post' + (total === 1 ? '' : 's') + ' you downloaded';
+            w.setSub(list.length < total ? `${num(list.length)} of ${posts}` : posts + (sort === 'az' ? ' · by artist' : ' · by month'));
+            const rows = phone ? [ops, slim] : [slim];
+            if (!list.length) rows.push(make('s34-win-empty', 'div', `Nothing matches "${query.trim()}". Older downloads don't always know their artist.`));
+            if (sort === 'az') {
+                const name = p => prettyTag(p.artist[0] || '').toLowerCase();
+                list = list.map(p => [name(p), p]).sort((a, b) => (!a[0]) - (!b[0]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : b[1].time - a[1].time)).map(x => x[1]);
+                const grid = make('s34-tiles');
+                grid.append(...list.slice(0, shown).map((p, n) => tile(p, n)));
+                rows.push(grid);
+                if (list.length > shown) rows.push(moreButton(`Show more (${num(list.length - shown)})`, () => { shown += DLW_PAGE; draw(); }));
+                bar.replaceChildren(); bar.hidden = true;
+                scroller.replaceChildren(...rows);
+            } else {
+                const months = new Map();
+                list.forEach(p => { if (!months.has(p.month)) months.set(p.month, []); months.get(p.month).push(p); });
+                const up = sort === 'old' ? 1 : -1;
+                const order = Array.from(months.keys()).sort((a, b) => (a < 0) - (b < 0) || (a - b) * up);
+                if (up > 0) months.forEach(ps => ps.reverse());
+                list = [].concat(...order.map(k => months.get(k)));
+                let start = 0;
+                order.forEach(k => {
+                    const ps = months.get(k), head = make('s34-dlw-month'), grid = make('s34-tiles');
+                    head.append(make('', 'b', monthName(k)), make('', 'span', num(ps.length)));
+                    const s = { k, ps, head, grid, start, n: Math.min(ps.length, more[k] || CUT), full: false };
+                    start += ps.length;
+                    sections.push(s);
+                    rows.push(head, grid);
+                    if (ps.length > s.n) rows.push(moreButton(`Show more (${num(ps.length - s.n)} from ${k < 0 ? 'before' : DLW_MONTHS[k % 12]})`, () => { more[k] = s.n + 60; draw(); }));
                 });
-                blacklistToggle(bar, blCount, showBlocked, v => { showBlocked = v; render(); });
-                w.body.appendChild(bar);
+                bar.hidden = !order.length;
+                scroller.replaceChildren(...rows);
+                if (sections.length) fill(sections[0]);
+                holdSpace();
             }
-            addFolderImport(w.body, render); // (3.23) mark a folder of saved posts as downloaded
-            addOlderLookAlikes(w.body);      // (3.29) the look-alike question: older downloads too
-            // the filter: words in the known tags, or a post number
-            const q = filterText.trim().toLowerCase().replace(/^#/, '');
-            if (q) {
-                const words = q.split(/\s+/).map(x => x.replace(/ /g, '_'));
-                const keep = p => /^\d+$/.test(q) ? String(p.id).startsWith(q)
-                    : words.every(wd => (tagsOf[p.id] || '').toLowerCase().replace(/_/g, ' ').includes(wd.replace(/_/g, ' ')));
-                list.splice(0, list.length, ...list.filter(keep));
-                if (!list.length) {
-                    const e = document.createElement('div');
-                    e.className = 's34-win-empty';
-                    e.textContent = 'Nothing matches "' + filterText.trim() + '". (Older downloads only know their artist, characters and series.)';
-                    w.body.appendChild(e);
-                }
-            }
-            const tiles = document.createElement('div');
-            tiles.className = 's34-tiles';
-            if (!list.length && !q) {
-                const e = document.createElement('div');
-                e.className = 's34-win-empty';
-                e.textContent = 'Nothing yet – download a post (popup, post page, or the ⬇ on a thumbnail) and it shows up here.';
-                tiles.appendChild(e);
-            }
-            const part = list.slice(0, shown);
-            // The popup gets small stand-in thumbnails, ← / → go through your downloads
-            const proxies = part.map(p => {
+            scroller.scrollTop = y;
+            fillNear(); markMonth();
+        }
+        const monthName = k => (k < 0 ? 'No date known' : DLW_MONTHS[k % 12] + ' ' + Math.floor(k / 12));
+        function moreButton(text, go) { const b = make('s34-win-more', 'button', text); b.addEventListener('click', go); return b; }
+
+        // ---- Only what's near gets its tiles ----
+        function fill(s) {
+            if (s.full) return;
+            s.full = true;
+            s.grid.style.minHeight = '';
+            s.grid.append(...s.ps.slice(0, s.n).map((p, i) => tile(p, s.start + i)));
+        }
+        // (the row's own height: measured on screen it's too small while the window grows open)
+        const rowHeight = s => (s ? parseFloat(getComputedStyle(s.grid).gridTemplateRows) || 0 : 0);
+        function holdSpace() {
+            const first = sections.find(s => s.full && s.grid.firstChild);
+            const h = rowHeight(first);
+            if (!h) return;
+            tileHeight = h;
+            const st = getComputedStyle(first.grid), gap = parseFloat(st.rowGap) || 0, cols = st.gridTemplateColumns.split(' ').length;
+            sections.forEach(s => { if (!s.full) { const r = Math.ceil(s.n / cols); s.grid.style.minHeight = (r * h + (r - 1) * gap) + 'px'; } });
+        }
+        function fillNear() {
+            if (!sections.length) return;
+            const now = rowHeight(sections.find(s => s.full && s.grid.firstChild));
+            if (now && Math.abs(now - tileHeight) > 0.5) holdSpace(); // (the window became wider or narrower)
+            const from = scroller.scrollTop - 700, to = scroller.scrollTop + (scroller.clientHeight || 800) + 700;
+            sections.filter(s => !s.full && s.head.offsetTop < to && s.grid.offsetTop + s.grid.offsetHeight > from).forEach(fill);
+        }
+
+        // ---- The bar: years, and the months of the open one ----
+        function markMonth() {
+            if (!sections.length) return;
+            const at = scroller.scrollTop + 60, end = scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+            let s = sections[0];
+            sections.forEach(x => { if (x.head.offsetTop <= at) s = x; });
+            // (the last months are too short to reach the top: a jump there still counts)
+            if (end && jumped != null && sections.some(x => x.k === jumped)) s = sections.find(x => x.k === jumped); else if (!end) jumped = null;
+            paintBar(s.k);
+        }
+        let jumped = null;
+        const yearOf = k => (k < 0 ? -1 : Math.floor(k / 12));
+        function paintBar(k) {
+            if (k === onMonth) return;
+            onMonth = k;
+            const years = Array.from(new Set(sections.map(s => yearOf(s.k))));
+            bar.replaceChildren();
+            years.forEach(y => {
+                const mine = sections.filter(s => yearOf(s.k) === y);
+                const b = make('s34-dlw-year' + (y < 0 && k < 0 ? ' s34-on' : ''), 'button', y < 0 ? 'No date' : String(y));
+                b.addEventListener('click', () => jump(mine[0]));
+                bar.appendChild(b);
+                if (y >= 0 && y === yearOf(k)) mine.forEach(s => {
+                    const m = make(s.k === k ? 's34-on' : '', 'button', DLW_MONTHS[s.k % 12].slice(0, 3));
+                    m.setAttribute('aria-label', monthName(s.k));
+                    m.addEventListener('click', () => jump(s));
+                    bar.appendChild(m);
+                });
+            });
+            const on = bar.querySelector('.s34-on');
+            if (on) { const t = on.offsetTop - bar.offsetTop; if (t < bar.scrollTop || t + on.offsetHeight > bar.scrollTop + bar.clientHeight) bar.scrollTop = t - bar.clientHeight / 2; }
+        }
+        function jump(s) {
+            jumped = s.k;
+            scroller.scrollTop = s.head.offsetTop - 4;
+            fillNear(); markMonth();
+        }
+
+        // ---- One download ----
+        function dayText(p) {
+            if (p.month < 0) return '';
+            const d = new Date(p.time);
+            return ' · ' + d.getDate() + ' ' + DLW_MONTHS[d.getMonth()].slice(0, 3) + (sort === 'az' ? ' ' + d.getFullYear() : '');
+        }
+        function tile(p, n) {
+            const el = make('s34-tile'), link = make('', 'a');
+            el.dataset.id = p.id;
+            link.href = postPageUrl(p.id);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.addEventListener('click', e => {
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                w.overlay.classList.add('s34-under-popup');
+                openInPopup(n);
+            });
+            const src = knownThumb(p.id, thumbs);
+            link.appendChild(thumbOrPlaceholder(src, p.id));
+            if (!src) { el.classList.add('s34-tile-nopic'); if (io) io.observe(el); }
+            const cap = make('s34-tile-cap');
+            const who = p.character.length ? p.character : p.copyright;
+            cap.append(
+                p.artist.length ? make('s34-tile-title', 'div', p.artist.map(prettyTag).join(', ')) : make('s34-tile-title s34-dlw-unknown', 'div', 'no artist known'),
+                make('s34-dlw-who', 'div', who.map(t => prettyTag(t).replace(/(.) \(.*/, '$1')).join(', ')),
+                make('s34-tile-sub', 'div', '#' + p.id + dayText(p)));
+            const acts = make('s34-tile-acts'), rm = make('', 'button', '×');
+            rm.setAttribute('aria-label', 'Forget this download (the file stays on your computer)');
+            rm.addEventListener('click', () => {
+                unmarkDownloaded([p.id]);
+                showDownloadedState();
+                updateDownloadsCount();
+                changeOne(p, false);
+                showToast('Forgotten – the file itself stays where it is.', 'Undo', () => {
+                    markDownloadedOnly([p.id]);
+                    loadDownloaded(); downloaded[p.id] = p.time; GM_setValue(DOWNLOADED_KEY, downloaded);
+                    showDownloadedState(); updateDownloadsCount(); if (w.overlay.isConnected) changeOne(p, true);
+                });
+            });
+            acts.appendChild(rm);
+            el.append(link, cap, acts);
+            if (p.hit.length && !showBlocked && !shownNow.has(p.id)) coverBlockedTile(el, link, p.hit, () => { shownNow.add(p.id); uncoverTile(el); });
+            return el;
+        }
+
+        // The popup gets small stand-in thumbnails, ← / → go through your downloads
+        // in the order shown (200 each way, more when you get there)
+        function openInPopup(at) {
+            const posts = list, pics = thumbs;
+            const stand = p => {
                 const s = document.createElement('span');
                 s.className = 'thumb';
                 s.innerHTML = '<a></a>';
                 s.firstChild.href = postPageUrl(p.id);
                 const im = new Image();
                 im.alt = '';
-                const src = knownThumb(p.id, thumbs);
+                im.loading = 'lazy'; // (never on the page itself: nothing loads for the 400)
+                const src = knownThumb(p.id, pics);
                 if (src) im.src = src;
                 s.dataset.s34TypeUnknown = '1';
                 s.firstChild.appendChild(im);
                 return s;
+            };
+            const from = Math.max(0, at - 200);
+            const stands = posts.slice(from, at + 200).map(stand);
+            const left = () => from + stands.length < posts.length;
+            openPopup(stands[at - from], {
+                thumbs: () => stands,
+                state: () => (left() ? 'more' : 'done'),
+                more: () => { stands.push(...posts.slice(from + stands.length, from + stands.length + 200).map(stand)); }
             });
-            const popupList = { thumbs: () => proxies, state: () => 'done', more: () => {} };
-            part.forEach((p, n) => {
-                const tile = document.createElement('div');
-                tile.className = 's34-tile';
-                tile.dataset.id = p.id;
-                const link = document.createElement('a');
-                link.href = postPageUrl(p.id);
-                link.target = '_blank';
-                link.rel = 'noopener';
-                link.title = 'Open the post (Ctrl + click: the post page in a new tab)';
-                link.addEventListener('click', e => {
-                    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    w.overlay.classList.add('s34-under-popup');
-                    openPopup(proxies[n], popupList);
-                });
-                const src = knownThumb(p.id, thumbs);
-                link.appendChild(thumbOrPlaceholder(src, p.id));
-                if (!src) tile.classList.add('s34-tile-nopic');
-                const cap = document.createElement('div');
-                cap.className = 's34-tile-cap';
-                cap.innerHTML = '<div class="s34-tile-title"></div><div class="s34-tile-sub"></div>';
-                cap.firstChild.textContent = '#' + p.id;
-                cap.lastChild.textContent = 'downloaded ' + timeAgo(p.time);
-                const acts = document.createElement('div');
-                acts.className = 's34-tile-acts';
-                const rm = document.createElement('button');
-                rm.type = 'button';
-                rm.textContent = '×';
-                rm.title = 'Forget this download (the file stays on your computer)';
-                rm.addEventListener('click', () => {
-                    unmarkDownloaded([p.id]);
-                    showDownloadedState();
-                    updateDownloadsCount();
-                    render();
-                    showToast('Forgotten – the file itself stays where it is.', 'Undo', () => {
-                        markDownloadedOnly([p.id]);
-                        loadDownloaded(); downloaded[p.id] = p.time; GM_setValue(DOWNLOADED_KEY, downloaded);
-                        showDownloadedState(); updateDownloadsCount(); if (w.overlay.isConnected) render();
-                    });
-                });
-                acts.appendChild(rm);
-                tile.append(link, cap, acts);
-                const hit = hitOf(p.id);
-                if (hit.length && !showBlocked && !shownNow.has(p.id)) coverBlockedTile(tile, link, hit, () => { shownNow.add(p.id); uncoverTile(tile); });
-                tiles.appendChild(tile);
-            });
-            w.body.appendChild(tiles);
-            if (list.length > shown) {
-                const more = document.createElement('button');
-                more.type = 'button';
-                more.className = 's34-win-more';
-                more.textContent = `Show more (${list.length - shown} older)`;
-                more.addEventListener('click', () => { shown += DLW_PAGE; render(); });
-                w.body.appendChild(more);
-            }
-            findMissingPictures(tiles);
         }
 
         // Older downloads without a picture: with an API key, look them up
         // (only the tiles you can see, one at a time, within the API's limit)
-        function findMissingPictures(tiles) {
-            if (!hasApiKey()) return;
-            const io = new IntersectionObserver(entries => entries.forEach(async en => {
+        function lookupWatcher() {
+            if (!hasApiKey()) return null;
+            const watcher = new IntersectionObserver(entries => entries.forEach(async en => {
                 if (!en.isIntersecting) return;
-                io.unobserve(en.target);
+                watcher.unobserve(en.target);
                 if (lookups > 60 || !w.overlay.isConnected) return;
                 lookups++;
                 const id = en.target.dataset.id;
@@ -18817,16 +19182,65 @@
                     const src = raw && String(raw.preview_url || '');
                     if (!src) return;
                     rememberDlThumb(id, src);
+                    thumbs[id] = src;
                     const box = en.target.querySelector('.s34-tile-img');
-                    if (box) { box.textContent = ''; const im = new Image(); im.alt = ''; im.src = src; box.appendChild(im); }
+                    if (box) { const cover = box.querySelector('.s34-tile-blcover'), im = new Image(); im.alt = ''; im.src = src; box.replaceChildren(im); if (cover) box.appendChild(cover); }
                     en.target.classList.remove('s34-tile-nopic');
                 } catch (e) {}
-            }), { root: w.body });
-            tiles.querySelectorAll('.s34-tile-nopic').forEach(t => io.observe(t));
+            }), { root: scroller });
+            return watcher;
         }
 
-        render();
+        load();
+        build();
     }
+
+    const DLW_CSS = `
+        .s34-dlw-full .s34-win { height: min(86vh, 860px); }
+        .s34-dlw-full .s34-win-body { flex: 1; min-height: 0; overflow: hidden; }
+        .s34-dlw-full .s34-win-body > * { flex: none; }
+        .s34-dlw-find { flex: 1 1 240px; width: auto; }
+        .s34-dlw-find .s34-dlw-filter { width: 100%; box-sizing: border-box; }
+        .s34-dlw-find ul.s34-ac-list li { display: flex; gap: 10px; align-items: center; padding: 7px 10px !important; font-size: 13px; }
+        .s34-dlw-find li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .s34-dlw-find li small { opacity: .75; }
+        .s34-dlw-find li i { min-width: 26px; text-align: right; font-style: normal; font-weight: 700; }
+        .s34-dlw-ops button { white-space: nowrap; }
+        .s34-win .s34-dlw-sort .s34-coll-menu { min-width: 160px; }
+        .s34-dlw-slim { display: flex; flex-wrap: wrap; gap: 8px; }
+        .s34-dlw-slim .s34-fi { margin: 0; padding: 0; border: none; background: none !important; }
+        .s34-dlw-slim .s34-fi:has(.s34-fi-result), .s34-dlw-slim .s34-fi-say { flex: 1 1 100%; padding: 10px 12px; border: 1px solid var(--s34-border, rgba(255,255,255,.1)); background-color: var(--s34-panel-2, #26262c) !important; }
+        .s34-dlw-slim .s34-fi-hint { display: none; }
+        .s34-dlw-slim .s34-fi-say .s34-fi-hint { display: block; }
+        .s34-dlw-split { flex: 1 !important; min-height: 0; display: flex; gap: 12px; }
+        .s34-dlw-scroll { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; position: relative; padding-right: 6px; }
+        .s34-dlw-scroll > * { flex: none; }
+        .s34-dlw-month { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 -2px; }
+        .s34-dlw-month b { font-size: 15px; }
+        .s34-dlw-month span { font-size: 12px; opacity: .55; }
+        .s34-dlw-who { font-size: 11.5px; line-height: 16px; min-height: 16px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .s34-dlw-overlay .s34-tile-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .s34-dlw-unknown { font-style: italic; opacity: .5; }
+        .s34-win .s34-dlw-scroll .s34-win-more { margin: 0 auto; }
+        .s34-dlw-bar { flex: none; width: 58px; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; }
+        .s34-dlw-bar::-webkit-scrollbar { display: none; }
+        .s34-dlw-bar[hidden] { display: none; }
+        .s34-win .s34-dlw-bar button { flex: none; height: 28px; padding: 0 8px !important; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none; color: inherit !important; font: 500 12px system-ui, sans-serif; text-align: right; white-space: nowrap; opacity: .6; cursor: pointer; }
+        .s34-win .s34-dlw-bar button.s34-dlw-year { font-weight: 800; font-size: 13px; opacity: 1; }
+        .s34-win .s34-dlw-bar button:hover { opacity: 1; }
+        .s34-win .s34-dlw-bar button.s34-on { opacity: 1; font-weight: 800; box-shadow: inset 3px 0 0 var(--s34n-acc, #ff5f8f); }
+        @media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+            .s34-dlw-find { flex-basis: 100%; }
+            .s34-dlw-split { gap: 6px; }
+            .s34-dlw-scroll { padding-right: 0; }
+            .s34-dlw-bar { width: 44px; }
+            .s34-win .s34-dlw-bar button { padding: 0 4px !important; }
+            .s34-win .s34-dlw-bar button.s34-dlw-year { font-size: 12px; }
+            .s34-win .s34-dlw-sort .s34-coll-menu { left: 0; right: auto; }
+        }
+        @media (max-width: 760px) { .s34-dlw-scroll .s34-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    `;
+    { const st = document.createElement('style'); st.id = 's34-downloads-window'; st.textContent = pageCss(DLW_CSS); (document.head || document.documentElement).appendChild(st); }
 
     // Settings in rule34's top menu ("steamy34 Settings"), on every page with
     // that menu (computers - on phones it folds into ☰, which has Settings).
@@ -18876,6 +19290,38 @@
         const img = state && state.thumb && state.thumb.querySelector('img');
         return img ? (img.getAttribute('src') || img.dataset.s34Src || '') : '';
     }
+
+    // ---- (3.35) The page behind an open window stays where it is ----
+    // At the end of a window's list, or beside it, the wheel used to scroll the
+    // page behind. Works for every window and the popup: each one gets its guard
+    // when the mouse first moves over it, so scrolling the page itself stays quick.
+    const GUARDED = '.s34-overlay, .s34-pv-overlay';
+    const guardedWindows = new WeakSet();
+    function scrollersIn(el, top) {
+        const list = [];
+        for (let x = el; x && x.nodeType === 1; x = x.parentElement) {
+            if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) list.push(x);
+            if (x === top) break;
+        }
+        return list;
+    }
+    function guardWindow(e) {
+        const top = e.target && e.target.closest && e.target.closest(GUARDED);
+        if (!top || guardedWindows.has(top)) return;
+        guardedWindows.add(top);
+        top.addEventListener('wheel', ev => {
+            if (ev.ctrlKey || !ev.deltaY || ev.defaultPrevented) return; // (Ctrl: the browser's zoom)
+            const moves = scrollersIn(ev.target, top).some(x => (ev.deltaY > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 0));
+            if (!moves) ev.preventDefault();
+        }, { passive: false });
+    }
+    ['mouseover', 'wheel'].forEach(t => document.addEventListener(t, guardWindow, { passive: true, capture: true }));
+    // Touch: the outermost list of the window keeps the swipe (lists inside it still hand over to it)
+    document.addEventListener('touchstart', e => {
+        const top = e.target && e.target.closest && e.target.closest(GUARDED);
+        const last = top && scrollersIn(e.target, top).pop();
+        if (last) last.style.overscrollBehaviorY = 'contain';
+    }, { passive: true, capture: true });
 
     // ---- A window in the same style as the blacklist window ----
     function openWindow({ cls, icon, title, width }) {
@@ -18966,22 +19412,61 @@
         return ok;
     }
 
-    // ---- Download tags (newest first; post, tags, time) - for Stats ----
-    const DLHIST_KEY = 'steamy34_dlhistory';
-    const DLHIST_LIMIT = 3000;
+    // ---- Long lists in parts (3.35) ----
+    // Written on every download, one list of 30,000 entries would cost about
+    // 28 ms each time (more on a phone). So the newest stay under the old key, and
+    // when that gets long its oldest entries move into a part of their own, which
+    // isn't touched again. <key>_parts lists the part numbers, newest first.
+    function partNumbers(key) {
+        try { const v = GM_getValue(key + '_parts', []); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function readParts(key) {
+        return partNumbers(key).map(n => { try { return GM_getValue(key + '_' + n, null); } catch (e) { return null; } }).filter(v => v && typeof v === 'object');
+    }
+    // (the part first, then the list of parts: closing the page in between loses nothing)
+    function addPart(key, value, keep) {
+        const nums = partNumbers(key), n = nums.reduce((m, x) => Math.max(m, x), 0) + 1;
+        GM_setValue(key + '_' + n, value);
+        nums.unshift(n);
+        const gone = nums.splice(keep);
+        GM_setValue(key + '_parts', nums);
+        gone.forEach(x => deleteStored(key + '_' + x, null));
+    }
+    // Every stored name a list uses
+    function partKeys(key) { return [key, key + '_parts'].concat(partNumbers(key).map(n => key + '_' + n)); }
+    function dropParts(key) { partKeys(key).slice(1).reverse().forEach(k => deleteStored(k, null)); }
 
+    // ---- Download tags (newest first; post, tags, time) - for Stats and the Downloads window ----
+    const DLHIST_KEY = 'steamy34_dlhistory';
+    const DLHIST_LIMIT = 30000; // ((3.35) was 3,000)
+    const DLHIST_NEW = 2000;    // so many in the newest list ...
+    const DLHIST_PART = 1000;   // ... then this many move into a part
+
+    function newestDlHistory() {
+        try { const v = GM_getValue(DLHIST_KEY, []); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
     function getDlHistory() {
-        try {
-            const v = GM_getValue(DLHIST_KEY, []);
-            return Array.isArray(v) ? v : [];
-        } catch (e) { return []; }
+        const parts = readParts(DLHIST_KEY).filter(Array.isArray), all = newestDlHistory();
+        if (!parts.length) return all;
+        const seen = new Set(), list = [];
+        [all].concat(parts).forEach(p => p.forEach(h => { if (h && h.id && !seen.has(String(h.id))) { seen.add(String(h.id)); list.push(h); } }));
+        return list;
+    }
+    function saveNewestDlHistory(list) {
+        while (list.length > DLHIST_NEW) addPart(DLHIST_KEY, list.splice(-DLHIST_PART), (DLHIST_LIMIT - DLHIST_NEW) / DLHIST_PART);
+        GM_setValue(DLHIST_KEY, list);
+    }
+    // The whole list at once (a backup or sync code was read in)
+    function setDlHistory(list) {
+        dropParts(DLHIST_KEY);
+        saveNewestDlHistory(list.slice(0, DLHIST_LIMIT));
     }
 
     // Only the tags of each download are kept - Stats builds its
     // "top artists / characters / series" from them
     function addDlHistory(id, info) {
         if (!id) return;
-        const list = getDlHistory().filter(h => h.id !== id);
+        const list = newestDlHistory().filter(h => h.id !== id);
         const tags = (info && info.tags) || {};
         list.unshift({
             id,
@@ -18990,14 +19475,14 @@
             character: (tags.character || []).slice(0, 5),
             copyright: (tags.copyright || []).slice(0, 5)
         });
-        GM_setValue(DLHIST_KEY, list.slice(0, DLHIST_LIMIT));
+        saveNewestDlHistory(list);
         updateHubCounts();
     }
 
     // Older versions also stored preview pictures here (for the removed
     // download history window) - drop them, keep only what Stats needs
     function trimDlHistory() {
-        const list = getDlHistory();
+        const list = newestDlHistory();
         if (!list.some(h => h.thumb || h.fallback || h.checked)) return;
         GM_setValue(DLHIST_KEY, list.map(h => ({
             id: h.id, time: h.time, artist: h.artist || [], character: h.character || [], copyright: h.copyright || []
@@ -20747,6 +21232,7 @@
         const num = n => n.toLocaleString('en-US');
         const noPicText = n => (n ? ` ${num(n)} older one${n === 1 ? ' has' : 's have'} no picture steamy34 knows.` : '');
         const running = () => {
+            row.classList.add('s34-fi-say');
             row.innerHTML = '<div class="s34-la-prog"><div class="s34-la-prog-text"></div><div class="s34-la-bar"><i></i></div><button type="button" class="s34-btn">Stop</button></div>';
             const job = laOldJob;
             job.show = () => {
@@ -20763,6 +21249,7 @@
         };
         const idle = last => {
             const s = laOldTodo();
+            row.classList.toggle('s34-fi-say', !!last); // ((3.35) the Downloads window shows the text only when it's news)
             if (!s.todo.length && !last) { row.remove(); return; }
             row.innerHTML = (s.todo.length ? `<button type="button" class="s34-fi-pick">${LA_ICON}<span>Look at my older downloads too</span></button>` : '') + '<span class="s34-fi-hint"></span>';
             row.querySelector('.s34-fi-hint').textContent = s.todo.length
@@ -23103,6 +23590,16 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.35', date: '2026-12-25', notify: true, items: [
+            'Find your old downloads: the Downloads window goes by month now, with a bar at the side – click a year or a month and you\'re there.',
+            'Every tile says who it is: artist, character, post number and day. "Sort" turns the months round or lists everything by artist, A–Z.',
+            'The search in it shows the artists, characters and series it found while you type, each with how many you have.',
+            'steamy34 remembers the artist, characters and series of your last 30,000 downloads (it was 3,000), and as many of their pictures – also for Stats. What was already forgotten says "no artist known".',
+            '← / → in the popup go through all your downloads, not only the ones on screen.',
+            'Phones: pictures in the list are sharp now. Posts on screen load rule34\'s medium picture instead of a stretched thumbnail (Settings → Posts page → "Phones: sharp pictures in the list" turns it off; Data saver does too).',
+            'Phones: settings with a long menu no longer squeeze their text to one letter per line.',
+            'Scrolling to the end of a window no longer scrolls the page behind it.'
+        ] },
         { v: 'Beta 3.34', date: '2026-12-25', notify: true, items: [
             'Look-alikes tell much better what is the same picture: a brighter, more colourful or slightly cropped copy, or one with a thin border, counts as a re-upload now.',
             'And one small changed part (a face, a body part, a text bubble) is more often seen as another version. Your own answers stay and always win. Pairs are measured again as you meet them.',
@@ -25619,6 +26116,7 @@
         removeTagTooltips(tiles);
         // hover: the full-quality picture / the video playing, like on the posts page
         if (CONFIG.hoverPreview || CONFIG.hoverHighRes) setupHoverPreview(tiles);
+        setupSharpThumbs(tiles);
         setupHoverInfo(tiles);
         addTagCounts(tiles);
         if (CONFIG.thumbBadges) addThumbBadges(tiles);
@@ -26038,6 +26536,7 @@
         setThumbRatios(tiles);
         removeTagTooltips(tiles);
         if (CONFIG.hoverPreview || CONFIG.hoverHighRes) setupHoverPreview(tiles); // (as on the posts page)
+        setupSharpThumbs(tiles);
         setupHoverInfo(tiles);
         addTagCounts(tiles);
         if (CONFIG.thumbBadges) addThumbBadges(tiles);
@@ -30594,6 +31093,7 @@
         step(() => { if (isPostView) setupPostVideoControls(); }); // (3.19) steamy34's video bar
         step(() => { if (isPostView) openEditFromHash(); }); // (3.19) "Edit the post's tags" from the tag menu
         step(() => { if ((CONFIG.hoverPreview || CONFIG.hoverHighRes) && !isPostView) setupHoverPreview(); });
+        step(() => { if (!isPostView) setupSharpThumbs(); });
         step(() => { if (CONFIG.blocklistButtons) addBlocklistButtons(); });
         step(() => { rememberSearch(); });
         step(() => { if (isPostView && CONFIG.addToSearchButtons) addSearchButtons(); });

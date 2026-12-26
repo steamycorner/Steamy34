@@ -231,6 +231,7 @@
         step(() => { if (isPostView) setupPostVideoControls(); }); // (3.19) steamy34's video bar
         step(() => { if (isPostView) openEditFromHash(); }); // (3.19) "Edit the post's tags" from the tag menu
         step(() => { if ((CONFIG.hoverPreview || CONFIG.hoverHighRes) && !isPostView) setupHoverPreview(); });
+        step(() => { if (!isPostView) setupSharpThumbs(); });
         step(() => { if (CONFIG.blocklistButtons) addBlocklistButtons(); });
         step(() => { rememberSearch(); });
         step(() => { if (isPostView && CONFIG.addToSearchButtons) addSearchButtons(); });

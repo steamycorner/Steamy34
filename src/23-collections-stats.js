@@ -21,6 +21,38 @@
         return img ? (img.getAttribute('src') || img.dataset.s34Src || '') : '';
     }
 
+    // ---- (3.35) The page behind an open window stays where it is ----
+    // At the end of a window's list, or beside it, the wheel used to scroll the
+    // page behind. Works for every window and the popup: each one gets its guard
+    // when the mouse first moves over it, so scrolling the page itself stays quick.
+    const GUARDED = '.s34-overlay, .s34-pv-overlay';
+    const guardedWindows = new WeakSet();
+    function scrollersIn(el, top) {
+        const list = [];
+        for (let x = el; x && x.nodeType === 1; x = x.parentElement) {
+            if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) list.push(x);
+            if (x === top) break;
+        }
+        return list;
+    }
+    function guardWindow(e) {
+        const top = e.target && e.target.closest && e.target.closest(GUARDED);
+        if (!top || guardedWindows.has(top)) return;
+        guardedWindows.add(top);
+        top.addEventListener('wheel', ev => {
+            if (ev.ctrlKey || !ev.deltaY || ev.defaultPrevented) return; // (Ctrl: the browser's zoom)
+            const moves = scrollersIn(ev.target, top).some(x => (ev.deltaY > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 0));
+            if (!moves) ev.preventDefault();
+        }, { passive: false });
+    }
+    ['mouseover', 'wheel'].forEach(t => document.addEventListener(t, guardWindow, { passive: true, capture: true }));
+    // Touch: the outermost list of the window keeps the swipe (lists inside it still hand over to it)
+    document.addEventListener('touchstart', e => {
+        const top = e.target && e.target.closest && e.target.closest(GUARDED);
+        const last = top && scrollersIn(e.target, top).pop();
+        if (last) last.style.overscrollBehaviorY = 'contain';
+    }, { passive: true, capture: true });
+
     // ---- A window in the same style as the blacklist window ----
     function openWindow({ cls, icon, title, width }) {
         const overlay = document.createElement('div');
@@ -110,22 +142,61 @@
         return ok;
     }
 
-    // ---- Download tags (newest first; post, tags, time) - for Stats ----
-    const DLHIST_KEY = 'steamy34_dlhistory';
-    const DLHIST_LIMIT = 3000;
+    // ---- Long lists in parts (3.35) ----
+    // Written on every download, one list of 30,000 entries would cost about
+    // 28 ms each time (more on a phone). So the newest stay under the old key, and
+    // when that gets long its oldest entries move into a part of their own, which
+    // isn't touched again. <key>_parts lists the part numbers, newest first.
+    function partNumbers(key) {
+        try { const v = GM_getValue(key + '_parts', []); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function readParts(key) {
+        return partNumbers(key).map(n => { try { return GM_getValue(key + '_' + n, null); } catch (e) { return null; } }).filter(v => v && typeof v === 'object');
+    }
+    // (the part first, then the list of parts: closing the page in between loses nothing)
+    function addPart(key, value, keep) {
+        const nums = partNumbers(key), n = nums.reduce((m, x) => Math.max(m, x), 0) + 1;
+        GM_setValue(key + '_' + n, value);
+        nums.unshift(n);
+        const gone = nums.splice(keep);
+        GM_setValue(key + '_parts', nums);
+        gone.forEach(x => deleteStored(key + '_' + x, null));
+    }
+    // Every stored name a list uses
+    function partKeys(key) { return [key, key + '_parts'].concat(partNumbers(key).map(n => key + '_' + n)); }
+    function dropParts(key) { partKeys(key).slice(1).reverse().forEach(k => deleteStored(k, null)); }
 
+    // ---- Download tags (newest first; post, tags, time) - for Stats and the Downloads window ----
+    const DLHIST_KEY = 'steamy34_dlhistory';
+    const DLHIST_LIMIT = 30000; // ((3.35) was 3,000)
+    const DLHIST_NEW = 2000;    // so many in the newest list ...
+    const DLHIST_PART = 1000;   // ... then this many move into a part
+
+    function newestDlHistory() {
+        try { const v = GM_getValue(DLHIST_KEY, []); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
     function getDlHistory() {
-        try {
-            const v = GM_getValue(DLHIST_KEY, []);
-            return Array.isArray(v) ? v : [];
-        } catch (e) { return []; }
+        const parts = readParts(DLHIST_KEY).filter(Array.isArray), all = newestDlHistory();
+        if (!parts.length) return all;
+        const seen = new Set(), list = [];
+        [all].concat(parts).forEach(p => p.forEach(h => { if (h && h.id && !seen.has(String(h.id))) { seen.add(String(h.id)); list.push(h); } }));
+        return list;
+    }
+    function saveNewestDlHistory(list) {
+        while (list.length > DLHIST_NEW) addPart(DLHIST_KEY, list.splice(-DLHIST_PART), (DLHIST_LIMIT - DLHIST_NEW) / DLHIST_PART);
+        GM_setValue(DLHIST_KEY, list);
+    }
+    // The whole list at once (a backup or sync code was read in)
+    function setDlHistory(list) {
+        dropParts(DLHIST_KEY);
+        saveNewestDlHistory(list.slice(0, DLHIST_LIMIT));
     }
 
     // Only the tags of each download are kept - Stats builds its
     // "top artists / characters / series" from them
     function addDlHistory(id, info) {
         if (!id) return;
-        const list = getDlHistory().filter(h => h.id !== id);
+        const list = newestDlHistory().filter(h => h.id !== id);
         const tags = (info && info.tags) || {};
         list.unshift({
             id,
@@ -134,14 +205,14 @@
             character: (tags.character || []).slice(0, 5),
             copyright: (tags.copyright || []).slice(0, 5)
         });
-        GM_setValue(DLHIST_KEY, list.slice(0, DLHIST_LIMIT));
+        saveNewestDlHistory(list);
         updateHubCounts();
     }
 
     // Older versions also stored preview pictures here (for the removed
     // download history window) - drop them, keep only what Stats needs
     function trimDlHistory() {
-        const list = getDlHistory();
+        const list = newestDlHistory();
         if (!list.some(h => h.thumb || h.fallback || h.checked)) return;
         GM_setValue(DLHIST_KEY, list.map(h => ({
             id: h.id, time: h.time, artist: h.artist || [], character: h.character || [], copyright: h.copyright || []
