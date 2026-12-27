@@ -349,9 +349,9 @@
         .s34-fw-follow.s34-following { border-color: rgba(255,179,71,0.5) !important; color: #ffb347 !important; }
 
         /* (3.28) Followed | Saved searches */
-        .s34-fw-tabs { display: flex; gap: 6px; flex: none; padding: 10px 16px 0; }
+        .s34-fw-tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding: 10px 16px 0; }
         .s34-fw-tabs[hidden] { display: none !important; }
-        .s34-fw-tab { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; cursor: pointer;
+        .s34-fw-tab { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap;
             font: 600 12.5px system-ui, -apple-system, Segoe UI, sans-serif; color: #8e8e9a !important; background: transparent !important; border: 1px solid #2c2c33 !important; }
         .s34-fw-tab:hover { color: #f2f2f5 !important; border-color: #ff5f8f !important; }
         .s34-fw-tab:focus-visible { outline: 2px solid #ff5f8f; outline-offset: 2px; }
@@ -370,6 +370,17 @@
             scrollbar-width: thin;
             border-bottom: 1px solid #2c2c33 !important;
         }
+        /* (3.36) Pulled down: rows below each other, and the line you pull */
+        .s34-fw-circles.s34-fw-wrap { flex-wrap: wrap; align-content: flex-start; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; padding-bottom: 0 !important; }
+        .s34-fw-circles:has(+ .s34-fw-grip:not([hidden])) { border-bottom: 0 !important; }
+        .s34-fw-grip { display: flex; align-items: center; gap: 8px; flex: none; height: 24px; margin: 0 16px; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+            font: 600 11.5px system-ui, -apple-system, Segoe UI, sans-serif; color: #a4a4b0 !important; }
+        .s34-fw-grip[hidden] { display: none !important; }
+        .s34-fw-grip::before, .s34-fw-grip::after { content: ''; flex: 1; height: 1px; background: #33333b; }
+        .s34-fw-grip i { width: 26px; height: 3px; border-radius: 3px; background: #8e8e9a !important; }
+        .s34-fw-grip:hover, .s34-fw-grip:hover span { color: #f2f2f5 !important; }
+        .s34-fw-grip:hover i { background: #ff5f8f !important; }
+        .s34-fw-grip:focus-visible { outline: 2px solid #ff5f8f; outline-offset: 1px; }
         .s34-fw-c {
             all: unset;
             flex: none;
@@ -513,6 +524,8 @@
             .s34-fw { --s34-fw-row: 140px; width: 100%; height: 100%; border-radius: 0; border: 0 !important; background: #18181c !important; }
             .s34-fw-grid { gap: 2px; padding: 0 0 2px; }
             .s34-fw-head { gap: 14px; padding: 14px; }
+            .s34-fw-tabs .s34-fw-tabn { display: none; } /* (3.36) five tabs: only what's new */
+            .s34-fw-tab { padding: 6px 10px; }
             .s34-fw-big { width: 64px; height: 64px; }
             .s34-fw-info { min-width: 0; }
             .s34-fw-nm { font-size: 17px; }
@@ -632,6 +645,10 @@
         /* room for the selected circle's ring (the row scrolls sideways and
            would cut it off) */
         .s34-home .s34-home-circles { padding: 6px 6px 4px; margin: -6px -6px 0; border: 0 !important; }
+        /* (3.36) tabs in the place of the label (phones: under it) */
+        .s34-home .s34-home-tabs { flex: 1; min-width: 0; padding: 0; }
+        .s34-home-follow-head:has(.s34-home-tabs:not([hidden])) .s34-home-label { display: none; }
+        .s34-home .s34-fw-grip { margin: 0; }
         .s34-home .s34-fw-pic { border-color: #101014 !important; }
         .s34-home-grid { --s34-fw-row: 170px; padding: 0; border-radius: 10px; overflow: hidden; }
         .s34-home-status { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.5; color: #a4a4b0 !important; }
@@ -653,6 +670,10 @@
             /* (the name gets its own line when "N new" and "Mark as read" are there) */
             .s34-home-follow-head:has([data-h="read"]:not([hidden])) { flex-wrap: wrap; }
             .s34-home-follow-head:has([data-h="read"]:not([hidden])) .s34-home-label { flex: 1 1 100%; }
+            .s34-home-follow-head:has(.s34-home-tabs:not([hidden])) { flex-wrap: wrap; }
+            .s34-home-follow-head:has(.s34-home-tabs:not([hidden])) .s34-home-label { display: block; flex: 1 1 100%; }
+            .s34-home .s34-home-tabs { order: 5; flex: 1 1 100%; }
+            .s34-fw-grip { height: 34px; }
             .s34-home-head { justify-content: center; text-align: center; }
             .s34-home-head .s34-home-logo img { max-width: 220px !important; max-height: 80px; }
             .s34-home-head #links { justify-content: center; }

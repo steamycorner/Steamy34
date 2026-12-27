@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.35-beta
+// @version      3.36-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -872,6 +872,24 @@
             z-index: 1;
             pointer-events: none;
         }
+        /* (3.36, T30) Long strips: from the top, and a fade in the accent
+           colour at the bottom - it goes on (15b) */
+        span.thumb.s34-long > a > img, span.thumb.s34-long > img.s34-sharp, span.thumb.s34-long .s34-hover-video { object-position: 50% 0 !important; }
+        /* (the blue every colour mode turns into its accent; in a rule of its own - rules that name the selecting mode keep their colours) */
+        span.thumb.s34-long { --s34-more-bg: #2f5fbf; }
+        html:not(.s34-selecting) span.thumb.s34-long::after { /* (selecting: the tick box is ::after) */
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 40%;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(to top, var(--s34-more-bg), transparent) !important;
+        }
+        html.s34-tx-below:not(.s34-selecting) .image-list span.thumb.s34-long::after { bottom: var(--s34-strip); }
+        html:not(.s34-selecting) span.thumb.s34-long.s34-bl-marked:not(.s34-bl-unblur)::after { display: none; }
+        span.thumb.s34-long .s34-fw-by { z-index: 2; }
+        span.thumb.s34-long .s34-tagbar { background: transparent !important; } /* (its dark shade hid the fade; the chips have their own) */
         .s34-loading::before {
             content: '';
             position: absolute;
@@ -5037,9 +5055,9 @@
         .s34-fw-follow.s34-following { border-color: rgba(255,179,71,0.5) !important; color: #ffb347 !important; }
 
         /* (3.28) Followed | Saved searches */
-        .s34-fw-tabs { display: flex; gap: 6px; flex: none; padding: 10px 16px 0; }
+        .s34-fw-tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding: 10px 16px 0; }
         .s34-fw-tabs[hidden] { display: none !important; }
-        .s34-fw-tab { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; cursor: pointer;
+        .s34-fw-tab { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap;
             font: 600 12.5px system-ui, -apple-system, Segoe UI, sans-serif; color: #8e8e9a !important; background: transparent !important; border: 1px solid #2c2c33 !important; }
         .s34-fw-tab:hover { color: #f2f2f5 !important; border-color: #ff5f8f !important; }
         .s34-fw-tab:focus-visible { outline: 2px solid #ff5f8f; outline-offset: 2px; }
@@ -5058,6 +5076,17 @@
             scrollbar-width: thin;
             border-bottom: 1px solid #2c2c33 !important;
         }
+        /* (3.36) Pulled down: rows below each other, and the line you pull */
+        .s34-fw-circles.s34-fw-wrap { flex-wrap: wrap; align-content: flex-start; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; padding-bottom: 0 !important; }
+        .s34-fw-circles:has(+ .s34-fw-grip:not([hidden])) { border-bottom: 0 !important; }
+        .s34-fw-grip { display: flex; align-items: center; gap: 8px; flex: none; height: 24px; margin: 0 16px; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+            font: 600 11.5px system-ui, -apple-system, Segoe UI, sans-serif; color: #a4a4b0 !important; }
+        .s34-fw-grip[hidden] { display: none !important; }
+        .s34-fw-grip::before, .s34-fw-grip::after { content: ''; flex: 1; height: 1px; background: #33333b; }
+        .s34-fw-grip i { width: 26px; height: 3px; border-radius: 3px; background: #8e8e9a !important; }
+        .s34-fw-grip:hover, .s34-fw-grip:hover span { color: #f2f2f5 !important; }
+        .s34-fw-grip:hover i { background: #ff5f8f !important; }
+        .s34-fw-grip:focus-visible { outline: 2px solid #ff5f8f; outline-offset: 1px; }
         .s34-fw-c {
             all: unset;
             flex: none;
@@ -5201,6 +5230,8 @@
             .s34-fw { --s34-fw-row: 140px; width: 100%; height: 100%; border-radius: 0; border: 0 !important; background: #18181c !important; }
             .s34-fw-grid { gap: 2px; padding: 0 0 2px; }
             .s34-fw-head { gap: 14px; padding: 14px; }
+            .s34-fw-tabs .s34-fw-tabn { display: none; } /* (3.36) five tabs: only what's new */
+            .s34-fw-tab { padding: 6px 10px; }
             .s34-fw-big { width: 64px; height: 64px; }
             .s34-fw-info { min-width: 0; }
             .s34-fw-nm { font-size: 17px; }
@@ -5320,6 +5351,10 @@
         /* room for the selected circle's ring (the row scrolls sideways and
            would cut it off) */
         .s34-home .s34-home-circles { padding: 6px 6px 4px; margin: -6px -6px 0; border: 0 !important; }
+        /* (3.36) tabs in the place of the label (phones: under it) */
+        .s34-home .s34-home-tabs { flex: 1; min-width: 0; padding: 0; }
+        .s34-home-follow-head:has(.s34-home-tabs:not([hidden])) .s34-home-label { display: none; }
+        .s34-home .s34-fw-grip { margin: 0; }
         .s34-home .s34-fw-pic { border-color: #101014 !important; }
         .s34-home-grid { --s34-fw-row: 170px; padding: 0; border-radius: 10px; overflow: hidden; }
         .s34-home-status { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.5; color: #a4a4b0 !important; }
@@ -5341,6 +5376,10 @@
             /* (the name gets its own line when "N new" and "Mark as read" are there) */
             .s34-home-follow-head:has([data-h="read"]:not([hidden])) { flex-wrap: wrap; }
             .s34-home-follow-head:has([data-h="read"]:not([hidden])) .s34-home-label { flex: 1 1 100%; }
+            .s34-home-follow-head:has(.s34-home-tabs:not([hidden])) { flex-wrap: wrap; }
+            .s34-home-follow-head:has(.s34-home-tabs:not([hidden])) .s34-home-label { display: block; flex: 1 1 100%; }
+            .s34-home .s34-home-tabs { order: 5; flex: 1 1 100%; }
+            .s34-fw-grip { height: 34px; }
             .s34-home-head { justify-content: center; text-align: center; }
             .s34-home-head .s34-home-logo img { max-width: 220px !important; max-height: 80px; }
             .s34-home-head #links { justify-content: center; }
@@ -6800,6 +6839,7 @@
             html.s34-theme-steamy span.thumb .s34-badge.s34-video, html.s34-theme-steamy span.thumb .s34-badge.s34-gif { background: rgba(5,4,7,.8) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.12); }
             /* thumbnails: a thin magenta line on hover, nothing else */
             html.s34-theme-steamy .image-list span.thumb:hover { box-shadow: 0 0 0 1px #ff3df2 !important; }
+            html.s34-theme-steamy span.thumb.s34-long { --s34-more-bg: #ff3df2; } /* (3.36) long strips: the fade */
             /* the search box: a magenta line while you type */
             html.s34-theme-steamy .s34-sb-box:focus-within, html.s34-theme-steamy textarea.s34-search:focus { border-color: #ff3df2 !important; box-shadow: none !important; }
             /* windows and the popup: black */
@@ -7396,6 +7436,14 @@
     function bumpMarksRev() {
         marksRevSeen = Date.now();
         GM_setValue(MARKS_REV_KEY, marksRevSeen);
+        recountNewSoon();
+    }
+    // (3.36, a Discord wish) The "N new" numbers follow what you look at and download,
+    // not only the next check (recountNew: 20c) - a moment later, several in one go
+    let recountTimer = null;
+    function recountNewSoon() {
+        clearTimeout(recountTimer);
+        recountTimer = setTimeout(() => { try { recountNew(); } catch (e) {} }, 300);
     }
 
     // Download buttons: "⬇ Download" or "✓ Downloaded"
@@ -7525,6 +7573,7 @@
     function dropNewBadges(id) {
         id = String(id);
         document.querySelectorAll('.s34-new-badge').forEach(b => { const t = b.closest('span.thumb, .s34-fw-tile, .thumb'); if (t && String(thumbPostId(t)) === id) b.remove(); });
+        recountNewSoon();
     }
     // (3.28.2) Not seen yet (for NEW and the "new" counts of Following / saved searches)
     function postUnseen(id) { id = String(id); return !isSeen(id, CONFIG.trackDownloads && isDownloaded(id)); }
@@ -7669,6 +7718,7 @@
         loadDownloaded();
         loadViewed();
         showDownloadedState();
+        try { recountNew(true); } catch (e) {} // (the other tab saved its counts, this one still shows the old ones)
     });
 
     // Save a file under the given name. Resolves true/false.
@@ -9784,13 +9834,27 @@
     //  thumbnail (250 px) was stretched to four times its size. Now posts that
     //  come on screen get rule34's medium picture (its "sample") on top.
     //  The address comes from the thumbnail - no post page is loaded.
+    //
+    //  Long strips (3.36, T30), on every device: rule34's thumbnail of one is
+    //  only a few pixels wide, and the tile showed a stretched piece of its
+    //  middle. They get the medium picture too, shown from the top, and a fade
+    //  in the accent colour at the bottom says that it goes on (.s34-long).
     // =====================================================================
     const SHARP_AT_ONCE = 3;    // pictures loading at the same time
     const SHARP_GIVE_UP = 6;    // posts in a row without one: stop for this page
     let sharpSeen = null, sharpBusy = 0, sharpMissed = 0;
     const sharpQueue = [];
 
-    const sharpOn = () => CONFIG.sharpThumbs && (NO_HOVER || isPhoneLayout()) && !vpSaveData();
+    const sharpPhone = () => NO_HOVER || isPhoneLayout();
+    const sharpOn = () => CONFIG.sharpThumbs && sharpPhone() && !vpSaveData();
+    // (long strips: on a computer always, on a phone the setting counts)
+    const sharpStripOn = () => (CONFIG.sharpThumbs || !sharpPhone()) && !vpSaveData();
+
+    const THUMB_STRIP = 3;          // this many times taller than wide = a long strip
+    const SHARP_MAX_PX = 80e6;      // a bigger picture than this is not put into a tile
+    const isStripThumb = img => !!img.naturalWidth && img.naturalHeight / img.naturalWidth >= THUMB_STRIP;
+    // Does the tile cut its picture? (not with rule34's own grid or "Whole image")
+    const thumbIsCropped = t => !t.closest('.image-list') || (CONFIG.thumbGrid && !(CONFIG.thumbLayout === 'grid' && CONFIG.thumbFit === 'contain'));
 
     // Same address as the thumbnail, other folder. Small pictures have no
     // sample - there the original is the medium one.
@@ -9800,16 +9864,14 @@
         const m = u.pathname.match(/\/thumbnails\/+(\d+)\/+thumbnail_([0-9a-f]{16,})\.\w+$/i);
         if (!m) return [];
         const out = [`${u.origin}/samples/${m[1]}/sample_${m[2]}.jpg`];
-        // (a very tall strip's original can be huge - those keep the thumbnail)
-        const tall = img.naturalWidth && img.naturalHeight / img.naturalWidth > 3;
-        if (!tall) ['jpeg', 'jpg', 'png'].forEach(ext => out.push(`${u.origin}/images/${m[1]}/${m[2]}.${ext}`));
+        ['jpeg', 'jpg', 'png'].forEach(ext => out.push(`${u.origin}/images/${m[1]}/${m[2]}.${ext}`));
         return out;
     }
 
     // Is the thumbnail really stretched on this screen?
     function sharpNeeded(img) {
         const px = img.getBoundingClientRect().width * (window.devicePixelRatio || 1);
-        return px > (img.naturalWidth > 20 ? img.naturalWidth : 150) * 1.25;
+        return px > (img.naturalWidth > 20 || isStripThumb(img) ? img.naturalWidth : 150) * 1.25;
     }
 
     const sharpCovered = t => t.classList.contains('s34-bl-marked') && !t.classList.contains('s34-bl-unblur');
@@ -9833,15 +9895,16 @@
                 if (ok && thumb.isConnected) thumb.appendChild(el);
                 sharpNext();
             };
-            el.addEventListener('load', () => done(true), { once: true });
+            el.addEventListener('load', () => done(el.naturalWidth * el.naturalHeight <= SHARP_MAX_PX), { once: true });
             el.addEventListener('error', () => { if (list.length) el.src = list.shift(); else done(false); });
             el.src = list.shift();
         }
     }
 
     function setupSharpThumbs(thumbs) {
-        if (!sharpOn() || typeof IntersectionObserver !== 'function') return;
-        if (!sharpSeen) {
+        const canWatch = typeof IntersectionObserver === 'function';
+        const all = canWatch && sharpOn(), strips = canWatch && sharpStripOn();
+        if (!sharpSeen && canWatch) {
             sharpSeen = new IntersectionObserver(es => {
                 es.forEach(e => {
                     const at = sharpQueue.indexOf(e.target);
@@ -9854,10 +9917,18 @@
         (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(t => {
             if (t.dataset.s34Sharp) return;
             const img = t.querySelector('img');
+            if (!img) return;
             // videos and GIFs have no medium picture
-            if (!img || isVideoThumb(img) || /\s(animated|gif|animated_gif)\s/.test(thumbTags(img))) return;
+            const still = !isVideoThumb(img) && !/\s(animated|gif|animated_gif)\s/.test(thumbTags(img));
             t.dataset.s34Sharp = '1';
-            sharpSeen.observe(t);
+            const strip = () => {
+                if (!isStripThumb(img) || !thumbIsCropped(t)) return;
+                t.classList.add('s34-long');
+                if (still && strips && !all) sharpSeen.observe(t);
+            };
+            if (img.complete && img.naturalWidth) strip();
+            else img.addEventListener('load', strip, { once: true });
+            if (still && all) sharpSeen.observe(t);
         });
     }
     // =====================================================================
@@ -13848,6 +13919,10 @@
     // The Following window (26b-following-popup.js): what it shows, as a key
     let fwState = null;
     const FW_ALL = 'all';
+    // (3.36, a Discord wish) tabs by kind: "All" inside one of them is all:artist, all:character, all:copyright
+    const fwIsAll = k => k === FW_ALL || String(k || '').startsWith(FW_ALL + ':');
+    // what an All circle stands for
+    const fwAllOf = (k, d) => (k === FW_ALL ? d.artists : d.artists.filter(a => FW_ALL + ':' + followType(a) === k));
     const fwKeyArtist = tag => 'a:' + String(tag).toLowerCase();
     // (3.20, 5.2) what can be followed, and what to call it
     const FOLLOW_TYPES = ['artist', 'character', 'copyright'];
@@ -13944,6 +14019,32 @@
         const list = d.artists;
         const n = list.reduce((s, a) => s + (a.count || 0), 0);
         return { n, text: n ? n + (list.some(a => a.more) ? '+' : '') + ' new' : '' };
+    }
+    // (3.36) Which posts a "N new" number stands for (nw): so it goes down as you look at
+    // them, and up again when you switch an eye off. Only good for the "seen" it was made
+    // with. rest: counted before, but no longer on the page the check loaded.
+    function noteNew(x, ids) {
+        ids = Array.from(new Set(ids)).filter(id => id > x.seen).sort((a, b) => b - a).slice(0, 200);
+        x.nw = { seen: x.seen, ids, rest: Math.max(0, (x.count || 0) - ids.filter(id => postUnseen(id)).length), more: !!x.more };
+    }
+    const notedNew = x => (x.nw && x.nw.seen === x.seen && Array.isArray(x.nw.ids) ? x.nw.ids : null);
+    function recountOne(x) {
+        const ids = notedNew(x);
+        if (!ids) return false; // (counted by an older version: the next check does it)
+        const n = ids.filter(id => postUnseen(id)).length + (x.nw.rest || 0), more = !!x.nw.more && n > 0;
+        if (n === (x.count || 0) && more === !!x.more) return false;
+        x.count = n; x.more = more;
+        return true;
+    }
+    function recountNew(always) {
+        const d = getFollowing(), saved = getSavedSearches();
+        const a = d.artists.filter(recountOne).length, s = saved.filter(recountOne).length;
+        if (a) saveFollowing(d);
+        if (s) saveSavedSearches(saved);
+        if (!a && !s && !always) return;
+        renderFollowBox(d);
+        renderSavedBox();
+        fwRefresh();
     }
     const newText = a => (a.count ? a.count + (a.more ? '+' : '') + ' new' : '');
 
@@ -14315,7 +14416,7 @@
         const newCount = thumbs.filter(isFeedNew).length;
         markFeedNew(thumbs);
         if (max) { it.seen = Math.max(it.seen || 0, max); it.latest = Math.max(it.latest || 0, max); }
-        it.count = 0; it.more = false;
+        it.count = 0; it.more = false; delete it.nw;
         saveFollowing(d);
         renderFollowBox(d);
         if (newCount) showToast(`${newCount} new post${newCount === 1 ? '' : 's'} from ${prettyTag(feed.tag)} since your last visit (marked NEW).`);
@@ -14405,17 +14506,21 @@
                         a.seen = max || pageMax;
                         a.count = 0;
                         a.more = false;
+                        delete a.nw;
                     } else {
                         const before = a.count || 0;
                         a.count = ids.filter(id => id > a.seen && postUnseen(id)).length; // ((3.28.2) seen ones aren't new)
                         // (3.33.2) A busy artist can fill the whole page: then it doesn't reach back to
                         // what you last saw of this one, and the count from before still stands
                         a.more = got.full && got.oldest > a.seen;
-                        if (a.more && before > a.count) { a.count = before; a.latest = Math.max(a.latest || 0, max); return; }
+                        if (a.more && before > a.count) { const old = notedNew(a) || []; a.count = before; a.latest = Math.max(a.latest || 0, max); noteNew(a, old.concat(ids)); return; }
                         // (3.26) re-uploads of older posts don't count as new - checked afterwards, then the count goes down
                         if (a.count) laFixCountLater('artist', tag, theirs.filter(p => p.id > a.seen && postUnseen(p.id)), posts);
                     }
-                    a.more = !!a.more && a.count > 0;
+                    const cut = !!a.more;
+                    a.more = cut && a.count > 0;
+                    noteNew(a, ids);
+                    a.nw.more = cut; // (an eye switched off: "1+" again)
                     a.latest = Math.max(a.latest || 0, max);
                     if (theirs.length) a.pic = theirs[0].pic || a.pic; // newest first
                 });
@@ -14438,10 +14543,10 @@
 
     function markAllFollowingSeen() {
         const d = getFollowing();
-        d.artists.forEach(a => { a.seen = Math.max(a.seen || 0, a.latest || 0); a.count = 0; a.more = false; });
+        d.artists.forEach(a => { a.seen = Math.max(a.seen || 0, a.latest || 0); a.count = 0; a.more = false; delete a.nw; });
         saveFollowing(d);
         const saved = getSavedSearches();
-        saved.forEach(s => { s.seen = Math.max(s.seen || 0, s.latest || 0); s.count = 0; s.more = false; });
+        saved.forEach(s => { s.seen = Math.max(s.seen || 0, s.latest || 0); s.count = 0; s.more = false; delete s.nw; });
         saveSavedSearches(saved);
         refreshFollowUi();
     }
@@ -15836,6 +15941,8 @@
             }
             s.more = s.count > 0 && got.full && got.oldest > s.seen; // ((3.33.2) "41+", also when you've seen one of them)
             s.latest = Math.max(s.latest || 0, max);
+            noteNew(s, ids); // ((3.36) the number goes down as you look at them)
+            s.nw.more = got.full && got.oldest > s.seen;
             if (got.posts.length) s.pic = got.posts[0].pic || s.pic;
             saveSavedSearches(list);
             renderSavedBox();
@@ -15869,7 +15976,7 @@
         });
         const max = pageMaxPostId();
         if (max) { s.seen = Math.max(s.seen || 0, max); s.latest = Math.max(s.latest || 0, max); }
-        s.count = 0; s.more = false;
+        s.count = 0; s.more = false; delete s.nw;
         saveSavedSearches(list);
         renderSavedBox();
         updateTabBadge();
@@ -17270,7 +17377,7 @@
         ['steamy34_blsort', null, null, null]
     ];
     // Everything that's shown together as "Small preferences"
-    const SMALL_PREF_KEYS = ['steamy34_sbmenu_open', 'steamy34_sb_panel', 'steamy34_fw_big', 'steamy34_sfw', 'steamy34_first_seen', 'steamy34_rate_asked', 'steamy34_sitecheck_warned', 'steamy34_blsort', 'steamy34_adblock_seen',
+    const SMALL_PREF_KEYS = ['steamy34_sbmenu_open', 'steamy34_sb_panel', 'steamy34_fw_big', 'steamy34_fw_rows', 'steamy34_sfw', 'steamy34_first_seen', 'steamy34_rate_asked', 'steamy34_sitecheck_warned', 'steamy34_blsort', 'steamy34_adblock_seen',
         'steamy34_tips_seen', 'steamy34_changelog_seen', 'steamy34_mobile_seen', 'steamy34_marks_rev', 'steamy34_welcome_seen', 'steamy34_hints_seen', 'steamy34_vserver_applied',
         'steamy34_cf_explained', 'steamy34_cmp_following', 'steamy34_collsync_asked', 'steamy34_feed_hint', 'steamy34_feed_sound', 'steamy34_feedback_asked',
         'steamy34_more_sites', 'steamy34_notes_hidden', 'steamy34_settings_tab', 'steamy34_stripzoom', 'steamy34_saved', 'steamy34_bl_unknown'];
@@ -21571,7 +21678,10 @@
                 if (!a || !a.seen) return;
                 a.count = fresh.filter(p => p.id > a.seen && !reps.has(+p.id) && postUnseen(p.id)).length;
                 a.reposts = fresh.filter(p => p.id > a.seen && reps.has(+p.id)).length;
+                const cutA = !!(a.nw && a.nw.more);
                 if (!a.count) a.more = false;
+                noteNew(a, fresh.map(p => +p.id).filter(id => !reps.has(id)));
+                a.nw.more = cutA;
                 saveFollowing(d);
                 renderFollowBox(d);
                 try { fwRefresh(); } catch (e) {}
@@ -21579,7 +21689,10 @@
                 const list = getSavedSearches(), s = findSavedSearch(key, list);
                 if (!s || !s.seen) return;
                 s.count = fresh.filter(p => p.id > s.seen && !reps.has(+p.id) && postUnseen(p.id)).length;
+                const cutS = !!(s.nw && s.nw.more);
                 if (!s.count) s.more = false;
+                noteNew(s, fresh.map(p => +p.id).filter(id => !reps.has(id)));
+                s.nw.more = cutS;
                 saveSavedSearches(list);
                 renderSavedBox();
             }
@@ -23590,6 +23703,12 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.36', date: '2026-12-27', notify: true, items: [
+            'Who you follow, sorted: a tab each for artists, characters, series and your saved searches, and "All" for everyone – on the start page and in the Following window (G). It opens on Artists. If you only follow one kind, everything stays as it was.',
+            'More rows: pull the line under the circles down and you see everyone at once, no more scrolling sideways. A click on the line opens and closes it, and it stays the way you left it.',
+            'The "new" count goes down as you look at posts or download them. Before, it waited for the next check, even after you had seen them all.',
+            'Very long comic strips are no longer a blur in the list: they show their first panels, sharp, and a fade in your accent colour at the bottom says that there is more.',
+        ] },
         { v: 'Beta 3.35', date: '2026-12-25', notify: true, items: [
             'Find your old downloads: the Downloads window goes by month now, with a bar at the side – click a year or a month and you\'re there.',
             'Every tile says who it is: artist, character, post number and day. "Sort" turns the months round or lists everything by artist, A–Z.',
@@ -25478,6 +25597,9 @@
     //  first page as 'popup', more while you scroll as 'scroll'. "All" merges
     //  the either/or searches (up to 20 artists each), newest first.
     //  fwState, FW_ALL and the keys ('all', 'a:artist') are in 20c.
+    //  (3.36) A tab per kind (Artists, Characters, Series, Searches, All) once
+    //  there are two kinds, and a line under the circles to pull down for
+    //  more rows. The start page (26c) uses the same tabs and the same line.
     // =====================================================================
     const FW_PAGE = 42;          // posts added per step (one site page)
     const FW_NEAR_END = 900;     // px before the end of the grid at which more loads
@@ -25532,6 +25654,122 @@
         return items;
     }
 
+    // ---- (3.36) Tabs by kind ----
+    const FW_TAB_LABEL = { artist: 'Artists', character: 'Characters', copyright: 'Series', search: 'Searches', all: 'All' };
+    const fwKindOf = i => (i.kind === 'search' ? 'search' : i.kind === 'all' ? 'all' : i.type || 'artist');
+    // The tabs there are ([] with only one kind: no tabs, everything in one row)
+    function fwTabList(items) {
+        const kinds = ['artist', 'character', 'copyright', 'search'].filter(k => items.some(i => fwKindOf(i) === k));
+        return kinds.length > 1 ? kinds.concat('all') : [];
+    }
+    const fwSum = list => ({ count: list.reduce((n, i) => n + (i.count || 0), 0), more: list.some(i => i.more && i.count) });
+    // One tab's circles: its own All (with two or more), then everyone of that kind
+    function fwTabItems(items, tab) {
+        if (!fwTabList(items).includes(tab) || tab === 'all') return items;
+        const mine = items.filter(i => fwKindOf(i) === tab);
+        if (tab === 'search' || mine.length < 2) return mine;
+        const only = !items.some(i => i.kind === 'artist' && fwKindOf(i) !== tab); // (nothing else followed: the normal All)
+        return [Object.assign({ key: only ? FW_ALL : FW_ALL + ':' + tab, kind: 'all', label: 'All' }, fwSum(mine))].concat(mine);
+    }
+    // The tab a circle belongs to when nobody said which
+    function fwHomeTab(items, key) {
+        const tabs = fwTabList(items);
+        if (!tabs.length) return '';
+        if (!key) return tabs[0];
+        if (key === FW_ALL) return 'all';
+        const t = fwIsAll(key) ? key.slice(FW_ALL.length + 1) : fwKindOf(items.find(i => i.key === key) || {});
+        return tabs.includes(t) ? t : 'all';
+    }
+    // small: the start page (no totals, only what's new)
+    function fwTabsHtml(items, tab, small) {
+        return fwTabList(items).map(id => {
+            const list = items.filter(i => i.kind !== 'all' && (id === 'all' || fwKindOf(i) === id)), on = id === tab, s = fwSum(list);
+            return `<button type="button" class="s34-fw-tab${on ? ' s34-on' : ''}" data-fw="tab" data-tab="${id}" role="tab" aria-selected="${on}">${FW_TAB_LABEL[id]}${small ? '' : ` <span class="s34-fw-tabn">${list.length}</span>`}${s.count ? ` <span class="s34-fw-tabnew">${s.count}${s.more ? '+' : ''}${small ? '' : ' new'}</span>` : ''}</button>`;
+        }).join('');
+    }
+
+    // ---- (3.36) The line under the circles: pull it down for more rows ----
+    // Mouse or finger; a click (or Enter) opens and closes it, ↑ / ↓ go row by row.
+    // It always stops under a whole row. Remembered, apart for the window and the start page.
+    const FW_ROWS_KEY = 'steamy34_fw_rows';
+    function fwRowsSaved(place) {
+        try { const v = GM_getValue(FW_ROWS_KEY, {}); return Math.min(50, Math.max(1, parseInt(v && v[place], 10) || 1)); } catch (e) { return 1; }
+    }
+    function setupCircleRows(circles, place) {
+        const grip = document.createElement('div');
+        grip.className = 's34-fw-grip';
+        grip.tabIndex = 0;
+        grip.hidden = true;
+        grip.setAttribute('role', 'button');
+        grip.innerHTML = '<i></i><span></span><i></i>';
+        circles.after(grip);
+        let rows = fwRowsSaved(place);
+        // where each row ends (measured, with every row laid out)
+        const ends = () => {
+            const was = circles.classList.contains('s34-fw-wrap');
+            circles.classList.add('s34-fw-wrap');
+            const top = circles.getBoundingClientRect().top - circles.scrollTop, set = new Set();
+            circles.querySelectorAll('.s34-fw-c').forEach(c => { const r = c.getBoundingClientRect(); if (r.height) set.add(Math.round(r.bottom - top) + 4); });
+            circles.classList.toggle('s34-fw-wrap', was);
+            // (the window keeps half its height for the pictures)
+            const max = place === 'window' ? innerHeight * .5 : Infinity;
+            const all = Array.from(set).sort((a, b) => a - b);
+            return { all, fit: all.filter((y, i) => !i || y <= max) };
+        };
+        const show = () => {
+            const { all, fit } = ends();
+            if (!all.length) return; // (nothing to see right now)
+            const n = Math.min(rows, fit.length), open = n > 1;
+            grip.hidden = all.length < 2;
+            circles.classList.toggle('s34-fw-wrap', open);
+            circles.style.height = open ? fit[n - 1] + 'px' : '';
+            grip.querySelector('span').textContent = n < fit.length ? 'Pull down for more' : 'Push up';
+            grip.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        const set = n => {
+            rows = Math.min(ends().fit.length, Math.max(1, n));
+            try { GM_setValue(FW_ROWS_KEY, Object.assign({}, GM_getValue(FW_ROWS_KEY, {}), { [place]: rows })); } catch (e) {}
+            show();
+            const on = rows === 1 && circles.querySelector('.s34-fw-c.s34-on');
+            if (on) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+        };
+        const toggle = () => set(circles.classList.contains('s34-fw-wrap') ? 1 : 4);
+        let from = null, moved = false;
+        grip.addEventListener('pointerdown', e => {
+            if (e.button) return;
+            const { fit } = ends();
+            from = { y: e.clientY, h: circles.offsetHeight, fit };
+            moved = false;
+            try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        grip.addEventListener('pointermove', e => {
+            if (!from || (!moved && Math.abs(e.clientY - from.y) < 5)) return;
+            moved = true;
+            circles.classList.add('s34-fw-wrap');
+            circles.style.height = Math.min(from.fit[from.fit.length - 1], Math.max(from.fit[0], from.h + e.clientY - from.y)) + 'px';
+        });
+        const drop = e => {
+            if (!from) return;
+            const { fit } = from;
+            from = null;
+            if (!moved) { if (e.type === 'pointerup') toggle(); return; }
+            const h = circles.offsetHeight;
+            set(fit.reduce((best, y, i) => (Math.abs(y - h) < Math.abs(fit[best] - h) ? i : best), 0) + 1);
+        };
+        grip.addEventListener('pointerup', drop);
+        grip.addEventListener('pointercancel', drop);
+        grip.addEventListener('keydown', e => {
+            const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+            if (!step && e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (step) set(Math.min(rows, ends().fit.length) + step); else toggle();
+        });
+        const onSize = () => { if (circles.isConnected) show(); else window.removeEventListener('resize', onSize); };
+        window.addEventListener('resize', onSize);
+        return () => { if (!from) show(); };
+    }
+
     // "Seen" as it was when the window opened (per artist): the
     // posts after it are NEW for as long as the window is open, even after
     // you looked at them once
@@ -25560,14 +25798,20 @@
     }
 
     // ---- Open / close ----
-    // key: what to show ('all', 'a:artist'); none = All (or the first circle)
-    function openFollowPopup(key) {
+    // key: what to show ('all', 'a:artist'); none = the first circle of the first tab
+    // tab: the tab to show it in (none: the one it belongs to)
+    function openFollowPopup(key, tab) {
         if (popupState) closePopup(); // the post viewer steps aside
         const d = getFollowing();
         if (!fwState) fwBuild();
         const items = fwItems(d);
-        if (!key || (!items.some(i => i.key === key) && !fwState.views.has(key))) key = items.length ? items[0].key : '';
-        fwShow(key);
+        const known = k => items.some(i => i.key === k) || (fwIsAll(k) && fwTabItems(items, k.slice(FW_ALL.length + 1)).some(i => i.key === k));
+        if (!key || (!known(key) && !fwState.views.has(key))) {
+            tab = fwHomeTab(items);
+            const first = fwTabItems(fwOrderedItems(), tab)[0];
+            key = first ? first.key : '';
+        }
+        fwShow(key, tab || fwHomeTab(items, key));
     }
 
     function fwBuild() {
@@ -25582,7 +25826,7 @@
                     <button type="button" class="s34-fw-btn" data-fw="manage" title="Follow by name, unfollow, check now">Manage</button>
                     <button type="button" class="s34-fw-btn s34-fw-x" data-fw="close" aria-label="Close" title="Close (Esc)">✕</button>
                 </div>
-                <div class="s34-fw-tabs" role="tablist" aria-label="Followed or saved searches" hidden></div>
+                <div class="s34-fw-tabs" role="tablist" aria-label="Kinds" hidden></div>
                 <div class="s34-fw-circles" role="tablist" aria-label="What you follow"></div>
                 <div class="s34-fw-scroll">
                     <div class="s34-fw-head"></div>
@@ -25596,7 +25840,8 @@
         const own = CONFIG.followOrder === 'own'; // ((3.19) your order: new posts don't move them)
         const rank = i => (i.kind === 'all' ? 0 : i.kind === 'artist' ? (i.count && !own ? 1 : 2) : (i.count && !own ? 3 : 4));
         const order = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0].key);
-        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false, filters: {}, lastOf: {} };
+        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false, filters: {}, tab: '', lastOf: {} };
+        fwState.showRows = setupCircleRows(overlay.querySelector('.s34-fw-circles'), 'window');
         const keys = CONFIG.browseKeys === 'wasd' ? '<kbd>A</kbd> <kbd>D</kbd>' : '<kbd>←</kbd> <kbd>→</kbd>';
         overlay.querySelector('.s34-fw-foot').innerHTML =
             `<span><kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd> open / close</span><span>${keys} previous / next</span><span><kbd>Esc</kbd> close</span><span>Scroll down for older posts</span>` +
@@ -25688,54 +25933,52 @@
         if (dir) { e.preventDefault(); fwStep(dir); }
     }, true);
 
-    // (3.28, a Discord wish) Followed and saved searches are two tabs: the
-    // circles show one of them, ← / → stay inside it
-    const fwTabOf = k => fwIsSearch(k) ? 'search' : 'follow';
+    // (3.28, a Discord wish; by kind since 3.36) The circles show one tab,
+    // ← / → stay inside it, and each tab remembers its circle
+    function fwTabNow(items) {
+        const tabs = fwTabList(items);
+        return tabs.includes(fwState.tab) ? fwState.tab : tabs.length ? fwHomeTab(items, fwState.key) : '';
+    }
     function fwShowTab(tab) {
         const st = fwState;
-        if (!st || fwTabOf(st.key) === tab) return;
-        const items = fwOrderedItems().filter(i => fwTabOf(i.key) === tab);
+        const all = st ? fwOrderedItems() : [];
+        if (!st || fwTabNow(all) === tab) return;
+        const items = fwTabItems(all, tab);
         const last = st.lastOf[tab];
         const key = items.some(i => i.key === last) ? last : items.length ? items[0].key : '';
-        if (key) fwShow(key);
+        if (key) fwShow(key, tab);
     }
     function fwRenderTabs(all) {
         const box = fwEl('.s34-fw-tabs');
         if (!box) return;
-        const f = all.filter(i => fwTabOf(i.key) === 'follow'), s = all.filter(i => fwTabOf(i.key) === 'search');
-        box.hidden = !f.length || !s.length;
-        if (box.hidden) { box.innerHTML = ''; return; }
-        const tab = fwTabOf(fwState.key);
-        const nNew = list => { const it = list.find(i => i.kind === 'all'); return it ? it.count : list.reduce((n, i) => n + (i.count || 0), 0); };
-        const one = (id, label, list) => {
-            const n = nNew(list), on = tab === id;
-            return `<button type="button" class="s34-fw-tab${on ? ' s34-on' : ''}" data-fw="tab" data-tab="${id}" role="tab" aria-selected="${on}">${label} <span class="s34-fw-tabn">${list.filter(i => i.kind !== 'all').length}</span>${n ? ` <span class="s34-fw-tabnew">${n} new</span>` : ''}</button>`;
-        };
-        box.innerHTML = one('follow', 'Followed', f) + one('search', 'Saved searches', s);
+        box.innerHTML = fwTabsHtml(all, fwTabNow(all));
+        box.hidden = !box.innerHTML;
     }
 
     function fwStep(dir) {
-        const keys = fwOrderedItems().filter(i => fwTabOf(i.key) === fwTabOf(fwState.key)).map(i => i.key);
+        const all = fwOrderedItems();
+        const keys = fwTabItems(all, fwTabNow(all)).map(i => i.key);
         const i = keys.indexOf(fwState.key);
         const next = keys[i + dir];
         if (next) fwShow(next);
     }
 
     // ---- Showing one circle ----
-    function fwShow(key) {
+    function fwShow(key, tab) {
         const st = fwState;
         if (!st) return;
         const before = fwView();
         if (before) before.scrollTop = fwEl('.s34-fw-scroll').scrollTop;
         st.key = key;
-        if (key) st.lastOf[fwTabOf(key)] = key;
+        if (tab != null) st.tab = tab;
+        if (key) st.lastOf[st.tab] = key;
         let view = st.views.get(key);
         if (!view) {
             view = fwNewView(key);
             st.views.set(key, view);
         }
         // "seen before" for everyone this view shows - before anything loads
-        if (key === FW_ALL) view.sources.forEach(s => s.tags.forEach(t => fwSeen(fwKeyArtist(t))));
+        if (fwIsAll(key)) view.sources.forEach(s => s.tags.forEach(t => fwSeen(fwKeyArtist(t))));
         else if (key) fwSeen(key);
         fwRenderCircles();
         fwRenderHead(view);
@@ -25766,7 +26009,7 @@
         const out = {};
         Object.keys(v).forEach(key => {
             const p = v[key];
-            if (!p || typeof p !== 'object' || !(key === FW_ALL || key.startsWith('a:'))) return; // (an older test version kept one set for all - left out)
+            if (!p || typeof p !== 'object' || !(fwIsAll(key) || key.startsWith('a:'))) return; // (an older test version kept one set for all - left out)
             const keep = {};
             if (p.sort === 'score') p.sort = 'sort:score:desc'; // (the first test version: "score")
             Object.keys(FW_PIN_OK).forEach(k => { if (FW_PIN_OK[k].test(p[k] || '')) keep[k] = p[k]; });
@@ -25810,7 +26053,7 @@
     function fwFilterHtml(key) {
         const pins = fwPinsFor(key), f = fwFilter(key);
         const PIN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z"/><path d="M12 15v6"/></svg>';
-        const here = key === FW_ALL ? 'All' : 'this one';
+        const here = fwIsAll(key) ? 'All' : 'this one';
         return FW_FILTERS.map(def => {
             const v = f[def.key] || '', pinned = !!pins[def.key];
             return `<span class="s34-fw-filter${v ? ' s34-on' : ''}${pinned ? ' s34-pinned' : ''}" data-ff="${def.key}">
@@ -25834,7 +26077,7 @@
     function fwTogglePin(k) {
         const key = fwState.key, pins = fwPinsFor(key), f = fwFilter(key);
         const def = FW_FILTERS.find(x => x.key === k);
-        const who = key === FW_ALL ? 'All' : prettyTag(key.slice(2));
+        const who = fwIsAll(key) ? 'All' : prettyTag(key.slice(2));
         if (pins[k]) { delete pins[k]; showToast(def.label + ' is no longer pinned for ' + who + '.'); }
         else {
             if (!f[k]) { showToast('Pick a ' + def.label.toLowerCase() + ' first, then pin it.'); return; }
@@ -25850,12 +26093,12 @@
     function fwNewView(key) {
         const d = getFollowing();
         let sources = [];
-        const filter = key === FW_ALL || key.startsWith('a:') ? Object.assign({}, fwFilter(key)) : {}; // ((3.20) this circle's own)
-        if (key === FW_ALL) sources = followGroups(d).map(g => ({ query: withFwFilter(groupQuery(g), filter), tags: g }));
+        const filter = fwIsAll(key) || key.startsWith('a:') ? Object.assign({}, fwFilter(key)) : {}; // ((3.20) this circle's own)
+        if (fwIsAll(key)) sources = followGroups({ artists: fwAllOf(key, d) }).map(g => ({ query: withFwFilter(groupQuery(g), filter), tags: g }));
         else if (key.startsWith('a:')) sources = [{ query: withFwFilter(key.slice(2), filter), tags: [key.slice(2)] }];
         else if (fwIsSearch(key)) { const s = fwSearchOf(key); if (s) sources = [{ query: s.query, tags: [], search: true }]; }
         sources.forEach(s => Object.assign(s, { next: null, started: false, done: false, buf: [] }));
-        const item = fwItems(d).find(i => i.key === key) || {};
+        const item = fwIsAll(key) ? fwSum(fwAllOf(key, d)) : fwItems(d).find(i => i.key === key) || {};
         return {
             key, sources, filter, tiles: [], ids: new Set(), state: key ? 'more' : 'done', busy: false,
             total: null, pic: '', scrollTop: 0, newN: 0, countAtOpen: item.count || 0, moreAtOpen: !!item.more
@@ -25878,8 +26121,7 @@
         const box = fwEl('.s34-fw-circles');
         const all = fwOrderedItems();
         fwRenderTabs(all);
-        const split = !fwEl('.s34-fw-tabs').hidden;
-        const items = split ? all.filter(i => fwTabOf(i.key) === fwTabOf(st.key)) : all;
+        const items = fwTabItems(all, fwTabNow(all));
         box.hidden = !items.length;
         let firstSearch = true;
         box.innerHTML = items.map(it => {
@@ -25891,6 +26133,7 @@
                 <span class="s34-fw-ring s34-fw-av">${fwAvatarHtml(it, v && v.pic)}</span>
                 <span class="s34-fw-name${it.kind === 'search' && !sfwQuerySafe(it.query) ? ' s34-sfw-word' : ''}">${escapeHtml(it.label)}</span></button>`;
         }).join('');
+        st.showRows();
         const d = getFollowing();
         fwEl('.s34-fw-checked').textContent = d.checkedAt ? 'checked ' + timeAgo(d.checkedAt) : '';
     }
@@ -25923,11 +26166,11 @@
             if (q) sfwMark(q, s.query).textContent = s.query;
             return;
         }
-        const isAll = k === FW_ALL;
+        const isAll = fwIsAll(k);
         const word = k.slice(2);
         const item = fwState.items.get(k) || { kind: isAll ? 'all' : 'artist', label: isAll ? 'All' : prettyTag(word) };
         const on = isFollowed(word, d);
-        const name = isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
+        const name = isAll && k !== FW_ALL ? 'All ' + FW_TAB_LABEL[k.slice(FW_ALL.length + 1)].toLowerCase() : isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
         // ((3.21) the background count looks at every new post; with a filter here
         // (score, size …) some of them may not be in the grid - "1 new" with none to see)
         const filtered = fwFilterTerms(view.filter).length > 0;
@@ -25935,7 +26178,7 @@
         const hiddenNew = filtered ? Math.max(0, view.countAtOpen - view.newN) : 0;
         const nums = [`<span><b>${n}${!filtered && view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit${hiddenNew ? ` <i class="s34-fw-hiddennew" title="New posts that don't match the filters above – change them (or open as a search) to see them">· ${hiddenNew}${view.moreAtOpen ? '+' : ''} more not shown with these filters</i>` : ''}</span>`];
         if (view.total) nums.push(`<span><b>${view.total.toLocaleString('en-US')}</b> posts</span>`);
-        if (isAll) nums.push(`<span>${escapeHtml(followCountText(d)).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
+        if (isAll) nums.push(`<span>${escapeHtml(followCountText({ artists: fwAllOf(k, d) })).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
         head.innerHTML = `
             <span class="s34-fw-big s34-fw-av">${fwAvatarHtml(item, view.pic)}</span>
             <div class="s34-fw-info">
@@ -26057,7 +26300,7 @@
             if (!s) return;
             const max = thumbs.reduce((m, t) => Math.max(m, parseInt(thumbPostId(t), 10) || 0), 0);
             if (max && searchCountable(s.query)) { s.seen = Math.max(s.seen || 0, max); s.latest = Math.max(s.latest || 0, max); }
-            s.count = 0; s.more = false;
+            s.count = 0; s.more = false; delete s.nw;
             if (thumbs.length) s.pic = thumbPicOf(thumbs[0]) || s.pic;
             saveSavedSearches(list);
             renderSavedBox();
@@ -26070,16 +26313,16 @@
             const max = mine.reduce((m, t) => Math.max(m, parseInt(thumbPostId(t), 10) || 0), 0);
             if (max) { it.seen = Math.max(it.seen || 0, max); it.latest = Math.max(it.latest || 0, max); }
             if (fwFilterTerms(view.filter).length) it.seen = Math.max(it.seen || 0, it.latest || 0); // ((3.20) the ones the filter hides: seen too)
-            it.count = 0; it.more = false;
+            it.count = 0; it.more = false; delete it.nw;
             if (mine.length) it.pic = thumbPicOf(mine[0]) || it.pic;
         };
         src.tags.forEach(tag => {
             const a = findArtist(tag, d);
             if (!a) return;
-            const mine = view.key === FW_ALL ? thumbs.filter(t => thumbArtists(t, [tag]).length) : thumbs;
-            if (mine.length || view.key !== FW_ALL) seenUpTo(a, mine);
+            const mine = fwIsAll(view.key) ? thumbs.filter(t => thumbArtists(t, [tag]).length) : thumbs;
+            if (mine.length || !fwIsAll(view.key)) seenUpTo(a, mine);
         });
-        if (view.key !== FW_ALL) view.total = fwTagCount(doc, src.tags[0]);
+        if (!fwIsAll(view.key)) view.total = fwTagCount(doc, src.tags[0]);
         if (ids.length) {
             saveFollowing(d);
             renderFollowBox(d);
@@ -26101,7 +26344,7 @@
         const id = parseInt(thumbPostId(t), 10) || 0;
         if (!postUnseen(id)) return false; // ((3.28.2) seen already - viewed or downloaded - isn't NEW)
         if (fwIsSearch(view.key)) { const s = fwSeen(view.key); return !!s && id > s; }
-        const tags = view.key === FW_ALL ? thumbArtists(t, view.sources.reduce((all, s) => all.concat(s.tags), [])) : [view.key.slice(2)];
+        const tags = fwIsAll(view.key) ? thumbArtists(t, view.sources.reduce((all, s) => all.concat(s.tags), [])) : [view.key.slice(2)];
         return tags.some(tag => { const s = fwSeen(fwKeyArtist(tag)); return !!s && id > s; });
     }
 
@@ -26132,7 +26375,7 @@
         scanPageLookAlikes(tiles);  // (3.26) a re-upload of an older post: REPOST instead of NEW
         scanVideoThumbs(tiles);     // (3.28) video length + frames
         // All: whose post it is, at the bottom of the tile
-        if (view.key === FW_ALL) {
+        if (fwIsAll(view.key)) {
             const tags = view.sources.reduce((all, s) => all.concat(s.tags), []);
             tiles.forEach(t => {
                 const who = thumbArtists(t, tags);
@@ -26328,9 +26571,11 @@
         const d = getFollowing();
         const items = fwItems(d);
         if (!items.length) { renderHomeStart(card); return; }
+        const tabs = fwTabList(items).length > 0; // (3.36) a tab per kind, as in the Following window
         card.innerHTML = `
             <div class="s34-home-follow-head">
                 <div class="s34-home-label">New from who you follow</div>
+                <div class="s34-fw-tabs s34-home-tabs" role="tablist" aria-label="Kinds"${tabs ? '' : ' hidden'}></div>
                 <span class="s34-home-new" hidden></span>
                 <button type="button" class="s34-home-btn" data-h="read" hidden>Mark as read</button>
                 <button type="button" class="s34-home-btn" data-h="more" title="Open the Following window – more posts, older ones as you scroll (${escapeHtml(keyLabel(CONFIG.followingKey))})">More <kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd></button>
@@ -26341,15 +26586,30 @@
         // Circles: new ones first (like the Following window)
         const rank = i => (i.kind === 'all' ? 0 : i.count ? 1 : 2);
         const sorted = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
-        card.querySelector('.s34-home-circles').innerHTML = sorted.map(it =>
+        card._s34Tab = fwHomeTab(items);
+        // The circles of the tab you're on (the order stays while the page is open)
+        const drawCircles = () => {
+            const list = fwTabItems(sorted, card._s34Tab);
+            card.querySelector('.s34-home-circles').innerHTML = list.map(it =>
             `<button type="button" class="s34-fw-c${it.count ? ' s34-new' : ''}" data-key="${escapeHtml(it.key)}" aria-pressed="false" title="${escapeHtml(it.label + (it.count ? ' – ' + it.count + (it.more ? '+' : '') + ' new' : ''))}">
                 <span class="s34-fw-ring s34-fw-av">${fwAvatarHtml(it)}</span><span class="s34-fw-name">${escapeHtml(it.label)}</span></button>`).join('');
-        card._s34Key = sorted[0].key;
+            card._s34Rows();
+            return list[0].key;
+        };
+        card._s34Rows = setupCircleRows(card.querySelector('.s34-home-circles'), 'home');
+        card._s34Key = drawCircles();
         card.addEventListener('click', e => {
             const c = e.target.closest('.s34-fw-c');
             if (c) { showHomeCircle(card, c.dataset.key); return; }
+            const tab = e.target.closest('.s34-fw-tab');
+            if (tab) {
+                if (tab.dataset.tab === card._s34Tab) return;
+                card._s34Tab = tab.dataset.tab;
+                showHomeCircle(card, drawCircles());
+                return;
+            }
             if (e.target.closest('[data-h="read"]')) { markHomeRead(card); return; }
-            if (e.target.closest('[data-h="more"]')) { openFollowPopup(card._s34Key); return; }
+            if (e.target.closest('[data-h="more"]')) { openFollowPopup(card._s34Key, card._s34Tab); return; }
             const a = e.target.closest('.s34-home-grid span.thumb a[href]');
             if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -26366,7 +26626,7 @@
             c.classList.toggle('s34-on', on);
             c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        card.querySelector('.s34-home-label').textContent = key === FW_ALL ? 'New from who you follow' : 'Newest from ' + prettyTag(key.slice(2));
+        card.querySelector('.s34-home-label').textContent = fwIsAll(key) ? 'New from who you follow' : 'Newest from ' + prettyTag(key.slice(2));
         refreshHomeFollow();
         loadHomePosts(card, getFollowing(), key);
     }
@@ -26378,7 +26638,11 @@
         const card = document.querySelector('.s34-home-follow');
         if (!card || !card._s34Key) return;
         d = d || getFollowing();
-        const items = fwItems(d);
+        const all = fwItems(d);
+        const items = fwTabItems(all, card._s34Tab);
+        const tabs = card.querySelector('.s34-home-tabs');
+        tabs.innerHTML = fwTabsHtml(all, card._s34Tab, true);
+        tabs.hidden = !tabs.innerHTML;
         items.forEach(it => {
             const c = Array.from(card.querySelectorAll('.s34-home-circles .s34-fw-c')).find(x => x.dataset.key === it.key);
             if (!c) return;
@@ -26388,11 +26652,11 @@
         homeNewMarks(card, d);
         const it = items.find(i => i.key === card._s34Key) || {};
         const pill = card.querySelector('.s34-home-new');
-        pill.hidden = !it.count;
+        pill.hidden = !it.count || (it.kind === 'all' && !tabs.hidden); // (the tab says it)
         pill.textContent = it.count ? it.count + (it.more ? '+' : '') + ' new' : '';
         const btn = card.querySelector('[data-h="read"]');
         btn.hidden = !it.count && !card.querySelector('.s34-home-grid .s34-new-badge');
-        btn.title = card._s34Key === FW_ALL ? 'Clears the new counts of everyone you follow' : 'Clears the new count of ' + it.label;
+        btn.title = card._s34Key === FW_ALL ? 'Clears the new counts of everyone you follow' : fwIsAll(card._s34Key) ? 'Clears the new counts of everyone in this tab' : 'Clears the new count of ' + it.label;
     }
 
     // NEW: after what you last saw of that artist
@@ -26418,7 +26682,7 @@
         const key = card._s34Key;
         const d = getFollowing(), saved = getSavedSearches();
         const search = fwIsSearch(key);
-        const list = search ? saved.filter(s => fwKeySearch(s.query) === key) : d.artists.filter(a => key === FW_ALL || fwKeyArtist(a.tag) === key);
+        const list = search ? saved.filter(s => fwKeySearch(s.query) === key) : fwIsAll(key) ? fwAllOf(key, d) : d.artists.filter(a => fwKeyArtist(a.tag) === key);
         if (!list.length) return;
         const tiles = Array.from(card.querySelectorAll('.s34-home-grid span.thumb'));
         const nameOf = x => (search ? x.query : x.tag);
@@ -26433,7 +26697,7 @@
         });
         if (search) saveSavedSearches(saved); else saveFollowing(d);
         refreshFollowUi();
-        const label = key === FW_ALL ? 'Everyone you follow' : search ? '"' + searchLabel(list[0]) + '"' : prettyTag(list[0].tag);
+        const label = key === FW_ALL ? 'Everyone you follow' : fwIsAll(key) ? 'All ' + FW_TAB_LABEL[key.slice(FW_ALL.length + 1)].toLowerCase() : search ? '"' + searchLabel(list[0]) + '"' : prettyTag(list[0].tag);
         showToast(label + ': marked as read.', 'Undo', () => {
             const d2 = getFollowing(), saved2 = getSavedSearches();
             before.forEach(w => {
@@ -26467,7 +26731,7 @@
         const grid = card.querySelector('.s34-home-grid');
         const status = card.querySelector('.s34-home-status');
         key = key || FW_ALL;
-        const groups = key === FW_ALL ? followGroups(d).slice(0, 3) : [[key.slice(2)]]; // (All, more than 60 artists: the first 60 here, all in the window)
+        const groups = fwIsAll(key) ? followGroups({ artists: fwAllOf(key, d) }).slice(0, 3) : [[key.slice(2)]]; // (All, more than 60 artists: the first 60 here, all in the window)
         const sig = key + '|' + groups.map(g => g.join(' ')).join('|');
         const cacheKey = HOME_CACHE_KEY + ':' + key;
         const stale = () => !card.isConnected || card._s34Key !== key; // switched to another circle meanwhile
@@ -28937,6 +29201,7 @@
             padding: 2px 6px; border-radius: 99px; background-color: rgba(20,20,24,0.82) !important; color: #e8e8ee !important;
             font: 700 10.5px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; pointer-events: auto; cursor: default; transition: opacity .15s; }
         .s34-tc svg { flex: none; opacity: .8; }
+        .s34-tc svg, .s34-tc svg * { color: inherit !important; } /* (3.36: was dark on dark in White) */
         .s34-tc.s34-tc-low { color: #ffc46b !important; }
         .s34-tc.s34-tc-good { color: #7ee07e !important; }
         html.s34-tc-hover span.thumb .s34-tc { opacity: 0; }

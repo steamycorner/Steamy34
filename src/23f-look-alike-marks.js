@@ -214,7 +214,10 @@
                 if (!a || !a.seen) return;
                 a.count = fresh.filter(p => p.id > a.seen && !reps.has(+p.id) && postUnseen(p.id)).length;
                 a.reposts = fresh.filter(p => p.id > a.seen && reps.has(+p.id)).length;
+                const cutA = !!(a.nw && a.nw.more);
                 if (!a.count) a.more = false;
+                noteNew(a, fresh.map(p => +p.id).filter(id => !reps.has(id)));
+                a.nw.more = cutA;
                 saveFollowing(d);
                 renderFollowBox(d);
                 try { fwRefresh(); } catch (e) {}
@@ -222,7 +225,10 @@
                 const list = getSavedSearches(), s = findSavedSearch(key, list);
                 if (!s || !s.seen) return;
                 s.count = fresh.filter(p => p.id > s.seen && !reps.has(+p.id) && postUnseen(p.id)).length;
+                const cutS = !!(s.nw && s.nw.more);
                 if (!s.count) s.more = false;
+                noteNew(s, fresh.map(p => +p.id).filter(id => !reps.has(id)));
+                s.nw.more = cutS;
                 saveSavedSearches(list);
                 renderSavedBox();
             }

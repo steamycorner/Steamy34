@@ -26,6 +26,10 @@
     // The Following window (26b-following-popup.js): what it shows, as a key
     let fwState = null;
     const FW_ALL = 'all';
+    // (3.36, a Discord wish) tabs by kind: "All" inside one of them is all:artist, all:character, all:copyright
+    const fwIsAll = k => k === FW_ALL || String(k || '').startsWith(FW_ALL + ':');
+    // what an All circle stands for
+    const fwAllOf = (k, d) => (k === FW_ALL ? d.artists : d.artists.filter(a => FW_ALL + ':' + followType(a) === k));
     const fwKeyArtist = tag => 'a:' + String(tag).toLowerCase();
     // (3.20, 5.2) what can be followed, and what to call it
     const FOLLOW_TYPES = ['artist', 'character', 'copyright'];
@@ -122,6 +126,32 @@
         const list = d.artists;
         const n = list.reduce((s, a) => s + (a.count || 0), 0);
         return { n, text: n ? n + (list.some(a => a.more) ? '+' : '') + ' new' : '' };
+    }
+    // (3.36) Which posts a "N new" number stands for (nw): so it goes down as you look at
+    // them, and up again when you switch an eye off. Only good for the "seen" it was made
+    // with. rest: counted before, but no longer on the page the check loaded.
+    function noteNew(x, ids) {
+        ids = Array.from(new Set(ids)).filter(id => id > x.seen).sort((a, b) => b - a).slice(0, 200);
+        x.nw = { seen: x.seen, ids, rest: Math.max(0, (x.count || 0) - ids.filter(id => postUnseen(id)).length), more: !!x.more };
+    }
+    const notedNew = x => (x.nw && x.nw.seen === x.seen && Array.isArray(x.nw.ids) ? x.nw.ids : null);
+    function recountOne(x) {
+        const ids = notedNew(x);
+        if (!ids) return false; // (counted by an older version: the next check does it)
+        const n = ids.filter(id => postUnseen(id)).length + (x.nw.rest || 0), more = !!x.nw.more && n > 0;
+        if (n === (x.count || 0) && more === !!x.more) return false;
+        x.count = n; x.more = more;
+        return true;
+    }
+    function recountNew(always) {
+        const d = getFollowing(), saved = getSavedSearches();
+        const a = d.artists.filter(recountOne).length, s = saved.filter(recountOne).length;
+        if (a) saveFollowing(d);
+        if (s) saveSavedSearches(saved);
+        if (!a && !s && !always) return;
+        renderFollowBox(d);
+        renderSavedBox();
+        fwRefresh();
     }
     const newText = a => (a.count ? a.count + (a.more ? '+' : '') + ' new' : '');
 
@@ -493,7 +523,7 @@
         const newCount = thumbs.filter(isFeedNew).length;
         markFeedNew(thumbs);
         if (max) { it.seen = Math.max(it.seen || 0, max); it.latest = Math.max(it.latest || 0, max); }
-        it.count = 0; it.more = false;
+        it.count = 0; it.more = false; delete it.nw;
         saveFollowing(d);
         renderFollowBox(d);
         if (newCount) showToast(`${newCount} new post${newCount === 1 ? '' : 's'} from ${prettyTag(feed.tag)} since your last visit (marked NEW).`);
@@ -583,17 +613,21 @@
                         a.seen = max || pageMax;
                         a.count = 0;
                         a.more = false;
+                        delete a.nw;
                     } else {
                         const before = a.count || 0;
                         a.count = ids.filter(id => id > a.seen && postUnseen(id)).length; // ((3.28.2) seen ones aren't new)
                         // (3.33.2) A busy artist can fill the whole page: then it doesn't reach back to
                         // what you last saw of this one, and the count from before still stands
                         a.more = got.full && got.oldest > a.seen;
-                        if (a.more && before > a.count) { a.count = before; a.latest = Math.max(a.latest || 0, max); return; }
+                        if (a.more && before > a.count) { const old = notedNew(a) || []; a.count = before; a.latest = Math.max(a.latest || 0, max); noteNew(a, old.concat(ids)); return; }
                         // (3.26) re-uploads of older posts don't count as new - checked afterwards, then the count goes down
                         if (a.count) laFixCountLater('artist', tag, theirs.filter(p => p.id > a.seen && postUnseen(p.id)), posts);
                     }
-                    a.more = !!a.more && a.count > 0;
+                    const cut = !!a.more;
+                    a.more = cut && a.count > 0;
+                    noteNew(a, ids);
+                    a.nw.more = cut; // (an eye switched off: "1+" again)
                     a.latest = Math.max(a.latest || 0, max);
                     if (theirs.length) a.pic = theirs[0].pic || a.pic; // newest first
                 });
@@ -616,10 +650,10 @@
 
     function markAllFollowingSeen() {
         const d = getFollowing();
-        d.artists.forEach(a => { a.seen = Math.max(a.seen || 0, a.latest || 0); a.count = 0; a.more = false; });
+        d.artists.forEach(a => { a.seen = Math.max(a.seen || 0, a.latest || 0); a.count = 0; a.more = false; delete a.nw; });
         saveFollowing(d);
         const saved = getSavedSearches();
-        saved.forEach(s => { s.seen = Math.max(s.seen || 0, s.latest || 0); s.count = 0; s.more = false; });
+        saved.forEach(s => { s.seen = Math.max(s.seen || 0, s.latest || 0); s.count = 0; s.more = false; delete s.nw; });
         saveSavedSearches(saved);
         refreshFollowUi();
     }

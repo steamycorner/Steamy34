@@ -211,6 +211,8 @@
             }
             s.more = s.count > 0 && got.full && got.oldest > s.seen; // ((3.33.2) "41+", also when you've seen one of them)
             s.latest = Math.max(s.latest || 0, max);
+            noteNew(s, ids); // ((3.36) the number goes down as you look at them)
+            s.nw.more = got.full && got.oldest > s.seen;
             if (got.posts.length) s.pic = got.posts[0].pic || s.pic;
             saveSavedSearches(list);
             renderSavedBox();
@@ -244,7 +246,7 @@
         });
         const max = pageMaxPostId();
         if (max) { s.seen = Math.max(s.seen || 0, max); s.latest = Math.max(s.latest || 0, max); }
-        s.count = 0; s.more = false;
+        s.count = 0; s.more = false; delete s.nw;
         saveSavedSearches(list);
         renderSavedBox();
         updateTabBadge();

@@ -214,6 +214,12 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.36', date: '2026-12-27', notify: true, items: [
+            'Who you follow, sorted: a tab each for artists, characters, series and your saved searches, and "All" for everyone – on the start page and in the Following window (G). It opens on Artists. If you only follow one kind, everything stays as it was.',
+            'More rows: pull the line under the circles down and you see everyone at once, no more scrolling sideways. A click on the line opens and closes it, and it stays the way you left it.',
+            'The "new" count goes down as you look at posts or download them. Before, it waited for the next check, even after you had seen them all.',
+            'Very long comic strips are no longer a blur in the list: they show their first panels, sharp, and a fade in your accent colour at the bottom says that there is more.',
+        ] },
         { v: 'Beta 3.35', date: '2026-12-25', notify: true, items: [
             'Find your old downloads: the Downloads window goes by month now, with a bar at the side – click a year or a month and you\'re there.',
             'Every tile says who it is: artist, character, post number and day. "Sort" turns the months round or lists everything by artist, A–Z.',

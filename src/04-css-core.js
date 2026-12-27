@@ -73,6 +73,24 @@
             z-index: 1;
             pointer-events: none;
         }
+        /* (3.36, T30) Long strips: from the top, and a fade in the accent
+           colour at the bottom - it goes on (15b) */
+        span.thumb.s34-long > a > img, span.thumb.s34-long > img.s34-sharp, span.thumb.s34-long .s34-hover-video { object-position: 50% 0 !important; }
+        /* (the blue every colour mode turns into its accent; in a rule of its own - rules that name the selecting mode keep their colours) */
+        span.thumb.s34-long { --s34-more-bg: #2f5fbf; }
+        html:not(.s34-selecting) span.thumb.s34-long::after { /* (selecting: the tick box is ::after) */
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 40%;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(to top, var(--s34-more-bg), transparent) !important;
+        }
+        html.s34-tx-below:not(.s34-selecting) .image-list span.thumb.s34-long::after { bottom: var(--s34-strip); }
+        html:not(.s34-selecting) span.thumb.s34-long.s34-bl-marked:not(.s34-bl-unblur)::after { display: none; }
+        span.thumb.s34-long .s34-fw-by { z-index: 2; }
+        span.thumb.s34-long .s34-tagbar { background: transparent !important; } /* (its dark shade hid the fade; the chips have their own) */
         .s34-loading::before {
             content: '';
             position: absolute;

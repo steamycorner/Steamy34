@@ -34,6 +34,7 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 **Look**
 - Four colour modes for rule34.xxx: **Steamy** (clean black with the logo's magenta – the default), **Dark** (graphite), White and **Classic Dark** (rule34's older dark look, with mint) – rule34's own theme follows along, so pages don't flash white while they load
 - Modern thumbnail layout (original ratios or square tiles) with a size slider
+- Long comic strips (new in 3.36) show their first panels, sharp instead of a blur, with a fade in your accent colour: there is more
 - VID / GIF labels and artist / character tags on the thumbnails – or clean thumbnails, with tags only on hover or in a strip below
 - Square or rounded corners
 - A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow, with "Mark as read"
@@ -76,7 +77,8 @@ Questions, bugs or ideas: join the **steamy34 channels (#feedback, #new-ideas) o
 **Follow artists, characters & series – and save searches**
 - Click the bell next to an artist in a post to follow them – characters and series have one too (new in 3.20)
 - The sidebar lists everyone you follow, each with a count of their new posts – new ones first, or drag them into your own order (new in 3.19)
-- **Following window** (click one, or press G): two tabs (new in 3.28) – who you follow, and your saved searches, each with its new posts. Your artists as a row of circles – a coloured ring means new posts – and their newest posts in a grid, with NEW on the ones since your last visit, each post in its own shape. It opens on top of the page you're on – "Bigger" makes it nearly full screen
+- **Following window** (click one, or press G): a tab each for artists, characters, series and saved searches, plus All (new in 3.36), each with its new posts. Who you follow as a row of circles – a coloured ring means new posts – and their newest posts in a grid, with NEW on the ones since your last visit, each post in its own shape. It opens on top of the page you're on – "Bigger" makes it nearly full screen
+- **More rows of circles** (new in 3.36): pull the line under them down, in the Following window and on the start page. A click opens and closes it, and steamy34 remembers it
 - Click a post to open it in the popup: ← / → go through that artist's posts and load more at the end. "All" mixes every followed artist
 - **Score, Size and Sort** (every sort the posts page has) in the Following window (new in 3.20), pinnable per artist, character or series – apart from the posts page pins
 - Always newest first – "Open as a search" takes you to the normal search with every filter and sort

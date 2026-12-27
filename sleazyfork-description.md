@@ -6,6 +6,8 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.36: who you follow, sorted.** The start page and the Following window have a tab each for artists, characters, series and saved searches, plus All. Pull the line under the circles down to see more rows at once. The "new" count goes down as you look at posts. And very long comic strips are no longer a blur in the list.
+>
 > **New in Beta 3.35: find your old downloads.** The Downloads window goes by month, with a bar at the side that jumps to any year or month. Tiles say artist, character and day, the search shows whom it found while you type, and the tags of your last 30,000 downloads are remembered (it was 3,000).
 >
 > **Also in 3.35: sharp pictures on phones.** Posts on screen load rule34's medium picture instead of a stretched thumbnail (a setting; off with Data saver), and every setting has room for its text on phones.
@@ -36,6 +38,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - Four colour modes: **Steamy** (clean black with the logo's magenta – the default), **Dark** (graphite), White and **Classic Dark** (rule34's older dark look, with mint) – rule34's own theme follows along, so pages don't flash white while they load
 - A calm sidebar: search, what you follow, view switches and your tools – in four tidy groups; recent searches and favourite tags open as small menus next to it (on phones: a sheet from the bottom)
 - Modern thumbnail layout (original ratios or square tiles), with a size slider
+- Long comic strips show their first panels, sharp instead of a blur, with a fade in your accent colour: there is more
 - VID / GIF labels, plus artist and character tags right on the thumbnails – or keep the pictures clean: tags and buttons in a strip below, or only on hover
 - **Video length** on the ▶ VID label, and a **tag counter** ("🏷 42") on every thumbnail: amber when barely tagged, green when well tagged – handy for picking the best of several uploads
 - Rounded or square corners – your choice
@@ -69,7 +72,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - Pinned filters that carry over to every new search
 - Recent searches and favourite tags, one click away
 - **Follow artists, characters and series:** one click on the bell next to the name – the sidebar lists everything you follow, each with a count of their new posts – new ones first, or drag them into your own order
-- **The Following window** (G): your artists as circles, their newest posts in a grid – Score, Size and every Sort, pinnable per artist, character or series – always newest first, posts since your last visit marked NEW, "Open as a search" for every filter and sort
+- **The Following window** (G): who you follow as circles, with a tab per kind and as many rows as you like, their newest posts in a grid – Score, Size and every Sort, pinnable per artist, character or series – always newest first, posts since your last visit marked NEW, "Open as a search" for every filter and sort
 - **Saved searches:** the disk button next to Search saves a search with all its filters – under Following in the sidebar and in the Following window, with its new posts, NEW marks and a name of its own. A click asks: open as the posts page, or in the Following window (or set it once)
 
 **Blacklist**

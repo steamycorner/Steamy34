@@ -319,6 +319,14 @@
     function bumpMarksRev() {
         marksRevSeen = Date.now();
         GM_setValue(MARKS_REV_KEY, marksRevSeen);
+        recountNewSoon();
+    }
+    // (3.36, a Discord wish) The "N new" numbers follow what you look at and download,
+    // not only the next check (recountNew: 20c) - a moment later, several in one go
+    let recountTimer = null;
+    function recountNewSoon() {
+        clearTimeout(recountTimer);
+        recountTimer = setTimeout(() => { try { recountNew(); } catch (e) {} }, 300);
     }
 
     // Download buttons: "⬇ Download" or "✓ Downloaded"
@@ -448,6 +456,7 @@
     function dropNewBadges(id) {
         id = String(id);
         document.querySelectorAll('.s34-new-badge').forEach(b => { const t = b.closest('span.thumb, .s34-fw-tile, .thumb'); if (t && String(thumbPostId(t)) === id) b.remove(); });
+        recountNewSoon();
     }
     // (3.28.2) Not seen yet (for NEW and the "new" counts of Following / saved searches)
     function postUnseen(id) { id = String(id); return !isSeen(id, CONFIG.trackDownloads && isDownloaded(id)); }
@@ -592,6 +601,7 @@
         loadDownloaded();
         loadViewed();
         showDownloadedState();
+        try { recountNew(true); } catch (e) {} // (the other tab saved its counts, this one still shows the old ones)
     });
 
     // Save a file under the given name. Resolves true/false.

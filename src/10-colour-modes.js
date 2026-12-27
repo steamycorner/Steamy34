@@ -264,6 +264,7 @@
             html.s34-theme-steamy span.thumb .s34-badge.s34-video, html.s34-theme-steamy span.thumb .s34-badge.s34-gif { background: rgba(5,4,7,.8) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.12); }
             /* thumbnails: a thin magenta line on hover, nothing else */
             html.s34-theme-steamy .image-list span.thumb:hover { box-shadow: 0 0 0 1px #ff3df2 !important; }
+            html.s34-theme-steamy span.thumb.s34-long { --s34-more-bg: #ff3df2; } /* (3.36) long strips: the fade */
             /* the search box: a magenta line while you type */
             html.s34-theme-steamy .s34-sb-box:focus-within, html.s34-theme-steamy textarea.s34-search:focus { border-color: #ff3df2 !important; box-shadow: none !important; }
             /* windows and the popup: black */

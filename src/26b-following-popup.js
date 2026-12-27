@@ -18,6 +18,9 @@
     //  first page as 'popup', more while you scroll as 'scroll'. "All" merges
     //  the either/or searches (up to 20 artists each), newest first.
     //  fwState, FW_ALL and the keys ('all', 'a:artist') are in 20c.
+    //  (3.36) A tab per kind (Artists, Characters, Series, Searches, All) once
+    //  there are two kinds, and a line under the circles to pull down for
+    //  more rows. The start page (26c) uses the same tabs and the same line.
     // =====================================================================
     const FW_PAGE = 42;          // posts added per step (one site page)
     const FW_NEAR_END = 900;     // px before the end of the grid at which more loads
@@ -72,6 +75,122 @@
         return items;
     }
 
+    // ---- (3.36) Tabs by kind ----
+    const FW_TAB_LABEL = { artist: 'Artists', character: 'Characters', copyright: 'Series', search: 'Searches', all: 'All' };
+    const fwKindOf = i => (i.kind === 'search' ? 'search' : i.kind === 'all' ? 'all' : i.type || 'artist');
+    // The tabs there are ([] with only one kind: no tabs, everything in one row)
+    function fwTabList(items) {
+        const kinds = ['artist', 'character', 'copyright', 'search'].filter(k => items.some(i => fwKindOf(i) === k));
+        return kinds.length > 1 ? kinds.concat('all') : [];
+    }
+    const fwSum = list => ({ count: list.reduce((n, i) => n + (i.count || 0), 0), more: list.some(i => i.more && i.count) });
+    // One tab's circles: its own All (with two or more), then everyone of that kind
+    function fwTabItems(items, tab) {
+        if (!fwTabList(items).includes(tab) || tab === 'all') return items;
+        const mine = items.filter(i => fwKindOf(i) === tab);
+        if (tab === 'search' || mine.length < 2) return mine;
+        const only = !items.some(i => i.kind === 'artist' && fwKindOf(i) !== tab); // (nothing else followed: the normal All)
+        return [Object.assign({ key: only ? FW_ALL : FW_ALL + ':' + tab, kind: 'all', label: 'All' }, fwSum(mine))].concat(mine);
+    }
+    // The tab a circle belongs to when nobody said which
+    function fwHomeTab(items, key) {
+        const tabs = fwTabList(items);
+        if (!tabs.length) return '';
+        if (!key) return tabs[0];
+        if (key === FW_ALL) return 'all';
+        const t = fwIsAll(key) ? key.slice(FW_ALL.length + 1) : fwKindOf(items.find(i => i.key === key) || {});
+        return tabs.includes(t) ? t : 'all';
+    }
+    // small: the start page (no totals, only what's new)
+    function fwTabsHtml(items, tab, small) {
+        return fwTabList(items).map(id => {
+            const list = items.filter(i => i.kind !== 'all' && (id === 'all' || fwKindOf(i) === id)), on = id === tab, s = fwSum(list);
+            return `<button type="button" class="s34-fw-tab${on ? ' s34-on' : ''}" data-fw="tab" data-tab="${id}" role="tab" aria-selected="${on}">${FW_TAB_LABEL[id]}${small ? '' : ` <span class="s34-fw-tabn">${list.length}</span>`}${s.count ? ` <span class="s34-fw-tabnew">${s.count}${s.more ? '+' : ''}${small ? '' : ' new'}</span>` : ''}</button>`;
+        }).join('');
+    }
+
+    // ---- (3.36) The line under the circles: pull it down for more rows ----
+    // Mouse or finger; a click (or Enter) opens and closes it, ↑ / ↓ go row by row.
+    // It always stops under a whole row. Remembered, apart for the window and the start page.
+    const FW_ROWS_KEY = 'steamy34_fw_rows';
+    function fwRowsSaved(place) {
+        try { const v = GM_getValue(FW_ROWS_KEY, {}); return Math.min(50, Math.max(1, parseInt(v && v[place], 10) || 1)); } catch (e) { return 1; }
+    }
+    function setupCircleRows(circles, place) {
+        const grip = document.createElement('div');
+        grip.className = 's34-fw-grip';
+        grip.tabIndex = 0;
+        grip.hidden = true;
+        grip.setAttribute('role', 'button');
+        grip.innerHTML = '<i></i><span></span><i></i>';
+        circles.after(grip);
+        let rows = fwRowsSaved(place);
+        // where each row ends (measured, with every row laid out)
+        const ends = () => {
+            const was = circles.classList.contains('s34-fw-wrap');
+            circles.classList.add('s34-fw-wrap');
+            const top = circles.getBoundingClientRect().top - circles.scrollTop, set = new Set();
+            circles.querySelectorAll('.s34-fw-c').forEach(c => { const r = c.getBoundingClientRect(); if (r.height) set.add(Math.round(r.bottom - top) + 4); });
+            circles.classList.toggle('s34-fw-wrap', was);
+            // (the window keeps half its height for the pictures)
+            const max = place === 'window' ? innerHeight * .5 : Infinity;
+            const all = Array.from(set).sort((a, b) => a - b);
+            return { all, fit: all.filter((y, i) => !i || y <= max) };
+        };
+        const show = () => {
+            const { all, fit } = ends();
+            if (!all.length) return; // (nothing to see right now)
+            const n = Math.min(rows, fit.length), open = n > 1;
+            grip.hidden = all.length < 2;
+            circles.classList.toggle('s34-fw-wrap', open);
+            circles.style.height = open ? fit[n - 1] + 'px' : '';
+            grip.querySelector('span').textContent = n < fit.length ? 'Pull down for more' : 'Push up';
+            grip.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        const set = n => {
+            rows = Math.min(ends().fit.length, Math.max(1, n));
+            try { GM_setValue(FW_ROWS_KEY, Object.assign({}, GM_getValue(FW_ROWS_KEY, {}), { [place]: rows })); } catch (e) {}
+            show();
+            const on = rows === 1 && circles.querySelector('.s34-fw-c.s34-on');
+            if (on) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+        };
+        const toggle = () => set(circles.classList.contains('s34-fw-wrap') ? 1 : 4);
+        let from = null, moved = false;
+        grip.addEventListener('pointerdown', e => {
+            if (e.button) return;
+            const { fit } = ends();
+            from = { y: e.clientY, h: circles.offsetHeight, fit };
+            moved = false;
+            try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        grip.addEventListener('pointermove', e => {
+            if (!from || (!moved && Math.abs(e.clientY - from.y) < 5)) return;
+            moved = true;
+            circles.classList.add('s34-fw-wrap');
+            circles.style.height = Math.min(from.fit[from.fit.length - 1], Math.max(from.fit[0], from.h + e.clientY - from.y)) + 'px';
+        });
+        const drop = e => {
+            if (!from) return;
+            const { fit } = from;
+            from = null;
+            if (!moved) { if (e.type === 'pointerup') toggle(); return; }
+            const h = circles.offsetHeight;
+            set(fit.reduce((best, y, i) => (Math.abs(y - h) < Math.abs(fit[best] - h) ? i : best), 0) + 1);
+        };
+        grip.addEventListener('pointerup', drop);
+        grip.addEventListener('pointercancel', drop);
+        grip.addEventListener('keydown', e => {
+            const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+            if (!step && e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (step) set(Math.min(rows, ends().fit.length) + step); else toggle();
+        });
+        const onSize = () => { if (circles.isConnected) show(); else window.removeEventListener('resize', onSize); };
+        window.addEventListener('resize', onSize);
+        return () => { if (!from) show(); };
+    }
+
     // "Seen" as it was when the window opened (per artist): the
     // posts after it are NEW for as long as the window is open, even after
     // you looked at them once
@@ -100,14 +219,20 @@
     }
 
     // ---- Open / close ----
-    // key: what to show ('all', 'a:artist'); none = All (or the first circle)
-    function openFollowPopup(key) {
+    // key: what to show ('all', 'a:artist'); none = the first circle of the first tab
+    // tab: the tab to show it in (none: the one it belongs to)
+    function openFollowPopup(key, tab) {
         if (popupState) closePopup(); // the post viewer steps aside
         const d = getFollowing();
         if (!fwState) fwBuild();
         const items = fwItems(d);
-        if (!key || (!items.some(i => i.key === key) && !fwState.views.has(key))) key = items.length ? items[0].key : '';
-        fwShow(key);
+        const known = k => items.some(i => i.key === k) || (fwIsAll(k) && fwTabItems(items, k.slice(FW_ALL.length + 1)).some(i => i.key === k));
+        if (!key || (!known(key) && !fwState.views.has(key))) {
+            tab = fwHomeTab(items);
+            const first = fwTabItems(fwOrderedItems(), tab)[0];
+            key = first ? first.key : '';
+        }
+        fwShow(key, tab || fwHomeTab(items, key));
     }
 
     function fwBuild() {
@@ -122,7 +247,7 @@
                     <button type="button" class="s34-fw-btn" data-fw="manage" title="Follow by name, unfollow, check now">Manage</button>
                     <button type="button" class="s34-fw-btn s34-fw-x" data-fw="close" aria-label="Close" title="Close (Esc)">✕</button>
                 </div>
-                <div class="s34-fw-tabs" role="tablist" aria-label="Followed or saved searches" hidden></div>
+                <div class="s34-fw-tabs" role="tablist" aria-label="Kinds" hidden></div>
                 <div class="s34-fw-circles" role="tablist" aria-label="What you follow"></div>
                 <div class="s34-fw-scroll">
                     <div class="s34-fw-head"></div>
@@ -136,7 +261,8 @@
         const own = CONFIG.followOrder === 'own'; // ((3.19) your order: new posts don't move them)
         const rank = i => (i.kind === 'all' ? 0 : i.kind === 'artist' ? (i.count && !own ? 1 : 2) : (i.count && !own ? 3 : 4));
         const order = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0].key);
-        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false, filters: {}, lastOf: {} };
+        fwState = { overlay, key: '', order, seen: {}, views: new Map(), items: new Map(), pushedHistory: false, filters: {}, tab: '', lastOf: {} };
+        fwState.showRows = setupCircleRows(overlay.querySelector('.s34-fw-circles'), 'window');
         const keys = CONFIG.browseKeys === 'wasd' ? '<kbd>A</kbd> <kbd>D</kbd>' : '<kbd>←</kbd> <kbd>→</kbd>';
         overlay.querySelector('.s34-fw-foot').innerHTML =
             `<span><kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd> open / close</span><span>${keys} previous / next</span><span><kbd>Esc</kbd> close</span><span>Scroll down for older posts</span>` +
@@ -228,54 +354,52 @@
         if (dir) { e.preventDefault(); fwStep(dir); }
     }, true);
 
-    // (3.28, a Discord wish) Followed and saved searches are two tabs: the
-    // circles show one of them, ← / → stay inside it
-    const fwTabOf = k => fwIsSearch(k) ? 'search' : 'follow';
+    // (3.28, a Discord wish; by kind since 3.36) The circles show one tab,
+    // ← / → stay inside it, and each tab remembers its circle
+    function fwTabNow(items) {
+        const tabs = fwTabList(items);
+        return tabs.includes(fwState.tab) ? fwState.tab : tabs.length ? fwHomeTab(items, fwState.key) : '';
+    }
     function fwShowTab(tab) {
         const st = fwState;
-        if (!st || fwTabOf(st.key) === tab) return;
-        const items = fwOrderedItems().filter(i => fwTabOf(i.key) === tab);
+        const all = st ? fwOrderedItems() : [];
+        if (!st || fwTabNow(all) === tab) return;
+        const items = fwTabItems(all, tab);
         const last = st.lastOf[tab];
         const key = items.some(i => i.key === last) ? last : items.length ? items[0].key : '';
-        if (key) fwShow(key);
+        if (key) fwShow(key, tab);
     }
     function fwRenderTabs(all) {
         const box = fwEl('.s34-fw-tabs');
         if (!box) return;
-        const f = all.filter(i => fwTabOf(i.key) === 'follow'), s = all.filter(i => fwTabOf(i.key) === 'search');
-        box.hidden = !f.length || !s.length;
-        if (box.hidden) { box.innerHTML = ''; return; }
-        const tab = fwTabOf(fwState.key);
-        const nNew = list => { const it = list.find(i => i.kind === 'all'); return it ? it.count : list.reduce((n, i) => n + (i.count || 0), 0); };
-        const one = (id, label, list) => {
-            const n = nNew(list), on = tab === id;
-            return `<button type="button" class="s34-fw-tab${on ? ' s34-on' : ''}" data-fw="tab" data-tab="${id}" role="tab" aria-selected="${on}">${label} <span class="s34-fw-tabn">${list.filter(i => i.kind !== 'all').length}</span>${n ? ` <span class="s34-fw-tabnew">${n} new</span>` : ''}</button>`;
-        };
-        box.innerHTML = one('follow', 'Followed', f) + one('search', 'Saved searches', s);
+        box.innerHTML = fwTabsHtml(all, fwTabNow(all));
+        box.hidden = !box.innerHTML;
     }
 
     function fwStep(dir) {
-        const keys = fwOrderedItems().filter(i => fwTabOf(i.key) === fwTabOf(fwState.key)).map(i => i.key);
+        const all = fwOrderedItems();
+        const keys = fwTabItems(all, fwTabNow(all)).map(i => i.key);
         const i = keys.indexOf(fwState.key);
         const next = keys[i + dir];
         if (next) fwShow(next);
     }
 
     // ---- Showing one circle ----
-    function fwShow(key) {
+    function fwShow(key, tab) {
         const st = fwState;
         if (!st) return;
         const before = fwView();
         if (before) before.scrollTop = fwEl('.s34-fw-scroll').scrollTop;
         st.key = key;
-        if (key) st.lastOf[fwTabOf(key)] = key;
+        if (tab != null) st.tab = tab;
+        if (key) st.lastOf[st.tab] = key;
         let view = st.views.get(key);
         if (!view) {
             view = fwNewView(key);
             st.views.set(key, view);
         }
         // "seen before" for everyone this view shows - before anything loads
-        if (key === FW_ALL) view.sources.forEach(s => s.tags.forEach(t => fwSeen(fwKeyArtist(t))));
+        if (fwIsAll(key)) view.sources.forEach(s => s.tags.forEach(t => fwSeen(fwKeyArtist(t))));
         else if (key) fwSeen(key);
         fwRenderCircles();
         fwRenderHead(view);
@@ -306,7 +430,7 @@
         const out = {};
         Object.keys(v).forEach(key => {
             const p = v[key];
-            if (!p || typeof p !== 'object' || !(key === FW_ALL || key.startsWith('a:'))) return; // (an older test version kept one set for all - left out)
+            if (!p || typeof p !== 'object' || !(fwIsAll(key) || key.startsWith('a:'))) return; // (an older test version kept one set for all - left out)
             const keep = {};
             if (p.sort === 'score') p.sort = 'sort:score:desc'; // (the first test version: "score")
             Object.keys(FW_PIN_OK).forEach(k => { if (FW_PIN_OK[k].test(p[k] || '')) keep[k] = p[k]; });
@@ -350,7 +474,7 @@
     function fwFilterHtml(key) {
         const pins = fwPinsFor(key), f = fwFilter(key);
         const PIN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z"/><path d="M12 15v6"/></svg>';
-        const here = key === FW_ALL ? 'All' : 'this one';
+        const here = fwIsAll(key) ? 'All' : 'this one';
         return FW_FILTERS.map(def => {
             const v = f[def.key] || '', pinned = !!pins[def.key];
             return `<span class="s34-fw-filter${v ? ' s34-on' : ''}${pinned ? ' s34-pinned' : ''}" data-ff="${def.key}">
@@ -374,7 +498,7 @@
     function fwTogglePin(k) {
         const key = fwState.key, pins = fwPinsFor(key), f = fwFilter(key);
         const def = FW_FILTERS.find(x => x.key === k);
-        const who = key === FW_ALL ? 'All' : prettyTag(key.slice(2));
+        const who = fwIsAll(key) ? 'All' : prettyTag(key.slice(2));
         if (pins[k]) { delete pins[k]; showToast(def.label + ' is no longer pinned for ' + who + '.'); }
         else {
             if (!f[k]) { showToast('Pick a ' + def.label.toLowerCase() + ' first, then pin it.'); return; }
@@ -390,12 +514,12 @@
     function fwNewView(key) {
         const d = getFollowing();
         let sources = [];
-        const filter = key === FW_ALL || key.startsWith('a:') ? Object.assign({}, fwFilter(key)) : {}; // ((3.20) this circle's own)
-        if (key === FW_ALL) sources = followGroups(d).map(g => ({ query: withFwFilter(groupQuery(g), filter), tags: g }));
+        const filter = fwIsAll(key) || key.startsWith('a:') ? Object.assign({}, fwFilter(key)) : {}; // ((3.20) this circle's own)
+        if (fwIsAll(key)) sources = followGroups({ artists: fwAllOf(key, d) }).map(g => ({ query: withFwFilter(groupQuery(g), filter), tags: g }));
         else if (key.startsWith('a:')) sources = [{ query: withFwFilter(key.slice(2), filter), tags: [key.slice(2)] }];
         else if (fwIsSearch(key)) { const s = fwSearchOf(key); if (s) sources = [{ query: s.query, tags: [], search: true }]; }
         sources.forEach(s => Object.assign(s, { next: null, started: false, done: false, buf: [] }));
-        const item = fwItems(d).find(i => i.key === key) || {};
+        const item = fwIsAll(key) ? fwSum(fwAllOf(key, d)) : fwItems(d).find(i => i.key === key) || {};
         return {
             key, sources, filter, tiles: [], ids: new Set(), state: key ? 'more' : 'done', busy: false,
             total: null, pic: '', scrollTop: 0, newN: 0, countAtOpen: item.count || 0, moreAtOpen: !!item.more
@@ -418,8 +542,7 @@
         const box = fwEl('.s34-fw-circles');
         const all = fwOrderedItems();
         fwRenderTabs(all);
-        const split = !fwEl('.s34-fw-tabs').hidden;
-        const items = split ? all.filter(i => fwTabOf(i.key) === fwTabOf(st.key)) : all;
+        const items = fwTabItems(all, fwTabNow(all));
         box.hidden = !items.length;
         let firstSearch = true;
         box.innerHTML = items.map(it => {
@@ -431,6 +554,7 @@
                 <span class="s34-fw-ring s34-fw-av">${fwAvatarHtml(it, v && v.pic)}</span>
                 <span class="s34-fw-name${it.kind === 'search' && !sfwQuerySafe(it.query) ? ' s34-sfw-word' : ''}">${escapeHtml(it.label)}</span></button>`;
         }).join('');
+        st.showRows();
         const d = getFollowing();
         fwEl('.s34-fw-checked').textContent = d.checkedAt ? 'checked ' + timeAgo(d.checkedAt) : '';
     }
@@ -463,11 +587,11 @@
             if (q) sfwMark(q, s.query).textContent = s.query;
             return;
         }
-        const isAll = k === FW_ALL;
+        const isAll = fwIsAll(k);
         const word = k.slice(2);
         const item = fwState.items.get(k) || { kind: isAll ? 'all' : 'artist', label: isAll ? 'All' : prettyTag(word) };
         const on = isFollowed(word, d);
-        const name = isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
+        const name = isAll && k !== FW_ALL ? 'All ' + FW_TAB_LABEL[k.slice(FW_ALL.length + 1)].toLowerCase() : isAll ? (followAllLabel(getFollowing()) === 'All' ? 'Everything you follow' : 'All followed artists') : prettyTag(word);
         // ((3.21) the background count looks at every new post; with a filter here
         // (score, size …) some of them may not be in the grid - "1 new" with none to see)
         const filtered = fwFilterTerms(view.filter).length > 0;
@@ -475,7 +599,7 @@
         const hiddenNew = filtered ? Math.max(0, view.countAtOpen - view.newN) : 0;
         const nums = [`<span><b>${n}${!filtered && view.moreAtOpen && n === view.countAtOpen && n ? '+' : ''}</b> new since your last visit${hiddenNew ? ` <i class="s34-fw-hiddennew" title="New posts that don't match the filters above – change them (or open as a search) to see them">· ${hiddenNew}${view.moreAtOpen ? '+' : ''} more not shown with these filters</i>` : ''}</span>`];
         if (view.total) nums.push(`<span><b>${view.total.toLocaleString('en-US')}</b> posts</span>`);
-        if (isAll) nums.push(`<span>${escapeHtml(followCountText(d)).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
+        if (isAll) nums.push(`<span>${escapeHtml(followCountText({ artists: fwAllOf(k, d) })).replace(/(\d+)/g, '<b>$1</b>')}</span>`);
         head.innerHTML = `
             <span class="s34-fw-big s34-fw-av">${fwAvatarHtml(item, view.pic)}</span>
             <div class="s34-fw-info">
@@ -597,7 +721,7 @@
             if (!s) return;
             const max = thumbs.reduce((m, t) => Math.max(m, parseInt(thumbPostId(t), 10) || 0), 0);
             if (max && searchCountable(s.query)) { s.seen = Math.max(s.seen || 0, max); s.latest = Math.max(s.latest || 0, max); }
-            s.count = 0; s.more = false;
+            s.count = 0; s.more = false; delete s.nw;
             if (thumbs.length) s.pic = thumbPicOf(thumbs[0]) || s.pic;
             saveSavedSearches(list);
             renderSavedBox();
@@ -610,16 +734,16 @@
             const max = mine.reduce((m, t) => Math.max(m, parseInt(thumbPostId(t), 10) || 0), 0);
             if (max) { it.seen = Math.max(it.seen || 0, max); it.latest = Math.max(it.latest || 0, max); }
             if (fwFilterTerms(view.filter).length) it.seen = Math.max(it.seen || 0, it.latest || 0); // ((3.20) the ones the filter hides: seen too)
-            it.count = 0; it.more = false;
+            it.count = 0; it.more = false; delete it.nw;
             if (mine.length) it.pic = thumbPicOf(mine[0]) || it.pic;
         };
         src.tags.forEach(tag => {
             const a = findArtist(tag, d);
             if (!a) return;
-            const mine = view.key === FW_ALL ? thumbs.filter(t => thumbArtists(t, [tag]).length) : thumbs;
-            if (mine.length || view.key !== FW_ALL) seenUpTo(a, mine);
+            const mine = fwIsAll(view.key) ? thumbs.filter(t => thumbArtists(t, [tag]).length) : thumbs;
+            if (mine.length || !fwIsAll(view.key)) seenUpTo(a, mine);
         });
-        if (view.key !== FW_ALL) view.total = fwTagCount(doc, src.tags[0]);
+        if (!fwIsAll(view.key)) view.total = fwTagCount(doc, src.tags[0]);
         if (ids.length) {
             saveFollowing(d);
             renderFollowBox(d);
@@ -641,7 +765,7 @@
         const id = parseInt(thumbPostId(t), 10) || 0;
         if (!postUnseen(id)) return false; // ((3.28.2) seen already - viewed or downloaded - isn't NEW)
         if (fwIsSearch(view.key)) { const s = fwSeen(view.key); return !!s && id > s; }
-        const tags = view.key === FW_ALL ? thumbArtists(t, view.sources.reduce((all, s) => all.concat(s.tags), [])) : [view.key.slice(2)];
+        const tags = fwIsAll(view.key) ? thumbArtists(t, view.sources.reduce((all, s) => all.concat(s.tags), [])) : [view.key.slice(2)];
         return tags.some(tag => { const s = fwSeen(fwKeyArtist(tag)); return !!s && id > s; });
     }
 
@@ -672,7 +796,7 @@
         scanPageLookAlikes(tiles);  // (3.26) a re-upload of an older post: REPOST instead of NEW
         scanVideoThumbs(tiles);     // (3.28) video length + frames
         // All: whose post it is, at the bottom of the tile
-        if (view.key === FW_ALL) {
+        if (fwIsAll(view.key)) {
             const tags = view.sources.reduce((all, s) => all.concat(s.tags), []);
             tiles.forEach(t => {
                 const who = thumbArtists(t, tags);

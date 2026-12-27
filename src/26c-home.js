@@ -171,9 +171,11 @@
         const d = getFollowing();
         const items = fwItems(d);
         if (!items.length) { renderHomeStart(card); return; }
+        const tabs = fwTabList(items).length > 0; // (3.36) a tab per kind, as in the Following window
         card.innerHTML = `
             <div class="s34-home-follow-head">
                 <div class="s34-home-label">New from who you follow</div>
+                <div class="s34-fw-tabs s34-home-tabs" role="tablist" aria-label="Kinds"${tabs ? '' : ' hidden'}></div>
                 <span class="s34-home-new" hidden></span>
                 <button type="button" class="s34-home-btn" data-h="read" hidden>Mark as read</button>
                 <button type="button" class="s34-home-btn" data-h="more" title="Open the Following window – more posts, older ones as you scroll (${escapeHtml(keyLabel(CONFIG.followingKey))})">More <kbd>${escapeHtml(keyLabel(CONFIG.followingKey))}</kbd></button>
@@ -184,15 +186,30 @@
         // Circles: new ones first (like the Following window)
         const rank = i => (i.kind === 'all' ? 0 : i.count ? 1 : 2);
         const sorted = items.map((it, n) => [it, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
-        card.querySelector('.s34-home-circles').innerHTML = sorted.map(it =>
+        card._s34Tab = fwHomeTab(items);
+        // The circles of the tab you're on (the order stays while the page is open)
+        const drawCircles = () => {
+            const list = fwTabItems(sorted, card._s34Tab);
+            card.querySelector('.s34-home-circles').innerHTML = list.map(it =>
             `<button type="button" class="s34-fw-c${it.count ? ' s34-new' : ''}" data-key="${escapeHtml(it.key)}" aria-pressed="false" title="${escapeHtml(it.label + (it.count ? ' – ' + it.count + (it.more ? '+' : '') + ' new' : ''))}">
                 <span class="s34-fw-ring s34-fw-av">${fwAvatarHtml(it)}</span><span class="s34-fw-name">${escapeHtml(it.label)}</span></button>`).join('');
-        card._s34Key = sorted[0].key;
+            card._s34Rows();
+            return list[0].key;
+        };
+        card._s34Rows = setupCircleRows(card.querySelector('.s34-home-circles'), 'home');
+        card._s34Key = drawCircles();
         card.addEventListener('click', e => {
             const c = e.target.closest('.s34-fw-c');
             if (c) { showHomeCircle(card, c.dataset.key); return; }
+            const tab = e.target.closest('.s34-fw-tab');
+            if (tab) {
+                if (tab.dataset.tab === card._s34Tab) return;
+                card._s34Tab = tab.dataset.tab;
+                showHomeCircle(card, drawCircles());
+                return;
+            }
             if (e.target.closest('[data-h="read"]')) { markHomeRead(card); return; }
-            if (e.target.closest('[data-h="more"]')) { openFollowPopup(card._s34Key); return; }
+            if (e.target.closest('[data-h="more"]')) { openFollowPopup(card._s34Key, card._s34Tab); return; }
             const a = e.target.closest('.s34-home-grid span.thumb a[href]');
             if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -209,7 +226,7 @@
             c.classList.toggle('s34-on', on);
             c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        card.querySelector('.s34-home-label').textContent = key === FW_ALL ? 'New from who you follow' : 'Newest from ' + prettyTag(key.slice(2));
+        card.querySelector('.s34-home-label').textContent = fwIsAll(key) ? 'New from who you follow' : 'Newest from ' + prettyTag(key.slice(2));
         refreshHomeFollow();
         loadHomePosts(card, getFollowing(), key);
     }
@@ -221,7 +238,11 @@
         const card = document.querySelector('.s34-home-follow');
         if (!card || !card._s34Key) return;
         d = d || getFollowing();
-        const items = fwItems(d);
+        const all = fwItems(d);
+        const items = fwTabItems(all, card._s34Tab);
+        const tabs = card.querySelector('.s34-home-tabs');
+        tabs.innerHTML = fwTabsHtml(all, card._s34Tab, true);
+        tabs.hidden = !tabs.innerHTML;
         items.forEach(it => {
             const c = Array.from(card.querySelectorAll('.s34-home-circles .s34-fw-c')).find(x => x.dataset.key === it.key);
             if (!c) return;
@@ -231,11 +252,11 @@
         homeNewMarks(card, d);
         const it = items.find(i => i.key === card._s34Key) || {};
         const pill = card.querySelector('.s34-home-new');
-        pill.hidden = !it.count;
+        pill.hidden = !it.count || (it.kind === 'all' && !tabs.hidden); // (the tab says it)
         pill.textContent = it.count ? it.count + (it.more ? '+' : '') + ' new' : '';
         const btn = card.querySelector('[data-h="read"]');
         btn.hidden = !it.count && !card.querySelector('.s34-home-grid .s34-new-badge');
-        btn.title = card._s34Key === FW_ALL ? 'Clears the new counts of everyone you follow' : 'Clears the new count of ' + it.label;
+        btn.title = card._s34Key === FW_ALL ? 'Clears the new counts of everyone you follow' : fwIsAll(card._s34Key) ? 'Clears the new counts of everyone in this tab' : 'Clears the new count of ' + it.label;
     }
 
     // NEW: after what you last saw of that artist
@@ -261,7 +282,7 @@
         const key = card._s34Key;
         const d = getFollowing(), saved = getSavedSearches();
         const search = fwIsSearch(key);
-        const list = search ? saved.filter(s => fwKeySearch(s.query) === key) : d.artists.filter(a => key === FW_ALL || fwKeyArtist(a.tag) === key);
+        const list = search ? saved.filter(s => fwKeySearch(s.query) === key) : fwIsAll(key) ? fwAllOf(key, d) : d.artists.filter(a => fwKeyArtist(a.tag) === key);
         if (!list.length) return;
         const tiles = Array.from(card.querySelectorAll('.s34-home-grid span.thumb'));
         const nameOf = x => (search ? x.query : x.tag);
@@ -276,7 +297,7 @@
         });
         if (search) saveSavedSearches(saved); else saveFollowing(d);
         refreshFollowUi();
-        const label = key === FW_ALL ? 'Everyone you follow' : search ? '"' + searchLabel(list[0]) + '"' : prettyTag(list[0].tag);
+        const label = key === FW_ALL ? 'Everyone you follow' : fwIsAll(key) ? 'All ' + FW_TAB_LABEL[key.slice(FW_ALL.length + 1)].toLowerCase() : search ? '"' + searchLabel(list[0]) + '"' : prettyTag(list[0].tag);
         showToast(label + ': marked as read.', 'Undo', () => {
             const d2 = getFollowing(), saved2 = getSavedSearches();
             before.forEach(w => {
@@ -310,7 +331,7 @@
         const grid = card.querySelector('.s34-home-grid');
         const status = card.querySelector('.s34-home-status');
         key = key || FW_ALL;
-        const groups = key === FW_ALL ? followGroups(d).slice(0, 3) : [[key.slice(2)]]; // (All, more than 60 artists: the first 60 here, all in the window)
+        const groups = fwIsAll(key) ? followGroups({ artists: fwAllOf(key, d) }).slice(0, 3) : [[key.slice(2)]]; // (All, more than 60 artists: the first 60 here, all in the window)
         const sig = key + '|' + groups.map(g => g.join(' ')).join('|');
         const cacheKey = HOME_CACHE_KEY + ':' + key;
         const stale = () => !card.isConnected || card._s34Key !== key; // switched to another circle meanwhile

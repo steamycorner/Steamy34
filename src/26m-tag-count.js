@@ -172,6 +172,7 @@
             padding: 2px 6px; border-radius: 99px; background-color: rgba(20,20,24,0.82) !important; color: #e8e8ee !important;
             font: 700 10.5px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; pointer-events: auto; cursor: default; transition: opacity .15s; }
         .s34-tc svg { flex: none; opacity: .8; }
+        .s34-tc svg, .s34-tc svg * { color: inherit !important; } /* (3.36: was dark on dark in White) */
         .s34-tc.s34-tc-low { color: #ffc46b !important; }
         .s34-tc.s34-tc-good { color: #7ee07e !important; }
         html.s34-tc-hover span.thumb .s34-tc { opacity: 0; }
