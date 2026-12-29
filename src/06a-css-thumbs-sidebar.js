@@ -328,6 +328,7 @@
             color: #e8e8ec !important;
             box-shadow: 0 10px 30px rgba(0,0,0,0.6);
             font: 13px/1.3 system-ui, -apple-system, Segoe UI, sans-serif;
+            box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; /* (3.37: two rows on a phone) */
         }
         .s34-batch-status { margin-right: 6px; white-space: nowrap; }
         .s34-batch button {

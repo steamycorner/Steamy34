@@ -76,6 +76,67 @@
         const t = laDetMax(), same = d.filter(x => x <= t).length;
         return d.length - same > same ? 0 : 1;
     }
+    // (3.37) The posts you said are the same picture as this one
+    let laOwnMap = null;
+    const LA_NONE = new Set();
+    function laOwnSame(id) {
+        if (!laOwnMap) {
+            laOwnMap = new Map();
+            const u = laUserLoad(), add = (a, b) => { if (!laOwnMap.has(a)) laOwnMap.set(a, new Set()); laOwnMap.get(a).add(b); };
+            for (const k in u) if (u[k] === 1) { const [a, b] = k.split('|'); if (a && b) { add(a, b); add(b, a); } }
+        }
+        return laOwnMap.get(String(id)) || LA_NONE;
+    }
+    // (3.37, a Discord wish) "★ Better": the one of two versions you'd rather have
+    // (the one with sound, the bigger one …). Kept as: the other post → the better one
+    const LA_BETTER_KEY = 'steamy34_la_better';
+    let laBetter = null, laWorse = null;
+    function laBetterLoad(fresh) {
+        if (!laBetter || fresh) { try { const v = GM_getValue(LA_BETTER_KEY, {}); laBetter = v && typeof v === 'object' ? v : {}; } catch (e) { laBetter = laBetter || {}; } laWorse = null; }
+        return laBetter;
+    }
+    // The best one you named for this post ('' = none better): A → B → C gives C
+    function laBetterOf(id) {
+        const m = laBetterLoad(), seen = new Set([String(id)]);
+        let at = String(id);
+        while (m[at] && !seen.has(String(m[at]))) { at = String(m[at]); seen.add(at); }
+        return at === String(id) ? '' : at;
+    }
+    // The posts this one is directly better than
+    function laWorseOf(id) {
+        const m = laBetterLoad();
+        if (!laWorse) { laWorse = new Map(); for (const k in m) { const b = String(m[k]); if (!laWorse.has(b)) laWorse.set(b, []); laWorse.get(b).push(k); } }
+        return laWorse.get(String(id)) || [];
+    }
+    function laIsBetter(id, others) { const m = laBetterLoad(); return others.length > 0 && others.every(o => String(m[o]) === String(id)); }
+    // id is better than the others; the same click again takes it back. true: it is now
+    function laSetBetter(id, others) {
+        id = String(id); others = others.map(String).filter(o => o !== id);
+        const m = laBetterLoad(true), on = !laIsBetter(id, others);
+        if (on) {
+            others.forEach(o => { m[o] = id; });
+            // (it can't have one of them above itself)
+            const seen = new Set([id]);
+            for (let at = id; m[at]; at = String(m[at])) { if (others.includes(String(m[at])) || seen.has(String(m[at]))) { delete m[at]; break; } seen.add(String(m[at])); }
+        } else others.forEach(o => { delete m[o]; });
+        laWorse = null;
+        try { GM_setValue(LA_BETTER_KEY, m); } catch (e) {}
+        if (typeof laRepaintSoon === 'function') laRepaintSoon();
+        return on;
+    }
+    // "Not a look-alike": neither is the better one any more
+    function laClearBetter(a, b) {
+        const m = laBetterLoad(true); a = String(a); b = String(b);
+        if (String(m[a]) !== b && String(m[b]) !== a) return;
+        if (String(m[a]) === b) delete m[a]; else delete m[b];
+        laWorse = null;
+        try { GM_setValue(LA_BETTER_KEY, m); } catch (e) {}
+    }
+    // What belongs to a post through ★ alone (another version, so not a match)
+    function laStarred(id, matches) {
+        const up = laBetterLoad()[id], has = new Set(matches.map(x => String(x.id)));
+        return Array.from(new Set((up ? [String(up)] : []).concat(laWorseOf(id)))).filter(k => k !== String(id) && !has.has(k));
+    }
     // Your mark for a pair (F21)
     function laMarkPair(a, b, same) {
         a = String(a); b = String(b);
@@ -89,6 +150,7 @@
         if (ks.length > 20000) ks.slice(0, ks.length - 20000).forEach(k => delete u[k]);
         try { GM_setValue(LA_USER_KEY, u); } catch (e) {}
         laDetMaxCache = null;
+        laOwnMap = null;
         if (same) { try { const n = laNotFresh(); if (n[key]) { delete n[key]; GM_setValue(LA_NOT_KEY, n); } } catch (e) {} }
         // measure it too (if it isn't yet), so the mark can teach the line
         if (!Array.isArray(laVarLoad()[key])) laMeasure(a, b).catch(() => {});

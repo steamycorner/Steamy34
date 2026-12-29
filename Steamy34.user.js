@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.36-beta
+// @version      3.37-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -251,6 +251,7 @@
         // Following
         followingKey: 'KeyG',    // opens / closes the Following window (Beta 3.6)
         followOrder: 'new',      // your artists: 'new' (new posts first) or 'own' (your order - drag them in the sidebar) (3.19)
+        followBox: 'auto',       // the sidebar's Following list: 'all' or 'short' = what you clicked last, 'auto' = all, up to 30 (3.37)
         followButtons: true,     // bell (follow) next to artists (popup, post pages)
         followMore: true,        // the bell on characters and series too (3.20, 5.2)
         perfWatch: true,         // say so when a page gets heavy (memory, elements, stalls) (3.20, #9)
@@ -1880,6 +1881,7 @@
             color: #e8e8ec !important;
             box-shadow: 0 10px 30px rgba(0,0,0,0.6);
             font: 13px/1.3 system-ui, -apple-system, Segoe UI, sans-serif;
+            box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; /* (3.37: two rows on a phone) */
         }
         .s34-batch-status { margin-right: 6px; white-space: nowrap; }
         .s34-batch button {
@@ -13910,7 +13912,8 @@
     const FOLLOW_KEY = 'steamy34_following';
     const FEED_GROUP_SIZE = 20;            // artists per either/or search
     const FOLLOW_CHECK_EVERY = 20 * 60 * 1000;
-    const FOLLOW_BOX_ROWS = 8;             // sidebar rows before "Show all"
+    const FOLLOW_BOX_ROWS = 8;             // sidebar rows when it's short ("Show less")
+    const FOLLOW_BOX_OPEN = 30;            // (3.37) up to this many are all shown, until you click "Show less"
     // A bell (not a star - ★ is already "favourite tags" and "saved searches"):
     // outline = not followed, filled = following
     const BELL_SVG = '<svg class="s34-bell" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-3 8.5-3 8.5h18s-3-2-3-8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg>';
@@ -14215,7 +14218,8 @@
     }
 
     // ---- Sidebar: "Followed artists" with a "N new" per artist ----
-    let followBoxAll = false; // "Show all" opened
+    // (3.37) All names or the short list: what you clicked last, on every page
+    const followBoxAll = n => (CONFIG.followBox === 'auto' ? n <= FOLLOW_BOX_OPEN : CONFIG.followBox === 'all');
 
     function addFollowBox() {
         if (document.querySelector('.s34-follow-box')) return;
@@ -14233,7 +14237,7 @@
             e.preventDefault();
             const what = t.dataset.fb;
             if (what === 'manage') openFollowingWindow();
-            else if (what === 'more') { followBoxAll = !followBoxAll; renderFollowBox(); }
+            else if (what === 'more') { saveSettingsNow({ followBox: followBoxAll(getFollowing().artists.length) ? 'short' : 'all' }); renderFollowBox(); }
             else if (what === 'all') openFollowPopup(FW_ALL);
             else openFollowPopup(fwKeyArtist(what));
         });
@@ -14357,7 +14361,7 @@
         const order = CONFIG.followOrder === 'own' ? items
             : items.map((x, i) => [x, i]).sort((x, y) => (y[0].a.count || 0) - (x[0].a.count || 0) || x[1] - y[1]).map(x => x[0]);
         box._s34Order = order.map(x => x.a.tag);
-        const shown = followBoxAll ? order : order.slice(0, FOLLOW_BOX_ROWS);
+        const shown = followBoxAll(order.length) ? order : order.slice(0, FOLLOW_BOX_ROWS);
         const tot = followTotals(d);
         const badgeHtml = badge => badge ? `<small class="s34-has-new">${badge}</small>` : '';
         const row = (key, label, badge, cls, href) =>
@@ -14365,7 +14369,7 @@
         box.innerHTML = head +
             (d.artists.length > 1 ? row('all', followAllLabel(d), tot.text, 's34-follow-allrow', plainSearchUrl(groupQuery(followGroups(d)[0]))) : '') +
             shown.map(x => row(x.a.tag, escapeHtml(prettyTag(x.a.tag)), newText(x.a), 's34-follow-t-' + followType(x.a), plainSearchUrl(x.a.tag))).join('') +
-            (order.length > FOLLOW_BOX_ROWS ? `<a href="#" class="s34-follow-more" data-fb="more">${followBoxAll ? 'Show less' : 'Show all ' + order.length}</a>` : '');
+            (order.length > FOLLOW_BOX_ROWS ? `<a href="#" class="s34-follow-more" data-fb="more">${followBoxAll(order.length) ? 'Show less' : 'Show all ' + order.length}</a>` : '');
     }
 
     // ---- A normal search for a followed artist: NEW marks + "seen" ----
@@ -14801,31 +14805,35 @@
     // ---- (3.20, #9) Memory & performance watch ----
     // Once a minute: memory (Chromium browsers tell it), how many elements the
     // page has, posts on it, and stalls (moments the page froze for 50 ms+).
+    // ((3.37) only freezes you can feel count for the message: a fifth of a second
+    // or longer, 6 seconds of them in two minutes. Before, 30 tiny ones were enough.)
     // A page that gets heavy says so once, with Reload. The numbers go into
     // "Copy info for a bug report" either way.
+    const PERF_OPENING = 5000; // (a page is busy while it opens, that's no freezing)
     const perf = { longTasks: 0, longest: 0, recent: [], openedAt: Date.now(), warned: false, peakHeap: 0 };
     try {
         if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) {
             new PerformanceObserver(list => list.getEntries().forEach(e => {
                 perf.longTasks++;
                 perf.longest = Math.max(perf.longest, Math.round(e.duration));
-                perf.recent.push(Date.now());
+                perf.recent.push({ at: Date.now(), ms: Math.round(e.duration), opening: e.startTime < PERF_OPENING });
                 if (perf.recent.length > 200) perf.recent.shift();
             })).observe({ type: 'longtask', buffered: true });
         }
     } catch (e) {}
-    const PERF_HEAP_WARN = 1.2e9, PERF_NODES_WARN = 150000, PERF_STALLS_WARN = 30;
+    const PERF_HEAP_WARN = 1.2e9, PERF_NODES_WARN = 150000, PERF_FELT = 200, PERF_FROZEN_WARN = 6000, PERF_FELT_WARN = 5;
     function perfSnapshot() {
         let heap = 0;
         try { heap = (performance.memory && performance.memory.usedJSHeapSize) || 0; } catch (e) {}
         const now = Date.now();
-        perf.recent = perf.recent.filter(t => now - t < 120000);
+        perf.recent = perf.recent.filter(x => now - x.at < 120000);
+        const felt = perf.recent.filter(x => x.ms >= PERF_FELT && !x.opening);
         if (heap > perf.peakHeap) perf.peakHeap = heap;
         return {
             heap, peak: perf.peakHeap,
             nodes: document.getElementsByTagName('*').length,
             posts: document.querySelectorAll('.image-list span.thumb').length,
-            stalls: perf.recent.length, longTasks: perf.longTasks, longest: perf.longest,
+            stalls: perf.recent.length, felt: felt.length, frozen: felt.reduce((n, x) => n + x.ms, 0), longTasks: perf.longTasks, longest: perf.longest,
             minutes: Math.round((now - perf.openedAt) / 60000)
         };
     }
@@ -14833,11 +14841,11 @@
         const mb = n => Math.round(n / 1048576) + ' MB';
         return (s.heap ? 'memory ' + mb(s.heap) + (s.peak > s.heap * 1.1 ? ' (peak ' + mb(s.peak) + ')' : '') + ' · ' : 'memory ? · ') +
             s.nodes.toLocaleString('en') + ' page elements · ' + s.posts + ' posts on the page · ' +
-            s.stalls + ' stalls in 2 min (' + s.longTasks + ' since opening, longest ' + s.longest + ' ms) · open ' + s.minutes + ' min';
+            s.stalls + ' stalls in 2 min (' + s.felt + ' you can feel, ' + (s.frozen / 1000).toFixed(1) + ' s; ' + s.longTasks + ' since opening, longest ' + s.longest + ' ms) · open ' + s.minutes + ' min';
     }
     function perfCheck() {
         const s = perfSnapshot();
-        const why = s.heap > PERF_HEAP_WARN ? 'memory' : s.nodes > PERF_NODES_WARN ? 'elements' : s.stalls >= PERF_STALLS_WARN ? 'stalls' : '';
+        const why = s.heap > PERF_HEAP_WARN ? 'memory' : s.nodes > PERF_NODES_WARN ? 'elements' : s.felt >= PERF_FELT_WARN && s.frozen >= PERF_FROZEN_WARN ? 'stalls' : '';
         if (!why || perf.warned || !CONFIG.perfWatch || document.hidden) return s;
         perf.warned = true; // (once per page)
         noteProblem('Heavy page (' + why + '): ' + perfLine(s));
@@ -16633,6 +16641,12 @@
                     if (list.length) batchDownload(list);
                 } else if (a === 'collect') {
                     collectSelected(act, e.shiftKey);   // (3.16.2: follows the collection rules; Shift = always the list)
+                } else if (a === 'compare') {
+                    // (3.37, a Discord wish) any two posts, also ones that aren't look-alikes
+                    const two = selectedThumbs().slice(0, 2);
+                    if (two.length < 2) return;
+                    const ids = two.map(t => { const id = String(thumbPostId(t)); laRememberThumb(id, laThumbUrl(thumbPicOf(t))); return id; });
+                    openCompare(ids[0], ids[1]);
                 } else if (a === 'stop') {
                     batchStop = true;
                 } else if (a === 'done') {
@@ -16652,6 +16666,7 @@
                <button type="button" data-act="all" title="Select every loaded post you haven't downloaded yet">Select all new</button>
                <button type="button" data-act="none">Clear</button>
                <button type="button" data-act="collect" ${n ? '' : 'disabled'} title="Save the selected posts in a collection" class="s34-batch-icon">${FOLDER_SVG} Add to collection</button>
+               <button type="button" data-act="compare" ${n === 2 ? '' : 'disabled'} title="${n === 2 ? 'Compare the two, and say if they are the same picture' : 'Select two posts to compare them'}">⇆ Compare</button>
                ${favPage ? `<button type="button" data-act="unfav" ${n ? '' : 'disabled'} title="Take the selected posts out of your favourites">♥ Unfavourite</button>` : ''}
                ${othersFavs && CONFIG.favButtons ? `<button type="button" data-act="fav" ${n ? '' : 'disabled'} title="Add the selected posts to your own favourites">♥ Favourite</button>` : ''}
                <button type="button" data-act="go" class="s34-batch-go" ${n ? '' : 'disabled'}>⬇ Download ${n || ''}</button>
@@ -16937,7 +16952,7 @@
             notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
             privateNotes: getAllNotes(),     // (3.18) your notes on posts
             // (3.28.3) your look-alike answers and muted tags
-            lookAlikeAnswers: { user: GM_getValue('steamy34_la_user', {}) || {}, not: GM_getValue('steamy34_la_not', {}) || {} },
+            lookAlikeAnswers: { user: GM_getValue('steamy34_la_user', {}) || {}, not: GM_getValue('steamy34_la_not', {}) || {}, better: GM_getValue('steamy34_la_better', {}) || {} },
             muted: getMutes(),
             // (3.33.2) your iCame marks and the pins of the Following window
             iCame: GM_getValue(ICAME_KEY, {}) || {},
@@ -17037,6 +17052,7 @@
             const la = obj(d.lookAlikeAnswers);
             if (Object.keys(obj(la.user)).length) GM_setValue('steamy34_la_user', Object.assign({}, obj(la.user), obj(GM_getValue('steamy34_la_user', {}))));
             if (Object.keys(obj(la.not)).length) GM_setValue('steamy34_la_not', Object.assign({}, obj(la.not), obj(GM_getValue('steamy34_la_not', {}))));
+            if (Object.keys(obj(la.better)).length) GM_setValue('steamy34_la_better', Object.assign({}, obj(la.better), obj(GM_getValue('steamy34_la_better', {})))); // (3.37)
             // (3.28.3, FC12) muted tags: the later end wins, ended ones are dropped by getMutes
             const mutes = getMutes();
             Object.entries(obj(d.muted)).forEach(([t, until]) => { if (typeof until === 'number' && until > (mutes[t] || 0)) mutes[t] = until; });
@@ -17356,6 +17372,7 @@
         // (3.28.3) the rest of what steamy34 keeps
         ['steamy34_muted', 'Muted tags', 'Tags you muted for 24 hours or 7 days', {}],
         ['steamy34_la_user', 'Look-alike answers', 'Your "Same picture / Version / Not alike" answers', {}],
+        ['steamy34_la_better', 'Look-alike "★ Better"', 'Which one of two versions you said is the better one', {}],
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
         ['steamy34_lookalikes', 'Look-alike fingerprints', 'A small fingerprint of each picture, to find look-alikes', {}],
         ['steamy34_la_thumbs', 'Look-alike thumbnails', 'Thumbnail addresses of posts with a fingerprint', {}],
@@ -21036,17 +21053,17 @@
 
     // items: [{ id, hash }] → groups (lists of items) of look-alikes, biggest first
     function laGroups(items, max) {
-        const list = items.map(it => ({ it, p: laParse(it.hash) })).filter(x => x.p);
+        const list = items.map(it => ({ it, p: laParse(it.hash) })).filter(x => x.p || laOwnSame(x.it.id).size);
         const parent = list.map((_, i) => i);
         const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
         for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-            if (laSame(list[i].p, list[j].p, max) >= 0 && laVarOf(laPairKey(String(list[i].it.id), String(list[j].it.id))) !== 0) { const a = find(i), b = find(j); if (a !== b) parent[b] = a; } // ((3.28) not a variant)
+            if (laOwnSame(list[i].it.id).has(String(list[j].it.id)) || list[i].p && list[j].p && laSame(list[i].p, list[j].p, max) >= 0 && laVarOf(laPairKey(String(list[i].it.id), String(list[j].it.id))) !== 0) { const a = find(i), b = find(j); if (a !== b) parent[b] = a; } // ((3.28) not a variant)
         }
         const by = new Map();
         list.forEach((x, i) => { const r = find(i); if (!by.has(r)) by.set(r, []); by.get(r).push(x); });
         return Array.from(by.values()).filter(g => g.length > 1).map(g => {
             let far = 0;
-            g.forEach(a => g.forEach(b => { far = Math.max(far, laDist(a.p, b.p)); }));
+            g.forEach(a => g.forEach(b => { if (a.p && b.p) far = Math.max(far, laDist(a.p, b.p)); }));
             const out = g.map(x => x.it);
             out.far = far;
             return out;
@@ -21151,7 +21168,9 @@
         }
 
         function bestOf(g) {
-            return g.slice().sort((a, b) => (laTagCount(b.tags) || 0) - (laTagCount(a.tags) || 0) || (laScore(b.tags) || 0) - (laScore(a.tags) || 0) || b.id - a.id)[0];
+            // ((3.37) the one you marked ★ Better, else the best tagged)
+            const up = x => (laWorseOf(x.id).some(k => g.some(y => String(y.id) === k)) && !g.some(y => String(y.id) === laBetterOf(x.id)) ? 1 : 0);
+            return g.slice().sort((a, b) => up(b) - up(a) || (laTagCount(b.tags) || 0) - (laTagCount(a.tags) || 0) || (laScore(b.tags) || 0) - (laScore(a.tags) || 0) || b.id - a.id)[0];
         }
 
         function groupEl(g) {
@@ -21273,7 +21292,10 @@
         if (!CONFIG.lookAlikeWarn || !CONFIG.trackDownloads || !thumbSrc) return null;
         const h = laLoad();
         const dl = (downloaded || loadDownloaded());
-        const have = Object.keys(dl).filter(k => k !== String(id) && h[k] && h[k] !== '-');
+        // (3.37) you said yourself it's the same as one you have
+        const told = Array.from(laOwnSame(id)).find(k => dl[k] && laBetterOf(k) !== String(id));
+        if (told) { let thumb = ''; try { thumb = getDlThumbs()[told] || ''; } catch (e) {} return { id: told, dist: 0, thumb }; }
+        const have = Object.keys(dl).filter(k => k !== String(id) && h[k] && h[k] !== '-' && laBetterOf(k) !== String(id));
         if (!have.length) return null;
         const mine = laParse(await Promise.race([laHashOf(id, thumbSrc, 2500), new Promise(r => setTimeout(() => r(null), 2600))]));
         if (!mine) return null;
@@ -21376,15 +21398,17 @@
             overlay.innerHTML = `
                 <div class="s34-confirm" role="dialog" aria-modal="true">
                     <div class="s34-confirm-icon">${LA_ICON}</div>
-                    <div class="s34-confirm-title">You have this picture already</div>
-                    <div class="s34-confirm-text">It looks the same as <b></b>, which you downloaded before. Download this one too?</div>
-                    <div class="s34-la-pair"><figure><figcaption>This one</figcaption></figure><figure><figcaption>Downloaded</figcaption></figure></div>
+                    <div class="s34-confirm-title">${match.better === 'offer' ? 'There\'s a better one' : match.better ? 'You have the better one already' : 'You have this picture already'}</div>
+                    <div class="s34-confirm-text">${match.better === 'offer' ? 'You marked <b></b> as the better one. Download that one instead?' : match.better ? 'You marked <b></b> as the better one, and you downloaded it. Download this one too?' : 'It looks the same as <b></b>, which you downloaded before. Download this one too?'}</div>
+                    <div class="s34-la-pair"><figure><figcaption>This one</figcaption></figure><figure><figcaption>${match.better === 'offer' ? '★ Better' : 'Downloaded'}</figcaption></figure></div>
                     <label class="s34-confirm-check"><input type="checkbox"> Don't ask about look-alikes again</label>
                     <div class="s34-confirm-foot">
                         <button type="button" class="s34-btn" data-act="no">Cancel</button>
-                        <button type="button" class="s34-btn s34-primary" data-act="yes">Download anyway</button>
+                        ${match.better === 'offer' ? '<button type="button" class="s34-btn" data-act="yes">This one anyway</button><button type="button" class="s34-btn s34-primary" data-act="better">★ The better one</button>'
+                            : '<button type="button" class="s34-btn s34-primary" data-act="yes">Download anyway</button>'}
                     </div>
                 </div>`;
+            const says = { yes: true, better: 'better' };
             overlay.querySelector('.s34-confirm-text b').textContent = 'post #' + match.id;
             const figs = overlay.querySelectorAll('.s34-la-pair figure');
             figs[0].prepend(thumbOrPlaceholder(laThumbUrl(thumbSrc), ''));
@@ -21404,23 +21428,35 @@
             }
             function onKey(e) {
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
-                else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const f = document.activeElement && overlay.contains(document.activeElement) && document.activeElement.closest('[data-act]'); finish(f ? f.dataset.act === 'yes' : true); } // (3.28.3, FC14) Enter does what the focused button says
+                else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const f = document.activeElement && overlay.contains(document.activeElement) && document.activeElement.closest('[data-act]'); finish(f ? says[f.dataset.act] || false : match.better === 'offer' ? 'better' : true); } // (3.28.3, FC14) Enter does what the focused button says
                 else if (e.code === CONFIG.downloadKey) { e.preventDefault(); e.stopPropagation(); }
             }
             overlay.addEventListener('click', e => {
                 const act = e.target.closest('[data-act]');
-                if (act) finish(act.dataset.act === 'yes');
+                if (act) finish(says[act.dataset.act] || false);
                 else if (e.target === overlay) finish(false);
             });
             document.addEventListener('keydown', onKey, true);
             document.body.appendChild(overlay);
-            overlay.querySelector('[data-act="yes"]').focus();
+            overlay.querySelector('.s34-primary').focus();
         });
     }
 
     // Both together: true = go on with the download
     async function lookAlikeOk(id, thumbSrc) {
         if (document.querySelector('.s34-la-confirm')) return false;
+        // (3.37) you marked another one as better: that one instead?
+        const top = CONFIG.lookAlikeWarn ? laBetterOf(id) : '';
+        if (top) {
+            const have = isDownloaded(top), thumb = laThumbsLoad()[top] || '';
+            const say = await confirmLookAlike({ id: top, thumb, better: have ? 'have' : 'offer' }, thumbSrc);
+            if (say !== 'better') return say;
+            showToast('Downloading #' + top + ', the better one…');
+            let ok = false;
+            try { ok = await downloadPostById(top, thumb); } catch (e) {}
+            showToast(ok ? 'Downloaded #' + top + '.' : 'The download of #' + top + ' didn\'t work – open the post and try it there.');
+            return false;
+        }
         let m = null;
         try { m = await lookAlikeDownloaded(id, thumbSrc); } catch (e) { m = null; }
         return m ? confirmLookAlike(m, thumbSrc) : true;
@@ -21509,7 +21545,7 @@
     }
     // (3.33.2) your newer answer replaces "not a look-alike"
     function laClearNotSame(a, b) { const n = laNotFresh(), k = laPairKey(a, b); if (!(k in n)) return; delete n[k]; try { GM_setValue(LA_NOT_KEY, n); } catch (e) {} }
-    function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} }
+    function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} laClearBetter(a, b); }
 
     // Every known fingerprint, parsed once (grows as new ones come in)
     const laIdx = { ids: [], p: [], seen: new Set() };
@@ -21536,26 +21572,34 @@
         return [laLoad()[id]].concat(typeof videoFramesOf === 'function' ? videoFramesOf(id) : []).map(laParse).filter(Boolean);
     }
 
+    const laFound = new Map(); // post → { how many own prints, how far in the index, what matched }
     // The other known posts that look the same as this one: [{ id, dist }], oldest first
     function laMatchesOf(id, raw) {
         id = String(id);
-        const mine = laOwnPrints(id);
-        if (!mine.length) return [];
-        const idx = laIndex(), not = laNotLoad(), best = new Map();
-        for (let i = 0; i < idx.ids.length; i++) {
-            const k = idx.ids[i];
-            if (k === id) continue;
-            // (3.28.3) compare first, look the "not the same" answer up
-            // only for a hit - building a pair key for every stored print was slow
-            for (const p of mine) {
-                const d = laSame(p, idx.p[i], LA_GROUP);
-                if (d >= 0 && (!best.has(k) || d < best.get(k)) && !not[laPairKey(id, k)]) best.set(k, d);
+        const mine = laOwnPrints(id), not = laNotLoad();
+        // (3.37) What was compared before is kept: each time only the prints that
+        // came in since are looked at (all of them, for every post, took long
+        // enough to make a long page hiccup with a big history)
+        let got = laFound.get(id);
+        if (!got || got.mine !== mine.length) laFound.set(id, got = { mine: mine.length, upTo: 0, best: new Map() });
+        if (mine.length) {
+            const idx = laIndex(), best = got.best;
+            for (let i = got.upTo; i < idx.ids.length; i++) {
+                const k = idx.ids[i];
+                if (k === id) continue;
+                for (const p of mine) {
+                    const d = laSame(p, idx.p[i], LA_GROUP);
+                    if (d >= 0 && (!best.has(k) || d < best.get(k))) best.set(k, d);
+                }
             }
+            got.upTo = idx.ids.length;
         }
         // (3.28) a variant (futa version, other clothes …) isn't the same picture:
         // the finer colour check (23j) decides; until it has, no mark
-        const list = Array.from(best, ([k, d]) => ({ id: k, dist: d }));
-        return (raw ? list : list.filter(x => laPairKnown(id, x.id) === true)).sort((a, b) => a.id - b.id);
+        const own = laOwnSame(id);
+        const list = Array.from(got.best, ([k, d]) => ({ id: k, dist: d })).filter(x => !own.has(x.id) && !not[laPairKey(id, x.id)]);
+        // (3.37, a Discord wish) the ones you said are the same always count, also when the check missed them
+        return (raw ? list : list.filter(x => laPairKnown(id, x.id) === true)).concat(Array.from(own, k => ({ id: k, dist: 0 }))).sort((a, b) => a.id - b.id);
     }
 
     // Posts you have: downloaded, or in a collection
@@ -21572,11 +21616,14 @@
         if (!id) return;
         const m = laMatchesOf(id);
         let badge = t.querySelector(':scope > .s34-la-badge');
-        const older = m.filter(x => +x.id < +id), mine = m.filter(x => have.has(x.id));
-        const repost = older.length > 0 || mine.length > 0;
+        // (3.37) ★: the better one isn't greyed out because of the ones it's better than - they are
+        const top = laBetterOf(id), starred = laStarred(id, m), isTop = !top && laWorseOf(id).length > 0;
+        const count = m.length + starred.length, over = x => laBetterOf(x.id) === id;
+        const older = m.filter(x => +x.id < +id && !over(x)), mine = m.filter(x => have.has(x.id) && !over(x));
+        const repost = !!top || older.length > 0 || mine.length > 0;
         t.classList.toggle('s34-la-repost', repost);
         t._s34La = m;
-        if (!m.length) { if (badge) badge.remove(); return; }
+        if (!count) { if (badge) badge.remove(); return; }
         if (!badge) {
             badge = document.createElement('button');
             badge.type = 'button';
@@ -21585,8 +21632,9 @@
             badge.addEventListener('mousedown', e => e.stopPropagation());
             t.appendChild(badge);
         }
-        badge.textContent = '≈ ' + m.length;
-        badge.title = (older.length ? 'The same picture was uploaded before, as #' + older[0].id : 'Uploaded again later, as #' + m[m.length - 1].id)
+        badge.textContent = (isTop ? '★ ' : '≈ ') + count;
+        badge.title = top ? 'You marked #' + top + ' as the better one – click: View look-alikes'
+            : isTop ? 'You marked this one as the better one – click: View look-alikes' : (older.length ? 'The same picture was uploaded before, as #' + older[0].id : 'Uploaded again later, as #' + m[m.length - 1].id)
             + (mine.length ? ' · you have it as #' + mine[0].id : '') + ' – click: View look-alikes';
         const nb = t.querySelector('.s34-new-badge');
         if (nb && older.length && !nb.classList.contains('s34-new-repost')) {
@@ -21758,10 +21806,10 @@
         if (under) under.classList.add('s34-under-popup');
         w.onClose = () => { if (under) under.classList.remove('s34-under-popup'); };
         function render() {
-            const m = laMatchesOf(id);
-            const all = [id].concat(m.map(x => x.id)).sort((a, b) => a - b);
+            const m = laMatchesOf(id), starred = laStarred(id, m);
+            const all = [id].concat(m.map(x => x.id), starred).sort((a, b) => a - b);
             const have = laHaveSet(), thumbs = laThumbsLoad();
-            w.setSub(all.length > 1 ? `${all.length} uploads of the same picture · oldest first` : 'No look-alikes left');
+            w.setSub(all.length > 1 ? `${all.length} uploads ${starred.length ? 'that belong together' : 'of the same picture'} · oldest first` : 'No look-alikes left');
             w.body.replaceChildren();
             const row = document.createElement('div');
             row.className = 's34-la-row s34-la-of-row';
@@ -21780,18 +21828,25 @@
                 idEl.className = 's34-la-id';
                 idEl.textContent = '#' + k + (k === id ? ' · this one' : '');
                 const what = document.createElement('span');
-                what.textContent = [i === 0 ? 'first upload' : '', isDownloaded(k) ? '⬇ downloaded' : '', have.has(k) && !isDownloaded(k) ? 'collected' : ''].filter(Boolean).join(' · ');
+                what.textContent = [all.length > 1 && !laBetterOf(k) && laWorseOf(k).length ? '★ better' : '', i === 0 ? 'first upload' : '', isDownloaded(k) ? '⬇ downloaded' : '', have.has(k) && !isDownloaded(k) ? 'collected' : ''].filter(Boolean).join(' · ');
                 const facts = document.createElement('span');
                 facts.className = 's34-la-facts';
                 facts.textContent = '…';
                 meta.append(idEl, what, facts);
                 card.append(link, meta);
-                if (k !== id) {
+                if (all.length > 1) {
                     // (3.28, F19 + F21) compare with this one, and your answer
                     const acts = document.createElement('div');
                     acts.className = 's34-la-acts';
                     const act = (text, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 's34-la-act'; b.textContent = text; b.setAttribute('aria-label', label); b.addEventListener('click', fn); acts.appendChild(b); return b; };
-                    act('⇆ Compare', 'Compare with #' + id, () => openCompare(id, k));
+                    if (k !== id) act('⇆ Compare', 'Compare with #' + id, () => openCompare(id, k));
+                    // (3.37) the best of all of these
+                    const rest = all.filter(x => x !== k), star = act('★ Better', 'The better one of these', () => {
+                        showToast(laSetBetter(k, rest) ? 'Noted: #' + k + ' is the better one.' : 'Taken back: none is better now.');
+                        render(); laRepaint();
+                    });
+                    if (laIsBetter(k, rest)) { star.classList.add('s34-on'); star.setAttribute('aria-pressed', 'true'); }
+                    if (k === id) { card.appendChild(acts); row.appendChild(card); return; }
                     act('◐ Version', 'An alternative version – not the same picture', () => { laMarkPair(id, k, false); showToast('Noted: an alternative version.'); render(); laRepaint(); });
                     act('✕ Not alike', 'Not a look-alike', () => { laMarkPair(id, k, false); laMarkNotSame(id, k); render(); laRepaint(); });
                     card.appendChild(acts);
@@ -21827,7 +21882,7 @@
         return b;
     }
     function laShowButton(b) {
-        const n = CONFIG.lookAlikeMarks ? laMatchesOf(b.dataset.id).length : 0;
+        const m = CONFIG.lookAlikeMarks ? laMatchesOf(b.dataset.id) : [], n = CONFIG.lookAlikeMarks ? m.length + laStarred(b.dataset.id, m).length : 0;
         b.hidden = !n;
         b.innerHTML = LA_ICON + '<b></b>';
         b.querySelector('b').textContent = 'View look-alikes (' + n + ')';
@@ -21878,7 +21933,9 @@
         .s34-la-of-row { flex-wrap: wrap; }
         .s34-la-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
         .s34-la-act { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 99px; font: 600 11.5px system-ui, sans-serif; color: #dcdce2 !important; background: rgba(255,255,255,.08) !important; }
-        .s34-la-act:hover { background: #ff5f8f !important; color: #fff !important; }
+        .s34-la-act:hover, .s34-la-act.s34-on { background: #ff5f8f !important; color: #fff !important; }
+        html.s34-theme-white .s34-la-act:not(.s34-on):not(:hover) { color: #2a2a32 !important; background: rgba(0,0,0,.05) !important; } /* (3.37: was pale on white) */
+        html.s34-theme-white .s34-la-facts { color: #5c5c68 !important; }
         .s34-la-facts { width: 100%; display: flex; flex-wrap: wrap; gap: 1px 8px; color: #8e8e9a !important; }
         .s34-la-facts span { white-space: nowrap; }
         .s34-la-facts .s34-tc-low { color: #ffb347 !important; }
@@ -22834,6 +22891,67 @@
         const t = laDetMax(), same = d.filter(x => x <= t).length;
         return d.length - same > same ? 0 : 1;
     }
+    // (3.37) The posts you said are the same picture as this one
+    let laOwnMap = null;
+    const LA_NONE = new Set();
+    function laOwnSame(id) {
+        if (!laOwnMap) {
+            laOwnMap = new Map();
+            const u = laUserLoad(), add = (a, b) => { if (!laOwnMap.has(a)) laOwnMap.set(a, new Set()); laOwnMap.get(a).add(b); };
+            for (const k in u) if (u[k] === 1) { const [a, b] = k.split('|'); if (a && b) { add(a, b); add(b, a); } }
+        }
+        return laOwnMap.get(String(id)) || LA_NONE;
+    }
+    // (3.37, a Discord wish) "★ Better": the one of two versions you'd rather have
+    // (the one with sound, the bigger one …). Kept as: the other post → the better one
+    const LA_BETTER_KEY = 'steamy34_la_better';
+    let laBetter = null, laWorse = null;
+    function laBetterLoad(fresh) {
+        if (!laBetter || fresh) { try { const v = GM_getValue(LA_BETTER_KEY, {}); laBetter = v && typeof v === 'object' ? v : {}; } catch (e) { laBetter = laBetter || {}; } laWorse = null; }
+        return laBetter;
+    }
+    // The best one you named for this post ('' = none better): A → B → C gives C
+    function laBetterOf(id) {
+        const m = laBetterLoad(), seen = new Set([String(id)]);
+        let at = String(id);
+        while (m[at] && !seen.has(String(m[at]))) { at = String(m[at]); seen.add(at); }
+        return at === String(id) ? '' : at;
+    }
+    // The posts this one is directly better than
+    function laWorseOf(id) {
+        const m = laBetterLoad();
+        if (!laWorse) { laWorse = new Map(); for (const k in m) { const b = String(m[k]); if (!laWorse.has(b)) laWorse.set(b, []); laWorse.get(b).push(k); } }
+        return laWorse.get(String(id)) || [];
+    }
+    function laIsBetter(id, others) { const m = laBetterLoad(); return others.length > 0 && others.every(o => String(m[o]) === String(id)); }
+    // id is better than the others; the same click again takes it back. true: it is now
+    function laSetBetter(id, others) {
+        id = String(id); others = others.map(String).filter(o => o !== id);
+        const m = laBetterLoad(true), on = !laIsBetter(id, others);
+        if (on) {
+            others.forEach(o => { m[o] = id; });
+            // (it can't have one of them above itself)
+            const seen = new Set([id]);
+            for (let at = id; m[at]; at = String(m[at])) { if (others.includes(String(m[at])) || seen.has(String(m[at]))) { delete m[at]; break; } seen.add(String(m[at])); }
+        } else others.forEach(o => { delete m[o]; });
+        laWorse = null;
+        try { GM_setValue(LA_BETTER_KEY, m); } catch (e) {}
+        if (typeof laRepaintSoon === 'function') laRepaintSoon();
+        return on;
+    }
+    // "Not a look-alike": neither is the better one any more
+    function laClearBetter(a, b) {
+        const m = laBetterLoad(true); a = String(a); b = String(b);
+        if (String(m[a]) !== b && String(m[b]) !== a) return;
+        if (String(m[a]) === b) delete m[a]; else delete m[b];
+        laWorse = null;
+        try { GM_setValue(LA_BETTER_KEY, m); } catch (e) {}
+    }
+    // What belongs to a post through ★ alone (another version, so not a match)
+    function laStarred(id, matches) {
+        const up = laBetterLoad()[id], has = new Set(matches.map(x => String(x.id)));
+        return Array.from(new Set((up ? [String(up)] : []).concat(laWorseOf(id)))).filter(k => k !== String(id) && !has.has(k));
+    }
     // Your mark for a pair (F21)
     function laMarkPair(a, b, same) {
         a = String(a); b = String(b);
@@ -22847,6 +22965,7 @@
         if (ks.length > 20000) ks.slice(0, ks.length - 20000).forEach(k => delete u[k]);
         try { GM_setValue(LA_USER_KEY, u); } catch (e) {}
         laDetMaxCache = null;
+        laOwnMap = null;
         if (same) { try { const n = laNotFresh(); if (n[key]) { delete n[key]; GM_setValue(LA_NOT_KEY, n); } } catch (e) {} }
         // measure it too (if it isn't yet), so the mark can teach the line
         if (!Array.isArray(laVarLoad()[key])) laMeasure(a, b).catch(() => {});
@@ -23105,7 +23224,8 @@
     //    files once, only when you ask.
     //  - Your answer, which teaches the look-alike check (23j): same picture /
     //    alternative version / not a look-alike.
-    //  Opened from "View look-alikes" (⇆ Compare on a card).
+    //  Opened from "View look-alikes" (⇆ Compare on a card), (3.37) or with
+    //  any two posts ticked in select mode.
     // ======================================================================
     // (3.28.3, a cleanup) two whole videos are held in memory for the waveforms:
     // phones get a lower limit, so a big pair can't crash the tab
@@ -23116,7 +23236,7 @@
         document.querySelectorAll('.s34-cmp-overlay').forEach(o => o.remove());
         const w = openWindow({ cls: 's34-cmp-overlay', icon: LA_ICON, title: 'Compare', width: 1180 });
         w.setSub('#' + a + '  ⇆  #' + b);
-        const st = { a, b, mode: 'slider', at: 50, media: {}, vids: [], sound: 'a', raf: 0, waves: null, closed: false };
+        const st = { a, b, mode: 'slider', at: 50, media: {}, vids: [], sound: 'a', raf: 0, waves: null, closed: false, want: true, waitFrom: 0 };
         // the window underneath waits (Esc closes this one first)
         const under = Array.from(document.querySelectorAll('.s34-la-overlay')).filter(o => o !== w.overlay && !o.classList.contains('s34-under-popup'));
         under.forEach(o => o.classList.add('s34-under-popup'));
@@ -23129,7 +23249,7 @@
         const bar = el('div', 's34-cmp-bar');
         const modeSlider = btn('s34-on', '◧ Slider', () => setMode('slider')), modeSide = btn('', '◫ Side by side', () => setMode('side'));
         const swap = btn('', '⇄ Swap', () => { w.close(); openCompare(b, a); });
-        const play = btn('s34-cmp-play', '▶', () => { const m = st.vids[0]; if (!m) return; if (m.paused) st.vids.forEach(v => v.play().catch(() => {})); else st.vids.forEach(v => v.pause()); });
+        const play = btn('s34-cmp-play', '▶', () => { st.want = !st.want; });
         const sound = btn('s34-cmp-sound', '🔇', () => { st.sound = st.sound === 'a' ? 'b' : st.sound === 'b' ? 'off' : 'a'; applySound(); });
         const waveBtn = btn('s34-cmp-wavebtn', '〰 Sound waveforms', () => loadWaves());
         bar.append(modeSlider, modeSide, swap, el('span', 's34-cmp-gap'), play, sound, waveBtn);
@@ -23153,20 +23273,34 @@
         // your answer
         const ans = el('div', 's34-cmp-answer');
         ans.appendChild(el('span', 's34-cmp-q', 'These two are…'));
-        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
+        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' + (CONFIG.lookAlikeMarks ? ' Both get the ≈ mark.' : '') : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
         const aSame = btn('', '✓ The same picture', () => mark(true, 'same'));
         const aVer = btn('', '◐ Alternative version', () => mark(false, 'version'));
         const aNot = btn('', '✕ Not a look-alike', () => mark(false, 'not'));
         ans.append(aSame, aVer, aNot);
+        // (3.37, a Discord wish) which one you'd rather have
+        const stars = el('div', 's34-cmp-answer s34-cmp-better');
+        stars.appendChild(el('span', 's34-cmp-q', 'The better one is…'));
+        const starOf = [[a, b], [b, a]].map(([id, other]) => {
+            const x = btn('', '★ #' + id, () => {
+                const on = laSetBetter(id, [other]);
+                if (on) laClearNotSame(a, b);
+                showToast(on ? 'Noted: #' + id + ' is the better one.' : 'Taken back: none is better now.');
+                laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo')));
+            });
+            stars.appendChild(x);
+            return () => x.classList.toggle('s34-on', laIsBetter(id, [other]));
+        });
         function refreshAnswer() {
             const key = laPairKey(a, b), u = laUserLoad()[key], not = laNotLoad()[key];
             aSame.classList.toggle('s34-on', u === 1);
             aVer.classList.toggle('s34-on', u === 0 && !not);
             aNot.classList.toggle('s34-on', !!not);
+            starOf.forEach(f => f());
         }
         refreshAnswer();
 
-        w.body.append(bar, stage, time, waves, facts, ans);
+        w.body.append(bar, stage, time, waves, facts, ans, stars);
 
         function setMode(m) {
             st.mode = m;
@@ -23198,7 +23332,7 @@
                 if (!m || !(m.video || m.image)) { pane.appendChild(el('div', 's34-cmp-none', '#' + id + ' didn\'t load')); return; }
                 if (m.video) {
                     const v = document.createElement('video');
-                    v.src = m.video; v.loop = true; v.muted = true; v.playsInline = true; v.preload = 'auto';
+                    v.src = m.video; /* (no loop: tick() starts both again together) */ v.muted = true; v.playsInline = true; v.preload = 'auto';
                     v.disablePictureInPicture = true;
                     v.setAttribute('controlsList', 'nodownload nofullscreen noremoteplayback');
                     pane.appendChild(v);
@@ -23213,7 +23347,7 @@
             });
             const hasVid = st.vids.length > 0;
             w.overlay.classList.toggle('s34-cmp-hasvid', hasVid);
-            if (hasVid) { applySound(); st.vids.forEach(v => v.play().catch(() => {})); tick(); }
+            if (hasVid) { applySound(); tick(); }
             fitStage();
         });
         // the stage takes the first post's shape (the second is fitted into it)
@@ -23232,21 +23366,60 @@
             if (vb) vb.muted = st.sound !== 'b';
             sound.textContent = st.sound === 'off' ? '🔇 Sound off' : '🔊 Sound: #' + (st.sound === 'a' ? a : b);
         }
-        // one clock for both: the second follows the first
+        // One clock for both, the longer video's. ((3.37, a Discord bug) They wait for
+        // each other: a jump is asked for once and both stand still until it's done.
+        // Before, the second one was told to jump again and again while the first ran
+        // on - one that needs a moment for a jump never got past its first frame.)
+        const playable = () => st.vids.filter(v => !v.error);
+        const leadOf = vs => (vs[1] && vs[1].duration > vs[0].duration ? vs[1] : vs[0]);
+        const atEnd = (v, lead) => v.ended || (v !== lead && v.duration <= lead.currentTime + 0.05); // (the shorter one stays on its last picture)
+        const ready = v => !v.seeking && (v.readyState >= 3 || (v.readyState === 2 && v.duration - v.currentTime < 0.3));
+        const hold = v => { if (!v.paused) v.pause(); };
+        const run = v => {
+            if (!v.paused) return;
+            v.play().catch(e => {
+                if (st.closed || !e || e.name !== 'NotAllowedError') return;
+                if (st.sound !== 'off') { st.sound = 'off'; applySound(); } else st.want = false; // (the browser allows it only without sound, or after a click)
+            });
+        };
+        const jump = t => playable().forEach(v => { hold(v); if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration - 0.05, t)); });
+        function keepTogether(vs, lead) {
+            if (!st.want) { vs.forEach(hold); return; }
+            if (lead.ended) { jump(0); return; }
+            const on = vs.filter(v => !atEnd(v, lead));
+            if (!on.every(ready)) {
+                if (!st.waitFrom) st.waitFrom = Date.now();
+                // (one that doesn't come for 8 seconds doesn't stop the other)
+                if (Date.now() - st.waitFrom < 8000) on.forEach(hold); else on.filter(ready).forEach(run);
+                return;
+            }
+            st.waitFrom = 0;
+            const other = on.find(v => v !== lead);
+            if (other) {
+                const off = other.currentTime - lead.currentTime;
+                if (Math.abs(off) > 0.4) { hold(lead); hold(other); other.currentTime = lead.currentTime; return; }
+                // a little off: a touch slower or faster until they meet
+                const rate = Math.abs(off) > 0.03 ? Math.max(0.85, Math.min(1.15, 1 - off * 1.5)) : 1;
+                if (Math.abs(other.playbackRate - rate) > 0.01) other.playbackRate = rate;
+            }
+            if (lead.playbackRate !== 1) lead.playbackRate = 1;
+            on.forEach(run);
+        }
         function tick() {
             if (st.closed) return;
-            const [va, vb] = [paneA.querySelector('video'), paneB.querySelector('video')];
-            const lead = va || vb;
-            if (va && vb && !va.paused && Math.abs(vb.currentTime - va.currentTime) > 0.12 && vb.duration > va.currentTime) vb.currentTime = va.currentTime;
+            const vs = playable(), lead = vs.length ? leadOf(vs) : null;
             if (lead && lead.duration) {
-                track.firstChild.style.width = (lead.currentTime / lead.duration * 100) + '%';
+                keepTogether(vs, lead);
+                const f = lead.currentTime / lead.duration;
+                track.firstChild.style.width = (f * 100) + '%';
                 clock.textContent = (videoLengthText(lead.currentTime) || '0:00') + ' / ' + videoLengthText(lead.duration);
-                play.textContent = lead.paused ? '▶' : '⏸';
-                if (st.waves) st.waves.forEach(c => c.mark(lead.currentTime / lead.duration));
+                if (st.waves) st.waves.forEach(c => c.mark(f));
             }
+            const face = st.want ? '⏸' : '▶';
+            if (play.textContent !== face) play.textContent = face;
             st.raf = requestAnimationFrame(tick);
         }
-        const seek = f => st.vids.forEach(v => { if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration - 0.05, f * (st.vids[0].duration || v.duration))); });
+        const seek = f => { const vs = playable(), lead = vs.length ? leadOf(vs) : null; if (lead && lead.duration) jump(f * lead.duration); };
         track.addEventListener('pointerdown', e => { const r = track.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); });
 
         // ---- F20: the sound, as waveforms ----
@@ -23343,7 +23516,7 @@
                 g.fillStyle = (i / peaks.length) <= at ? colour : colour + '66';
                 g.fillRect(i * bw, (H - h) / 2, Math.max(1, bw - 0.4), h);
             }
-            g.fillStyle = '#fff';
+            g.fillStyle = CONFIG.theme === 'white' ? '#17171c' : '#fff';
             g.fillRect(Math.round(at * W), 0, 1.5, H);
         };
         let last = -1;
@@ -23388,7 +23561,16 @@
         .s34-cmp-wave { flex: 1; height: 54px; min-width: 0; cursor: pointer; }
         .s34-cmp-facts { margin-top: 8px; font: 500 12.5px system-ui, sans-serif; color: #9a9aa6 !important; }
         .s34-cmp-answer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+        .s34-cmp-better { margin-top: 8px; padding-top: 0; border-top: 0; }
         .s34-cmp-q { font: 600 13px system-ui, sans-serif; color: #c8c8d0 !important; margin-right: 4px; }
+        /* (3.37) White: these words were pale on white */
+        html.s34-theme-white .s34-cmp-btn:not(.s34-on) { color: #2a2a32 !important; background: rgba(0,0,0,.05) !important; }
+        html.s34-theme-white .s34-cmp-btn:not(.s34-on):hover { background: rgba(0,0,0,.12) !important; }
+        html.s34-theme-white .s34-cmp-q, html.s34-theme-white .s34-cmp-wlab { color: #2a2a32 !important; }
+        html.s34-theme-white .s34-cmp-clock, html.s34-theme-white .s34-cmp-facts, html.s34-theme-white .s34-cmp-wnote, html.s34-theme-white .s34-cmp-wsum { color: #5c5c68 !important; }
+        html.s34-theme-white .s34-cmp-wa .s34-cmp-wlab { color: #b3003a !important; } html.s34-theme-white .s34-cmp-wb .s34-cmp-wlab { color: #1a5fb4 !important; } html.s34-theme-white .s34-cmp-wdiff .s34-cmp-wlab { color: #8a4b00 !important; }
+        html.s34-theme-white .s34-cmp-track { background: rgba(0,0,0,.15) !important; }
+        html.s34-theme-white .s34-cmp-answer { border-top-color: rgba(0,0,0,.12); }
         html.s34-sfw .s34-cmp-pane { filter: blur(24px); }
     `;
     if (location.hostname === 'localhost') window.__s34Peaks = cmpPeaks; // (for the checks only)
@@ -23703,6 +23885,15 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.37', date: '2026-12-29', notify: true, items: [
+            'Compare any two posts: press Q (or "Batch download"), tick two and click "⇆ Compare" – they no longer have to be look-alikes.',
+            'Mark look-alikes yourself: say "The same picture" in Compare and both get the ≈ mark, also when steamy34 didn\'t see it. "Find look-alikes" and the question before a download know it too.',
+            'Two versions, and one is better (with sound, bigger …)? "★ Better" in Compare or View look-alikes: it gets a ★ in the list, "Grey out look-alikes" greys out the other one, and downloading that one offers you the better one.',
+            'Fix: two videos in Compare play together now. Before, one could freeze on its first picture. The shorter one waits at its end until both start again.',
+            'White: the words in Compare and View look-alikes are readable now.',
+            'Fix: "This page keeps freezing" came up on pages that weren\'t. Now it only does for freezes you can feel. And long pages do less work for the ≈ marks.',
+            'The Following list in the sidebar shows everyone (up to 30) without a click, and remembers "Show less" and "Show all".',
+        ] },
         { v: 'Beta 3.36', date: '2026-12-27', notify: true, items: [
             'Who you follow, sorted: a tab each for artists, characters, series and your saved searches, and "All" for everyone – on the start page and in the Following window (G). It opens on Artists. If you only follow one kind, everything stays as it was.',
             'More rows: pull the line under the circles down and you see everyone at once, no more scrolling sideways. A click on the line opens and closes it, and it stays the way you left it.',

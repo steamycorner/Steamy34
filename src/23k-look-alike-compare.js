@@ -9,7 +9,8 @@
     //    files once, only when you ask.
     //  - Your answer, which teaches the look-alike check (23j): same picture /
     //    alternative version / not a look-alike.
-    //  Opened from "View look-alikes" (⇆ Compare on a card).
+    //  Opened from "View look-alikes" (⇆ Compare on a card), (3.37) or with
+    //  any two posts ticked in select mode.
     // ======================================================================
     // (3.28.3, a cleanup) two whole videos are held in memory for the waveforms:
     // phones get a lower limit, so a big pair can't crash the tab
@@ -20,7 +21,7 @@
         document.querySelectorAll('.s34-cmp-overlay').forEach(o => o.remove());
         const w = openWindow({ cls: 's34-cmp-overlay', icon: LA_ICON, title: 'Compare', width: 1180 });
         w.setSub('#' + a + '  ⇆  #' + b);
-        const st = { a, b, mode: 'slider', at: 50, media: {}, vids: [], sound: 'a', raf: 0, waves: null, closed: false };
+        const st = { a, b, mode: 'slider', at: 50, media: {}, vids: [], sound: 'a', raf: 0, waves: null, closed: false, want: true, waitFrom: 0 };
         // the window underneath waits (Esc closes this one first)
         const under = Array.from(document.querySelectorAll('.s34-la-overlay')).filter(o => o !== w.overlay && !o.classList.contains('s34-under-popup'));
         under.forEach(o => o.classList.add('s34-under-popup'));
@@ -33,7 +34,7 @@
         const bar = el('div', 's34-cmp-bar');
         const modeSlider = btn('s34-on', '◧ Slider', () => setMode('slider')), modeSide = btn('', '◫ Side by side', () => setMode('side'));
         const swap = btn('', '⇄ Swap', () => { w.close(); openCompare(b, a); });
-        const play = btn('s34-cmp-play', '▶', () => { const m = st.vids[0]; if (!m) return; if (m.paused) st.vids.forEach(v => v.play().catch(() => {})); else st.vids.forEach(v => v.pause()); });
+        const play = btn('s34-cmp-play', '▶', () => { st.want = !st.want; });
         const sound = btn('s34-cmp-sound', '🔇', () => { st.sound = st.sound === 'a' ? 'b' : st.sound === 'b' ? 'off' : 'a'; applySound(); });
         const waveBtn = btn('s34-cmp-wavebtn', '〰 Sound waveforms', () => loadWaves());
         bar.append(modeSlider, modeSide, swap, el('span', 's34-cmp-gap'), play, sound, waveBtn);
@@ -57,20 +58,34 @@
         // your answer
         const ans = el('div', 's34-cmp-answer');
         ans.appendChild(el('span', 's34-cmp-q', 'These two are…'));
-        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
+        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' + (CONFIG.lookAlikeMarks ? ' Both get the ≈ mark.' : '') : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
         const aSame = btn('', '✓ The same picture', () => mark(true, 'same'));
         const aVer = btn('', '◐ Alternative version', () => mark(false, 'version'));
         const aNot = btn('', '✕ Not a look-alike', () => mark(false, 'not'));
         ans.append(aSame, aVer, aNot);
+        // (3.37, a Discord wish) which one you'd rather have
+        const stars = el('div', 's34-cmp-answer s34-cmp-better');
+        stars.appendChild(el('span', 's34-cmp-q', 'The better one is…'));
+        const starOf = [[a, b], [b, a]].map(([id, other]) => {
+            const x = btn('', '★ #' + id, () => {
+                const on = laSetBetter(id, [other]);
+                if (on) laClearNotSame(a, b);
+                showToast(on ? 'Noted: #' + id + ' is the better one.' : 'Taken back: none is better now.');
+                laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo')));
+            });
+            stars.appendChild(x);
+            return () => x.classList.toggle('s34-on', laIsBetter(id, [other]));
+        });
         function refreshAnswer() {
             const key = laPairKey(a, b), u = laUserLoad()[key], not = laNotLoad()[key];
             aSame.classList.toggle('s34-on', u === 1);
             aVer.classList.toggle('s34-on', u === 0 && !not);
             aNot.classList.toggle('s34-on', !!not);
+            starOf.forEach(f => f());
         }
         refreshAnswer();
 
-        w.body.append(bar, stage, time, waves, facts, ans);
+        w.body.append(bar, stage, time, waves, facts, ans, stars);
 
         function setMode(m) {
             st.mode = m;
@@ -102,7 +117,7 @@
                 if (!m || !(m.video || m.image)) { pane.appendChild(el('div', 's34-cmp-none', '#' + id + ' didn\'t load')); return; }
                 if (m.video) {
                     const v = document.createElement('video');
-                    v.src = m.video; v.loop = true; v.muted = true; v.playsInline = true; v.preload = 'auto';
+                    v.src = m.video; /* (no loop: tick() starts both again together) */ v.muted = true; v.playsInline = true; v.preload = 'auto';
                     v.disablePictureInPicture = true;
                     v.setAttribute('controlsList', 'nodownload nofullscreen noremoteplayback');
                     pane.appendChild(v);
@@ -117,7 +132,7 @@
             });
             const hasVid = st.vids.length > 0;
             w.overlay.classList.toggle('s34-cmp-hasvid', hasVid);
-            if (hasVid) { applySound(); st.vids.forEach(v => v.play().catch(() => {})); tick(); }
+            if (hasVid) { applySound(); tick(); }
             fitStage();
         });
         // the stage takes the first post's shape (the second is fitted into it)
@@ -136,21 +151,60 @@
             if (vb) vb.muted = st.sound !== 'b';
             sound.textContent = st.sound === 'off' ? '🔇 Sound off' : '🔊 Sound: #' + (st.sound === 'a' ? a : b);
         }
-        // one clock for both: the second follows the first
+        // One clock for both, the longer video's. ((3.37, a Discord bug) They wait for
+        // each other: a jump is asked for once and both stand still until it's done.
+        // Before, the second one was told to jump again and again while the first ran
+        // on - one that needs a moment for a jump never got past its first frame.)
+        const playable = () => st.vids.filter(v => !v.error);
+        const leadOf = vs => (vs[1] && vs[1].duration > vs[0].duration ? vs[1] : vs[0]);
+        const atEnd = (v, lead) => v.ended || (v !== lead && v.duration <= lead.currentTime + 0.05); // (the shorter one stays on its last picture)
+        const ready = v => !v.seeking && (v.readyState >= 3 || (v.readyState === 2 && v.duration - v.currentTime < 0.3));
+        const hold = v => { if (!v.paused) v.pause(); };
+        const run = v => {
+            if (!v.paused) return;
+            v.play().catch(e => {
+                if (st.closed || !e || e.name !== 'NotAllowedError') return;
+                if (st.sound !== 'off') { st.sound = 'off'; applySound(); } else st.want = false; // (the browser allows it only without sound, or after a click)
+            });
+        };
+        const jump = t => playable().forEach(v => { hold(v); if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration - 0.05, t)); });
+        function keepTogether(vs, lead) {
+            if (!st.want) { vs.forEach(hold); return; }
+            if (lead.ended) { jump(0); return; }
+            const on = vs.filter(v => !atEnd(v, lead));
+            if (!on.every(ready)) {
+                if (!st.waitFrom) st.waitFrom = Date.now();
+                // (one that doesn't come for 8 seconds doesn't stop the other)
+                if (Date.now() - st.waitFrom < 8000) on.forEach(hold); else on.filter(ready).forEach(run);
+                return;
+            }
+            st.waitFrom = 0;
+            const other = on.find(v => v !== lead);
+            if (other) {
+                const off = other.currentTime - lead.currentTime;
+                if (Math.abs(off) > 0.4) { hold(lead); hold(other); other.currentTime = lead.currentTime; return; }
+                // a little off: a touch slower or faster until they meet
+                const rate = Math.abs(off) > 0.03 ? Math.max(0.85, Math.min(1.15, 1 - off * 1.5)) : 1;
+                if (Math.abs(other.playbackRate - rate) > 0.01) other.playbackRate = rate;
+            }
+            if (lead.playbackRate !== 1) lead.playbackRate = 1;
+            on.forEach(run);
+        }
         function tick() {
             if (st.closed) return;
-            const [va, vb] = [paneA.querySelector('video'), paneB.querySelector('video')];
-            const lead = va || vb;
-            if (va && vb && !va.paused && Math.abs(vb.currentTime - va.currentTime) > 0.12 && vb.duration > va.currentTime) vb.currentTime = va.currentTime;
+            const vs = playable(), lead = vs.length ? leadOf(vs) : null;
             if (lead && lead.duration) {
-                track.firstChild.style.width = (lead.currentTime / lead.duration * 100) + '%';
+                keepTogether(vs, lead);
+                const f = lead.currentTime / lead.duration;
+                track.firstChild.style.width = (f * 100) + '%';
                 clock.textContent = (videoLengthText(lead.currentTime) || '0:00') + ' / ' + videoLengthText(lead.duration);
-                play.textContent = lead.paused ? '▶' : '⏸';
-                if (st.waves) st.waves.forEach(c => c.mark(lead.currentTime / lead.duration));
+                if (st.waves) st.waves.forEach(c => c.mark(f));
             }
+            const face = st.want ? '⏸' : '▶';
+            if (play.textContent !== face) play.textContent = face;
             st.raf = requestAnimationFrame(tick);
         }
-        const seek = f => st.vids.forEach(v => { if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration - 0.05, f * (st.vids[0].duration || v.duration))); });
+        const seek = f => { const vs = playable(), lead = vs.length ? leadOf(vs) : null; if (lead && lead.duration) jump(f * lead.duration); };
         track.addEventListener('pointerdown', e => { const r = track.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); });
 
         // ---- F20: the sound, as waveforms ----
@@ -247,7 +301,7 @@
                 g.fillStyle = (i / peaks.length) <= at ? colour : colour + '66';
                 g.fillRect(i * bw, (H - h) / 2, Math.max(1, bw - 0.4), h);
             }
-            g.fillStyle = '#fff';
+            g.fillStyle = CONFIG.theme === 'white' ? '#17171c' : '#fff';
             g.fillRect(Math.round(at * W), 0, 1.5, H);
         };
         let last = -1;
@@ -292,7 +346,16 @@
         .s34-cmp-wave { flex: 1; height: 54px; min-width: 0; cursor: pointer; }
         .s34-cmp-facts { margin-top: 8px; font: 500 12.5px system-ui, sans-serif; color: #9a9aa6 !important; }
         .s34-cmp-answer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+        .s34-cmp-better { margin-top: 8px; padding-top: 0; border-top: 0; }
         .s34-cmp-q { font: 600 13px system-ui, sans-serif; color: #c8c8d0 !important; margin-right: 4px; }
+        /* (3.37) White: these words were pale on white */
+        html.s34-theme-white .s34-cmp-btn:not(.s34-on) { color: #2a2a32 !important; background: rgba(0,0,0,.05) !important; }
+        html.s34-theme-white .s34-cmp-btn:not(.s34-on):hover { background: rgba(0,0,0,.12) !important; }
+        html.s34-theme-white .s34-cmp-q, html.s34-theme-white .s34-cmp-wlab { color: #2a2a32 !important; }
+        html.s34-theme-white .s34-cmp-clock, html.s34-theme-white .s34-cmp-facts, html.s34-theme-white .s34-cmp-wnote, html.s34-theme-white .s34-cmp-wsum { color: #5c5c68 !important; }
+        html.s34-theme-white .s34-cmp-wa .s34-cmp-wlab { color: #b3003a !important; } html.s34-theme-white .s34-cmp-wb .s34-cmp-wlab { color: #1a5fb4 !important; } html.s34-theme-white .s34-cmp-wdiff .s34-cmp-wlab { color: #8a4b00 !important; }
+        html.s34-theme-white .s34-cmp-track { background: rgba(0,0,0,.15) !important; }
+        html.s34-theme-white .s34-cmp-answer { border-top-color: rgba(0,0,0,.12); }
         html.s34-sfw .s34-cmp-pane { filter: blur(24px); }
     `;
     if (location.hostname === 'localhost') window.__s34Peaks = cmpPeaks; // (for the checks only)

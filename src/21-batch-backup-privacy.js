@@ -203,6 +203,12 @@
                     if (list.length) batchDownload(list);
                 } else if (a === 'collect') {
                     collectSelected(act, e.shiftKey);   // (3.16.2: follows the collection rules; Shift = always the list)
+                } else if (a === 'compare') {
+                    // (3.37, a Discord wish) any two posts, also ones that aren't look-alikes
+                    const two = selectedThumbs().slice(0, 2);
+                    if (two.length < 2) return;
+                    const ids = two.map(t => { const id = String(thumbPostId(t)); laRememberThumb(id, laThumbUrl(thumbPicOf(t))); return id; });
+                    openCompare(ids[0], ids[1]);
                 } else if (a === 'stop') {
                     batchStop = true;
                 } else if (a === 'done') {
@@ -222,6 +228,7 @@
                <button type="button" data-act="all" title="Select every loaded post you haven't downloaded yet">Select all new</button>
                <button type="button" data-act="none">Clear</button>
                <button type="button" data-act="collect" ${n ? '' : 'disabled'} title="Save the selected posts in a collection" class="s34-batch-icon">${FOLDER_SVG} Add to collection</button>
+               <button type="button" data-act="compare" ${n === 2 ? '' : 'disabled'} title="${n === 2 ? 'Compare the two, and say if they are the same picture' : 'Select two posts to compare them'}">⇆ Compare</button>
                ${favPage ? `<button type="button" data-act="unfav" ${n ? '' : 'disabled'} title="Take the selected posts out of your favourites">♥ Unfavourite</button>` : ''}
                ${othersFavs && CONFIG.favButtons ? `<button type="button" data-act="fav" ${n ? '' : 'disabled'} title="Add the selected posts to your own favourites">♥ Favourite</button>` : ''}
                <button type="button" data-act="go" class="s34-batch-go" ${n ? '' : 'disabled'}>⬇ Download ${n || ''}</button>
@@ -507,7 +514,7 @@
             notViewed: getUnseen(),          // (downloaded posts you switched to "not viewed")
             privateNotes: getAllNotes(),     // (3.18) your notes on posts
             // (3.28.3) your look-alike answers and muted tags
-            lookAlikeAnswers: { user: GM_getValue('steamy34_la_user', {}) || {}, not: GM_getValue('steamy34_la_not', {}) || {} },
+            lookAlikeAnswers: { user: GM_getValue('steamy34_la_user', {}) || {}, not: GM_getValue('steamy34_la_not', {}) || {}, better: GM_getValue('steamy34_la_better', {}) || {} },
             muted: getMutes(),
             // (3.33.2) your iCame marks and the pins of the Following window
             iCame: GM_getValue(ICAME_KEY, {}) || {},
@@ -607,6 +614,7 @@
             const la = obj(d.lookAlikeAnswers);
             if (Object.keys(obj(la.user)).length) GM_setValue('steamy34_la_user', Object.assign({}, obj(la.user), obj(GM_getValue('steamy34_la_user', {}))));
             if (Object.keys(obj(la.not)).length) GM_setValue('steamy34_la_not', Object.assign({}, obj(la.not), obj(GM_getValue('steamy34_la_not', {}))));
+            if (Object.keys(obj(la.better)).length) GM_setValue('steamy34_la_better', Object.assign({}, obj(la.better), obj(GM_getValue('steamy34_la_better', {})))); // (3.37)
             // (3.28.3, FC12) muted tags: the later end wins, ended ones are dropped by getMutes
             const mutes = getMutes();
             Object.entries(obj(d.muted)).forEach(([t, until]) => { if (typeof until === 'number' && until > (mutes[t] || 0)) mutes[t] = until; });
@@ -926,6 +934,7 @@
         // (3.28.3) the rest of what steamy34 keeps
         ['steamy34_muted', 'Muted tags', 'Tags you muted for 24 hours or 7 days', {}],
         ['steamy34_la_user', 'Look-alike answers', 'Your "Same picture / Version / Not alike" answers', {}],
+        ['steamy34_la_better', 'Look-alike "★ Better"', 'Which one of two versions you said is the better one', {}],
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
         ['steamy34_lookalikes', 'Look-alike fingerprints', 'A small fingerprint of each picture, to find look-alikes', {}],
         ['steamy34_la_thumbs', 'Look-alike thumbnails', 'Thumbnail addresses of posts with a fingerprint', {}],

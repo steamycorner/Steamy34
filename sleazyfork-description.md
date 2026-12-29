@@ -6,6 +6,8 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.37: compare any two posts.** Press Q, tick two and click "⇆ Compare". Say "The same picture" and both get the ≈ mark, also when steamy34 didn't see it itself. "★ Better" marks the version you'd rather have, and downloading the other one offers it. Two videos no longer freeze in Compare, and the "keeps freezing" message only comes for freezes you can feel.
+>
 > **New in Beta 3.36: who you follow, sorted.** The start page and the Following window have a tab each for artists, characters, series and saved searches, plus All. Pull the line under the circles down to see more rows at once. The "new" count goes down as you look at posts. And very long comic strips are no longer a blur in the list.
 >
 > **New in Beta 3.35: find your old downloads.** The Downloads window goes by month, with a bar at the side that jumps to any year or month. Tiles say artist, character and day, the search shows whom it found while you type, and the tags of your last 30,000 downloads are remembered (it was 3,000).
@@ -52,7 +54,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - ♥ favourites both ways: ♥ again removes a favourite (with Undo) – on thumbnails, in the popup and right on your favourites page
 - **Versions** in the popup: a strip on the right with every version of the picture – with your API key, "+N versions" on the posts page fans them out like cards
 - **Similar** strip in the popup: more posts from the same artist and character, Shift + ← / → to go through it while ← / → stay on the page
-- **Compare two posts:** a slider to drag across (or side by side), videos in sync, the sound as waveforms; mark a wrong match as "alternative version" and the look-alike check learns from it
+- **Compare two posts**, look-alikes or any two you tick: a slider to drag across (or side by side), videos in sync, the sound as waveforms; mark them as the same picture or as an "alternative version" yourself, and the look-alike check learns from it
 - **Private notes:** click a spot of the picture and type (More → ✎ Note) – only you see them, N hides them
 - **Viewed / Downloaded** buttons in the popup (V and M) – Downloaded follows a real download right away
 - Slideshow (auto next post) with a timer, theater mode, zoom – **Ctrl + scroll** (or a touchpad pinch) zooms right where the mouse is, Ctrl + 0 goes back

@@ -214,6 +214,15 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.37', date: '2026-12-29', notify: true, items: [
+            'Compare any two posts: press Q (or "Batch download"), tick two and click "⇆ Compare" – they no longer have to be look-alikes.',
+            'Mark look-alikes yourself: say "The same picture" in Compare and both get the ≈ mark, also when steamy34 didn\'t see it. "Find look-alikes" and the question before a download know it too.',
+            'Two versions, and one is better (with sound, bigger …)? "★ Better" in Compare or View look-alikes: it gets a ★ in the list, "Grey out look-alikes" greys out the other one, and downloading that one offers you the better one.',
+            'Fix: two videos in Compare play together now. Before, one could freeze on its first picture. The shorter one waits at its end until both start again.',
+            'White: the words in Compare and View look-alikes are readable now.',
+            'Fix: "This page keeps freezing" came up on pages that weren\'t. Now it only does for freezes you can feel. And long pages do less work for the ≈ marks.',
+            'The Following list in the sidebar shows everyone (up to 30) without a click, and remembers "Show less" and "Show all".',
+        ] },
         { v: 'Beta 3.36', date: '2026-12-27', notify: true, items: [
             'Who you follow, sorted: a tab each for artists, characters, series and your saved searches, and "All" for everyone – on the start page and in the Following window (G). It opens on Artists. If you only follow one kind, everything stays as it was.',
             'More rows: pull the line under the circles down and you see everyone at once, no more scrolling sideways. A click on the line opens and closes it, and it stays the way you left it.',

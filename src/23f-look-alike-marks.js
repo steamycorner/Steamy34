@@ -45,7 +45,7 @@
     }
     // (3.33.2) your newer answer replaces "not a look-alike"
     function laClearNotSame(a, b) { const n = laNotFresh(), k = laPairKey(a, b); if (!(k in n)) return; delete n[k]; try { GM_setValue(LA_NOT_KEY, n); } catch (e) {} }
-    function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} }
+    function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} laClearBetter(a, b); }
 
     // Every known fingerprint, parsed once (grows as new ones come in)
     const laIdx = { ids: [], p: [], seen: new Set() };
@@ -72,26 +72,34 @@
         return [laLoad()[id]].concat(typeof videoFramesOf === 'function' ? videoFramesOf(id) : []).map(laParse).filter(Boolean);
     }
 
+    const laFound = new Map(); // post → { how many own prints, how far in the index, what matched }
     // The other known posts that look the same as this one: [{ id, dist }], oldest first
     function laMatchesOf(id, raw) {
         id = String(id);
-        const mine = laOwnPrints(id);
-        if (!mine.length) return [];
-        const idx = laIndex(), not = laNotLoad(), best = new Map();
-        for (let i = 0; i < idx.ids.length; i++) {
-            const k = idx.ids[i];
-            if (k === id) continue;
-            // (3.28.3) compare first, look the "not the same" answer up
-            // only for a hit - building a pair key for every stored print was slow
-            for (const p of mine) {
-                const d = laSame(p, idx.p[i], LA_GROUP);
-                if (d >= 0 && (!best.has(k) || d < best.get(k)) && !not[laPairKey(id, k)]) best.set(k, d);
+        const mine = laOwnPrints(id), not = laNotLoad();
+        // (3.37) What was compared before is kept: each time only the prints that
+        // came in since are looked at (all of them, for every post, took long
+        // enough to make a long page hiccup with a big history)
+        let got = laFound.get(id);
+        if (!got || got.mine !== mine.length) laFound.set(id, got = { mine: mine.length, upTo: 0, best: new Map() });
+        if (mine.length) {
+            const idx = laIndex(), best = got.best;
+            for (let i = got.upTo; i < idx.ids.length; i++) {
+                const k = idx.ids[i];
+                if (k === id) continue;
+                for (const p of mine) {
+                    const d = laSame(p, idx.p[i], LA_GROUP);
+                    if (d >= 0 && (!best.has(k) || d < best.get(k))) best.set(k, d);
+                }
             }
+            got.upTo = idx.ids.length;
         }
         // (3.28) a variant (futa version, other clothes …) isn't the same picture:
         // the finer colour check (23j) decides; until it has, no mark
-        const list = Array.from(best, ([k, d]) => ({ id: k, dist: d }));
-        return (raw ? list : list.filter(x => laPairKnown(id, x.id) === true)).sort((a, b) => a.id - b.id);
+        const own = laOwnSame(id);
+        const list = Array.from(got.best, ([k, d]) => ({ id: k, dist: d })).filter(x => !own.has(x.id) && !not[laPairKey(id, x.id)]);
+        // (3.37, a Discord wish) the ones you said are the same always count, also when the check missed them
+        return (raw ? list : list.filter(x => laPairKnown(id, x.id) === true)).concat(Array.from(own, k => ({ id: k, dist: 0 }))).sort((a, b) => a.id - b.id);
     }
 
     // Posts you have: downloaded, or in a collection
@@ -108,11 +116,14 @@
         if (!id) return;
         const m = laMatchesOf(id);
         let badge = t.querySelector(':scope > .s34-la-badge');
-        const older = m.filter(x => +x.id < +id), mine = m.filter(x => have.has(x.id));
-        const repost = older.length > 0 || mine.length > 0;
+        // (3.37) ★: the better one isn't greyed out because of the ones it's better than - they are
+        const top = laBetterOf(id), starred = laStarred(id, m), isTop = !top && laWorseOf(id).length > 0;
+        const count = m.length + starred.length, over = x => laBetterOf(x.id) === id;
+        const older = m.filter(x => +x.id < +id && !over(x)), mine = m.filter(x => have.has(x.id) && !over(x));
+        const repost = !!top || older.length > 0 || mine.length > 0;
         t.classList.toggle('s34-la-repost', repost);
         t._s34La = m;
-        if (!m.length) { if (badge) badge.remove(); return; }
+        if (!count) { if (badge) badge.remove(); return; }
         if (!badge) {
             badge = document.createElement('button');
             badge.type = 'button';
@@ -121,8 +132,9 @@
             badge.addEventListener('mousedown', e => e.stopPropagation());
             t.appendChild(badge);
         }
-        badge.textContent = '≈ ' + m.length;
-        badge.title = (older.length ? 'The same picture was uploaded before, as #' + older[0].id : 'Uploaded again later, as #' + m[m.length - 1].id)
+        badge.textContent = (isTop ? '★ ' : '≈ ') + count;
+        badge.title = top ? 'You marked #' + top + ' as the better one – click: View look-alikes'
+            : isTop ? 'You marked this one as the better one – click: View look-alikes' : (older.length ? 'The same picture was uploaded before, as #' + older[0].id : 'Uploaded again later, as #' + m[m.length - 1].id)
             + (mine.length ? ' · you have it as #' + mine[0].id : '') + ' – click: View look-alikes';
         const nb = t.querySelector('.s34-new-badge');
         if (nb && older.length && !nb.classList.contains('s34-new-repost')) {
@@ -294,10 +306,10 @@
         if (under) under.classList.add('s34-under-popup');
         w.onClose = () => { if (under) under.classList.remove('s34-under-popup'); };
         function render() {
-            const m = laMatchesOf(id);
-            const all = [id].concat(m.map(x => x.id)).sort((a, b) => a - b);
+            const m = laMatchesOf(id), starred = laStarred(id, m);
+            const all = [id].concat(m.map(x => x.id), starred).sort((a, b) => a - b);
             const have = laHaveSet(), thumbs = laThumbsLoad();
-            w.setSub(all.length > 1 ? `${all.length} uploads of the same picture · oldest first` : 'No look-alikes left');
+            w.setSub(all.length > 1 ? `${all.length} uploads ${starred.length ? 'that belong together' : 'of the same picture'} · oldest first` : 'No look-alikes left');
             w.body.replaceChildren();
             const row = document.createElement('div');
             row.className = 's34-la-row s34-la-of-row';
@@ -316,18 +328,25 @@
                 idEl.className = 's34-la-id';
                 idEl.textContent = '#' + k + (k === id ? ' · this one' : '');
                 const what = document.createElement('span');
-                what.textContent = [i === 0 ? 'first upload' : '', isDownloaded(k) ? '⬇ downloaded' : '', have.has(k) && !isDownloaded(k) ? 'collected' : ''].filter(Boolean).join(' · ');
+                what.textContent = [all.length > 1 && !laBetterOf(k) && laWorseOf(k).length ? '★ better' : '', i === 0 ? 'first upload' : '', isDownloaded(k) ? '⬇ downloaded' : '', have.has(k) && !isDownloaded(k) ? 'collected' : ''].filter(Boolean).join(' · ');
                 const facts = document.createElement('span');
                 facts.className = 's34-la-facts';
                 facts.textContent = '…';
                 meta.append(idEl, what, facts);
                 card.append(link, meta);
-                if (k !== id) {
+                if (all.length > 1) {
                     // (3.28, F19 + F21) compare with this one, and your answer
                     const acts = document.createElement('div');
                     acts.className = 's34-la-acts';
                     const act = (text, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 's34-la-act'; b.textContent = text; b.setAttribute('aria-label', label); b.addEventListener('click', fn); acts.appendChild(b); return b; };
-                    act('⇆ Compare', 'Compare with #' + id, () => openCompare(id, k));
+                    if (k !== id) act('⇆ Compare', 'Compare with #' + id, () => openCompare(id, k));
+                    // (3.37) the best of all of these
+                    const rest = all.filter(x => x !== k), star = act('★ Better', 'The better one of these', () => {
+                        showToast(laSetBetter(k, rest) ? 'Noted: #' + k + ' is the better one.' : 'Taken back: none is better now.');
+                        render(); laRepaint();
+                    });
+                    if (laIsBetter(k, rest)) { star.classList.add('s34-on'); star.setAttribute('aria-pressed', 'true'); }
+                    if (k === id) { card.appendChild(acts); row.appendChild(card); return; }
                     act('◐ Version', 'An alternative version – not the same picture', () => { laMarkPair(id, k, false); showToast('Noted: an alternative version.'); render(); laRepaint(); });
                     act('✕ Not alike', 'Not a look-alike', () => { laMarkPair(id, k, false); laMarkNotSame(id, k); render(); laRepaint(); });
                     card.appendChild(acts);
@@ -363,7 +382,7 @@
         return b;
     }
     function laShowButton(b) {
-        const n = CONFIG.lookAlikeMarks ? laMatchesOf(b.dataset.id).length : 0;
+        const m = CONFIG.lookAlikeMarks ? laMatchesOf(b.dataset.id) : [], n = CONFIG.lookAlikeMarks ? m.length + laStarred(b.dataset.id, m).length : 0;
         b.hidden = !n;
         b.innerHTML = LA_ICON + '<b></b>';
         b.querySelector('b').textContent = 'View look-alikes (' + n + ')';
@@ -414,7 +433,9 @@
         .s34-la-of-row { flex-wrap: wrap; }
         .s34-la-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
         .s34-la-act { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 99px; font: 600 11.5px system-ui, sans-serif; color: #dcdce2 !important; background: rgba(255,255,255,.08) !important; }
-        .s34-la-act:hover { background: #ff5f8f !important; color: #fff !important; }
+        .s34-la-act:hover, .s34-la-act.s34-on { background: #ff5f8f !important; color: #fff !important; }
+        html.s34-theme-white .s34-la-act:not(.s34-on):not(:hover) { color: #2a2a32 !important; background: rgba(0,0,0,.05) !important; } /* (3.37: was pale on white) */
+        html.s34-theme-white .s34-la-facts { color: #5c5c68 !important; }
         .s34-la-facts { width: 100%; display: flex; flex-wrap: wrap; gap: 1px 8px; color: #8e8e9a !important; }
         .s34-la-facts span { white-space: nowrap; }
         .s34-la-facts .s34-tc-low { color: #ffb347 !important; }

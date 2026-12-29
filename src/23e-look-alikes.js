@@ -125,17 +125,17 @@
 
     // items: [{ id, hash }] → groups (lists of items) of look-alikes, biggest first
     function laGroups(items, max) {
-        const list = items.map(it => ({ it, p: laParse(it.hash) })).filter(x => x.p);
+        const list = items.map(it => ({ it, p: laParse(it.hash) })).filter(x => x.p || laOwnSame(x.it.id).size);
         const parent = list.map((_, i) => i);
         const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
         for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-            if (laSame(list[i].p, list[j].p, max) >= 0 && laVarOf(laPairKey(String(list[i].it.id), String(list[j].it.id))) !== 0) { const a = find(i), b = find(j); if (a !== b) parent[b] = a; } // ((3.28) not a variant)
+            if (laOwnSame(list[i].it.id).has(String(list[j].it.id)) || list[i].p && list[j].p && laSame(list[i].p, list[j].p, max) >= 0 && laVarOf(laPairKey(String(list[i].it.id), String(list[j].it.id))) !== 0) { const a = find(i), b = find(j); if (a !== b) parent[b] = a; } // ((3.28) not a variant)
         }
         const by = new Map();
         list.forEach((x, i) => { const r = find(i); if (!by.has(r)) by.set(r, []); by.get(r).push(x); });
         return Array.from(by.values()).filter(g => g.length > 1).map(g => {
             let far = 0;
-            g.forEach(a => g.forEach(b => { far = Math.max(far, laDist(a.p, b.p)); }));
+            g.forEach(a => g.forEach(b => { if (a.p && b.p) far = Math.max(far, laDist(a.p, b.p)); }));
             const out = g.map(x => x.it);
             out.far = far;
             return out;
@@ -240,7 +240,9 @@
         }
 
         function bestOf(g) {
-            return g.slice().sort((a, b) => (laTagCount(b.tags) || 0) - (laTagCount(a.tags) || 0) || (laScore(b.tags) || 0) - (laScore(a.tags) || 0) || b.id - a.id)[0];
+            // ((3.37) the one you marked ★ Better, else the best tagged)
+            const up = x => (laWorseOf(x.id).some(k => g.some(y => String(y.id) === k)) && !g.some(y => String(y.id) === laBetterOf(x.id)) ? 1 : 0);
+            return g.slice().sort((a, b) => up(b) - up(a) || (laTagCount(b.tags) || 0) - (laTagCount(a.tags) || 0) || (laScore(b.tags) || 0) - (laScore(a.tags) || 0) || b.id - a.id)[0];
         }
 
         function groupEl(g) {
@@ -362,7 +364,10 @@
         if (!CONFIG.lookAlikeWarn || !CONFIG.trackDownloads || !thumbSrc) return null;
         const h = laLoad();
         const dl = (downloaded || loadDownloaded());
-        const have = Object.keys(dl).filter(k => k !== String(id) && h[k] && h[k] !== '-');
+        // (3.37) you said yourself it's the same as one you have
+        const told = Array.from(laOwnSame(id)).find(k => dl[k] && laBetterOf(k) !== String(id));
+        if (told) { let thumb = ''; try { thumb = getDlThumbs()[told] || ''; } catch (e) {} return { id: told, dist: 0, thumb }; }
+        const have = Object.keys(dl).filter(k => k !== String(id) && h[k] && h[k] !== '-' && laBetterOf(k) !== String(id));
         if (!have.length) return null;
         const mine = laParse(await Promise.race([laHashOf(id, thumbSrc, 2500), new Promise(r => setTimeout(() => r(null), 2600))]));
         if (!mine) return null;
@@ -465,15 +470,17 @@
             overlay.innerHTML = `
                 <div class="s34-confirm" role="dialog" aria-modal="true">
                     <div class="s34-confirm-icon">${LA_ICON}</div>
-                    <div class="s34-confirm-title">You have this picture already</div>
-                    <div class="s34-confirm-text">It looks the same as <b></b>, which you downloaded before. Download this one too?</div>
-                    <div class="s34-la-pair"><figure><figcaption>This one</figcaption></figure><figure><figcaption>Downloaded</figcaption></figure></div>
+                    <div class="s34-confirm-title">${match.better === 'offer' ? 'There\'s a better one' : match.better ? 'You have the better one already' : 'You have this picture already'}</div>
+                    <div class="s34-confirm-text">${match.better === 'offer' ? 'You marked <b></b> as the better one. Download that one instead?' : match.better ? 'You marked <b></b> as the better one, and you downloaded it. Download this one too?' : 'It looks the same as <b></b>, which you downloaded before. Download this one too?'}</div>
+                    <div class="s34-la-pair"><figure><figcaption>This one</figcaption></figure><figure><figcaption>${match.better === 'offer' ? '★ Better' : 'Downloaded'}</figcaption></figure></div>
                     <label class="s34-confirm-check"><input type="checkbox"> Don't ask about look-alikes again</label>
                     <div class="s34-confirm-foot">
                         <button type="button" class="s34-btn" data-act="no">Cancel</button>
-                        <button type="button" class="s34-btn s34-primary" data-act="yes">Download anyway</button>
+                        ${match.better === 'offer' ? '<button type="button" class="s34-btn" data-act="yes">This one anyway</button><button type="button" class="s34-btn s34-primary" data-act="better">★ The better one</button>'
+                            : '<button type="button" class="s34-btn s34-primary" data-act="yes">Download anyway</button>'}
                     </div>
                 </div>`;
+            const says = { yes: true, better: 'better' };
             overlay.querySelector('.s34-confirm-text b').textContent = 'post #' + match.id;
             const figs = overlay.querySelectorAll('.s34-la-pair figure');
             figs[0].prepend(thumbOrPlaceholder(laThumbUrl(thumbSrc), ''));
@@ -493,23 +500,35 @@
             }
             function onKey(e) {
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
-                else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const f = document.activeElement && overlay.contains(document.activeElement) && document.activeElement.closest('[data-act]'); finish(f ? f.dataset.act === 'yes' : true); } // (3.28.3, FC14) Enter does what the focused button says
+                else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const f = document.activeElement && overlay.contains(document.activeElement) && document.activeElement.closest('[data-act]'); finish(f ? says[f.dataset.act] || false : match.better === 'offer' ? 'better' : true); } // (3.28.3, FC14) Enter does what the focused button says
                 else if (e.code === CONFIG.downloadKey) { e.preventDefault(); e.stopPropagation(); }
             }
             overlay.addEventListener('click', e => {
                 const act = e.target.closest('[data-act]');
-                if (act) finish(act.dataset.act === 'yes');
+                if (act) finish(says[act.dataset.act] || false);
                 else if (e.target === overlay) finish(false);
             });
             document.addEventListener('keydown', onKey, true);
             document.body.appendChild(overlay);
-            overlay.querySelector('[data-act="yes"]').focus();
+            overlay.querySelector('.s34-primary').focus();
         });
     }
 
     // Both together: true = go on with the download
     async function lookAlikeOk(id, thumbSrc) {
         if (document.querySelector('.s34-la-confirm')) return false;
+        // (3.37) you marked another one as better: that one instead?
+        const top = CONFIG.lookAlikeWarn ? laBetterOf(id) : '';
+        if (top) {
+            const have = isDownloaded(top), thumb = laThumbsLoad()[top] || '';
+            const say = await confirmLookAlike({ id: top, thumb, better: have ? 'have' : 'offer' }, thumbSrc);
+            if (say !== 'better') return say;
+            showToast('Downloading #' + top + ', the better one…');
+            let ok = false;
+            try { ok = await downloadPostById(top, thumb); } catch (e) {}
+            showToast(ok ? 'Downloaded #' + top + '.' : 'The download of #' + top + ' didn\'t work – open the post and try it there.');
+            return false;
+        }
         let m = null;
         try { m = await lookAlikeDownloaded(id, thumbSrc); } catch (e) { m = null; }
         return m ? confirmLookAlike(m, thumbSrc) : true;

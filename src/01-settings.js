@@ -108,6 +108,7 @@
         // Following
         followingKey: 'KeyG',    // opens / closes the Following window (Beta 3.6)
         followOrder: 'new',      // your artists: 'new' (new posts first) or 'own' (your order - drag them in the sidebar) (3.19)
+        followBox: 'auto',       // the sidebar's Following list: 'all' or 'short' = what you clicked last, 'auto' = all, up to 30 (3.37)
         followButtons: true,     // bell (follow) next to artists (popup, post pages)
         followMore: true,        // the bell on characters and series too (3.20, 5.2)
         perfWatch: true,         // say so when a page gets heavy (memory, elements, stalls) (3.20, #9)

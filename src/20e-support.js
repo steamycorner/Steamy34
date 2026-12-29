@@ -29,31 +29,35 @@
     // ---- (3.20, #9) Memory & performance watch ----
     // Once a minute: memory (Chromium browsers tell it), how many elements the
     // page has, posts on it, and stalls (moments the page froze for 50 ms+).
+    // ((3.37) only freezes you can feel count for the message: a fifth of a second
+    // or longer, 6 seconds of them in two minutes. Before, 30 tiny ones were enough.)
     // A page that gets heavy says so once, with Reload. The numbers go into
     // "Copy info for a bug report" either way.
+    const PERF_OPENING = 5000; // (a page is busy while it opens, that's no freezing)
     const perf = { longTasks: 0, longest: 0, recent: [], openedAt: Date.now(), warned: false, peakHeap: 0 };
     try {
         if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) {
             new PerformanceObserver(list => list.getEntries().forEach(e => {
                 perf.longTasks++;
                 perf.longest = Math.max(perf.longest, Math.round(e.duration));
-                perf.recent.push(Date.now());
+                perf.recent.push({ at: Date.now(), ms: Math.round(e.duration), opening: e.startTime < PERF_OPENING });
                 if (perf.recent.length > 200) perf.recent.shift();
             })).observe({ type: 'longtask', buffered: true });
         }
     } catch (e) {}
-    const PERF_HEAP_WARN = 1.2e9, PERF_NODES_WARN = 150000, PERF_STALLS_WARN = 30;
+    const PERF_HEAP_WARN = 1.2e9, PERF_NODES_WARN = 150000, PERF_FELT = 200, PERF_FROZEN_WARN = 6000, PERF_FELT_WARN = 5;
     function perfSnapshot() {
         let heap = 0;
         try { heap = (performance.memory && performance.memory.usedJSHeapSize) || 0; } catch (e) {}
         const now = Date.now();
-        perf.recent = perf.recent.filter(t => now - t < 120000);
+        perf.recent = perf.recent.filter(x => now - x.at < 120000);
+        const felt = perf.recent.filter(x => x.ms >= PERF_FELT && !x.opening);
         if (heap > perf.peakHeap) perf.peakHeap = heap;
         return {
             heap, peak: perf.peakHeap,
             nodes: document.getElementsByTagName('*').length,
             posts: document.querySelectorAll('.image-list span.thumb').length,
-            stalls: perf.recent.length, longTasks: perf.longTasks, longest: perf.longest,
+            stalls: perf.recent.length, felt: felt.length, frozen: felt.reduce((n, x) => n + x.ms, 0), longTasks: perf.longTasks, longest: perf.longest,
             minutes: Math.round((now - perf.openedAt) / 60000)
         };
     }
@@ -61,11 +65,11 @@
         const mb = n => Math.round(n / 1048576) + ' MB';
         return (s.heap ? 'memory ' + mb(s.heap) + (s.peak > s.heap * 1.1 ? ' (peak ' + mb(s.peak) + ')' : '') + ' · ' : 'memory ? · ') +
             s.nodes.toLocaleString('en') + ' page elements · ' + s.posts + ' posts on the page · ' +
-            s.stalls + ' stalls in 2 min (' + s.longTasks + ' since opening, longest ' + s.longest + ' ms) · open ' + s.minutes + ' min';
+            s.stalls + ' stalls in 2 min (' + s.felt + ' you can feel, ' + (s.frozen / 1000).toFixed(1) + ' s; ' + s.longTasks + ' since opening, longest ' + s.longest + ' ms) · open ' + s.minutes + ' min';
     }
     function perfCheck() {
         const s = perfSnapshot();
-        const why = s.heap > PERF_HEAP_WARN ? 'memory' : s.nodes > PERF_NODES_WARN ? 'elements' : s.stalls >= PERF_STALLS_WARN ? 'stalls' : '';
+        const why = s.heap > PERF_HEAP_WARN ? 'memory' : s.nodes > PERF_NODES_WARN ? 'elements' : s.felt >= PERF_FELT_WARN && s.frozen >= PERF_FROZEN_WARN ? 'stalls' : '';
         if (!why || perf.warned || !CONFIG.perfWatch || document.hidden) return s;
         perf.warned = true; // (once per page)
         noteProblem('Heavy page (' + why + '): ' + perfLine(s));

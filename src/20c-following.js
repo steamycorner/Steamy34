@@ -17,7 +17,8 @@
     const FOLLOW_KEY = 'steamy34_following';
     const FEED_GROUP_SIZE = 20;            // artists per either/or search
     const FOLLOW_CHECK_EVERY = 20 * 60 * 1000;
-    const FOLLOW_BOX_ROWS = 8;             // sidebar rows before "Show all"
+    const FOLLOW_BOX_ROWS = 8;             // sidebar rows when it's short ("Show less")
+    const FOLLOW_BOX_OPEN = 30;            // (3.37) up to this many are all shown, until you click "Show less"
     // A bell (not a star - ★ is already "favourite tags" and "saved searches"):
     // outline = not followed, filled = following
     const BELL_SVG = '<svg class="s34-bell" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-3 8.5-3 8.5h18s-3-2-3-8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg>';
@@ -322,7 +323,8 @@
     }
 
     // ---- Sidebar: "Followed artists" with a "N new" per artist ----
-    let followBoxAll = false; // "Show all" opened
+    // (3.37) All names or the short list: what you clicked last, on every page
+    const followBoxAll = n => (CONFIG.followBox === 'auto' ? n <= FOLLOW_BOX_OPEN : CONFIG.followBox === 'all');
 
     function addFollowBox() {
         if (document.querySelector('.s34-follow-box')) return;
@@ -340,7 +342,7 @@
             e.preventDefault();
             const what = t.dataset.fb;
             if (what === 'manage') openFollowingWindow();
-            else if (what === 'more') { followBoxAll = !followBoxAll; renderFollowBox(); }
+            else if (what === 'more') { saveSettingsNow({ followBox: followBoxAll(getFollowing().artists.length) ? 'short' : 'all' }); renderFollowBox(); }
             else if (what === 'all') openFollowPopup(FW_ALL);
             else openFollowPopup(fwKeyArtist(what));
         });
@@ -464,7 +466,7 @@
         const order = CONFIG.followOrder === 'own' ? items
             : items.map((x, i) => [x, i]).sort((x, y) => (y[0].a.count || 0) - (x[0].a.count || 0) || x[1] - y[1]).map(x => x[0]);
         box._s34Order = order.map(x => x.a.tag);
-        const shown = followBoxAll ? order : order.slice(0, FOLLOW_BOX_ROWS);
+        const shown = followBoxAll(order.length) ? order : order.slice(0, FOLLOW_BOX_ROWS);
         const tot = followTotals(d);
         const badgeHtml = badge => badge ? `<small class="s34-has-new">${badge}</small>` : '';
         const row = (key, label, badge, cls, href) =>
@@ -472,7 +474,7 @@
         box.innerHTML = head +
             (d.artists.length > 1 ? row('all', followAllLabel(d), tot.text, 's34-follow-allrow', plainSearchUrl(groupQuery(followGroups(d)[0]))) : '') +
             shown.map(x => row(x.a.tag, escapeHtml(prettyTag(x.a.tag)), newText(x.a), 's34-follow-t-' + followType(x.a), plainSearchUrl(x.a.tag))).join('') +
-            (order.length > FOLLOW_BOX_ROWS ? `<a href="#" class="s34-follow-more" data-fb="more">${followBoxAll ? 'Show less' : 'Show all ' + order.length}</a>` : '');
+            (order.length > FOLLOW_BOX_ROWS ? `<a href="#" class="s34-follow-more" data-fb="more">${followBoxAll(order.length) ? 'Show less' : 'Show all ' + order.length}</a>` : '');
     }
 
     // ---- A normal search for a followed artist: NEW marks + "seen" ----
