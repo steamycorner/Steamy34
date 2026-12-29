@@ -731,6 +731,7 @@
                     // ("Solve check" right here, where loading stopped)
                     status.replaceChildren(cloudflareInline('Loading more waits for a quick Cloudflare check.'));
                     window.addEventListener('s34-cf-passed', () => {
+                        if (loading || done) return; // (it went on by itself meanwhile)
                         status.textContent = '';
                         failures = 0;
                         loadNext();
@@ -760,12 +761,19 @@
             if (!ok || status.getBoundingClientRect().top < window.innerHeight + CONFIG.infiniteScrollMargin) {
                 await sleep(ok ? 400 : 0);
                 loadNext();
+            } else {
+                watchEnd();
             }
         }
 
-        new IntersectionObserver(entries => {
+        const endObserver = new IntersectionObserver(entries => {
             if (entries.some(e => e.isIntersecting)) loadNext();
-        }, { rootMargin: `0px 0px ${CONFIG.infiniteScrollMargin}px 0px` }).observe(status);
+        }, { rootMargin: `0px 0px ${CONFIG.infiniteScrollMargin}px 0px` });
+        // (3.37.1) The observer only tells when the end comes near, not that it still is:
+        // scrolling on in the very moment a page arrived, it never saw the end go away,
+        // and nothing loaded any more. Watched anew, it always tells once how it is now.
+        function watchEnd() { endObserver.unobserve(status); endObserver.observe(status); }
+        watchEnd();
 
         // The popup reached the end of the loaded posts
         // ('ask': it stopped and waits for a click on "keep looking")

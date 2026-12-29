@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.37-beta
+// @version      3.37.1-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -13202,6 +13202,7 @@
                     // ("Solve check" right here, where loading stopped)
                     status.replaceChildren(cloudflareInline('Loading more waits for a quick Cloudflare check.'));
                     window.addEventListener('s34-cf-passed', () => {
+                        if (loading || done) return; // (it went on by itself meanwhile)
                         status.textContent = '';
                         failures = 0;
                         loadNext();
@@ -13231,12 +13232,19 @@
             if (!ok || status.getBoundingClientRect().top < window.innerHeight + CONFIG.infiniteScrollMargin) {
                 await sleep(ok ? 400 : 0);
                 loadNext();
+            } else {
+                watchEnd();
             }
         }
 
-        new IntersectionObserver(entries => {
+        const endObserver = new IntersectionObserver(entries => {
             if (entries.some(e => e.isIntersecting)) loadNext();
-        }, { rootMargin: `0px 0px ${CONFIG.infiniteScrollMargin}px 0px` }).observe(status);
+        }, { rootMargin: `0px 0px ${CONFIG.infiniteScrollMargin}px 0px` });
+        // (3.37.1) The observer only tells when the end comes near, not that it still is:
+        // scrolling on in the very moment a page arrived, it never saw the end go away,
+        // and nothing loaded any more. Watched anew, it always tells once how it is now.
+        function watchEnd() { endObserver.unobserve(status); endObserver.observe(status); }
+        watchEnd();
 
         // The popup reached the end of the loaded posts
         // ('ask': it stopped and waits for a click on "keep looking")
@@ -23885,6 +23893,9 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.37.1', date: '2026-12-29', notify: false, items: [
+            'Fix: infinite scrolling could stop in the middle of a search, with nothing at the bottom, when you scrolled on just as a page came in. Most likely with "Hide viewed / downloaded" on, where pages are short.'
+        ] },
         { v: 'Beta 3.37', date: '2026-12-29', notify: true, items: [
             'Compare any two posts: press Q (or "Batch download"), tick two and click "⇆ Compare" – they no longer have to be look-alikes.',
             'Mark look-alikes yourself: say "The same picture" in Compare and both get the ≈ mark, also when steamy34 didn\'t see it. "Find look-alikes" and the question before a download know it too.',

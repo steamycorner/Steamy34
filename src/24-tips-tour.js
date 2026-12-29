@@ -214,6 +214,9 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.37.1', date: '2026-12-29', notify: false, items: [
+            'Fix: infinite scrolling could stop in the middle of a search, with nothing at the bottom, when you scrolled on just as a page came in. Most likely with "Hide viewed / downloaded" on, where pages are short.'
+        ] },
         { v: 'Beta 3.37', date: '2026-12-29', notify: true, items: [
             'Compare any two posts: press Q (or "Batch download"), tick two and click "⇆ Compare" – they no longer have to be look-alikes.',
             'Mark look-alikes yourself: say "The same picture" in Compare and both get the ≈ mark, also when steamy34 didn\'t see it. "Find look-alikes" and the question before a download know it too.',
