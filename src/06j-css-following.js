@@ -638,6 +638,17 @@
             color: #e8e8ee !important;
         }
         .s34-home-meta small a { margin-right: 10px; }
+        /* (3.38) Collections · Stats · Blacklist · Downloads: like the block in the sidebar */
+        .s34-home-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .s34-home .s34-home-tool {
+            display: flex; align-items: center; gap: 8px; height: 36px; min-width: 0; margin: 0; padding: 0 12px !important; box-sizing: border-box;
+            border-radius: 10px; border: 1px solid #33333a !important; background-color: #1c1c20 !important; color: #dcdce0 !important;
+            font: 600 13px system-ui, -apple-system, Segoe UI, sans-serif !important; cursor: pointer;
+        }
+        .s34-home .s34-home-tool:hover { background-color: #24242a !important; border-color: #4a4a56 !important; }
+        .s34-home-tool svg { flex: none; width: 15px; height: 15px; color: #b9b9c3 !important; }
+        .s34-home-tool svg * { color: inherit !important; }
+        .s34-home-tool b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit !important; color: inherit !important; }
         .s34-home-follow-head { display: flex; align-items: center; gap: 10px; }
         .s34-home-follow-head .s34-home-label { flex: 1; min-width: 0; }
         .s34-home-new { flex: none; padding: 0 7px; border-radius: 4px; background-color: #e0457b !important; color: #fff !important; font: 700 11px/19px system-ui, sans-serif; }
@@ -685,9 +696,10 @@
             .s34-home-follow { order: 2; }
             .s34-home-resume { order: 3; }
             .s34-home-recent { order: 4; }
-            .s34-home-meta { order: 6; text-align: center; }
+            .s34-home-tools { order: 5; }
+            .s34-home-meta { order: 7; text-align: center; }
             .s34-home-right { display: contents; }
-            .s34-home-tagline { order: 5; }
+            .s34-home-tagline { order: 6; }
             .s34-home-grid { --s34-fw-row: 120px; }
         }
     

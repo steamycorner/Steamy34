@@ -309,7 +309,8 @@
             const m = laMatchesOf(id), starred = laStarred(id, m);
             const all = [id].concat(m.map(x => x.id), starred).sort((a, b) => a - b);
             const have = laHaveSet(), thumbs = laThumbsLoad();
-            w.setSub(all.length > 1 ? `${all.length} uploads ${starred.length ? 'that belong together' : 'of the same picture'} · oldest first` : 'No look-alikes left');
+            const sub = what => w.setSub(all.length > 1 ? `${all.length} uploads ${starred.length ? 'that belong together' : 'of the same ' + what} · oldest first` : 'No look-alikes left');
+            sub('picture');
             w.body.replaceChildren();
             const row = document.createElement('div');
             row.className = 's34-la-row s34-la-of-row';
@@ -322,6 +323,16 @@
                 link.target = '_blank';
                 link.rel = 'noopener';
                 link.appendChild(thumbOrPlaceholder(thumbs[k] || '', k));
+                // (3.38, a Discord wish) the picture opens Compare, "Open post" the post (Ctrl / middle click: always the post)
+                const other = k === id ? all.find(x => x !== id) : k;
+                if (other) {
+                    link.setAttribute('aria-label', 'Compare #' + id + ' with #' + other);
+                    link.addEventListener('click', e => {
+                        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        openCompare(id, other);
+                    });
+                }
                 const meta = document.createElement('div');
                 meta.className = 's34-la-meta';
                 const idEl = document.createElement('span');
@@ -346,9 +357,14 @@
                         render(); laRepaint();
                     });
                     if (laIsBetter(k, rest)) { star.classList.add('s34-on'); star.setAttribute('aria-pressed', 'true'); }
-                    if (k === id) { card.appendChild(acts); row.appendChild(card); return; }
+                    const open = document.createElement('a');
+                    open.className = 's34-la-act s34-la-open';
+                    open.href = postPageUrl(k); open.target = '_blank'; open.rel = 'noopener';
+                    open.textContent = '↗ Open post';
+                    if (k === id) { acts.appendChild(open); card.appendChild(acts); row.appendChild(card); return; }
                     act('◐ Version', 'An alternative version – not the same picture', () => { laMarkPair(id, k, false); showToast('Noted: an alternative version.'); render(); laRepaint(); });
                     act('✕ Not alike', 'Not a look-alike', () => { laMarkPair(id, k, false); laMarkNotSame(id, k); render(); laRepaint(); });
+                    acts.appendChild(open);
                     card.appendChild(acts);
                 }
                 row.appendChild(card);
@@ -360,10 +376,14 @@
                 if (f && f.video && typeof videoLengthOf === 'function') f.dur = videoLengthText(videoLengthOf(k));
                 if (card) laFillFacts(card.querySelector('.s34-la-facts'), f);
                 got[i] = f;
-            }))).then(() => { if (row.isConnected) laMarkTops(row, got); });
+            }))).then(() => {
+                if (!row.isConnected) return;
+                laMarkTops(row, got);
+                if (got.every(f => f && f.video)) sub('video');
+            });
             const note = document.createElement('div');
             note.className = 's34-win-note';
-            note.textContent = 'Compared by their pictures, only on this device – it can be wrong: "◐ Version" (another outfit, a futa version …) or "✕ Not alike" says so, and teaches the check. "⇆ Compare" puts the two on top of each other. Click a picture to open the post.';
+            note.textContent = 'Compared by their pictures, only on this device – it can be wrong: "◐ Version" (another outfit, a futa version …) or "✕ Not alike" says so, and teaches the check. Click a picture (or "⇆ Compare") to put the two on top of each other.';
             w.body.appendChild(note);
         }
         render();

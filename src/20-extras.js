@@ -237,12 +237,14 @@
 
     // (Beta 3.9.4) Phones have no hover: hold a thumbnail for a moment and its
     // buttons come up as a sheet (favourite, download, viewed, collection, later)
+    // ((3.38) also on the start page and in the Following window)
+    const HOLD_SEL = '.image-list span.thumb, .s34-fw-grid span.thumb';
     let longPressDone = 0;
     function setupThumbLongPress() {
         if (!thumbButtonsHidden()) return; // (computers: the hover buttons)
         let timer = null, start = null;
         document.addEventListener('touchstart', e => {
-            const t = e.target.closest && e.target.closest('.image-list span.thumb');
+            const t = e.target.closest && e.target.closest(HOLD_SEL);
             if (!t || e.touches.length !== 1) return;
             if (tagMenuTarget(e.target)) { clearTimeout(timer); return; } // ((3.33.2) holding a tag: only the tag's menu)
             start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -256,9 +258,9 @@
         document.addEventListener('touchend', () => clearTimeout(timer), { passive: true });
         // the tap that ends a long press doesn't open the post; no browser menu either
         window.addEventListener('click', e => {
-            if (Date.now() - longPressDone < 700 && e.target.closest && e.target.closest('.image-list span.thumb')) { e.preventDefault(); e.stopImmediatePropagation(); }
+            if (Date.now() - longPressDone < 700 && e.target.closest && e.target.closest(HOLD_SEL)) { e.preventDefault(); e.stopImmediatePropagation(); }
         }, true);
-        document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.image-list span.thumb')) e.preventDefault(); });
+        document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(HOLD_SEL)) e.preventDefault(); });
     }
 
     function openThumbSheet(thumb) {
@@ -403,8 +405,19 @@
     }
 
     // ---- Score & resolution while hovering a thumbnail ----
-    function renderHoverInfo(pill, score, size) {
-        pill.textContent = [score !== '' && score != null ? '★ ' + score : '', size].filter(Boolean).join('  ·  ') || '…';
+    // (3.38, a Discord bug) The pill takes the place of ▶ VID 0:42 - so it says that too
+    function hoverVideoText(thumb) {
+        if (!CONFIG.thumbBadges || document.documentElement.classList.contains('s34-tx-below') || !thumb.querySelector(':scope > .s34-badge.s34-video')) return '';
+        const d = CONFIG.videoLength === 'off' ? '' : videoLengthText(videoLengthOf(thumbPostId(thumb)));
+        return '▶ ' + (d || 'VID');
+    }
+    const hoverScoreOf = thumb => {
+        const img = thumb.querySelector('img'), m = img && thumbTags(img).match(/ score:(-?\d+) /);
+        return thumb.dataset.s34Score || (m ? m[1] : '');
+    };
+    function renderHoverInfo(pill, thumb) {
+        const score = hoverScoreOf(thumb);
+        pill.textContent = [hoverVideoText(thumb), score !== '' ? '★ ' + score : '', thumb.dataset.s34Size || ''].filter(Boolean).join('  ·  ') || '…';
     }
 
     function showHoverInfo(thumb) {
@@ -414,10 +427,7 @@
             pill.className = 's34-info';
             thumb.appendChild(pill);
         }
-        const img = thumb.querySelector('img');
-        const m = img && thumbTags(img).match(/ score:(-?\d+) /);
-        const score = thumb.dataset.s34Score || (m ? m[1] : '');
-        renderHoverInfo(pill, score, thumb.dataset.s34Size || '');
+        renderHoverInfo(pill, thumb);
         if (thumb.dataset.s34Size) return;
 
         // Resolution is only on the post page: load it if you keep hovering
@@ -436,7 +446,7 @@
                 const sc = text.match(/Score:\s*(-?\d+)/i);
                 if (s) thumb.dataset.s34Size = s[1] + '×' + s[2];
                 if (sc) thumb.dataset.s34Score = sc[1];
-                renderHoverInfo(pill, thumb.dataset.s34Score || score, thumb.dataset.s34Size || '');
+                renderHoverInfo(pill, thumb);
                 if (CONFIG.keepStyle !== 'hide') keepFilter([thumb]); // ((3.29) the size is known now)
             });
         }, 1000);

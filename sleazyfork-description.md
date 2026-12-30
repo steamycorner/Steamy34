@@ -6,6 +6,8 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.38: less clicking.** ♥, download, collection and "viewed" sit right on the posts of the start page and the Following window. Collections, Stats, Blacklist and Downloads have buttons on the start page. Compare has a volume slider, and in View look-alikes a click on a picture opens it. The length of a video no longer goes away under the mouse.
+>
 > **New in Beta 3.37: compare any two posts.** Press Q, tick two and click "⇆ Compare". Say "The same picture" and both get the ≈ mark, also when steamy34 didn't see it itself. "★ Better" marks the version you'd rather have, and downloading the other one offers it. Two videos no longer freeze in Compare, and the "keeps freezing" message only comes for freezes you can feel.
 >
 > **New in Beta 3.36: who you follow, sorted.** The start page and the Following window have a tab each for artists, characters, series and saved searches, plus All. Pull the line under the circles down to see more rows at once. The "new" count goes down as you look at posts. And very long comic strips are no longer a blur in the list.
@@ -44,7 +46,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - VID / GIF labels, plus artist and character tags right on the thumbnails – or keep the pictures clean: tags and buttons in a strip below, or only on hover
 - **Video length** on the ▶ VID label, and a **tag counter** ("🏷 42") on every thumbnail: amber when barely tagged, green when well tagged – handy for picking the best of several uploads
 - Rounded or square corners – your choice
-- A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow, with "Mark as read"
+- A start page that's a small home: your search, "Continue" where you left off, recent searches, favourite tags and the newest posts from who you follow, with "Mark as read". ♥, download and collection right on the posts, and buttons for Collections, Stats, Blacklist and Downloads
 - My Account as tiles and Options in tidy groups, with the API field folded away
 - rule34's other pages in the same look: Comments as cards, Tags with type tabs, Pools as a grid of covers, a tidy Forum, Help in a readable column; Artists, Wiki, Aliases and the iCame Top 100 too, on computers and phones
 
@@ -54,7 +56,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - ♥ favourites both ways: ♥ again removes a favourite (with Undo) – on thumbnails, in the popup and right on your favourites page
 - **Versions** in the popup: a strip on the right with every version of the picture – with your API key, "+N versions" on the posts page fans them out like cards
 - **Similar** strip in the popup: more posts from the same artist and character, Shift + ← / → to go through it while ← / → stay on the page
-- **Compare two posts**, look-alikes or any two you tick: a slider to drag across (or side by side), videos in sync, the sound as waveforms; mark them as the same picture or as an "alternative version" yourself, and the look-alike check learns from it
+- **Compare two posts**, look-alikes or any two you tick: a slider to drag across (or side by side), videos in sync with one volume slider, the sound as waveforms; mark them as the same picture or as an "alternative version" yourself, and the look-alike check learns from it
 - **Private notes:** click a spot of the picture and type (More → ✎ Note) – only you see them, N hides them
 - **Viewed / Downloaded** buttons in the popup (V and M) – Downloaded follows a real download right away
 - Slideshow (auto next post) with a timer, theater mode, zoom – **Ctrl + scroll** (or a touchpad pinch) zooms right where the mouse is, Ctrl + 0 goes back

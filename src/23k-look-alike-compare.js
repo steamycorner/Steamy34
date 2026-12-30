@@ -36,8 +36,20 @@
         const swap = btn('', '⇄ Swap', () => { w.close(); openCompare(b, a); });
         const play = btn('s34-cmp-play', '▶', () => { st.want = !st.want; });
         const sound = btn('s34-cmp-sound', '🔇', () => { st.sound = st.sound === 'a' ? 'b' : st.sound === 'b' ? 'off' : 'a'; applySound(); });
+        // (3.38, a Discord wish) how loud - the same volume as in the video player, remembered there too
+        const vol = document.createElement('input');
+        vol.type = 'range'; vol.className = 's34-cmp-vol'; vol.min = '0'; vol.max = '1'; vol.step = '0.02';
+        vol.value = String(Math.min(1, Math.max(0, getVideoPrefs().volume)));
+        vol.setAttribute('aria-label', 'Volume');
+        let volTimer = 0;
+        vol.addEventListener('input', () => {
+            if (st.sound === 'off' && +vol.value > 0) st.sound = 'a'; // (turned up: you want to hear it)
+            applySound();
+            clearTimeout(volTimer);
+            volTimer = setTimeout(() => setVideoPrefs({ volume: +vol.value }), 400);
+        });
         const waveBtn = btn('s34-cmp-wavebtn', '〰 Sound waveforms', () => loadWaves());
-        bar.append(modeSlider, modeSide, swap, el('span', 's34-cmp-gap'), play, sound, waveBtn);
+        bar.append(modeSlider, modeSide, swap, el('span', 's34-cmp-gap'), play, sound, vol, waveBtn);
 
         const stage = el('div', 's34-cmp-stage s34-cmp-slider');
         const paneA = el('div', 's34-cmp-pane s34-cmp-a'), paneB = el('div', 's34-cmp-pane s34-cmp-b');
@@ -58,7 +70,7 @@
         // your answer
         const ans = el('div', 's34-cmp-answer');
         ans.appendChild(el('span', 's34-cmp-q', 'These two are…'));
-        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same picture.' + (CONFIG.lookAlikeMarks ? ' Both get the ≈ mark.' : '') : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
+        const mark = (same, note) => { laMarkPair(a, b, same); if (note === 'not') laMarkNotSame(a, b); else laClearNotSame(a, b); showToast(note === 'same' ? 'Noted: the same ' + (st.vids.length === 2 ? 'video' : 'picture') + '.' + (CONFIG.lookAlikeMarks ? ' Both get the ≈ mark.' : '') : note === 'not' ? 'Noted: not a look-alike.' : 'Noted: an alternative version – not marked as the same any more.'); if (typeof laRepaint === 'function') laRepaint(); refreshAnswer(); document.querySelectorAll('.s34-la-of-overlay').forEach(o => o.dispatchEvent(new CustomEvent('s34-la-redo'))); };
         const aSame = btn('', '✓ The same picture', () => mark(true, 'same'));
         const aVer = btn('', '◐ Alternative version', () => mark(false, 'version'));
         const aNot = btn('', '✕ Not a look-alike', () => mark(false, 'not'));
@@ -132,6 +144,7 @@
             });
             const hasVid = st.vids.length > 0;
             w.overlay.classList.toggle('s34-cmp-hasvid', hasVid);
+            if (st.vids.length === 2) aSame.textContent = '✓ The same video'; // (3.38)
             if (hasVid) { applySound(); tick(); }
             fitStage();
         });
@@ -149,6 +162,7 @@
             const [va, vb] = [paneA.querySelector('video'), paneB.querySelector('video')];
             if (va) va.muted = st.sound !== 'a';
             if (vb) vb.muted = st.sound !== 'b';
+            [va, vb].forEach(v => { if (v) v.volume = +vol.value; });
             sound.textContent = st.sound === 'off' ? '🔇 Sound off' : '🔊 Sound: #' + (st.sound === 'a' ? a : b);
         }
         // One clock for both, the longer video's. ((3.37, a Discord bug) They wait for
@@ -318,8 +332,9 @@
         .s34-cmp-btn:hover { background: rgba(255,255,255,.15) !important; }
         .s34-cmp-btn.s34-on { color: #fff !important; background: #ff5f8f !important; }
         .s34-cmp-btn[disabled] { opacity: .5; pointer-events: none; }
-        .s34-cmp-play, .s34-cmp-sound, .s34-cmp-wavebtn { display: none; }
-        .s34-cmp-hasvid .s34-cmp-play, .s34-cmp-hasvid .s34-cmp-sound, .s34-cmp-hasvid .s34-cmp-wavebtn { display: inline-block; }
+        .s34-cmp-play, .s34-cmp-sound, .s34-cmp-vol, .s34-cmp-wavebtn { display: none; }
+        .s34-cmp-hasvid .s34-cmp-play, .s34-cmp-hasvid .s34-cmp-sound, .s34-cmp-hasvid .s34-cmp-wavebtn, .s34-cmp-hasvid .s34-cmp-vol { display: inline-block; }
+        .s34-cmp-vol { width: 90px; height: 24px; margin: 0 4px; padding: 0 !important; accent-color: #ff5f8f; cursor: pointer; }
         .s34-cmp-stage { position: relative; width: min(100%, calc((100vh - 300px) * 1.7778)); aspect-ratio: 16 / 9; margin: 0 auto; background: #000 !important; border-radius: 10px; overflow: hidden;
             touch-action: none; -webkit-user-select: none; user-select: none; }
         .s34-cmp-pane { position: absolute; inset: 0; }

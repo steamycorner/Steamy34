@@ -39,6 +39,7 @@
                     <section class="s34-home-card s34-home-search"><div class="s34-home-label">Search</div></section>
                     <section class="s34-home-card s34-home-resume" hidden></section>
                     <section class="s34-home-card s34-home-recent" hidden></section>
+                    <nav class="s34-home-tools" aria-label="Your things"></nav>
                     <div class="s34-home-meta"></div>
                 </div>
                 <div class="s34-home-right">
@@ -78,7 +79,22 @@
 
         renderHomeResume(home.querySelector('.s34-home-resume'));
         renderHomeRecent(home.querySelector('.s34-home-recent'));
+        renderHomeTools(home.querySelector('.s34-home-tools'));
         renderHomeFollow(home.querySelector('.s34-home-follow'));
+    }
+
+    // ---- (3.38, a Discord wish) Collections · Stats · Blacklist · Downloads, as in the sidebar of the posts page ----
+    function renderHomeTools(box) {
+        [['coll', FOLDER_SVG, 'Collections', () => openCollectionsWindow()], ['stats', STATS_SVG, 'Stats', () => openStatsWindow()],
+            ['bl', BLOCK_SVG, 'Blacklist', () => openBlacklistManager()], ['dl', DL_ICON_SVG, 'Downloads', () => openDownloadsWindow()]].forEach(([id, icon, name, open]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 's34-home-tool';
+            b.dataset.tool = id;
+            b.innerHTML = icon + '<b>' + name + '</b>';
+            b.addEventListener('click', open);
+            box.appendChild(b);
+        });
     }
 
     // ---- Continue where you left off (the newest spot from 20f-resume.js) ----
@@ -414,7 +430,9 @@
                 t.appendChild(by);
             }
         });
+        addFavButtons(tiles);       // (3.38, a Discord wish) ♥, download, collection, viewed - as on the posts page
         showDownloadedState(tiles);
+        scanVideoThumbs(tiles);     // (3.38, a Discord bug) the videos' length
         // (3.29) your filter counts here too (a group's own search knows only its posts)
         groups.forEach(g => keepFilter(tiles.filter(t => thumbArtists(t, g).length), groupQuery(g)));
     }

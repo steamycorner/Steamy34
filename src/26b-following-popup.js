@@ -81,7 +81,7 @@
     // The tabs there are ([] with only one kind: no tabs, everything in one row)
     function fwTabList(items) {
         const kinds = ['artist', 'character', 'copyright', 'search'].filter(k => items.some(i => fwKindOf(i) === k));
-        return kinds.length > 1 ? kinds.concat('all') : [];
+        return kinds.length > 1 ? ['all'].concat(kinds) : []; // ((3.38, a Discord wish) All on the left, over the circle All)
     }
     const fwSum = list => ({ count: list.reduce((n, i) => n + (i.count || 0), 0), more: list.some(i => i.more && i.count) });
     // One tab's circles: its own All (with two or more), then everyone of that kind
@@ -96,7 +96,7 @@
     function fwHomeTab(items, key) {
         const tabs = fwTabList(items);
         if (!tabs.length) return '';
-        if (!key) return tabs[0];
+        if (!key) return tabs[1]; // (it still opens on the first kind: Artists)
         if (key === FW_ALL) return 'all';
         const t = fwIsAll(key) ? key.slice(FW_ALL.length + 1) : fwKindOf(items.find(i => i.key === key) || {});
         return tabs.includes(t) ? t : 'all';
@@ -792,6 +792,7 @@
             b.textContent = 'NEW';
             t.appendChild(b);
         });
+        addFavButtons(tiles);       // (3.38, a Discord wish) ♥, download, collection, viewed - as on the posts page
         showDownloadedState(tiles); // ⬇ / 👁 in the corner
         scanPageLookAlikes(tiles);  // (3.26) a re-upload of an older post: REPOST instead of NEW
         scanVideoThumbs(tiles);     // (3.28) video length + frames

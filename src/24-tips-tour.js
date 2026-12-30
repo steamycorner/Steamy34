@@ -214,6 +214,15 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.38', date: '2026-12-30', notify: true, items: [
+            '♥, download, collection and "viewed" right on the posts of the start page and the Following window (G), without opening them. On a phone: hold a post.',
+            'Collections, Stats, Blacklist and Downloads have their buttons on the start page now.',
+            'Compare: a volume slider for videos. It starts with the volume you use in the video player.',
+            'View look-alikes: a click on a picture opens Compare. The post has its own button, "Open post".',
+            'Fix: the length of a video is back while the mouse is on it ("▶ 0:42 · ★ 259"), and the start page shows lengths too. A video that could not be read is tried again after an hour, not after a week.',
+            'Following: the tab "All" is on the left now. It still opens on Artists.',
+            'Compare says "The same video" when it is two videos.'
+        ] },
         { v: 'Beta 3.37.1', date: '2026-12-29', notify: false, items: [
             'Fix: infinite scrolling could stop in the middle of a search, with nothing at the bottom, when you scrolled on just as a page came in. Most likely with "Hide viewed / downloaded" on, where pages are short.'
         ] },

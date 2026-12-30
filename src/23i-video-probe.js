@@ -11,7 +11,7 @@
     //  - Only videos that are on screen, one at a time, once per video (kept
     //    on this device). Setting videoLength: 'always' | 'hover' | 'off'.
     // ======================================================================
-    const VP_KEY = 'steamy34_videoinfo';   // { id: { d: seconds, f: ['hex', …], t: when, x: 1 = couldn't read } }
+    const VP_KEY = 'steamy34_videoinfo';   // { id: { d: seconds, f: ['hex', …], t: when, x: how often it couldn't be read } }
     const VP_LIMIT = 20000;
     const VP_HEAD = 384 * 1024;            // enough for the header (length) of most videos
     const VP_FRAMES = 3 * 1024 * 1024;     // a few seconds of video, for the frames
@@ -139,7 +139,7 @@
             if (r && vpKind(r.buf)) { got = r; url = u; break; }
         }
         const rec = Object.assign({}, known, { t: Date.now() });
-        if (!got) { rec.x = 1; vpLoad()[id] = rec; vpSave(); return false; }
+        if (!got) { rec.x = (known.x || 0) + 1; vpLoad()[id] = rec; vpSave(); return false; }
         try { rememberMediaHost('video', url); } catch (e) {}
         const type = vpKind(got.buf);
         let d = known.d || mp4Duration(got.buf);
@@ -167,7 +167,8 @@
     // ---- The length on the ▶ VID label ----
     function vpPaint(t) {
         const id = String(t._s34Id || thumbPostId(t) || ''), d = videoLengthOf(id);
-        const badge = t.querySelector(':scope > .s34-badge.s34-video');
+        const badge = t.querySelector(':scope > .s34-badge.s34-video'), pill = t.querySelector(':scope > .s34-info');
+        if (pill && d) renderHoverInfo(pill, t); // ((3.38) the mouse is on it: the length came just now)
         if (!badge || !d || CONFIG.videoLength === 'off') return;
         let s = badge.querySelector('.s34-vlen');
         if (!s) { s = document.createElement('span'); s.className = 's34-vlen'; badge.appendChild(s); }
@@ -181,7 +182,9 @@
     const vpWanted = id => {
         const v = vpLoad()[id];
         if (!v) return true;
-        if (v.x) return Date.now() - (v.t || 0) > 7 * 864e5; // couldn't read it: try again in a week
+        // couldn't read it: again after an hour, a day, then every week ((3.38) was a week at
+        // once - when rule34 was down for a moment, those videos had no length for a week)
+        if (v.x) return Date.now() - (v.t || 0) > (v.x > 2 ? 7 * 864e5 : v.x > 1 ? 864e5 : 36e5);
         return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
     };
     function scanVideoThumbs(thumbs) {
@@ -227,7 +230,7 @@
     }
 
     const VP_CSS = `
-        .s34-badge.s34-video .s34-vlen { margin-left: 1px; font-variant-numeric: tabular-nums; }
+        .s34-badge.s34-video .s34-vlen { color: inherit !important; margin-left: 1px; font-variant-numeric: tabular-nums; }
         html.s34-vlen-hover span.thumb .s34-vlen { display: none; }
         html.s34-vlen-hover span.thumb:hover .s34-vlen { display: inline; }
         @media (hover: none) { html.s34-vlen-hover span.thumb .s34-vlen { display: inline; } }
