@@ -218,7 +218,7 @@
         const root = document.documentElement;
         try {
             const tags = Array.from(document.querySelectorAll('#tag-sidebar li[class*="tag-type-"]')).map(getTagFromRow).filter(Boolean);
-            const hit = blockedTagsOf(tags);
+            const hit = poolHits(blockedTagsOf(tags), true);
             if (!hit.length) return;
             root.classList.add('s34-post-blocked');
             const media = document.querySelector('#gelcomVideoPlayer, #content video');

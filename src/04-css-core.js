@@ -248,6 +248,13 @@
         .s34-empty-note span { flex: 1 1 260px; }
         .s34-empty-note button { padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255,179,71,0.6) !important; background: rgba(255,179,71,0.15) !important; color: #fff !important; font: 600 13px system-ui, sans-serif; cursor: pointer; }
 
+        /* (3.38.1) A pool: how many of its posts the blacklist hides */
+        .s34-pool-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 4px; font: 600 14px/1.4 system-ui, sans-serif; }
+        .s34-pool-line span { opacity: .85; }
+        .s34-pool-line button { min-height: 32px; padding: 6px 14px; border-radius: 8px; border: 1px solid currentColor !important; background: transparent !important; color: inherit !important; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+        .s34-pool-line button:hover { border-color: var(--s34-accent, #ff5f8f) !important; }
+        @media (pointer: coarse) { .s34-pool-line button { min-height: 44px; } }
+
         /* (Beta 3.8.1) A post with a blacklisted tag, opened anyway (a link, the
            post page): covered until you choose to see it */
         .s34-blcover {

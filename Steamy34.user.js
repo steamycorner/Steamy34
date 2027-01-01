@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steamy34
 // @namespace    https://linktr.ee/steamycorner
-// @version      3.38-beta
+// @version      3.39-beta
 // @license      CC-BY-NC-SA-4.0
 // @author       steamycorner
 // @homepageURL  https://sleazyfork.org/en/scripts/606445-steamy34
@@ -169,6 +169,7 @@
         confirmRedownload: true, // ask before downloading a post you already downloaded
         lookAlikeWarn: true,     // (3.25) ask before downloading the same picture under another post number
         lookAlikeMarks: true,    // (3.26) posts page / Following: find look-alikes of the posts shown (a ≈ mark, View look-alikes)
+        lookAlikeVersions: true, // (3.39) … and a ◐ mark for other versions of them (other clothes, a text …)
         dimLookAlikes: false,    // (3.26) the View switch: grey out look-alikes (never hidden - it can be wrong)
         tagSort: 'az',           // (3.26) tags in each kind: 'az' = A–Z, 'count' = most posts first
         batchDelay: 1200,        // ms between files when downloading several posts at once
@@ -380,7 +381,7 @@
             ['groupVariants', 'Group versions of the same picture', { hint: 'Posts that are versions of each other (parent / child) show as one thumbnail with "+N versions". Needs your API key (Settings → API key) – rule34 only says which posts belong together there' }],
             ['tagCount', 'Tag counter', { options: { always: 'Always on thumbnails', hover: 'On thumbnails while hovering', off: 'Off' }, hint: 'How well tagged a post is: "🏷 42" in the corner of thumbnails (amber under 10 tags, green from 25), and "42 tags" with the types on top of the tag list on the post page and in the popup – pick the best-tagged of several dupes or versions at a glance' }],
             ['phoneFeed', 'Phones: the ▶ Feed button', { hint: 'Bottom right on a posts page: one post per screen, swipe up for the next – videos play on their own, double tap = ♥ favourite. The next pages load as you go' }],
-            ['videoLength', 'Video length on thumbnails', { options: { always: 'Always', hover: 'While hovering', off: 'Off' }, hint: 'The length next to ▶ VID ("▶ VID 0:42"). rule34 doesn\'t list it, so steamy34 reads the start of each video on screen once – a small part of the file, never the whole video – and remembers it on this device' }],
+            ['videoLength', 'Video length on thumbnails', { options: { always: 'Always', hover: 'While hovering', off: 'Off' }, hint: 'The length next to ▶ VID ("▶ VID 0:42"). rule34 doesn\'t list it, so steamy34 reads a small part of each video on screen once – never the whole video – and remembers it on this device' }],
             ['verAll', 'Versions: also the ones your filters hide', { hint: 'A post that has versions your search or filters leave out (score, size, type …) still gets "+N versions" – the fan and the popup strip show the hidden ones too, marked "filtered out". One quiet lookup per group. Needs your API key; blacklisted versions stay out' }],
             ['thumbCollButton', 'Collection button on thumbnails', { hint: 'While hovering: save the post to a collection. Lit (and always there) when it\'s in one. Computers only' }],
             ['thumbMarks', 'Show viewed / downloaded without hovering', { hint: 'The green download and blue eye stay on thumbnails you downloaded or viewed (on phones: a small corner icon). Off: only while hovering. steamy34 keeps remembering either way' }],
@@ -448,7 +449,8 @@
             ['trackViewed', 'Remember viewed posts', { hint: 'Small eye on thumbnails' }],
             ['hideStyle', 'The Hide switches in the sidebar', { options: { hide: 'Hide those posts', dim: 'Grey them out (they stay in place)' }, hint: 'For Hide viewed / downloaded / collected. Posts you open on this page never jump away – they grey out with "Viewed" or "Downloaded" on them' }],
             ['confirmRedownload', 'Ask before downloading a post again'],
-            ['lookAlikeMarks', 'Find look-alikes of the posts you see', { hint: 'The same picture uploaded again under another number: those get a ≈ mark (click it: View look-alikes), "Grey out look-alikes" in the View panel greys them out, and the Following window doesn\'t count them as new. steamy34 compares the thumbnails, and for videos a few frames from their first seconds too – only on this device' }],
+            ['lookAlikeMarks', 'Find look-alikes of the posts you see', { hint: 'The same picture uploaded again under another number: those get a ≈ mark (click it: View look-alikes), "Grey out look-alikes" in the View panel greys them out, and the Following window doesn\'t count them as new. steamy34 compares the thumbnails, and for videos a few frames from all over their length (about 0.4 MB per video, more when two look alike) – only on this device' }],
+            ['lookAlikeVersions', 'Mark other versions too (◐)', { hint: 'The same drawing or video with something changed: other clothes, a futa version, a text … Those get a ◐ mark. They are never greyed out, count as new, and can be downloaded without a question' }],
             ['lookAlikeWarn', 'Ask before downloading a look-alike', { hint: 'The same picture uploaded again under another post number, and you downloaded the other one. steamy34 compares the thumbnails – only on this device. It knows what you downloaded since 3.25 – for older ones: Downloads window → "Look at my older downloads too"' }],
             ['collectOneClick', 'Collection button: add right away', { options: { one: 'When you have just one collection', last: 'Always to the collection used last', off: 'No – always show the list' }, hint: 'Shift + click (or right click) on the button still shows all your collections' }],
             ['collectionsSync', 'Collections on all your devices', { hint: 'Posts you put into a collection are favourited too, so they\'re on your phone as well (favourites page). Un-favourite one anywhere and it leaves its collections. Needs a rule34 login' }],
@@ -1047,6 +1049,13 @@
         .s34-empty-note b { color: #fff !important; }
         .s34-empty-note span { flex: 1 1 260px; }
         .s34-empty-note button { padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255,179,71,0.6) !important; background: rgba(255,179,71,0.15) !important; color: #fff !important; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+
+        /* (3.38.1) A pool: how many of its posts the blacklist hides */
+        .s34-pool-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 4px; font: 600 14px/1.4 system-ui, sans-serif; }
+        .s34-pool-line span { opacity: .85; }
+        .s34-pool-line button { min-height: 32px; padding: 6px 14px; border-radius: 8px; border: 1px solid currentColor !important; background: transparent !important; color: inherit !important; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+        .s34-pool-line button:hover { border-color: var(--s34-accent, #ff5f8f) !important; }
+        @media (pointer: coarse) { .s34-pool-line button { min-height: 44px; } }
 
         /* (Beta 3.8.1) A post with a blacklisted tag, opened anyway (a link, the
            post page): covered until you choose to see it */
@@ -9034,7 +9043,7 @@
         const root = document.documentElement;
         try {
             const tags = Array.from(document.querySelectorAll('#tag-sidebar li[class*="tag-type-"]')).map(getTagFromRow).filter(Boolean);
-            const hit = blockedTagsOf(tags);
+            const hit = poolHits(blockedTagsOf(tags), true);
             if (!hit.length) return;
             root.classList.add('s34-post-blocked');
             const media = document.querySelector('#gelcomVideoPlayer, #content video');
@@ -9509,6 +9518,73 @@
         return Array.from(new Set((Array.isArray(tags) ? tags : String(tags).split(/\s+/))
             .map(t => unescapeHtml(String(t)).toLowerCase()).filter(t => t && s.has(t))));
     }
+
+    // (3.38.1, a Sleazy Fork wish) A pool is a set somebody put together: a line
+    // on top says how many of its posts the blacklist hides, "Show them" shows
+    // them - in this pool only, remembered for it. Its posts also open without
+    // the cover then (popup, phone feed, the post page while its address still
+    // names the pool). "Blur, with Show" tags stay blurred; everything outside
+    // the pool's own list (Following, Collections …) stays as strict as ever.
+    const POOL_SHOW_KEY = 'steamy34_pool_show'; // { pool number: when }
+    const poolHere = /^\d+$/.test(params.get(isPostView ? 'pool_id' : 'id') || '') && (isPostView || (params.get('page') === 'pool' && params.get('s') === 'show'))
+        ? params.get(isPostView ? 'pool_id' : 'id') : '';
+    let poolShowOn = null;
+    function poolShows() {
+        if (!poolHere) return false;
+        if (poolShowOn === null) { try { poolShowOn = !!(GM_getValue(POOL_SHOW_KEY, {}) || {})[poolHere]; } catch (e) { poolShowOn = false; } }
+        return poolShowOn;
+    }
+    function setPoolShows(on) {
+        poolShowOn = on;
+        try {
+            const all = Object.assign({}, GM_getValue(POOL_SHOW_KEY, {}) || {});
+            if (on) all[poolHere] = Date.now(); else delete all[poolHere];
+            const ids = Object.keys(all);
+            if (ids.length > 500) ids.sort((a, b) => all[a] - all[b]).slice(0, ids.length - 500).forEach(k => delete all[k]);
+            GM_setValue(POOL_SHOW_KEY, all);
+        } catch (e) {}
+    }
+    // The blacklisted tags that still count for a post. thumb: its thumbnail
+    // (only the pool's own list is let off), true: the post page itself
+    function poolHits(hit, thumb) {
+        if (!hit.length || !poolShows()) return hit;
+        if (thumb !== true && !(thumb && thumb.closest && thumb.closest('#pool-show'))) return hit;
+        const soft = getSoftTags(), mutes = getMutes();
+        return hit.filter(t => soft.has(t) && !(t in mutes));
+    }
+    function renderPoolLine() {
+        const box = !isPostView && poolHere && document.querySelector('#pool-show');
+        if (!box) return;
+        const set = blockedTagSet(), mutes = getMutes();
+        const n = Array.from(box.querySelectorAll('span.thumb')).filter(t => blockModeOf(blockedTagsOf(t._s34Tags || thumbTagList(t), set), mutes) === 'hide').length;
+        let line = box.querySelector('.s34-pool-line');
+        if (!n) { if (line) line.remove(); return; }
+        if (!line) {
+            line = document.createElement('div');
+            line.className = 's34-pool-line';
+            line.innerHTML = '<span></span><button type="button"></button>';
+            line.querySelector('button').addEventListener('click', () => { setPoolShows(!poolShows()); applyPoolShow(); });
+            const list = box.querySelector('.image-list');
+            if (list) list.before(line); else box.prepend(line);
+        }
+        const on = poolShows(), posts = n === 1 ? '1 post' : n + ' posts';
+        line.classList.toggle('s34-on', on);
+        line.querySelector('span').textContent = on ? posts + ' with blacklisted tags, shown in this pool' : posts + ' hidden by your blacklist';
+        line.querySelector('button').textContent = on ? (n === 1 ? 'Hide it' : 'Hide them') : (n === 1 ? 'Show it' : 'Show them');
+    }
+    function applyPoolShow() {
+        const set = blockedTagSet(), mutes = getMutes();
+        document.querySelectorAll('#pool-show span.thumb').forEach(t => {
+            const hit = poolHits(blockedTagsOf(t._s34Tags || thumbTagList(t), set), t), mode = blockModeOf(hit, mutes);
+            t.classList.toggle('s34-bl-hidden', mode === 'hide');
+            if (mode === 'soft') { markSoft(t, hit); return; }
+            t.classList.remove('s34-bl-marked', 's34-bl-soft', 's34-bl-unblur');
+            const label = t.querySelector('.s34-bl-label');
+            if (label) label.remove();
+        });
+        renderPoolLine();
+    }
+    if (poolHere && !isPostView) onReady(() => setTimeout(() => { try { renderPoolLine(); } catch (e) { console.warn('[steamy34] Pool line:', e); } }, 0));
 
     // (read very often while rendering: the merged list is kept until the
     // cookie or the stored list changes)
@@ -12197,7 +12273,7 @@
         const check = img => {
             const thumb = img.closest('span.thumb');
             if (!thumb || thumb.classList.contains('s34-bl-hidden')) return;
-            const hit = blockedTagsOf(thumbTags(img).trim(), extra);
+            const hit = poolHits(blockedTagsOf(thumbTags(img).trim(), extra), thumb);
             const mode = blockModeOf(hit);
             if (mode === 'hide') thumb.classList.add('s34-bl-hidden');
             else if (mode === 'soft') markSoft(thumb, hit);
@@ -12884,7 +12960,7 @@
         const blocked = blockedTagSet();
         const ctx = tagBarContext();
         (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(thumb => {
-            const hits = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb), blocked);
+            const hits = poolHits(blockedTagsOf(thumb._s34Tags || thumbTagList(thumb), blocked), thumb);
             let label = thumb.querySelector('.s34-bl-label');
 
             // (Beta 3.10) only soft-blocked tags: blurred with Show, also when it was hidden before
@@ -12916,6 +12992,7 @@
             if (thumb.dataset.s34Tagbar) renderTagBar(thumb, ctx); // update chip states (only if changed)
         });
         if (thumbs) return;
+        renderPoolLine(); // (3.38.1)
         if (popupState) renderPopupTags(); // popup viewer shows the same states
         if (feedState) feedRecheck(); // (3.33.1) and the phone feed
     }
@@ -17404,15 +17481,16 @@
         ['steamy34_la_user', 'Look-alike answers', 'Your "Same picture / Version / Not alike" answers', {}],
         ['steamy34_la_better', 'Look-alike "★ Better"', 'Which one of two versions you said is the better one', {}],
         ['steamy34_la_not', 'Look-alike "not the same"', 'Pairs you said aren\'t the same picture', {}],
-        ['steamy34_lookalikes', 'Look-alike fingerprints', 'A small fingerprint of each picture, to find look-alikes', {}],
+        ['steamy34_la_prints', 'Look-alike fingerprints', 'A small fingerprint of each picture, to find look-alikes', {}],
+        ['steamy34_lookalikes', 'Look-alike fingerprints to make again', 'Your older downloads and collected posts that still get the new kind of fingerprint', {}],
         ['steamy34_la_thumbs', 'Look-alike thumbnails', 'Thumbnail addresses of posts with a fingerprint', {}],
-        ['steamy34_la_pics', 'Look-alike second look', 'A tiny 32 × 32 picture per post, to tell variants apart', {}],
-        ['steamy34_la_vd2', 'Look-alike measurements', 'How different each pair measured', {}],
+        ['steamy34_la_vids', 'Look-alike video fingerprints', 'A few frames per video as fingerprints, and its file name', {}],
+        ['steamy34_la_vd3', 'Look-alike measurements', 'How different each pair measured', {}],
         ['steamy34_videoinfo', 'Video lengths', 'The length of each video read so far (for ▶ VID 0:42)', {}],
-        ['steamy34_videodetail', 'Video frames', 'Fingerprints of a few frames per video (look-alikes for videos)', {}],
         ['steamy34_dlthumbs', 'Download pictures', 'The thumbnail of each download (for the Downloads window)', {}],
         ['steamy34_unseen', 'Downloaded but not viewed', 'Downloaded posts whose eye you switched off', {}],
         ['steamy34_pool_covers', 'Pool covers', 'The first post of each pool (for the pool cards)', {}],
+        ['steamy34_pool_show', 'Pools with blacklisted posts', 'The pools where you clicked "Show them"', {}],
         ['steamy34_icame', 'iCame', 'Posts you clicked iCame on', {}],
         ['steamy34_user_id', 'Your rule34 user number', 'To find your own favourites and profile', null],
         ['steamy34_posts_row', 'Posts menu row', 'rule34\'s Posts menu as last seen (holds a link with your user number)', null],
@@ -20958,10 +21036,9 @@
     { const st = document.createElement('style'); st.id = 's34-folder-import'; st.textContent = pageCss(FI_CSS); (document.head || document.documentElement).appendChild(st); }
     // ======================================================================
     //  (3.25, a Discord wish) Look-alikes - the same picture uploaded more
-    //  than once. Each thumbnail gets a small fingerprint (a "difference
-    //  hash": 64 bits of "is this spot brighter than the one to its right",
-    //  from a 9 × 8 grey copy). Two uploads of one picture give nearly the
-    //  same 64 bits even when one is bigger, re-saved or slightly cropped.
+    //  than once. Each thumbnail gets a small fingerprint ((3.39) made and
+    //  compared by the finder in 23m: smaller, re-saved, cropped or framed
+    //  copies are found, other versions are told apart).
     //  - Collections: "Find look-alikes" groups them, with each one's tag
     //    count and score, the best-tagged one marked - keep it, take the
     //    rest out (Undo).
@@ -20971,11 +21048,12 @@
     //  read rule34's pictures); only the fingerprints are kept, on this
     //  device. Nothing is sent anywhere.
     // ======================================================================
-    const LA_KEY = 'steamy34_lookalikes';
-    const LA_LIMIT = 30000;     // fingerprints kept (16 characters each)
-    const LA_GROUP = 6;         // at most this many of the 64 bits differ: the same picture
-    const LA_WARN = 5;          // a bit stricter for the download question
+    const LA_KEY = 'steamy34_la_prints';        // post → its fingerprints as text ('-': one colour all over)
+    const LA_OLD_KEY = 'steamy34_lookalikes';   // ((3.39) the small ones from before, see laUpgrade)
+    const LA_LIMIT = 30000;     // fingerprints kept (about 165 characters each)
+    const LA_ROUGH = 16;        // so few of the 256 bits apart: the same picture, also when nothing better can be looked at
     const LA_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="11" height="13" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-5"/></svg>';
+    const LA_CUT_CHARS = 121;   // … the first ones are the cut-outs' (11 × 11), then 43 for each fingerprint
     let laHashes = null, laSaveTimer = null;
 
     function laLoad() {
@@ -20984,15 +21062,22 @@
         }
         return laHashes;
     }
+    // (every new one goes into the search, too: 23f)
+    const laNewNow = new Set(); // (made on this page)
+    function laPut(id, text) { laLoad()[id] = text; laIdx.fresh.push(String(id)); }
     function laSave() {
         clearTimeout(laSaveTimer);
         laSaveTimer = setTimeout(() => {
             const h = laLoad();
+            // ((3.39) what another tab found meanwhile stays)
+            try { const now = GM_getValue(LA_KEY, {}); if (now && typeof now === 'object') Object.keys(now).forEach(k => { if (!h[k]) laPut(k, now[k]); }); } catch (e) {}
             const ids = Object.keys(h);
-            // ((3.29) what you downloaded goes last: old posts have the lowest numbers, and those went first)
+            // ((3.29) what you downloaded goes last: old posts have the lowest numbers, and those went first -
+            // (3.39) so did the ones you're just looking at)
             if (ids.length > LA_LIMIT) {
                 const dl = downloaded || loadDownloaded();
-                ids.filter(k => !dl[k]).concat(ids.filter(k => dl[k])).slice(0, ids.length - LA_LIMIT).forEach(k => delete h[k]);
+                const rank = k => (laNewNow.has(k) ? 2 : dl[k] ? 1 : 0);
+                [0, 1, 2].flatMap(r => ids.filter(k => rank(k) === r)).slice(0, ids.length - LA_LIMIT).forEach(k => delete h[k]);
             }
             try { GM_setValue(LA_KEY, h); } catch (e) {}
         }, 500);
@@ -21021,83 +21106,80 @@
         });
     }
 
-    // The fingerprint of one picture: 16 hex characters, '-' for a plain one
-    // (one colour all over - those would all look alike)
-    async function laHashBlob(blob) {
+    // A picture's file → its print (with the small picture itself), null: can't be read
+    async function laPrintBlob(blob) {
         let bmp;
         try { bmp = await createImageBitmap(blob); } catch (e) { return null; }
-        // first 72 × 64 (smooth), then each 8 × 8 block averaged → 9 × 8
-        const c = document.createElement('canvas');
-        c.width = 72; c.height = 64;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.imageSmoothingEnabled = true;
-        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
-        g.drawImage(bmp, 0, 0, 72, 64);
-        try { bmp.close(); } catch (e) {}
-        let d;
-        try { d = g.getImageData(0, 0, 72, 64).data; } catch (e) { return null; }
-        const lum = new Float64Array(72);
-        for (let y = 0; y < 64; y++) for (let x = 0; x < 72; x++) {
-            const i = (y * 72 + x) * 4;
-            lum[(y >> 3) * 9 + (x >> 3)] += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-        }
-        let hi = 0, lo = 0, ones = 0, spread = 0;
-        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-            const a = lum[y * 9 + x], b = lum[y * 9 + x + 1];
-            spread = Math.max(spread, Math.abs(a - b) / 64);
-            if (a > b) { const n = y * 8 + x; ones++; if (n < 32) hi |= 1 << n; else lo |= 1 << (n - 32); }
-        }
-        if (spread < 2) return '-';
-        return (hi >>> 0).toString(16).padStart(8, '0') + (lo >>> 0).toString(16).padStart(8, '0');
+        try { return laFinder.print(bmp); } catch (e) { return null; } finally { try { bmp.close(); } catch (e) {} }
+    }
+    // … as the text that's kept
+    const laPrintText = p => (p.sd < 6 ? '-' : laFinder.packCuts(p) + laFinder.pack(p.h));
+    // The last prints with their small pictures stay in memory for the closer look (23j); a post's
+    // thumbnail is loaded again when it's needed later
+    const laPics = new Map(), laPicWait = new Map(), LA_PICS = isPhoneLayout() ? 80 : 240;
+    function laPicKeep(id, p) {
+        laPics.delete(id); laPics.set(id, p);
+        if (laPics.size > LA_PICS) laPics.delete(laPics.keys().next().value);
+    }
+    function laPicOf(id, thumb, timeout) {
+        id = String(id);
+        if (laPics.has(id)) { const p = laPics.get(id); laPicKeep(id, p); return Promise.resolve(p); }
+        if (laPicWait.has(id)) return laPicWait.get(id);
+        const job = (async () => {
+            const url = laThumbUrl(thumb || laThumbsLoad()[id] || '');
+            const blob = url && await laFetch(url, timeout);
+            const p = blob && await laPrintBlob(blob);
+            if (p) laPicKeep(id, p);
+            return p || null;
+        })().catch(() => null).finally(() => laPicWait.delete(id));
+        laPicWait.set(id, job);
+        return job;
     }
 
     // The fingerprint of a post (kept), loading its thumbnail when it's new
     async function laHashOf(id, thumb, timeout) {
         const h = laLoad();
         if (id && h[id]) return h[id];
-        const url = laThumbUrl(thumb);
-        if (!url) return null;
-        const blob = await laFetch(url, timeout);
-        if (!blob) return null;
-        const v = await laHashBlob(blob);
-        if (v && id) { h[id] = v; laSave(); }
+        const p = await laPicOf(id, thumb, timeout);
+        if (!p) return null;
+        const v = laPrintText(p);
+        if (id && !h[id]) { laNewNow.add(String(id)); laPut(id, v); laSave(); }
         return v;
     }
 
-    function laBits(v) {
-        let n = v >>> 0;
-        n = n - ((n >>> 1) & 0x55555555);
-        n = (n & 0x33333333) + ((n >>> 2) & 0x33333333);
-        return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
-    }
-    function laParse(hex) {
-        if (!hex || hex === '-') return null;
-        const p = [parseInt(hex.slice(0, 8), 16) >>> 0, parseInt(hex.slice(8), 16) >>> 0];
-        const ones = laBits(p[0]) + laBits(p[1]);
-        p.weak = ones < 8 || ones > 56; // (a mostly plain picture - white background, a sketch: few bits say anything)
-        return p;
-    }
-    function laDist(a, b) { return laBits(a[0] ^ b[0]) + laBits(a[1] ^ b[1]); }
-    // the same picture? Plain ones have to match much closer
-    function laSame(a, b, max) { const d = laDist(a, b); return d <= (a.weak || b.weak ? Math.min(2, max) : max) ? d : -1; }
-
-    // items: [{ id, hash }] → groups (lists of items) of look-alikes, biggest first
-    function laGroups(items, max) {
-        const list = items.map(it => ({ it, p: laParse(it.hash) })).filter(x => x.p || laOwnSame(x.it.id).size);
-        const parent = list.map((_, i) => i);
-        const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
-        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-            if (laOwnSame(list[i].it.id).has(String(list[j].it.id)) || list[i].p && list[j].p && laSame(list[i].p, list[j].p, max) >= 0 && laVarOf(laPairKey(String(list[i].it.id), String(list[j].it.id))) !== 0) { const a = find(i), b = find(j); if (a !== b) parent[b] = a; } // ((3.28) not a variant)
+    // (3.39) The fingerprints from before can't be compared with the new ones. Most posts get
+    // theirs again while you browse; what you downloaded or collected is done here, quietly: one
+    // small thumbnail a second, going on where it stopped. The old list is the to-do list.
+    async function laUpgrade() {
+        if (!CONFIG.lookAlikeWarn && !CONFIG.lookAlikeMarks) return;
+        let old = null;
+        try { old = GM_getValue(LA_OLD_KEY, null); } catch (e) {}
+        if (!old || typeof old !== 'object') return;
+        const pics = Object.assign({}, laThumbsLoad(), getDlThumbs()), mine = laHaveSet();
+        getCollections().forEach(c => c.posts.forEach(p => { if (p.thumb && !pics[p.id]) pics[p.id] = p.thumb; }));
+        const todo = Object.keys(old).filter(id => mine.has(id) && !laLoad()[id] && laThumbUrl(pics[id])).sort((a, b) => a - b);
+        const keep = () => { try { if (todo.length) GM_setValue(LA_OLD_KEY, Object.fromEntries(todo.map(id => [id, 1]))); else GM_deleteValue(LA_OLD_KEY); } catch (e) {} };
+        keep();
+        for (let n = 1; todo.length; n++) {
+            while (document.hidden || cloudflarePaused() || vpSaveData()) await pause(5000);
+            const id = todo.pop();
+            await laHashOf(id, pics[id]).catch(() => null);
+            if (n % 20 === 0 || !todo.length) keep();
+            await pause(1000);
         }
+    }
+    setTimeout(() => laUpgrade().catch(() => {}), 20000);
+
+    // items: [{ id }], pairs: the pairs that are the same picture ("a|b") → groups (lists of items), biggest first
+    function laGroups(items, same) {
+        const at = new Map(items.map((it, i) => [String(it.id), i])), parent = items.map((_, i) => i);
+        const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+        const tie = (a, b) => { if (at.has(a) && at.has(b)) { const x = find(at.get(a)), y = find(at.get(b)); if (x !== y) parent[y] = x; } };
+        same.forEach(([a, b]) => tie(a, b));
+        items.forEach(it => laOwnSame(it.id).forEach(k => tie(String(it.id), k)));
         const by = new Map();
-        list.forEach((x, i) => { const r = find(i); if (!by.has(r)) by.set(r, []); by.get(r).push(x); });
-        return Array.from(by.values()).filter(g => g.length > 1).map(g => {
-            let far = 0;
-            g.forEach(a => g.forEach(b => { if (a.p && b.p) far = Math.max(far, laDist(a.p, b.p)); }));
-            const out = g.map(x => x.it);
-            out.far = far;
-            return out;
-        }).sort((a, b) => b.length - a.length);
+        items.forEach((it, i) => { const r = find(i); if (!by.has(r)) by.set(r, []); by.get(r).push(it); });
+        return Array.from(by.values()).filter(g => g.length > 1).sort((a, b) => b.length - a.length);
     }
 
     // Tag count and score from the tags a post was saved with
@@ -21130,6 +21212,7 @@
             return Array.from(byId.values());
         }
 
+        let same = []; // the pairs that are the same picture
         async function scan() {
             job.stop = false; // ((3.33.2) a new look isn't "stopped early" because the last one was)
             const posts = gather();
@@ -21165,18 +21248,24 @@
             if (!w.overlay.isConnected) return;
             posts.forEach(p => { p.hash = h[p.id] || ''; });
             // (3.28) the finer check for each pair that looks alike: a variant isn't the same picture
-            const parsed = posts.map(p => laParse(p.hash)), pairs = [], hints = {};
+            const hints = {}, ids = new Set(posts.map(p => String(p.id))), pairs = new Map();
             posts.forEach(p => { if (p.thumb) hints[String(p.id)] = p.thumb; });
-            for (let i = 0; i < posts.length; i++) for (let j = i + 1; j < posts.length; j++)
-                if (parsed[i] && parsed[j] && laSame(parsed[i], parsed[j], LA_GROUP) >= 0) pairs.push([String(posts[i].id), String(posts[j].id)]);
-            if (pairs.length) { text.textContent = 'Checking the details…'; await laVerdictsFor(pairs, hints, () => job.stop || !w.overlay.isConnected); }
+            text.textContent = 'Comparing…';
+            for (const p of posts) {
+                if (!w.overlay.isConnected) return;
+                await laSearchSlow(String(p.id));
+                laNear(String(p.id)).forEach(x => { if (ids.has(x.id)) pairs.set(laPairKey(String(p.id), x.id), x); });
+            }
+            const list = Array.from(pairs.keys(), k => k.split('|'));
+            if (list.length) { text.textContent = 'Checking the details…'; await laVerdictsFor(list, hints, () => job.stop || !w.overlay.isConnected); }
             if (!w.overlay.isConnected) return;
+            same = list.filter(([a, b]) => laSays(a, b, pairs.get(a + '|' + b).d) === 1);
             render(posts, { stopped: job.stop, failed, noThumb: posts.filter(p => !p.thumb && !h[p.id]).length });
         }
 
         function render(posts, info) {
             w.body.replaceChildren();
-            const groups = laGroups(posts, LA_GROUP);
+            const groups = laGroups(posts, same);
             const head = document.createElement('div');
             head.className = 's34-la-head';
             const looked = posts.filter(p => p.hash).length;
@@ -21210,7 +21299,7 @@
             const top = document.createElement('div');
             top.className = 's34-la-gtop';
             const t = document.createElement('b');
-            t.textContent = `${g.length} uploads` + (g.far <= 2 ? ' of the same picture' : ' that look the same');
+            t.textContent = `${g.length} uploads of the same picture`;
             const keep = document.createElement('button');
             keep.type = 'button';
             keep.className = 's34-btn s34-la-keep';
@@ -21320,23 +21409,19 @@
     // Waits at most ~2.5 s for this post's picture; slower: no question.
     async function lookAlikeDownloaded(id, thumbSrc) {
         if (!CONFIG.lookAlikeWarn || !CONFIG.trackDownloads || !thumbSrc) return null;
-        const h = laLoad();
         const dl = (downloaded || loadDownloaded());
         // (3.37) you said yourself it's the same as one you have
         const told = Array.from(laOwnSame(id)).find(k => dl[k] && laBetterOf(k) !== String(id));
         if (told) { let thumb = ''; try { thumb = getDlThumbs()[told] || ''; } catch (e) {} return { id: told, dist: 0, thumb }; }
-        const have = Object.keys(dl).filter(k => k !== String(id) && h[k] && h[k] !== '-' && laBetterOf(k) !== String(id));
-        if (!have.length) return null;
-        const mine = laParse(await Promise.race([laHashOf(id, thumbSrc, 2500), new Promise(r => setTimeout(() => r(null), 2600))]));
-        if (!mine) return null;
+        const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+        if (!(await within(laHashOf(id, thumbSrc, 2500), 2600))) return null;
+        laSearch(String(id));
+        const near = laNear(String(id)).filter(x => dl[x.id] && laBetterOf(x.id) !== String(id));
         let best = null;
-        const near = [];
-        have.forEach(k => { const d = laSame(mine, laParse(h[k]), LA_WARN); if (d >= 0) near.push({ id: k, dist: d }); });
-        near.sort((a, b) => a.dist - b.dist);
         // (3.28) a variant of what you have (futa version, other clothes …) doesn't ask
-        for (const c of near.slice(0, 3)) {
-            const v = await Promise.race([laVerdict(id, c.id, { [String(id)]: thumbSrc }), new Promise(r => setTimeout(() => r(null), 2500))]);
-            if (v !== 0) { best = c; break; }
+        for (const c of near.slice(0, 4)) {
+            await within(laVerdict(id, c.id, { [String(id)]: thumbSrc }).catch(() => null), 2500);
+            if (laSays(id, c.id, c.d) === 1) { best = { id: c.id, dist: c.d }; break; }
         }
         if (best) { try { best.thumb = getDlThumbs()[best.id] || ''; } catch (e) { best.thumb = ''; } }
         return best;
@@ -21539,6 +21624,8 @@
     //  - "Grey out look-alikes" (View panel): newer uploads of an older post,
     //    and look-alikes of posts you downloaded or collected, are greyed out -
     //    never hidden, since a match can be wrong.
+    //  - (3.39) Other versions (other clothes, a text, a changed part …) get their own
+    //    "◐ N" mark. They aren't greyed out, not a repost, and don't stop a download.
     //  - Following / saved searches: a new post that's a re-upload of an older
     //    one isn't counted as new, and says REPOST instead of NEW.
     // ======================================================================
@@ -21574,62 +21661,105 @@
         return laNot;
     }
     // (3.33.2) your newer answer replaces "not a look-alike"
-    function laClearNotSame(a, b) { const n = laNotFresh(), k = laPairKey(a, b); if (!(k in n)) return; delete n[k]; try { GM_setValue(LA_NOT_KEY, n); } catch (e) {} }
-    function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} laClearBetter(a, b); }
+    function laClearNotSame(a, b) { const n = laNotFresh(), k = laPairKey(a, b); if (!(k in n)) return; delete n[k]; try { GM_setValue(LA_NOT_KEY, n); } catch (e) {} laOwnMap = null; }
+    function laMarkNotSame(a, b) { laNotFresh()[laPairKey(a, b)] = 1; laOwnMap = null; try { GM_setValue(LA_NOT_KEY, laNot); } catch (e) {} laClearBetter(a, b); }
 
-    // Every known fingerprint, parsed once (grows as new ones come in)
-    const laIdx = { ids: [], p: [], seen: new Set() };
-    function laIndex() {
-        const h = laLoad();
-        for (const k in h) {
-            if (laIdx.seen.has(k)) continue;
-            laIdx.seen.add(k);
-            const p = laParse(h[k]);
-            if (p) { laIdx.ids.push(k); laIdx.p.push(p); }
+    // ---- The search: every known post against one ((3.39) with the finder in 23m) ----
+    // Flat lists of numbers, so 30,000 posts take a few milliseconds:
+    // w: 8 for each fingerprint (of post ids[i]) · c: 22 for each post's cut-outs (of cids[i]) · vids: the videos read (23i)
+    const laIdx = { ids: [], w: new Uint32Array(8 * 1024), cids: [], c: new Uint32Array(22 * 1024), vids: [], fresh: null, vfresh: null };
+    const laGrow = (a, need) => { if (need <= a.length) return a; const b = new Uint32Array(Math.max(need, a.length * 2)); b.set(a); return b; };
+    laIdx.fresh = { push: () => {} }; // (until the first search everything is read from the store at once)
+    laIdx.vfresh = { push: () => {} };
+    // New fingerprints go in (until end: a moment of performance.now()). true: all of them are
+    function laIndex(end = Infinity) {
+        const x = laIdx;
+        if (!Array.isArray(x.fresh)) { x.fresh = Object.keys(laLoad()); x.vfresh = Object.keys(laVidLoad()); }
+        const h = laLoad(), v = laVidLoad();
+        for (let n = 1; x.fresh.length; n++) {
+            const id = x.fresh.pop(), t = h[id];
+            if (!t || t.length < LA_CUT_CHARS + 43) continue;
+            x.w = laGrow(x.w, (x.ids.length + 2) * 8);
+            laFinder.unpack(t.slice(LA_CUT_CHARS)).forEach(p => { x.w = laGrow(x.w, (x.ids.length + 1) * 8); x.w.set(p, x.ids.length * 8); x.ids.push(id); });
+            x.c = laGrow(x.c, (x.cids.length + 1) * 22);
+            x.c.set(laFinder.unpackCuts(t), x.cids.length * 22);
+            x.cids.push(id);
+            if (n % 64 === 0 && performance.now() > end) return false;
         }
-        // (3.28) videos: a few frames each (23i), any of them can match
-        const v = typeof vpLoad === 'function' ? vpLoad() : {};
-        for (const k in v) {
-            const f = v[k] && v[k].f;
-            if (!f || !f.length || laIdx.seen.has('v' + k)) continue;
-            laIdx.seen.add('v' + k);
-            f.forEach(x => { const p = laParse(x); if (p) { laIdx.ids.push(k); laIdx.p.push(p); } });
-        }
-        return laIdx;
-    }
-    // A post's own fingerprints: its thumbnail, plus a video's frames
-    function laOwnPrints(id) {
-        return [laLoad()[id]].concat(typeof videoFramesOf === 'function' ? videoFramesOf(id) : []).map(laParse).filter(Boolean);
-    }
-
-    const laFound = new Map(); // post → { how many own prints, how far in the index, what matched }
-    // The other known posts that look the same as this one: [{ id, dist }], oldest first
-    function laMatchesOf(id, raw) {
-        id = String(id);
-        const mine = laOwnPrints(id), not = laNotLoad();
-        // (3.37) What was compared before is kept: each time only the prints that
-        // came in since are looked at (all of them, for every post, took long
-        // enough to make a long page hiccup with a big history)
-        let got = laFound.get(id);
-        if (!got || got.mine !== mine.length) laFound.set(id, got = { mine: mine.length, upTo: 0, best: new Map() });
-        if (mine.length) {
-            const idx = laIndex(), best = got.best;
-            for (let i = got.upTo; i < idx.ids.length; i++) {
-                const k = idx.ids[i];
-                if (k === id) continue;
-                for (const p of mine) {
-                    const d = laSame(p, idx.p[i], LA_GROUP);
-                    if (d >= 0 && (!best.has(k) || d < best.get(k))) best.set(k, d);
-                }
+        while (x.vfresh.length) { const id = x.vfresh.pop(); 
+            if (v[id]) {
+                const o = laVidOpen(v[id]);
+                x.vids.push({ id, v: o });
+                o.f.forEach(f => f.h.forEach(p => { x.w = laGrow(x.w, (x.ids.length + 1) * 8); x.w.set(p, x.ids.length * 8); x.ids.push(id); })); // (a still from it is found, too)
             }
-            got.upTo = idx.ids.length;
+            if (performance.now() > end) return false;
         }
-        // (3.28) a variant (futa version, other clothes …) isn't the same picture:
-        // the finer colour check (23j) decides; until it has, no mark
-        const own = laOwnSame(id);
-        const list = Array.from(got.best, ([k, d]) => ({ id: k, dist: d })).filter(x => !own.has(x.id) && !not[laPairKey(id, x.id)]);
-        // (3.37, a Discord wish) the ones you said are the same always count, also when the check missed them
-        return (raw ? list : list.filter(x => laPairKnown(id, x.id) === true)).concat(Array.from(own, k => ({ id: k, dist: 0 }))).sort((a, b) => a.id - b.id);
+        return true;
+    }
+
+    const laFound = new Map(); // post → what was compared so far, and what came near
+    // Looks for posts like this one. Each time only at what came in since ((3.37) a long page
+    // with a big history hiccupped). true: done, false: the time was up
+    function laSearch(id, end = Infinity) {
+        if (!laIndex(end)) return false;
+        const text = laLoad()[id] || '', vid = laVidLoad()[id] || null, x = laIdx;
+        let s = laFound.get(id);
+        if (!s || s.text !== text || s.vid !== vid) {
+            const open = vid && laVidOpen(vid);
+            laFound.set(id, s = { text, vid, open, w: 0, c: 0, v: 0, near: new Map(), h: (text.length > 1 ? laFinder.unpack(text.slice(LA_CUT_CHARS)) : []).concat(open ? open.f.flatMap(f => f.h) : []), cuts: text.length > 1 ? laFinder.unpackCuts(text) : new Uint32Array(0) });
+        }
+        // score: how near (the closest ones are looked at first) · d: bits apart as they are, 256: only as a cut-out or a video
+        const note = (k, score, d) => { if (k === id) return; const o = s.near.get(k); if (!o) s.near.set(k, { id: k, score, d }); else { o.score = Math.max(o.score, score); o.d = Math.min(o.d, d); } };
+        const bits = laFinder.bits, GATE = laFinder.GATE, CUT = laFinder.CUT_GATE;
+        if (s.h.length) {
+            const w = x.w, c = x.c, cuts = s.cuts;
+            for (; s.w < x.ids.length; s.w++) {
+                const o = s.w * 8;
+                for (const p of s.h) {
+                    let d = bits(w[o] ^ p[0]) + bits(w[o + 1] ^ p[1]);
+                    if (d > 22) continue; // (the slowest waves are in front: no need to look at the rest)
+                    for (let i = 2; i < 8; i++) d += bits(w[o + i] ^ p[i]);
+                    if (d <= GATE) note(x.ids[s.w], 256 - d, d);
+                }
+                for (let i = 0; i < cuts.length; i += 2) { const d = bits(w[o] ^ cuts[i]) + bits(w[o + 1] ^ cuts[i + 1]); if (d <= CUT) note(x.ids[s.w], 200 - d, 256); }
+                if (s.w % 2048 === 2047 && performance.now() > end) { s.w++; return false; }
+            }
+            for (; s.c < x.cids.length; s.c++) {
+                const o = s.c * 22;
+                for (const p of s.h) for (let i = 0; i < 22; i += 2) { const d = bits(c[o + i] ^ p[0]) + bits(c[o + i + 1] ^ p[1]); if (d <= CUT) note(x.cids[s.c], 200 - d, 256); }
+                if (s.c % 2048 === 2047 && performance.now() > end) { s.c++; return false; }
+            }
+        }
+        if (s.open) for (; s.v < x.vids.length; s.v++) {
+            const o = x.vids[s.v], shifts = o.id === id ? [] : laFinder.likely(s.open, o.v);
+            if (shifts.length) note(o.id, shifts.score, 256);
+            if (s.v % 16 === 15 && performance.now() > end) { s.v++; return false; }
+        }
+        return true;
+    }
+    // … in small steps, so the page never stutters
+    async function laSearchSlow(id) { while (!laSearch(id, performance.now() + 8)) await pause(0); }
+    // The nearest ones found: [{ id, d }]. Only so many get the closer look (a video's costs a few MB)
+    function laNear(id) {
+        const s = laFound.get(id);
+        if (!s) return [];
+        const video = laIsVideo(id);
+        let pics = 0, vids = 0;
+        return Array.from(s.near.values()).sort((a, b) => b.score - a.score).filter(x => (video && laIsVideo(x.id) ? x.score > 900 || vids++ < 5 : pics++ < 24));
+    }
+
+    // The other known posts that show the same picture: [{ id, dist }], oldest first
+    function laMatchesOf(id) { return laAlikeOf(id, 1); }
+    // (3.39) … and those that are another version of it (other clothes, a text, a part changed …)
+    function laVersionsOf(id) { return CONFIG.lookAlikeVersions ? laAlikeOf(id, 0) : []; }
+    function laAlikeOf(id, say) {
+        id = String(id);
+        laSearch(id);
+        // (3.37, a Discord wish) what you said yourself always counts, also when the check missed it
+        const own = laOwnSame(id, say), not = laNotLoad();
+        own.forEach(k => { if (laKind(id, k) !== 1) laPairKnown(id, k, 0); }); // (measured once too: your answers teach the line)
+        return laNear(id).filter(x => !own.has(x.id) && !not[laPairKey(id, x.id)] && laPairKnown(id, x.id, x.d) === say).map(x => ({ id: x.id, dist: x.d }))
+            .concat(Array.from(own, k => ({ id: k, dist: 0 }))).sort((a, b) => a.id - b.id);
     }
 
     // Posts you have: downloaded, or in a collection
@@ -21648,12 +21778,13 @@
         let badge = t.querySelector(':scope > .s34-la-badge');
         // (3.37) ★: the better one isn't greyed out because of the ones it's better than - they are
         const top = laBetterOf(id), starred = laStarred(id, m), isTop = !top && laWorseOf(id).length > 0;
+        const vers = laVersionsOf(id).filter(x => !starred.includes(x.id)); // ((3.39) never greyed out, not a repost)
         const count = m.length + starred.length, over = x => laBetterOf(x.id) === id;
         const older = m.filter(x => +x.id < +id && !over(x)), mine = m.filter(x => have.has(x.id) && !over(x));
         const repost = !!top || older.length > 0 || mine.length > 0;
         t.classList.toggle('s34-la-repost', repost);
         t._s34La = m;
-        if (!count) { if (badge) badge.remove(); return; }
+        if (!count && !vers.length) { if (badge) badge.remove(); return; }
         if (!badge) {
             badge = document.createElement('button');
             badge.type = 'button';
@@ -21662,9 +21793,10 @@
             badge.addEventListener('mousedown', e => e.stopPropagation());
             t.appendChild(badge);
         }
-        badge.textContent = (isTop ? '★ ' : '≈ ') + count;
-        badge.title = top ? 'You marked #' + top + ' as the better one – click: View look-alikes'
-            : isTop ? 'You marked this one as the better one – click: View look-alikes' : (older.length ? 'The same picture was uploaded before, as #' + older[0].id : 'Uploaded again later, as #' + m[m.length - 1].id)
+        badge.textContent = [count ? (isTop ? '★ ' : '≈ ') + count : '', vers.length ? '◐ ' + vers.length : ''].filter(Boolean).join('  ');
+        badge.classList.toggle('s34-la-ver', !count);
+        badge.title = !count ? (vers.length === 1 ? 'Another version of this is #' + vers[0].id : vers.length + ' other versions of this are known') + ' – click: View look-alikes' : top ? 'You marked #' + top + ' as the better one – click: View look-alikes'
+            : isTop ? 'You marked this one as the better one – click: View look-alikes' : (older.length ? 'The same ' + (laIsVideo(id) ? 'video' : 'picture') + ' was uploaded before, as #' + older[0].id : 'Uploaded again later, as #' + (m.length ? m[m.length - 1].id : starred[0]))
             + (mine.length ? ' · you have it as #' + mine[0].id : '') + ' – click: View look-alikes';
         const nb = t.querySelector('.s34-new-badge');
         if (nb && older.length && !nb.classList.contains('s34-new-repost')) {
@@ -21681,7 +21813,19 @@
         document.querySelectorAll('.image-list span.thumb, .s34-fw-grid span.thumb').forEach(t => laMarkThumb(t, have));
         laRefreshButtons();
     }
-    function laRepaintSoon() { clearTimeout(laRepaintTimer); laRepaintTimer = setTimeout(laRepaint, 400); }
+    // (3.39) soon, and in small steps: first the search for each post, then the marks
+    let laSweeping = false, laSweepAgain = false;
+    function laRepaintSoon() { if (!laRepaintTimer) laRepaintTimer = setTimeout(() => { laRepaintTimer = null; laSweep().catch(() => {}); }, 400); }
+    async function laSweep() {
+        if (!CONFIG.lookAlikeMarks) return;
+        if (laSweeping) { laSweepAgain = true; return; }
+        laSweeping = true;
+        try {
+            for (const t of document.querySelectorAll('.image-list span.thumb, .s34-fw-grid span.thumb')) { const id = String(t._s34Id || thumbPostId(t) || ''); if (id) await laSearchSlow(id); }
+            laRepaint();
+        } finally { laSweeping = false; }
+        if (laSweepAgain) { laSweepAgain = false; laRepaintSoon(); }
+    }
 
     // ---- Fingerprints for the posts on the page: quietly, two at a time ----
     const laQueue = [], laQueued = new Set();
@@ -21696,6 +21840,8 @@
             const pic = thumbPicOf(t);
             if (!id || !pic) return;
             laRememberThumb(id, laThumbUrl(pic));
+            const img = t.querySelector('img');
+            if (img && isVideoThumb(img)) laVidSeen.add(id);
             if (h[id] || laQueued.has(id)) return;
             laQueued.add(id);
             laQueue.push({ id, pic });
@@ -21735,7 +21881,7 @@
         const hints = {};
         all.forEach(p => { if (p.id && p.pic) hints[String(p.id)] = p.pic; });
         const pairs = [];
-        fresh.forEach(p => laMatchesOf(p.id, true).forEach(x => pairs.push([String(p.id), x.id])));
+        for (const p of fresh) { await laSearchSlow(String(p.id)); laNear(String(p.id)).forEach(x => pairs.push([String(p.id), x.id])); }
         await laVerdictsFor(pairs, hints, () => typeof cloudflarePaused === 'function' && cloudflarePaused());
         const have = laHaveSet();
         fresh.forEach(p => { const m = laMatchesOf(p.id); if (m.some(x => +x.id < +p.id || have.has(x.id))) out.add(+p.id); });
@@ -21837,14 +21983,17 @@
         w.onClose = () => { if (under) under.classList.remove('s34-under-popup'); };
         function render() {
             const m = laMatchesOf(id), starred = laStarred(id, m);
-            const all = [id].concat(m.map(x => x.id), starred).sort((a, b) => a - b);
+            const same = [id].concat(m.map(x => x.id), starred).sort((a, b) => a - b), vers = laVersionsOf(id).map(x => x.id).filter(k => !starred.includes(k));
+            const all = same.concat(vers); // (3.39) the other versions come last, under their own line
             const have = laHaveSet(), thumbs = laThumbsLoad();
-            const sub = what => w.setSub(all.length > 1 ? `${all.length} uploads ${starred.length ? 'that belong together' : 'of the same ' + what} · oldest first` : 'No look-alikes left');
+            const sub = what => w.setSub([same.length > 1 ? `${same.length} uploads ${starred.length ? 'that belong together' : 'of the same ' + what} · oldest first` : '', vers.length ? vers.length + ' other version' + (vers.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ') || 'No look-alikes left');
             sub('picture');
             w.body.replaceChildren();
             const row = document.createElement('div');
             row.className = 's34-la-row s34-la-of-row';
             all.forEach((k, i) => {
+                const isVer = i >= same.length;
+                if (isVer && i === same.length) { const line = document.createElement('div'); line.className = 's34-la-vline'; line.textContent = '◐ Other versions'; row.appendChild(line); }
                 const card = document.createElement('div');
                 card.className = 's34-la-card' + (k === id ? ' s34-la-best' : '');
                 card.dataset.id = k;
@@ -21869,7 +22018,7 @@
                 idEl.className = 's34-la-id';
                 idEl.textContent = '#' + k + (k === id ? ' · this one' : '');
                 const what = document.createElement('span');
-                what.textContent = [all.length > 1 && !laBetterOf(k) && laWorseOf(k).length ? '★ better' : '', i === 0 ? 'first upload' : '', isDownloaded(k) ? '⬇ downloaded' : '', have.has(k) && !isDownloaded(k) ? 'collected' : ''].filter(Boolean).join(' · ');
+                what.textContent = [all.length > 1 && !laBetterOf(k) && laWorseOf(k).length ? '★ better' : '', i === 0 && same.length > 1 ? 'first upload' : '', isDownloaded(k) ? '⬇ downloaded' : '', have.has(k) && !isDownloaded(k) ? 'collected' : ''].filter(Boolean).join(' · ');
                 const facts = document.createElement('span');
                 facts.className = 's34-la-facts';
                 facts.textContent = '…';
@@ -21892,7 +22041,9 @@
                     open.href = postPageUrl(k); open.target = '_blank'; open.rel = 'noopener';
                     open.textContent = '↗ Open post';
                     if (k === id) { acts.appendChild(open); card.appendChild(acts); row.appendChild(card); return; }
-                    act('◐ Version', 'An alternative version – not the same picture', () => { laMarkPair(id, k, false); showToast('Noted: an alternative version.'); render(); laRepaint(); });
+                    // (3.39) a version that is the same picture after all
+                    if (isVer) act('✓ The same', 'The same picture', () => { laMarkPair(id, k, true); showToast('Noted: the same picture.'); render(); laRepaint(); });
+                    else act('◐ Version', 'An alternative version – not the same picture', () => { laMarkPair(id, k, false); showToast('Noted: an alternative version.'); render(); laRepaint(); });
                     act('✕ Not alike', 'Not a look-alike', () => { laMarkPair(id, k, false); laMarkNotSame(id, k); render(); laRepaint(); });
                     acts.appendChild(open);
                     card.appendChild(acts);
@@ -21913,7 +22064,7 @@
             });
             const note = document.createElement('div');
             note.className = 's34-win-note';
-            note.textContent = 'Compared by their pictures, only on this device – it can be wrong: "◐ Version" (another outfit, a futa version …) or "✕ Not alike" says so, and teaches the check. Click a picture (or "⇆ Compare") to put the two on top of each other.';
+            note.textContent = 'Compared by their pictures, only on this device – it can be wrong: "✓ The same", "◐ Version" (another outfit, a futa version …) or "✕ Not alike" says so, and teaches the check. Click a picture (or "⇆ Compare") to put the two on top of each other.';
             w.body.appendChild(note);
         }
         render();
@@ -21932,11 +22083,12 @@
         return b;
     }
     function laShowButton(b) {
-        const m = CONFIG.lookAlikeMarks ? laMatchesOf(b.dataset.id) : [], n = CONFIG.lookAlikeMarks ? m.length + laStarred(b.dataset.id, m).length : 0;
+        const m = CONFIG.lookAlikeMarks ? laMatchesOf(b.dataset.id) : [], stars = CONFIG.lookAlikeMarks ? laStarred(b.dataset.id, m) : [];
+        const n = CONFIG.lookAlikeMarks ? m.length + stars.length + laVersionsOf(b.dataset.id).filter(x => !stars.includes(x.id)).length : 0;
         b.hidden = !n;
         b.innerHTML = LA_ICON + '<b></b>';
         b.querySelector('b').textContent = 'View look-alikes (' + n + ')';
-        b.title = 'The same picture uploaded under other post numbers';
+        b.title = 'The same picture uploaded under other post numbers, and other versions of it';
     }
     function laRefreshButtons() { document.querySelectorAll('.s34-la-view').forEach(laShowButton); }
 
@@ -21964,11 +22116,17 @@
         const media = document.querySelector('#image, #gelcomVideoPlayer source, video source, video');
         const src = media && (media.getAttribute('src') || media.getAttribute('poster') || '');
         if (!laLoad()[id] && src) laHashOf(id, src).then(() => laShowButton(b)).catch(() => {});
+        // (3.39) a video: itself too, not only its thumbnail (what comes out shows a moment later)
+        if (document.querySelector('#gelcomVideoPlayer, video')) {
+            laVidSeen.add(id);
+            if (/\.(mp4|webm)(\?|$)/i.test(src || '') && vpWanted(id)) vpProbe(id, [new URL(src, location.href).href]).then(() => laShowButton(b)).catch(() => {});
+        }
     }
 
     const LA_MARK_CSS = `
         .s34-la-badge { position: absolute; left: 6px; bottom: 6px; z-index: 5; padding: 2px 8px; border-radius: 99px; border: none !important; cursor: pointer;
             background: rgba(139,61,255,.92) !important; color: #fff !important; font: 700 11px/1.35 system-ui, sans-serif; }
+        .s34-la-badge.s34-la-ver { background: rgba(70,70,86,.92) !important; }
         .s34-la-badge:hover { background: #ff5f8f !important; }
         span.thumb:has(.s34-tagbar) .s34-la-badge { bottom: auto; top: 34px; }
         span.thumb:has(.s34-var-badge) .s34-la-badge { left: auto; right: 6px; }
@@ -21981,6 +22139,8 @@
         .s34-la-view svg { width: 14px; height: 14px; }
         .s34-la-view[hidden] { display: none !important; }
         .s34-la-of-row { flex-wrap: wrap; }
+        .s34-la-vline { flex: 0 0 100%; margin-top: 4px; font: 700 13px system-ui, sans-serif; color: #c8c8d0 !important; }
+        html.s34-theme-white .s34-la-vline { color: #2a2a32 !important; }
         .s34-la-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
         .s34-la-act { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 99px; font: 600 11.5px system-ui, sans-serif; color: #dcdce2 !important; background: rgba(255,255,255,.08) !important; }
         .s34-la-act:hover, .s34-la-act.s34-on { background: #ff5f8f !important; color: #fff !important; }
@@ -22633,21 +22793,20 @@
     //  - rule34's thumbnail of a video is one frame it picked, so two uploads
     //    of the same video (or a still from it) rarely share it - look-alikes
     //    never found videos.
-    //  - steamy34 now reads the start of the video file itself: one request
-    //    for a part of it, never the whole video. The length comes from the
-    //    file's header; with "Find look-alikes" on, a few frames from the
-    //    first seconds get a fingerprint too, and a match on any of them counts.
+    //  - steamy34 reads small parts of the video file itself, never all of it:
+    //    its index (the length, and where each frame is). (3.39) With "Find
+    //    look-alikes" on also 9 single frames from all over its length, for the
+    //    finder in 23m: about 0.4 MB per video (it was 3 MB from the start only).
     //  - Only videos that are on screen, one at a time, once per video (kept
     //    on this device). Setting videoLength: 'always' | 'hover' | 'off'.
     // ======================================================================
-    const VP_KEY = 'steamy34_videoinfo';   // { id: { d: seconds, f: ['hex', …], t: when, x: how often it couldn't be read } }
+    const VP_KEY = 'steamy34_videoinfo';   // { id: { d: seconds, t: when, x: how often it couldn't be read, nd: no length in it } }
     const VP_LIMIT = 20000;
     const VP_HEAD = 384 * 1024;            // enough for the header (length) of most videos
-    const VP_FRAMES = 3 * 1024 * 1024;     // a few seconds of video, for the frames
-    const VP_TIMES = [0.5, 1.5, 3, 5, 8, 12, 18, 25]; // seconds from the start (the same in every upload of a video)
+    const VP_WEBM = 3 * 1024 * 1024;       // a webm has no index at hand: its first few seconds
     let vpData = null, vpSaveTimer = null;
     function vpLoad() {
-        if (!vpData) { try { const v = GM_getValue(VP_KEY, {}); vpData = v && typeof v === 'object' ? v : {}; } catch (e) { vpData = {}; } }
+        if (!vpData) { try { const v = GM_getValue(VP_KEY, {}); vpData = v && typeof v === 'object' ? v : {}; } catch (e) { vpData = {}; } for (const k in vpData) if (vpData[k] && vpData[k].f) { delete vpData[k].f; delete vpData[k].ft; } } // ((3.39) the frames from before)
         return vpData;
     }
     function vpSave() {
@@ -22659,7 +22818,6 @@
         }, 800);
     }
     function videoLengthOf(id) { const v = vpLoad()[String(id)]; return v && v.d > 0 ? v.d : 0; }
-    function videoFramesOf(id) { const v = vpLoad()[String(id)]; return v && Array.isArray(v.f) ? v.f : []; }
     function videoLengthText(s) {
         if (!s) return '';
         s = Math.max(1, Math.round(s));
@@ -22691,6 +22849,8 @@
 
     // A part of a file: range = 'bytes=0-N' (the start) or 'bytes=-N' (the end).
     // Gives up when the server sends far more than asked (it ignored the range).
+    let vpTraffic = 0; // (bytes of video read on this page)
+    let vpRest = 0, vpRests = 0; // ((3.39) the server said "too many": no video is read until then)
     function vpGet(url, range, most) {
         return new Promise(resolve => {
             let req = null, done = false;
@@ -22702,10 +22862,12 @@
                     onprogress: e => { if (e && e.loaded > most * 1.5) { try { req && req.abort && req.abort(); } catch (x) {} end(null); } },
                     onload: async r => {
                         try {
+                            if (r.status === 429 || r.status === 503) { if (Date.now() > vpRest) vpRest = Date.now() + 60000 * Math.min(10, ++vpRests); return end(null); }
                             if (!(r.status === 206 || r.status === 200) || !r.response) return end(null);
                             let buf = r.response;
                             if (buf instanceof Blob) buf = await buf.arrayBuffer();
                             if (!(buf instanceof ArrayBuffer) || buf.byteLength < 16) return end(null);
+                            vpTraffic += buf.byteLength;
                             const m = /content-range:\s*bytes\s+\d+-\d+\/(\d+)/i.exec(r.responseHeaders || '');
                             end({ buf, total: m ? +m[1] : r.status === 200 ? buf.byteLength : 0, whole: r.status === 200 });
                         } catch (e) { end(null); }
@@ -22716,74 +22878,118 @@
         });
     }
 
-    // Fingerprints of a few frames of the part we have (a video element on a
-    // blob of it - the page's own canvas may read those)
-    async function vpFrames(buf, type, playable) {
-        const url = URL.createObjectURL(new Blob([buf], { type }));
-        const v = document.createElement('video');
-        v.muted = true; v.playsInline = true; v.preload = 'auto';
-        const once = (ev, ms) => new Promise(r => {
-            const t = setTimeout(() => r(false), ms);
-            const ok = () => { clearTimeout(t); v.removeEventListener('error', bad); r(true); };
-            const bad = () => { clearTimeout(t); v.removeEventListener(ev, ok); r(false); };
-            v.addEventListener(ev, ok, { once: true });
-            v.addEventListener('error', bad, { once: true });
-        });
-        const out = { f: [], ft: [], g: [] };
-        try {
-            v.src = url;
-            if (!(await once('loadeddata', 8000))) return out;
-            if (isFinite(v.duration) && v.duration > 0) out.d = v.duration; // ((3.33.2) the browser reads a .webm's length)
-            let until = playable;
-            if (!until) { try { const b = v.buffered; until = b.length ? b.end(b.length - 1) : 0; } catch (e) {} }
-            if (!until && isFinite(v.duration)) until = v.duration;
-            const times = VP_TIMES.filter(t => t < until - 0.05);
-            if (!times.length) times.push(0);
-            for (const t of times) {
-                if (Math.abs(v.currentTime - t) > 0.01) { v.currentTime = t; if (!(await once('seeked', 4000))) break; }
-                const h = await laHashBlob(v);
-                if (h && h !== '-' && !out.f.includes(h)) { out.f.push(h); out.ft.push(t); out.g.push(await laDetailBlob(v) || ''); }
-            }
-        } catch (e) {} finally {
-            try { v.removeAttribute('src'); v.load(); } catch (e) {}
-            URL.revokeObjectURL(url);
+    // (3.28.3, a cleanup) "Data saver" on (phones, metered connections): only the
+    // small start of each video for its length - no frames
+    const vpSaveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+    // ---- (3.39) What the look-alikes know of each video ----
+    // { id: { d: seconds, i: names the video track, u: '/images/…/….mp4', f: [[second, fingerprints], …], t: when, e: 1 = couldn't be read } }
+    const LA_VID_KEY = 'steamy34_la_vids', LA_VID_LIMIT = 8000;
+    let laVids = null, laVidTimer = null;
+    const laVidSeen = new Set(); // (posts on this page that are videos)
+    function laVidLoad() {
+        if (!laVids) { try { const v = GM_getValue(LA_VID_KEY, {}); laVids = v && typeof v === 'object' ? v : {}; } catch (e) { laVids = {}; } }
+        return laVids;
+    }
+    function laVidPut(id, rec) {
+        laVidLoad()[id] = rec;
+        laIdx.vfresh.push(String(id));
+        if (laVidTimer) return;
+        laVidTimer = setTimeout(() => {
+            laVidTimer = null;
+            const d = laVidLoad();
+            try { const now = GM_getValue(LA_VID_KEY, {}); if (now && typeof now === 'object') Object.keys(now).forEach(k => { if (!d[k]) { d[k] = now[k]; laIdx.vfresh.push(k); } }); } catch (e) {} // (another tab's)
+            const ks = Object.keys(d);
+            if (ks.length > LA_VID_LIMIT) ks.sort((a, b) => (d[a].t || 0) - (d[b].t || 0)).slice(0, ks.length - LA_VID_LIMIT).forEach(k => delete d[k]);
+            try { GM_setValue(LA_VID_KEY, d); } catch (e) {}
+        }, 1500);
+    }
+    const laIsVideo = id => laVidSeen.has(id) || !!laVidLoad()[id] || !!vpLoad()[id];
+    const laVidOpened = new WeakMap();
+    function laVidOpen(rec) { // … as the finder wants it
+        let v = laVidOpened.get(rec);
+        if (!v) laVidOpened.set(rec, v = { d: rec.d || 0, id: rec.i || '', f: (rec.f || []).map(([t, h]) => ({ t, h: laFinder.unpack(h) })) });
+        return v;
+    }
+    // Bytes from … to of a file (head: the start of it, already here)
+    const vpPart = (url, head) => async (from, to) => {
+        if (head && to <= head.byteLength) return head.slice(from, to);
+        const r = await vpGet(url, 'bytes=' + from + '-' + (to - 1), to - from);
+        return r && (r.whole ? r.buf.slice(from, to) : r.buf);
+    };
+    // The videos opened last stay open for the closer look
+    const laVidLive = new Map();
+    function laVidKeep(id, v) { laVidLive.delete(id); laVidLive.set(id, v); if (laVidLive.size > 6) laVidLive.delete(laVidLive.keys().next().value); }
+    // got: the start of the file → opened for the finder (its index, or a webm's first seconds), null: can't be read
+    async function laVidStart(url, got) {
+        if (vpKind(got.buf) === 'video/mp4') {
+            const m = await laFinder.openMp4(vpPart(url, got.buf), got.total || Infinity);
+            return m && { d: m.d, id: m.id, m };
         }
-        return out;
+        const r = got.whole ? got : await vpGet(url, 'bytes=0-' + (VP_WEBM - 1), VP_WEBM);
+        return r && laFinder.openWebm(r.buf, r.whole || (r.total > 0 && r.buf.byteLength >= r.total));
+    }
+    async function laVidRead(id, url, got) {
+        let v = null;
+        try { v = await laVidStart(url, got); if (v && v.m) v.f = await laFinder.frames(v.m, laFinder.spread(v.d)); } catch (e) { v = null; }
+        if (Date.now() < vpRest) return null; // (stopped half way: another time)
+        if (!v) { laVidPut(id, { e: 1, f: [], t: Date.now() }); return null; }
+        laVidPut(id, { d: Math.round(v.d * 1000) / 1000, i: v.id, u: new URL(url).pathname, t: Date.now(),
+            f: v.f.filter(p => p.sd >= 6).map(p => [Math.round(p.t * 1000) / 1000, laFinder.pack(p.h)]) }); // (one colour all over says nothing)
+        v.f = laVidOpen(laVidLoad()[id]).f;
+        laVidKeep(id, v);
+        return v;
+    }
+    // A known video opened again, for the closer look at a pair (23j); null: not possible now
+    async function laVidAgain(id) {
+        if (laVidLive.has(id)) { const v = laVidLive.get(id); laVidKeep(id, v); return v; }
+        let rec = laVidLoad()[id];
+        if (!rec && vpWanted(id)) {
+            const m = /\/thumbnails\/+([^/]+)\/+thumbnail_([^./?]+)\./i.exec(laThumbsLoad()[id] || '');
+            if (!m) return null;
+            await vpProbe(id, hostsFor('video').flatMap(h => ['mp4', 'webm'].map(x => `${h}/images/${m[1]}/${m[2]}.${x}`)));
+            if (laVidLive.has(id)) return laVidLive.get(id);
+        }
+        rec = laVidLoad()[id];
+        if (!rec || rec.e || !rec.u) return null;
+        for (const h of hostsFor('video')) {
+            if (cloudflarePaused()) return null;
+            const got = await vpGet(h + rec.u, 'bytes=0-65535', 65536);
+            if (!got || !vpKind(got.buf)) continue;
+            const v = await laVidStart(h + rec.u, got).catch(() => null);
+            if (!v) return null;
+            v.f = laVidOpen(rec).f;
+            laVidKeep(id, v);
+            return v;
+        }
+        return null;
     }
 
-    // (3.28.3, a cleanup) "Data saver" on (phones, metered connections): only the
-    // small start of each video for its length - no frames (3 MB each)
-    const vpSaveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
-    // (3.28.3, a cleanup) a video whose frame grids were trimmed away is read again
-    const vpGridsGone = id => { try { return !vpDetLoad()[id]; } catch (e) { return false; } };
-    // Read one video: its length (and frames when look-alikes are on) - kept
-    async function vpProbe(id, img) {
-        const known = vpLoad()[id] || {};
-        const wantFrames = CONFIG.lookAlikeMarks && (!known.ft || vpGridsGone(id)) && !vpSaveData(); // ((3.28) ft: frames with their moments + colour grids)
-        const most = wantFrames ? VP_FRAMES : VP_HEAD;
+    // Does the look-alike search still want this video? (one that couldn't be read: again after a week)
+    const laVidWanted = id => { const r = laVidLoad()[id]; return CONFIG.lookAlikeMarks && !vpSaveData() && (!r || (!!r.e && Date.now() - (r.t || 0) > 7 * 864e5)); };
+    // Read one video: its length (and its frames when look-alikes are on) - kept
+    const vpReading = new Map();
+    function vpProbe(id, urls) {
+        if (!vpReading.has(id)) vpReading.set(id, vpProbeNow(id, urls).finally(() => vpReading.delete(id)));
+        return vpReading.get(id);
+    }
+    async function vpProbeNow(id, urls) {
+        const known = vpLoad()[id] || {}, frames = laVidWanted(id), most = frames ? 65536 : VP_HEAD;
         let got = null, url = '';
-        for (const u of mediaCandidates(img, true)) {
+        for (const u of urls) {
             if (typeof cloudflarePaused === 'function' && cloudflarePaused()) return false;
             const r = await vpGet(u, 'bytes=0-' + (most - 1), most);
             if (r && vpKind(r.buf)) { got = r; url = u; break; }
         }
         const rec = Object.assign({}, known, { t: Date.now() });
+        if (!got && Date.now() < vpRest) return false; // (not the video's fault)
         if (!got) { rec.x = (known.x || 0) + 1; vpLoad()[id] = rec; vpSave(); return false; }
         try { rememberMediaHost('video', url); } catch (e) {}
-        const type = vpKind(got.buf);
-        let d = known.d || mp4Duration(got.buf);
+        const type = vpKind(got.buf), vid = frames ? await laVidRead(id, url, got) : null;
+        let d = known.d || (vid && vid.d) || mp4Duration(got.buf);
         // the header can sit at the end of the file: read the end too
         if (!d && type === 'video/mp4' && !got.whole) {
             const tail = await vpGet(url, 'bytes=-' + VP_HEAD, VP_HEAD);
             if (tail) d = mp4Duration(tail.buf);
-        }
-        if (wantFrames) {
-            const part = got.whole ? 1 : got.total ? got.buf.byteLength / got.total : 0;
-            const playable = d && part ? d * Math.min(1, part) * (part < 1 ? 0.85 : 1) : 0;
-            const fr = await vpFrames(got.buf, type, playable);
-            rec.f = fr.f; rec.ft = fr.ft;
-            if (!d && fr.d && (got.whole || type !== 'video/mp4')) d = fr.d;
-            vpDetSet(id, fr.g);
         }
         if (d) { rec.d = Math.round(d * 10) / 10; delete rec.nd; }
         else rec.nd = Date.now(); // (3.33.2) no length in it: not loaded again for a month
@@ -22814,7 +23020,7 @@
         // couldn't read it: again after an hour, a day, then every week ((3.38) was a week at
         // once - when rule34 was down for a moment, those videos had no length for a week)
         if (v.x) return Date.now() - (v.t || 0) > (v.x > 2 ? 7 * 864e5 : v.x > 1 ? 864e5 : 36e5);
-        return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
+        return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || laVidWanted(id);
     };
     function scanVideoThumbs(thumbs) {
         if (CONFIG.videoLength === 'off' && !CONFIG.lookAlikeMarks) return;
@@ -22835,6 +23041,7 @@
             if (!img || !isVideoThumb(img)) return;
             const id = String(t._s34Id || thumbPostId(t) || '');
             if (!id) return;
+            laVidSeen.add(id);
             vpPaint(t);
             if (vpWanted(id) && vpSeen) vpSeen.observe(t);
         });
@@ -22844,12 +23051,12 @@
         vpBusy = true;
         try {
             while (vpQueue.length) {
-                while (typeof cloudflarePaused === 'function' && cloudflarePaused()) await new Promise(r => setTimeout(r, 3000));
+                while (cloudflarePaused() || Date.now() < vpRest) await new Promise(r => setTimeout(r, 3000));
                 const t = vpQueue.shift(), img = t.querySelector('img');
                 const id = String(t._s34Id || thumbPostId(t) || '');
                 if (!img || !id) continue;
                 let ok = false;
-                try { ok = await vpProbe(id, img); } catch (e) {}
+                try { ok = await vpProbe(id, mediaCandidates(img, true)); } catch (e) {}
                 document.querySelectorAll(`span.thumb#s${id}`).forEach(vpPaint);
                 vpPaint(t);
                 if (ok && CONFIG.lookAlikeMarks && typeof laRepaintSoon === 'function') laRepaintSoon();
@@ -22867,35 +23074,25 @@
     { const st = document.createElement('style'); st.id = 's34-video-probe'; st.textContent = pageCss(VP_CSS); (document.head || document.documentElement).appendChild(st); }
     if (CONFIG.videoLength === 'hover') document.documentElement.classList.add('s34-vlen-hover');
     // ======================================================================
-    //  (3.28, from the user) Look-alikes: variants aren't the same picture
-    //  The fingerprint (23e) is a rough 8 × 8 light / dark pattern, so a futa
-    //  version or other clothes - the same drawing, changed in one part - came
-    //  out "the same". Two posts that look alike now get a second, finer look:
-    //  a 12 × 12 grid of colours. Re-uploads differ nowhere (only compression);
-    //  a variant differs clearly in a few spots. Videos: frames taken at the
-    //  same moment are compared, most of them decide.
-    //  (3.34) Pictures get a better ruler: 24 × 24 spots, brightness and colour
-    //  strength evened out first, a small crop or border allowed for, and only
-    //  the biggest clump of different spots counts. So a brighter or slightly
-    //  cropped copy is "the same", and one small changed part is a variant.
-    //  Frames of videos keep the 12 × 12 grid (a better one would mean loading
-    //  3 MB of every known video again).
-    //  What the finer look measured per pair is kept (steamy34_la_vd2), so the
-    //  line between "same" and "variant" can move later: (F21) your own
-    //  "Same picture" / "Alternative version" / "Not a look-alike" marks
-    //  (steamy34_la_user) win for their pair, and teach where that line is.
+    //  (3.28, from the user) Look-alikes: the closer look at a pair
+    //  The fingerprints (23e, 23i) only say which posts might belong together.
+    //  (3.39) The finder (23m) then lays one picture on the other, or the same
+    //  moments of two videos, and measures what still differs: nothing - the
+    //  same picture (1); a part of it - another version (0): other clothes, a
+    //  futa version, a text; else something different (-1).
+    //  What it measured per pair is kept (steamy34_la_vd3), so the line between
+    //  "same" and "version" can move later: (F21) your own "Same picture" /
+    //  "Alternative version" / "Not a look-alike" marks (steamy34_la_user) win
+    //  for their pair, and teach where that line is.
     // ======================================================================
-    const LA_DET_KEY = 'steamy34_la_pics';     // post → its thumbnail, 32 × 32 (only posts that had a look-alike)
-    const LA_VAR_KEY = 'steamy34_la_vd2';      // "a|b" → the measured differences (one per frame pair; pictures: one)
+    const LA_VAR_KEY = 'steamy34_la_vd3';      // "a|b" → [clump, clump on the finer grid, share of different spots, bits apart, kind]
+    //   kind: 0 two pictures, 1 two videos, 2 one of each (never more than a version), 3 two videos, only by their thumbnails
     const LA_USER_KEY = 'steamy34_la_user';    // "a|b" → your mark: 1 the same picture, 0 a variant / not a look-alike
-    const VP_DET_KEY = 'steamy34_videodetail'; // video → colour grids of its frames (lined up with its frame times)
     const LA_DET_MAX = 2;                      // the biggest clump of different spots that is still "the same picture"
-    const LA_PIC = 32, LA_CELLS = 24;          // the kept picture, and the grid it is compared with
-    const LA_SPOT = 60;                        // a spot differs: red, green and blue together, of 765
-    const LA_TRIES = [1, 0.97, 0.94, 0.9];     // how much of one picture is compared with the whole other one (crops, borders)
+    const LA_LOOK_MAX = isPhoneLayout() ? 80e6 : 400e6; // (bytes of video for closer looks, per page)
     const laStores = {};
-    // (3.34) What the old ruler measured means something else now: not kept. Your answers stay.
-    try { ['steamy34_la_detail', 'steamy34_la_vd'].forEach(k => { if (GM_getValue(k, null) !== null) GM_deleteValue(k); }); } catch (e) {}
+    // (3.39) What the older rulers measured means something else now: not kept. Your answers stay.
+    try { ['steamy34_la_detail', 'steamy34_la_vd', 'steamy34_la_vd2', 'steamy34_la_pics', 'steamy34_videodetail'].forEach(k => { if (GM_getValue(k, null) !== null) GM_deleteValue(k); }); } catch (e) {}
     function laStore(key) {
         if (!laStores[key]) { let v = {}; try { v = GM_getValue(key, {}) || {}; } catch (e) {} laStores[key] = { v: v && typeof v === 'object' ? v : {}, timer: null }; }
         return laStores[key].v;
@@ -22923,9 +23120,8 @@
         const u = laUserLoad(), m = laVarLoad(), samples = [];
         for (const k in u) {
             const d = m[k];
-            if (!Array.isArray(d) || !d.length) continue;
-            const s = d.slice().sort((a, b) => a - b);
-            samples.push({ d: s[Math.floor((s.length - 1) / 2)], same: u[k] === 1 });
+            if (!Array.isArray(d)) continue;
+            samples.push({ d: d[4] === 1 ? d[0] - 1 : Math.max(d[0], Math.ceil(d[1] / 8)), same: u[k] === 1 }); // (see sayPicture / sayVideo in 23m)
         }
         let best = LA_DET_MAX, err = Infinity;
         for (let t = 0; t <= 8; t++) {
@@ -22934,26 +23130,33 @@
         }
         return (laDetMaxCache = best);
     }
-    // 1 same, 0 variant, undefined not measured yet
+    // 1 same, 0 version, -1 something else, undefined not measured yet
     function laVarOf(key) {
-        const u = laUserLoad();
-        if (key in u) return u[key];
+        const u = laUserLoad(), not = laNotLoad()[key];
+        if (key in u) return u[key] === 1 ? 1 : not ? -1 : 0;
+        if (not) return -1;
         const d = laVarLoad()[key];
         if (!Array.isArray(d)) return undefined;
-        if (!d.length) return 1;
-        const t = laDetMax(), same = d.filter(x => x <= t).length;
-        return d.length - same > same ? 0 : 1;
+        const m = { c: d[0], f: d[1], all: d[2], h: d[3] }, line = laDetMax();
+        const v = d[4] === 1 ? laFinder.sayVideo(m, line) : laFinder.sayPicture(m, line);
+        return d[4] === 2 ? Math.min(0, v) : v;
     }
-    // (3.37) The posts you said are the same picture as this one
+    // … and when a pair couldn't be measured (a picture didn't load): nearly equal fingerprints count
+    function laSays(a, b, d) {
+        a = String(a); b = String(b);
+        const v = laVarOf(laPairKey(a, b));
+        return v !== undefined ? v : d > LA_ROUGH ? -1 : laIsVideo(a) !== laIsVideo(b) ? 0 : 1;
+    }
+    // (3.37) The posts you said are the same picture as this one ((3.39) say = 0: another version of it)
     let laOwnMap = null;
     const LA_NONE = new Set();
-    function laOwnSame(id) {
+    function laOwnSame(id, say = 1) {
         if (!laOwnMap) {
             laOwnMap = new Map();
-            const u = laUserLoad(), add = (a, b) => { if (!laOwnMap.has(a)) laOwnMap.set(a, new Set()); laOwnMap.get(a).add(b); };
-            for (const k in u) if (u[k] === 1) { const [a, b] = k.split('|'); if (a && b) { add(a, b); add(b, a); } }
+            const u = laUserLoad(), not = laNotLoad(), add = (a, b) => { if (!laOwnMap.has(a)) laOwnMap.set(a, new Set()); laOwnMap.get(a).add(b); };
+            for (const k in u) { if (not[k] && u[k] !== 1) continue; const s = u[k] === 1 ? '1:' : '0:', [a, b] = k.split('|'); if (a && b) { add(s + a, b); add(s + b, a); } }
         }
-        return laOwnMap.get(String(id)) || LA_NONE;
+        return laOwnMap.get(say + ':' + id) || LA_NONE;
     }
     // (3.37, a Discord wish) "★ Better": the one of two versions you'd rather have
     // (the one with sound, the bigger one …). Kept as: the other post → the better one
@@ -23024,236 +23227,87 @@
         if (!Array.isArray(laVarLoad()[key])) laMeasure(a, b).catch(() => {});
         if (typeof laRepaintSoon === 'function') laRepaintSoon();
     }
-    const vpDetLoad = () => laStore(VP_DET_KEY);
-    function vpDetSet(id, grids) { vpDetLoad()[id] = grids; laStoreSave(VP_DET_KEY, 1500, id); }
 
-    // A picture (blob) → 32 × 32 dots, one character each (5 bits of red, green and blue)
-    async function laPicBlob(src) {
-        let bmp;
-        try { bmp = await createImageBitmap(src); } catch (e) { return null; }
-        const S = LA_PIC, F = 3, c = document.createElement('canvas'); // (drawn 3 times as big, then averaged: the same in every browser)
-        c.width = c.height = S * F;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.imageSmoothingEnabled = true;
-        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
-        g.drawImage(bmp, 0, 0, S * F, S * F);
-        try { bmp.close(); } catch (e) {}
-        let d;
-        try { d = g.getImageData(0, 0, S * F, S * F).data; } catch (e) { return null; }
-        let out = '';
-        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-            let v = 0;
-            for (let q = 0; q < 3; q++) {
-                let sum = 0;
-                for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) sum += d[((y * F + j) * S * F + x * F + i) * 4 + q];
-                v = v * 32 + Math.round(sum / (F * F) / 255 * 31);
-            }
-            out += String.fromCharCode(0x4E00 + v);
-        }
-        return out;
+    // ---- Measuring ----
+    const laKind = (a, b) => { const x = laIsVideo(a), y = laIsVideo(b); return x && y ? 1 : x !== y ? 2 : 0; };
+    // Two videos: null = their files can't be compared (now)
+    async function laMeasureVideos(a, b) {
+        const ra = laVidLoad()[a], rb = laVidLoad()[b];
+        if (ra && rb && ra.i && ra.i === rb.i) return { c: 0, f: 0, all: 0, h: 0 }; // (the same video track: one may have no sound)
+        if (vpSaveData() || vpTraffic > LA_LOOK_MAX || Date.now() < vpRest) return null;
+        const x = await laVidAgain(a), y = x && await laVidAgain(b);
+        if (!y) return null;
+        const shifts = laFinder.likely(x, y);
+        return laFinder.closer(x, y, shifts.length ? shifts : laFinder.shiftsFor(x, y));
     }
-    // … and back, ready to compare: { s: the sums, g: its grids }
-    function laPicOpen(str) {
-        const px = new Float32Array(LA_PIC * LA_PIC * 3);
-        for (let i = 0; i < LA_PIC * LA_PIC; i++) {
-            const v = str.charCodeAt(i) - 0x4E00;
-            px[i * 3] = (v >> 10) * 255 / 31; px[i * 3 + 1] = ((v >> 5) & 31) * 255 / 31; px[i * 3 + 2] = (v & 31) * 255 / 31;
-        }
-        return { s: laSums(px), g: [] };
-    }
-    // The same picture as a video frame's grid (12 × 12), to compare it with one
-    function laPicOld(p) {
-        const g = laGrid(p.s, 1, 12);
-        let out = '';
-        for (let k = 0; k < g.length; k++) out += Math.min(15, Math.round(g[k] / 16)).toString(16);
-        return out;
-    }
-    // A small picture (S x S, r g b bytes) with running sums: the average colour of any
-    // rectangle of it is then a handful of additions (also with borders in the middle of a dot)
-    function laSums(px) {
-        const S = LA_PIC, W = S + 1, t = new Float64Array(W * W * 3);
-        for (let y = 0; y < S; y++) for (let q = 0; q < 3; q++) {
-            let row = 0;
-            for (let x = 0; x < S; x++) { row += px[(y * S + x) * 3 + q]; t[((y + 1) * W + x + 1) * 3 + q] = t[(y * W + x + 1) * 3 + q] + row; }
-        }
-        return t;
-    }
-    // G x G average colours of the picture's middle (z = 1: all of it, 0.9: without the outer 5% on each side)
-    function laGrid(sums, z, G) {
-        const S = LA_PIC, W = S + 1, side = S * z, step = side / G, o = (S - side) / 2;
-        const out = new Float32Array(G * G * 3), rows = new Float64Array((G + 1) * (G + 1) * 3);
-        for (let j = 0; j <= G; j++) {
-            const y = Math.min(S, o + j * step), y0 = Math.min(S - 1, Math.floor(y)), fy = y - y0;
-            for (let i = 0; i <= G; i++) {
-                const x = Math.min(S, o + i * step), x0 = Math.min(S - 1, Math.floor(x)), fx = x - x0;
-                const a = (y0 * W + x0) * 3, b = a + 3, c = a + W * 3, d = c + 3, r = (j * (G + 1) + i) * 3;
-                for (let q = 0; q < 3; q++) rows[r + q] = (sums[a + q] * (1 - fx) + sums[b + q] * fx) * (1 - fy) + (sums[c + q] * (1 - fx) + sums[d + q] * fx) * fy;
-            }
-        }
-        const area = step * step, L = (G + 1) * 3;
-        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) for (let q = 0; q < 3; q++) {
-            const r = (j * (G + 1) + i) * 3 + q;
-            out[(j * G + i) * 3 + q] = (rows[r + L + 3] - rows[r + L] - rows[r + 3] + rows[r]) / area;
-        }
-        return out;
-    }
-    // Two grids: brightness and colour strength evened out first (spots that differ a lot
-    // hardly count for that), then the biggest clump of clearly different spots
-    function laClump(a, b) {
-        const G = LA_CELLS, n = G * G, off = new Float32Array(n), w = new Float32Array(n);
-        for (let q = 0; q < 3; q++) {
-            let k = 1, add = 0;
-            w.fill(1);
-            for (let it = 0; it < 6; it++) {
-                let sw = 0, ma = 0, mb = 0, xx = 0, xy = 0;
-                for (let i = 0; i < n; i++) { sw += w[i]; ma += w[i] * a[i * 3 + q]; mb += w[i] * b[i * 3 + q]; }
-                ma /= sw; mb /= sw;
-                for (let i = 0; i < n; i++) { const u = a[i * 3 + q] - ma; xx += w[i] * u * u; xy += w[i] * u * (b[i * 3 + q] - mb); }
-                k = xx > 1 ? Math.min(1.6, Math.max(0.6, xy / xx)) : 1;
-                add = mb - k * ma;
-                for (let i = 0; i < n; i++) { const e = Math.abs(b[i * 3 + q] - (k * a[i * 3 + q] + add)); w[i] = e < 10 ? 1 : 10 / e; }
-            }
-            for (let i = 0; i < n; i++) off[i] += Math.abs(b[i * 3 + q] - Math.max(0, Math.min(255, k * a[i * 3 + q] + add)));
-        }
-        const todo = [];
-        let best = 0;
-        for (let i = 0; i < n; i++) {
-            if (off[i] <= LA_SPOT) continue;
-            let size = 0;
-            todo.push(i); off[i] = 0;
-            while (todo.length) {
-                const c = todo.pop(), x = c % G;
-                size++;
-                for (const m of [x ? c - 1 : -1, x < G - 1 ? c + 1 : -1, c - G, c + G]) if (m >= 0 && m < n && off[m] > LA_SPOT) { off[m] = 0; todo.push(m); }
-            }
-            best = Math.max(best, size);
-        }
-        return best;
-    }
-    // How different two pictures are: as they are, then one of them a little cropped (a border, a crop)
-    function laPicDiff(a, b) {
-        const grid = (p, i) => p.g[i] || (p.g[i] = laGrid(p.s, LA_TRIES[i], LA_CELLS));
-        let best = laClump(grid(a, 0), grid(b, 0));
-        for (let i = 1; i < LA_TRIES.length && best > 0; i++) best = Math.min(best, laClump(grid(a, i), grid(b, 0)), laClump(grid(a, 0), grid(b, i)));
-        return best;
-    }
-
-    // A video's current frame → 12 × 12 cells, R G B as one hex digit each
-    async function laDetailBlob(src) {
-        let bmp;
-        try { bmp = await createImageBitmap(src); } catch (e) { return null; }
-        const c = document.createElement('canvas');
-        c.width = 48; c.height = 48;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.imageSmoothingEnabled = true;
-        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
-        g.drawImage(bmp, 0, 0, 48, 48);
-        try { bmp.close(); } catch (e) {}
-        let d;
-        try { d = g.getImageData(0, 0, 48, 48).data; } catch (e) { return null; }
-        const sum = new Float64Array(144 * 3);
-        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
-            const i = (y * 48 + x) * 4, cell = ((y >> 2) * 12 + (x >> 2)) * 3;
-            sum[cell] += d[i]; sum[cell + 1] += d[i + 1]; sum[cell + 2] += d[i + 2];
-        }
-        let out = '';
-        for (let k = 0; k < sum.length; k++) out += Math.min(15, Math.round(sum[k] / 16 / 16)).toString(16);
-        return out;
-    }
-    // Video frames: how many cells clearly differ (all three colours together, in 16 steps each)
-    function laDetDiff(a, b) {
-        if (!a || !b || a.length !== b.length) return 999;
-        let n = 0;
-        for (let i = 0; i < a.length; i += 3) {
-            const s = Math.abs(parseInt(a[i], 16) - parseInt(b[i], 16)) + Math.abs(parseInt(a[i + 1], 16) - parseInt(b[i + 1], 16)) + Math.abs(parseInt(a[i + 2], 16) - parseInt(b[i + 2], 16));
-            if (s >= 4) n++;
-        }
-        return n <= 1 ? n : n <= 3 ? 2 : n; // (3.34: up to 3 is "the same" here - said in the pictures' numbers)
-    }
-
-    // The small picture of a post's thumbnail (loaded again only for posts that had a look-alike)
-    const laDetWait = new Map();
-    function laPicDetail(id, hint) {
-        const d = laStore(LA_DET_KEY);
-        if (d[id]) return Promise.resolve(d[id]);
-        if (laDetWait.has(id)) return laDetWait.get(id);
-        const p = (async () => {
-            const url = laThumbUrl(hint || laThumbsLoad()[id] || '');
-            if (!url) return null;
-            const blob = await laFetch(url, 15000);
-            const g = blob && await laPicBlob(blob);
-            if (g) { d[id] = g; laStoreSave(LA_DET_KEY, 1200, id); }
-            return g || null;
-        })().catch(() => null).finally(() => laDetWait.delete(id));
-        laDetWait.set(id, p);
-        return p;
-    }
-    // Everything to compare of a post: its thumbnail, and a video's frames (with their moment)
-    async function laEntries(id, hint) {
-        const out = [], rec = typeof vpLoad === 'function' ? vpLoad()[id] : null, grids = vpDetLoad()[id];
-        if (rec && rec.ft && grids) rec.ft.forEach((t, i) => { if (grids[i]) out.push({ t, g: grids[i], h: laParse(rec.f[i]) }); });
-        const p = await laPicDetail(id, hint);
-        if (p) { const pic = laPicOpen(p); out.push({ t: 'p', p: pic, g: rec && rec.ft && grids ? laPicOld(pic) : '', h: laParse(laLoad()[id]) }); }
-        return out;
-    }
-
-    // Same picture (1), a variant (0), or can't tell (null - then the rough match stands)
-    async function laVerdict(a, b, hints) {
-        a = String(a); b = String(b);
-        const key = laPairKey(a, b);
-        if (Array.isArray(laVarLoad()[key]) || key in laUserLoad()) return laVarOf(key);
-        return await laMeasure(a, b, hints) ? laVarOf(key) : null;
+    // A picture that may be a still from a video: the video's frame that is nearest to it
+    async function laMeasureStill(id, p) {
+        const rec = laVidLoad()[id];
+        if (!rec || vpSaveData() || vpTraffic > LA_LOOK_MAX) return null;
+        const near = laVidOpen(rec).f.map(f => ({ t: f.t, d: Math.min(laFinder.far(f.h, p.h), laFinder.farCut(p, f.h)) })).sort((x, y) => x.d - y.d)[0];
+        if (!near || near.d > 88) return null;
+        const v = await laVidAgain(id), got = v && (v.m ? await laFinder.frames(v.m, [near.t]) : await v.at([near.t]));
+        return got && got[0] ? laFinder.compare(got[0], p) : null;
     }
     // Measures a pair and keeps it (also one you marked: it teaches the line). false: couldn't
     async function laMeasure(a, b, hints) {
-        const key = laPairKey(a, b), m = laVarLoad();
-        const [ea, eb] = await Promise.all([laEntries(a, hints && hints[a]), laEntries(b, hints && hints[b])]);
-        if (!ea.length || !eb.length) return false;
-        const diffs = [];
-        const fa = ea.filter(e => e.t !== 'p'), fb = eb.filter(e => e.t !== 'p');
-        // two videos: the frames of the same moment (only those that show the same scene)
-        fa.forEach(x => {
-            const y = fb.find(z => z.t === x.t);
-            if (!y || !x.h || !y.h || laSame(x.h, y.h, LA_GROUP) < 0) return;
-            diffs.push(laDetDiff(x.g, y.g));
-        });
-        if (!diffs.length) {
-            // pictures, or a picture and a video: the closest pair decides
-            let best = Infinity;
-            ea.forEach(x => eb.forEach(y => { if (x.h && y.h && laSame(x.h, y.h, LA_GROUP) < 0) return; best = Math.min(best, x.p && y.p ? laPicDiff(x.p, y.p) : laDetDiff(x.g || laPicOld(x.p), y.g || laPicOld(y.p))); }));
-            if (best === Infinity) return false;
-            diffs.push(best);
+        a = String(a); b = String(b);
+        let kind = laKind(a, b), m = kind === 1 ? await laMeasureVideos(a, b) : null;
+        if (!m) {
+            const [p, q] = await Promise.all([laPicOf(a, hints && hints[a]), laPicOf(b, hints && hints[b])]);
+            if (!p || !q) return false;
+            m = laFinder.compare(p, q);
+            if (kind === 2 && laFinder.sayPicture(m) === -1) m = await laMeasureStill(...(laIsVideo(a) ? [a, q] : [b, p])) || m;
+            if (kind === 1) { const x = videoLengthOf(a), y = videoLengthOf(b); kind = x && y && Math.abs(x - y) > Math.max(0.3, x * 0.02) ? 2 : 3; }
         }
-        m[key] = diffs;
+        const key = laPairKey(a, b);
+        laVarLoad()[key] = [m.c, m.f, Math.round(m.all * 1000) / 1000, m.h, kind];
         laStoreSave(LA_VAR_KEY, 20000, key);
         if (key in laUserLoad()) laDetMaxCache = null;
         return true;
     }
-
-    // Pairs the marks are waiting on: checked in the background, two at a time
-    const laVarTried = new Set(), laVarQueue = [], laVarQueued = new Set();
-    let laVarWorkers = 0;
-    function laPairKnown(a, b) {
-        const key = laPairKey(String(a), String(b)), v = laVarOf(key);
-        // (3.34: one you marked before the new ruler is measured once too, it teaches the line)
-        if (v !== undefined && (Array.isArray(laVarLoad()[key]) || laVarTried.has(key))) return v === 1;
-        if (laVarTried.has(key)) return true; // couldn't tell: the rough match stands
-        if (!laVarQueued.has(key)) { laVarQueued.add(key); laVarQueue.push([String(a), String(b)]); while (laVarWorkers < 2 && laVarQueue.length) laVarWork(); }
-        return v === undefined ? null : v === 1;
+    // 1, 0, -1, or null: can't tell
+    async function laVerdict(a, b, hints) {
+        const v = laVarOf(laPairKey(String(a), String(b)));
+        if (v !== undefined) return v;
+        return await laMeasure(a, b, hints) ? laVarOf(laPairKey(String(a), String(b))) : null;
     }
-    async function laVarWork() {
-        laVarWorkers++;
+
+    // Pairs the marks are waiting on: measured in the background - pictures two at a time, videos one
+    const laVarTried = new Set(), laVarQueued = new Set(), laVarQueue = [], laVidQueue = [], laVarBusy = { pics: 0, vids: 0 };
+    // Measured as what the two are known to be now? (a video's thumbnail can come long before the video)
+    function laMeasured(a, b) {
+        const d = laVarLoad()[laPairKey(a, b)];
+        if (!Array.isArray(d)) return false;
+        const kind = laKind(a, b);
+        return kind !== 1 ? d[4] === kind : d[4] === 1 || (d[4] !== 0 && !(laVidLoad()[a] && laVidLoad()[b]));
+    }
+    // d: how many bits apart. null: not known yet (it's on its way)
+    function laPairKnown(a, b, d) {
+        a = String(a); b = String(b);
+        const key = laPairKey(a, b);
+        if (laMeasured(a, b) || laVarTried.has(key)) return laSays(a, b, d);
+        if (!laVarQueued.has(key)) {
+            laVarQueued.add(key);
+            const vids = laKind(a, b) === 1;
+            (vids ? laVidQueue : laVarQueue).push([a, b]);
+            if (vids) { if (!laVarBusy.vids) laVarWork(laVidQueue, 'vids'); } else if (laVarBusy.pics < 2) laVarWork(laVarQueue, 'pics');
+        }
+        const v = laVarOf(key);
+        return v === undefined ? null : v;
+    }
+    async function laVarWork(queue, kind) {
+        laVarBusy[kind]++;
         try {
-            while (laVarQueue.length) {
+            while (queue.length) {
                 while (typeof cloudflarePaused === 'function' && cloudflarePaused()) await new Promise(r => setTimeout(r, 2000));
-                const [a, b] = laVarQueue.shift();
-                let ok = false;
-                try { ok = await laMeasure(a, b); } catch (e) {}
-                if (!ok) laVarTried.add(laPairKey(a, b));
-                if (typeof laRepaintSoon === 'function') laRepaintSoon();
+                const [a, b] = queue.shift(), key = laPairKey(a, b);
+                try { await laMeasure(a, b); } catch (e) {}
+                laVarTried.add(key); // (once per page)
+                laRepaintSoon();
                 await new Promise(r => setTimeout(r, 40));
             }
-        } finally { laVarWorkers--; }
+        } finally { laVarBusy[kind]--; }
     }
     // Wait for the answers of these pairs (Following counts, the download question, collections)
     async function laVerdictsFor(pairs, hints, stop) {
@@ -23264,6 +23318,7 @@
             let v = null;
             try { v = await laVerdict(a, b, hints); } catch (e) {}
             if (v == null) laVarTried.add(key);
+            await pause(0);
         }
     }
     // ======================================================================
@@ -23737,6 +23792,519 @@
         e.append(t, mk(only ? 'Show all posts' : 'Show only these', onOnly), mk(n === 1 ? 'Take it out' : 'Take them out', onOut));
         return e;
     }
+    // ======================================================================
+    //  (3.39, Discord wishes) The look-alike finder - in a file of its own,
+    //  so it can be used outside steamy34 too: it needs nothing but a browser.
+    //  It loads nothing by itself: files come in through a read() you give it.
+    //
+    //  Pictures
+    //    const a = laFinder.print(imgOrVideoOrBitmap)   // { h: fingerprints, px, rs, sd }
+    //    laFinder.far(a.h, b.h)                         // 0 … 256 bits apart; up to GATE: worth a closer look
+    //    laFinder.farCut(a, b.h)                        // the same, with b as a cut-out of a
+    //    laFinder.sayPicture(laFinder.compare(a, b))       // 1 the same, 0 another version, -1 something else
+    //  Videos (mp4)
+    //    const read = async (from, to) => ArrayBuffer   // the bytes from … to-1 of the file
+    //    const m = await laFinder.openMp4(read)         // its index: m.d seconds, m.id (equal: the same video track)
+    //    const v = { d: m.d, id: m.id, m, f: await laFinder.frames(m, laFinder.spread(m.d)) }
+    //    const s = laFinder.likely(v, w)                // the shifts (seconds) worth a closer look; none: two videos
+    //    laFinder.sayVideo(await laFinder.closer(v, w, s))
+    //  laFinder.pack(h) / unpack(text): fingerprints as a short text, to keep them.
+    //  A webm: v = await laFinder.openWebm(its first 3 MB or so, is that all of it?)
+    //
+    //  How it works: a picture becomes 256 bits (its slowest light waves), once
+    //  as it is and once without plain borders. A generous limit on those bits
+    //  only picks the pairs; then one picture is laid on the other, edge by edge
+    //  (crops, borders), and what still differs decides: nothing - the same; a
+    //  part of it - another version. A video is read through its index: the list
+    //  of frame sizes names the video track (with or without sound), and single
+    //  frames from all over its length are loaded as a tiny mp4 made of them.
+    // ======================================================================
+    const laFinder = (() => {
+        const P = 96;                 // a picture is kept P × P
+        const S = 64, H = 16;         // the waves: H × H of an S × S grey copy
+        const GATE = 54;              // bits apart (of 256): up to here a pair gets the closer look
+        const CUT_GATE = 8;           // the same for the first 64 bits of a cut-out
+        const FULL = [0, 0, P, P];
+        const COS = Array.from({ length: H }, (_, u) => Float64Array.from({ length: S }, (_, x) => Math.cos((2 * x + 1) * u * Math.PI / (2 * S))));
+        const ORDER = Array.from({ length: H * H }, (_, i) => i).sort((a, b) => Math.max(a >> 4, a & 15) - Math.max(b >> 4, b & 15) || a - b); // slow waves first
+        const pads = {};
+        const pad = (name, w, h) => {
+            if (!pads[name]) { const c = document.createElement('canvas'); c.width = w; c.height = h; pads[name] = c.getContext('2d', { willReadFrequently: true }); }
+            const g = pads[name];
+            g.imageSmoothingEnabled = true;
+            try { g.imageSmoothingQuality = 'high'; } catch (e) {}
+            return g;
+        };
+
+        // ---- Fingerprints ------------------------------------------------
+        function bits(v) { v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+        function ham(a, b) { let n = 0; for (let i = 0; i < 8; i++) n += bits(a[i] ^ b[i]); return n; }
+        // the 256 bits of the part r of what's on the P × P pad
+        function hashPad(r) {
+            const g = pad('small', S, S);
+            g.drawImage(pads.pic.canvas, r[0], r[1], r[2], r[3], 0, 0, S, S);
+            const d = g.getImageData(0, 0, S, S).data, L = new Float64Array(S * S);
+            for (let i = 0; i < S * S; i++) L[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+            const T = new Float64Array(H * S), F = new Float64Array(H * H);
+            for (let y = 0; y < S; y++) for (let u = 0; u < H; u++) { let v = 0; for (let x = 0; x < S; x++) v += L[y * S + x] * COS[u][x]; T[u * S + y] = v; }
+            for (let u = 0; u < H; u++) for (let w = 0; w < H; w++) { let v = 0; for (let y = 0; y < S; y++) v += T[u * S + y] * COS[w][y]; F[w * H + u] = v; }
+            F[0] = 0;
+            const mid = Float64Array.from(F).sort()[H * H / 2], out = new Uint32Array(8);
+            ORDER.forEach((o, i) => { if (F[o] > mid) out[i >> 5] |= 1 << (i & 31); });
+            return out;
+        }
+        function toPad(p) {
+            const g = pad('pic', P, P), im = g.createImageData(P, P);
+            for (let i = 0; i < P * P; i++) { im.data[i * 4] = p.px[i * 3]; im.data[i * 4 + 1] = p.px[i * 3 + 1]; im.data[i * 4 + 2] = p.px[i * 3 + 2]; im.data[i * 4 + 3] = 255; }
+            g.putImageData(im, 0, 0);
+        }
+        // the box inside plain borders (bars, a white frame); all of it when there are none
+        function inside(px) {
+            const lum = (x, y) => { const i = (y * P + x) * 3; return px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; };
+            const plain = (at, like) => {
+                let sum = 0, lo = 255, hi = 0;
+                for (let i = 0; i < P; i++) { const l = at(i); sum += l; lo = Math.min(lo, l); hi = Math.max(hi, l); }
+                return hi - lo < 14 && (like == null || Math.abs(sum / P - like) < 8) ? sum / P : null;
+            };
+            const most = Math.floor(P * 0.4);
+            const side = f => {
+                const like = plain(i => f(0, i));
+                if (like == null) return 0;
+                let k = 1;
+                while (k < most && plain(i => f(k, i), like) != null) k++;
+                return k >= most - 1 ? 0 : k + 0.6;
+            };
+            const t = side((k, i) => lum(i, k)), b = side((k, i) => lum(i, P - 1 - k)), l = side((k, i) => lum(k, i)), r = side((k, i) => lum(P - 1 - k, i));
+            return [l, t, P - l - r, P - t - b];
+        }
+        // A picture, a bitmap, a canvas or a video's current frame → its print
+        function print(src) {
+            const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+            if (!w || !h) return null;
+            const g = pad('pic', P, P);
+            g.clearRect(0, 0, P, P);
+            g.drawImage(src, 0, 0, w, h, 0, 0, P, P);
+            const d = g.getImageData(0, 0, P, P).data, px = new Uint8ClampedArray(P * P * 3);
+            let sum = 0, sq = 0;
+            for (let i = 0; i < P * P; i++) {
+                px[i * 3] = d[i * 4]; px[i * 3 + 1] = d[i * 4 + 1]; px[i * 3 + 2] = d[i * 4 + 2];
+                const l = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+                sum += l; sq += l * l;
+            }
+            const rs = [FULL], r = inside(px);
+            if (r[2] < P - 1 || r[3] < P - 1) rs.push(r);
+            const mean = sum / (P * P);
+            return { px, rs, h: rs.map(hashPad), sd: Math.sqrt(Math.max(0, sq / (P * P) - mean * mean)) }; // (sd: nearly 0 = one colour all over, says nothing)
+        }
+        const far = (a, b) => { let m = 256; for (const x of a) for (const y of b) m = Math.min(m, ham(x, y)); return m; };
+
+        // Left, right, top, bottom cut off: the usual crops
+        const CUTS = [[0.06, 0.06, 0.06, 0.06], [0, 0, 0.12, 0], [0, 0, 0, 0.12], [0.12, 0, 0, 0], [0, 0.12, 0, 0], [0.1, 0.1, 0, 0], [0, 0.1, 0.1, 0], [0.1, 0, 0, 0.1], [0, 0, 0.1, 0.1], [0, 0.08, 0, 0.08], [0.08, 0, 0.08, 0]];
+        const part = (r, k) => [r[0] + r[2] * k[0], r[1] + r[3] * k[2], r[2] * (1 - k[0] - k[1]), r[3] * (1 - k[2] - k[3])];
+        function cuts(p) {
+            if (!p.cuts) { toPad(p); const r = p.rs[p.rs.length - 1]; p.cuts = CUTS.map(k => hashPad(part(r, k))); }
+            return p.cuts;
+        }
+        const farCut = (p, h) => far(cuts(p), h);
+
+        // Fingerprints ⇄ text, 6 bits a character: 43 characters each
+        const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', CODE = new Uint8Array(128);
+        for (let i = 0; i < 64; i++) CODE[ABC.charCodeAt(i)] = i;
+        function write(w, n) { // w: 32-bit words, n: how many bits of them
+            let out = '';
+            for (let at = 0; at < n; at += 6) { const k = at >> 5, s = at & 31; let v = w[k] >>> s; if (s > 26 && k + 1 < w.length) v |= w[k + 1] << (32 - s); out += ABC[v & 63]; }
+            return out;
+        }
+        function readInto(out, at, text, from, n) { // at: the first word to fill
+            for (let b = 0, c = from; b < n; b += 6, c++) { const v = CODE[text.charCodeAt(c) & 127], k = at + (b >> 5), s = b & 31; out[k] |= v << s; if (s > 26 && ((b >> 5) + 1) * 32 < n) out[k + 1] |= v >>> (32 - s); }
+        }
+        const pack = hs => hs.map(h => write(h, 256)).join('');
+        function unpack(text) {
+            const out = [];
+            for (let at = 0; at + 43 <= String(text || '').length; at += 43) { const h = new Uint32Array(8); readInto(h, 0, text, at, 256); out.push(h); }
+            return out;
+        }
+        // … and the cut-outs, only their first 64 bits each: enough to pick pairs (CUT_GATE) without the picture
+        const packCuts = p => cuts(p).map(h => write(h.subarray(0, 2), 64)).join('');
+        function unpackCuts(text) { const out = new Uint32Array(CUTS.length * 2); for (let i = 0; i < CUTS.length; i++) readInto(out, i * 2, text, i * 11, 64); return out; }
+
+        // ---- The closer look at two pictures ------------------------------
+        // running sums: the average colour of any rectangle is a handful of additions
+        function sums(p) {
+            const W = P + 1, t = new Uint32Array(W * W * 3);
+            for (let y = 0; y < P; y++) for (let q = 0; q < 3; q++) { let row = 0; for (let x = 0; x < P; x++) { row += p.px[(y * P + x) * 3 + q]; t[((y + 1) * W + x + 1) * 3 + q] = t[(y * W + x + 1) * 3 + q] + row; } }
+            return t;
+        }
+        function cells(t, r, G) { // (the borders may lie in the middle of a dot)
+            const W = P + 1, L = (G + 1) * 3, edge = new Float64Array((G + 1) * L), out = new Float32Array(G * G * 3);
+            const X = new Int32Array(G + 1), FX = new Float64Array(G + 1);
+            for (let i = 0; i <= G; i++) { const x = Math.min(P, Math.max(0, r[0] + r[2] * i / G)); X[i] = Math.min(P - 1, Math.floor(x)); FX[i] = x - X[i]; }
+            for (let j = 0; j <= G; j++) {
+                const y = Math.min(P, Math.max(0, r[1] + r[3] * j / G)), y0 = Math.min(P - 1, Math.floor(y)), fy = y - y0;
+                for (let i = 0; i <= G; i++) {
+                    const a = (y0 * W + X[i]) * 3, c = a + W * 3, fx = FX[i], e = j * L + i * 3;
+                    for (let q = 0; q < 3; q++) edge[e + q] = (t[a + q] * (1 - fx) + t[a + 3 + q] * fx) * (1 - fy) + (t[c + q] * (1 - fx) + t[c + 3 + q] * fx) * fy;
+                }
+            }
+            const area = Math.max(1e-6, r[2] * r[3] / (G * G));
+            for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const e = j * L + i * 3; for (let q = 0; q < 3; q++) out[(j * G + i) * 3 + q] = (edge[e + L + 3 + q] - edge[e + L + q] - edge[e + 3 + q] + edge[e + q]) / area; }
+            return out;
+        }
+        // How badly two grids fit, light evened out. share: 0.67 leaves the worst third out (a changed part
+        // doesn't count), 1 takes everything (a flat drawing: what moves is only a small part of it)
+        function misfit(a, b, share) {
+            const n = a.length / 3, e = new Float32Array(n);
+            for (let q = 0; q < 3; q++) {
+                let ma = 0, mb = 0, xx = 0, yy = 0;
+                for (let i = 0; i < n; i++) { ma += a[i * 3 + q]; mb += b[i * 3 + q]; }
+                ma /= n; mb /= n;
+                for (let i = 0; i < n; i++) { xx += (a[i * 3 + q] - ma) ** 2; yy += (b[i * 3 + q] - mb) ** 2; }
+                const k = xx > n ? Math.min(1.6, Math.max(0.6, Math.sqrt(yy / xx))) : 1;
+                for (let i = 0; i < n; i++) e[i] += Math.abs((a[i * 3 + q] - ma) * k - b[i * 3 + q] + mb);
+            }
+            e.sort();
+            let s = 0;
+            const k = Math.floor(n * share);
+            for (let i = 0; i < k; i++) s += e[i];
+            return s / k;
+        }
+        // Which part of one is the other? The usual crops first, then each edge moves until nothing fits better
+        function lineUp(p, q, tp, tq, share) {
+            const tries = [];
+            const go = (x, tx, y, ty, ry) => {
+                const grid = cells(ty, ry, 16);
+                for (const r of x.rs) for (const k of [[0, 0, 0, 0], ...CUTS]) tries.push({ r, k: k.slice(), e: misfit(cells(tx, part(r, k), 16), grid, share), x, tx, y, ty, ry, grid });
+            };
+            for (const r of q.rs) go(p, tp, q, tq, r);
+            for (const r of p.rs) go(q, tq, p, tp, r);
+            tries.sort((a, b) => a.e - b.e);
+            let best = null;
+            for (const c of tries.slice(0, 3)) {
+                for (const step of [0.04, 0.02, 0.01, 0.005]) for (let on = true, n = 0; on && n < 6; n++) {
+                    on = false;
+                    for (let i = 0; i < 4; i++) for (const s of [step, -step]) {
+                        const k = c.k.slice();
+                        k[i] += s;
+                        if (k[i] < 0 || k[i] > 0.25) continue;
+                        const e = misfit(cells(c.tx, part(c.r, k), 16), c.grid, share);
+                        if (e < c.e - 0.01) { c.e = e; c.k = k; on = true; }
+                    }
+                }
+                if (!best || c.e < best.e) best = c;
+            }
+            return [{ p: best.x, t: best.tx, r: part(best.r, best.k) }, { p: best.y, t: best.ty, r: best.ry }];
+        }
+        // Two grids: light and colour strength evened out, then the spots that clearly differ:
+        // their share, and the biggest clump of them
+        function spots(a, b, G) {
+            const LIM = 60, n = G * G, off = new Float32Array(n), w = new Float32Array(n);
+            for (let q = 0; q < 3; q++) {
+                let k = 1, add = 0;
+                w.fill(1);
+                for (let it = 0; it < 6; it++) {
+                    let sw = 0, ma = 0, mb = 0, xx = 0, xy = 0;
+                    for (let i = 0; i < n; i++) { sw += w[i]; ma += w[i] * a[i * 3 + q]; mb += w[i] * b[i * 3 + q]; }
+                    ma /= sw; mb /= sw;
+                    for (let i = 0; i < n; i++) { const u = a[i * 3 + q] - ma; xx += w[i] * u * u; xy += w[i] * u * (b[i * 3 + q] - mb); }
+                    k = xx > 1 ? Math.min(1.6, Math.max(0.6, xy / xx)) : 1;
+                    add = mb - k * ma;
+                    for (let i = 0; i < n; i++) { const e = Math.abs(b[i * 3 + q] - (k * a[i * 3 + q] + add)); w[i] = e < 10 ? 1 : 10 / e; }
+                }
+                for (let i = 0; i < n; i++) off[i] += Math.abs(b[i * 3 + q] - Math.max(0, Math.min(255, k * a[i * 3 + q] + add)));
+            }
+            let all = 0, clump = 0;
+            for (let i = 0; i < n; i++) if (off[i] > LIM) all++;
+            const todo = [];
+            for (let i = 0; i < n; i++) {
+                if (off[i] <= LIM) continue;
+                let size = 0;
+                todo.push(i); off[i] = 0;
+                while (todo.length) {
+                    const c = todo.pop(), x = c % G;
+                    size++;
+                    for (const m of [x ? c - 1 : -1, x < G - 1 ? c + 1 : -1, c - G, c + G]) if (m >= 0 && m < n && off[m] > LIM) { off[m] = 0; todo.push(m); }
+                }
+                clump = Math.max(clump, size);
+            }
+            return { all: all / n, clump };
+        }
+        // Two prints → { c: the biggest clump of different spots (of 24 × 24), f: on a finer grid (48 × 48),
+        // all: the share of different spots, h: bits apart once they lie on top of each other }
+        function fit(p, q) {
+            const tp = sums(p), tq = sums(q);
+            const look = (A, B) => {
+                const a = spots(cells(A.t, A.r, 24), cells(B.t, B.r, 24), 24), f = spots(cells(A.t, A.r, 48), cells(B.t, B.r, 48), 48);
+                toPad(A.p); const ha = hashPad(A.r);
+                toPad(B.p); const hb = hashPad(B.r);
+                return { c: a.clump, f: f.clump, all: Math.round(a.all * 1000) / 1000, h: ham(ha, hb) };
+            };
+            let top = null;
+            p.rs.forEach((r, i) => q.rs.forEach((s, j) => { const h = ham(p.h[i], q.h[j]); if (!top || h < top.h) top = { h, r, s }; }));
+            const one = look({ p, t: tp, r: top.r }, { p: q, t: tq, r: top.s });
+            if (one.c <= 2 && one.f <= 12) return one;
+            let best = one;
+            for (const share of [0.67, 1]) {
+                const two = look(...lineUp(p, q, tp, tq, share));
+                if (two.c < best.c || (two.c === best.c && two.f < best.f)) best = two;
+                if (best.c <= 2 && best.f <= 16) break;
+            }
+            return best;
+        }
+        // … for two pictures: another version only when their fingerprints (or a cut-out's) really are near
+        const NOTHING = { c: 576, f: 2304, all: 1, h: 256 };
+        function compare(p, q) {
+            const m = fit(p, q);
+            return sayPicture(m) === 1 || Math.min(far(p.h, q.h), farCut(p, q.h), farCut(q, p.h)) <= GATE ? m : NOTHING;
+        }
+        // line: the biggest clump that's still "the same" (2)
+        function sayPicture(m, line = 2) { return !m ? null : m.c <= line && m.f <= line * 8 ? 1 : m.h <= 72 && m.all <= 0.35 ? 0 : -1; }
+
+        // ---- An mp4's index ------------------------------------------------
+        const word = (v, o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+        const big = (v, o) => v.getUint32(o) * 4294967296 + v.getUint32(o + 4);
+        function* boxes(v, from, to) {
+            while (from + 8 <= to) {
+                let n = v.getUint32(from), head = 8;
+                if (n === 1) { if (from + 16 > to) return; n = big(v, from + 8); head = 16; } else if (n === 0) n = to - from;
+                if (n < head || from + n > to) return;
+                yield { kind: word(v, from + 4), from, in: from + head, to: from + n };
+                from += n;
+            }
+        }
+        const child = (v, b, kind) => { if (b) for (const c of boxes(v, b.in, b.to)) if (c.kind === kind) return c; return null; };
+        // read(from, to) → the bytes, or null. Resolves null for anything that isn't a plain mp4
+        // (a webm, a file in fragments …). size: the whole file, if you know it
+        async function openMp4(read, size = Infinity) {
+            const START = 65536, head = await read(0, Math.min(START, size));
+            if (!head || head.byteLength < 64) return null;
+            const v = new DataView(head);
+            if (word(v, 4) !== 'ftyp') return null;
+            let at = 0, moov = null;
+            for (let i = 0; i < 12 && !moov && at + 8 < size; i++) {
+                let w = v, o = at;
+                if (at + 16 > head.byteLength) { const more = await read(at, at + 16); if (!more || more.byteLength < 16) return null; w = new DataView(more); o = 0; }
+                let n = w.getUint32(o);
+                if (n === 1) n = big(w, o + 8);
+                if (n < 8) return null;
+                if (word(w, o + 4) === 'moov') moov = { at, n }; else at += n;
+            }
+            if (!moov || moov.n > 12e6) return null;
+            const buf = moov.at + moov.n <= head.byteLength ? head.slice(moov.at, moov.at + moov.n) : await read(moov.at, moov.at + moov.n);
+            if (!buf || buf.byteLength < moov.n) return null;
+            try { return index(buf, read); } catch (e) { return null; }
+        }
+        function index(buf, read) {
+            const v = new DataView(buf), u = o => v.getUint32(o);
+            for (const t of boxes(v, 8, buf.byteLength)) {
+                if (t.kind !== 'trak') continue;
+                const mdia = child(v, t, 'mdia'), hdlr = child(v, mdia, 'hdlr');
+                if (!hdlr || word(v, hdlr.in + 8) !== 'vide') continue;
+                const table = child(v, child(v, mdia, 'minf'), 'stbl'), mdhd = child(v, mdia, 'mdhd'), tkhd = child(v, t, 'tkhd'), stsd = child(v, table, 'stsd');
+                const scale = v.getUint8(mdhd.in) ? u(mdhd.in + 20) : u(mdhd.in + 12);
+                const z = child(v, table, 'stsz'), one = u(z.in + 4), N = u(z.in + 8);
+                if (!N || N > 2e6 || !scale) return null;
+                const size = new Uint32Array(N);
+                for (let i = 0; i < N; i++) size[i] = one || u(z.in + 12 + i * 4);
+                const runs = (b, signed) => { const out = new Float64Array(N), c = u(b.in + 4); let k = 0; for (let i = 0; i < c; i++) { const n = u(b.in + 8 + i * 8), x = signed ? v.getInt32(b.in + 12 + i * 8) : u(b.in + 12 + i * 8); for (let j = 0; j < n && k < N; j++) out[k++] = x; } return out; };
+                const dur = runs(child(v, table, 'stts')), cb = child(v, table, 'ctts'), late = cb ? runs(cb, true) : new Float64Array(N);
+                const show = new Float64Array(N);
+                let now = 0, first = Infinity, last = 0;
+                for (let i = 0; i < N; i++) { show[i] = now + late[i]; now += dur[i]; first = Math.min(first, show[i]); last = Math.max(last, show[i]); }
+                const sb = child(v, table, 'stss'), key = [];
+                if (sb) { const c = u(sb.in + 4); for (let i = 0; i < c; i++) key.push(u(sb.in + 8 + i * 4) - 1); } else for (let i = 0; i < N; i++) key.push(i);
+                if (!key.length) return null;
+                const co = child(v, table, 'stco') || child(v, table, 'co64'), C = u(co.in + 4), chunk = i => (co.kind === 'stco' ? u(co.in + 8 + i * 4) : big(v, co.in + 8 + i * 8));
+                const sc = child(v, table, 'stsc'), E = u(sc.in + 4), pos = new Float64Array(N);
+                let k = 0;
+                for (let e = 0; e < E; e++) {
+                    const from = u(sc.in + 8 + e * 12), per = u(sc.in + 12 + e * 12), to = e + 1 < E ? u(sc.in + 20 + e * 12) : C + 1;
+                    for (let c = from; c < to && k < N; c++) { let p = chunk(c - 1); for (let j = 0; j < per && k < N; j++) { pos[k] = p; p += size[k++]; } }
+                }
+                if (k < N) return null;
+                // the list of frame sizes names the video track: the same with another sound, or none
+                let h1 = 2166136261, h2 = 5381;
+                for (let i = 0; i < N; i++) { h1 = Math.imul(h1 ^ size[i], 16777619); h2 = Math.imul(h2, 33) ^ size[i]; }
+                const cut = b => new Uint8Array(buf.slice(b.from, b.to));
+                return { read, N, size, pos, key, t: Float64Array.from(show, x => (x - first) / scale), d: (last - first + dur[N - 1]) / scale,
+                    id: N >= 24 ? N + '.' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) : '', stsd: cut(stsd), tkhd: cut(tkhd) };
+            }
+            return null;
+        }
+
+        // ---- Single frames: a tiny mp4 with only those in it ---------------
+        const u32 = (...x) => { const b = new Uint8Array(x.length * 4), v = new DataView(b.buffer); x.forEach((n, i) => v.setUint32(i * 4, n >>> 0)); return b; };
+        const join = l => { const o = new Uint8Array(l.reduce((n, x) => n + x.length, 0)); let p = 0; l.forEach(x => { o.set(x, p); p += x.length; }); return o; };
+        const text = s => Uint8Array.from(s, c => c.charCodeAt(0));
+        const box = (kind, ...l) => { const c = join(l); return join([u32(c.length + 8), text(kind), c]); };
+        // runs: [{ from, to, a, buf }] - frames from … to (the first one a whole picture), whose bytes start at a
+        function tiny(m, runs) {
+            const STEP = 100, WAIT = 1600, sizes = [], late = [], keys = [], where = []; // (thousandths of a second)
+            let now = 0, base = 0;
+            for (const r of runs) {
+                const ids = [];
+                for (let i = r.from; i <= r.to; i++) ids.push(i);
+                const place = new Map(ids.slice().sort((a, b) => m.t[a] - m.t[b]).map((x, i) => [x, i]));
+                keys.push(sizes.length + 1);
+                ids.forEach((i, j) => { sizes.push(m.size[i]); late.push((place.get(i) - j) * STEP + WAIT); where.push(base + m.pos[i] - r.a); });
+                r.show = now + place.get(r.to) * STEP;
+                now += ids.length * STEP;
+                base += r.buf.byteLength;
+            }
+            const tkhd = m.tkhd.slice(), tv = new DataView(tkhd.buffer);
+            if (tv.getUint8(8)) { tv.setUint32(28, 1); tv.setUint32(36, 0); tv.setUint32(40, now); } else { tv.setUint32(20, 1); tv.setUint32(28, now); }
+            const moov = start => box('moov', box('mvhd', u32(0, 0, 0, 1000, now, 0x10000, 0x1000000, 0, 0, 0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000, 0, 0, 0, 0, 0, 0, 2)),
+                box('trak', tkhd, box('edts', box('elst', u32(0, 1, now, WAIT, 0x10000))),
+                    box('mdia', box('mdhd', u32(0, 0, 0, 1000, now, 0x55c40000)), box('hdlr', u32(0, 0, 0x76696465, 0, 0, 0), new Uint8Array(1)),
+                        box('minf', box('vmhd', u32(1, 0, 0)), box('dinf', box('dref', u32(0, 1), box('url ', u32(1)))),
+                            box('stbl', m.stsd, box('stts', u32(0, 1, sizes.length, STEP)), box('ctts', u32(0, sizes.length, ...late.flatMap(c => [1, c]))), box('stss', u32(0, keys.length, ...keys)),
+                                box('stsc', u32(0, 1, 1, 1, 1)), box('stsz', u32(0, 0, sizes.length, ...sizes)), box('stco', u32(0, where.length, ...where.map(o => o + start))))))));
+            const ftyp = box('ftyp', text('isom'), u32(512), text('isomiso2avc1mp41')), start = ftyp.length + moov(0).length + 8;
+            return new Blob([ftyp, moov(start), u32(base + 8), text('mdat'), ...runs.map(r => r.buf)], { type: 'video/mp4' });
+        }
+        const once = (v, ev, ms) => new Promise(r => {
+            const end = ok => { clearTimeout(t); v.removeEventListener(ev, yes); v.removeEventListener('error', no); r(ok); };
+            const yes = () => end(true), no = () => end(false), t = setTimeout(no, ms);
+            v.addEventListener(ev, yes); v.addEventListener('error', no);
+        });
+        // Prints of a playable blob's frames: at = [[second to go to, its name in the result], …]
+        async function play(blob, at, info) {
+            const url = URL.createObjectURL(blob), v = document.createElement('video'), out = [];
+            v.muted = true; v.playsInline = true; v.preload = 'auto';
+            try {
+                const first = once(v, 'loadeddata', 8000);
+                v.src = url;
+                if (!(await first)) return out;
+                if (info) info.d = isFinite(v.duration) ? v.duration : 0;
+                for (const [go, name] of typeof at === 'function' ? at() : at) {
+                    if (Math.abs(v.currentTime - go) > 0.001) { const there = once(v, 'seeked', 6000); v.currentTime = go; if (!(await there)) break; }
+                    const p = print(v);
+                    if (p) { p.t = name; out.push(p); }
+                }
+            } catch (e) {} finally {
+                try { v.removeAttribute('src'); v.load(); } catch (e) {}
+                URL.revokeObjectURL(url);
+            }
+            return out;
+        }
+        const nearest = (m, t) => { let to = 0; for (let i = 0, b = Infinity; i < m.N; i++) { const e = Math.abs(m.t[i] - t); if (e < b) { b = e; to = i; } } return to; };
+        const wholeBefore = (m, i) => { let k = m.key[0]; for (const x of m.key) if (x <= i) k = x; else break; return k; };
+        const span = (m, from, to) => { let a = Infinity, z = 0; for (let i = from; i <= to; i++) { a = Math.min(a, m.pos[i]); z = Math.max(z, m.pos[i] + m.size[i]); } return [a, z]; };
+        const price = (m, t) => { const to = nearest(m, t), [a, z] = span(m, wholeBefore(m, to), to); return z - a; };
+        // The frames at these seconds, as prints with their real second (.t). exact: the very frame (loads what it
+        // is built from, too); else the nearest whole picture, one small piece of the file each. cap: bytes at most
+        async function frames(m, times, { exact = false, cap = 4e6, stop = null } = {}) {
+            const runs = [], had = new Set();
+            let used = 0;
+            for (const t of times) {
+                let to = nearest(m, t), from = wholeBefore(m, to);
+                if (!exact) { let b = Infinity; for (const k of m.key) { const e = Math.abs(m.t[k] - t); if (e < b) { b = e; from = k; } } to = from; }
+                if (had.has(to)) continue;
+                had.add(to);
+                const [a, z] = span(m, from, to);
+                if (used + z - a > cap) continue;
+                used += z - a;
+                runs.push({ from, to, a, z, t: m.t[to] });
+            }
+            let next = 0;
+            await Promise.all([0, 1, 2].map(async () => { while (next < runs.length && !(stop && stop())) { const r = runs[next++]; try { r.buf = await m.read(r.a, r.z); } catch (e) {} if (r.buf && r.buf.byteLength < r.z - r.a) r.buf = null; } }));
+            const ok = runs.filter(r => r.buf);
+            return ok.length ? play(tiny(m, ok), ok.map(r => [r.show / 1000 + 0.05, r.t])) : [];
+        }
+        // Where to look first: the very first frame and 8 spots over the whole length
+        const spread = d => [0].concat(Array.from({ length: 8 }, (_, i) => (i + 0.5) / 8 * d));
+
+        // ---- A webm has no such index at hand: its first few MB, played -------
+        // (a browser says all of a cut-off file is there and shows its last picture from then on:
+        // the time of the last block of pictures in it says how far it really goes)
+        function webmUntil(buf) {
+            const b = new Uint8Array(buf);
+            for (let i = b.length - 24; i >= 0; i--) {
+                if (b[i] !== 0x1f || b[i + 1] !== 0x43 || b[i + 2] !== 0xb6 || b[i + 3] !== 0x75) continue;
+                for (let k = i + 5; k < i + 13; k++) if (b[k] === 0xe7 && b[k + 1] > 0x80 && b[k + 1] <= 0x88) { let t = 0; for (let j = 0; j < b[k + 1] - 0x80; j++) t = t * 256 + b[k + 2 + j]; return t / 1000; }
+            }
+            return 0;
+        }
+        // buf: the start of the file (or all of it: whole) → { d, until, id: '', f, at }, null: can't be played
+        async function openWebm(buf, whole) {
+            const blob = new Blob([buf], { type: 'video/webm' }), info = {}, off = 0.008; // (just past the start of a frame, not on its edge)
+            const until = () => (whole ? info.d : Math.min(info.d, webmUntil(buf)));
+            const f = await play(blob, () => [...new Set(spread(info.d).concat([0.5, 1.5, 3, 5, 8, 12, 18, 25]))].filter(t => !t || t < until() - 0.1).sort((a, b) => a - b).map(t => [t + off, t]), info);
+            if (!info.d || !f.length) return null;
+            return { d: info.d, until: until(), id: '', f, at: ts => play(blob, ts.map(t => [Math.min(t + off, info.d - 0.02), t])) };
+        }
+
+        // ---- Two videos ------------------------------------------------------
+        // v: { d, id, f: [{ t, h, sd }], m (its index) or at(times) → prints, until: the last second at() can give }
+        // Could they be one video? → the shifts (seconds) worth a closer look, the likeliest first;
+        // .score: how likely (to look at the best ones only, when there are many)
+        function likely(x, y) {
+            if (x.id && x.id === y.id) return Object.assign(['id'], { score: 999 });
+            const LOOSE = 88, dd = y.d - x.d, shifts = new Map();
+            let close = 0, best = 256;
+            for (const p of x.f) for (const q of y.f) {
+                if (p.sd < 6 || q.sd < 6) continue;
+                const h = far(p.h, q.h);
+                if (h > LOOSE) continue;
+                close++; best = Math.min(best, h);
+                const s = Math.round((q.t - p.t) * 4) / 4;
+                shifts.set(s, Math.max(shifts.get(s) || 0, 256 - h));
+            }
+            const sameLength = Math.abs(dd) < Math.max(0.15, x.d * 0.004);
+            if (!close || (!sameLength && close < 2 && best > 50)) return [];
+            const out = shiftsFor(x, y, shifts);
+            out.score = (sameLength ? 60 : 0) + 256 - best + Math.min(8, close) * 8;
+            return out;
+        }
+        function shiftsFor(x, y, shifts) {
+            const dd = y.d - x.d, out = [0];
+            if (Math.abs(dd) > 0.12) out.push(dd);
+            for (const [s] of [...(shifts || [])].sort((a, b) => b[1] - a[1])) if (out.length < 5 && !out.some(z => Math.abs(z - s) < 0.12)) out.push(s);
+            return out;
+        }
+        const middle = a => a.slice().sort((x, y) => x - y)[(a.length - 1) >> 1];
+        const shots = (v, times, cap) => (v.m ? frames(v.m, times, { exact: true, cap }) : v.at(times));
+        // The same moments of both, the cheapest ones to load → { h, c, f, all, n } (the middle of up to 4), null: can't tell
+        async function closer(x, y, shifts, cap = 12e6) {
+            if (shifts[0] === 'id') return { h: 0, c: 0, f: 0, all: 0, n: 9 };
+            let best = null;
+            for (const s of shifts) {
+                const a = Math.max(0, -s);
+                let b = Math.min(x.d, y.d - s);
+                if (b - a < Math.min(x.d, y.d) * 0.5) continue;
+                if (x.until) b = Math.min(b, x.until); // (only a part of it is there)
+                if (y.until) b = Math.min(b, y.until - s);
+                const L = b - a;
+                if (L < 0.2) continue;
+                // (a whole picture + 0.1 s: cheap, and not right on a cut, where one frame off is another scene)
+                const all = [], pick = [];
+                for (let i = 0; i < 24; i++) all.push(a + (i + 0.5) / 24 * L);
+                if (x.m) x.m.key.forEach(k => all.push(x.m.t[k] + 0.1));
+                if (y.m) y.m.key.forEach(k => all.push(y.m.t[k] - s + 0.1));
+                const can = all.filter(t => t >= a + 0.02 && t < b - 0.05).map(t => ({ t, z: Math.floor((t - a) / L * 4), n: (x.m ? price(x.m, t) : 0) + (y.m ? price(y.m, t + s) : 0) })).sort((p, q) => p.n - q.n);
+                for (const c of can) if (pick.length < 4 && !pick.some(p => p.z === c.z)) pick.push(c);
+                const got = [];
+                for (const some of [pick.slice(0, 2), pick.slice(2)]) { // two moments first; the others only if those fit
+                    const ts = some.map(p => p.t).sort((p, q) => p - q);
+                    if (!ts.length) break;
+                    const fx = await shots(x, ts, cap / 2), fy = await shots(y, fx.map(f => f.t + s), cap / 2);
+                    for (const p of fx) {
+                        const q = fy.find(z => Math.abs(z.t - p.t - s) < 0.06);
+                        if (q && (p.sd >= 6 || q.sd >= 6)) got.push(Object.assign(fit(p, q), { h: far(p.h, q.h) }));
+                    }
+                    if (got.length && got.every(e => e.h > 64)) break;
+                }
+                if (!got.length) continue;
+                const z = { n: got.length };
+                ['h', 'c', 'f', 'all'].forEach(k => { z[k] = middle(got.map(e => e[k])); });
+                if (!best || z.h < best.h) best = z;
+                if (best.h < 26 && best.n > 1) break;
+            }
+            return best;
+        }
+        function sayVideo(m, line = 2) { return !m ? null : m.h <= 26 && m.c <= line + 1 ? 1 : m.h <= 42 && m.all <= 0.35 ? 0 : -1; }
+
+        return { GATE, CUT_GATE, CUTS: CUTS.length, print, far, farCut, cuts, ham, bits, pack, unpack, packCuts, unpackCuts, fit, compare, sayPicture, openMp4, openWebm, frames, play, spread, likely, shiftsFor, closer, sayVideo };
+    })();
     // ---- Quick tips: the most important keys & clicks at a glance ----
     // Shown once after installing (or updating to a version with new tips);
     // reopen it any time with the "?" in the popup or in the settings.
@@ -23953,6 +24521,16 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.39', date: '2027-01-01', notify: true, items: [
+            'Look-alikes are rebuilt from the ground up. The same upload is found when it is smaller, saved again, cropped, brighter, or has a border or a watermark.',
+            'Videos: the same video is found with or without sound, in another size, as a webm, with the start cut off or an intro in front. steamy34 looks at frames from its whole length now, not only the first seconds, and reads less for it: about 0.4 MB per video, a few MB more when two look alike.',
+            'New mark ◐: other versions of a picture or video (other clothes, a text, one part changed). They are never greyed out and count as new. "View look-alikes" lists them under "Other versions". Don\'t want it? Settings → Downloads → "Mark other versions too".',
+            'A wrong version? "✓ The same" in View look-alikes puts it right.',
+            'Your own answers and ★ stay. steamy34 looks at the pictures once more, so the marks come back while you browse; your downloads and collections are done quietly in the background.'
+        ] },
+        { v: 'Beta 3.38.1', date: '2026-12-31', notify: false, items: [
+            'Pools: a line on top says how many of its posts your blacklist hides. "Show them" shows them in that pool and is remembered for it – everywhere else they stay hidden.'
+        ] },
         { v: 'Beta 3.38', date: '2026-12-30', notify: true, items: [
             '♥, download, collection and "viewed" right on the posts of the start page and the Following window (G), without opening them. On a phone: hold a post.',
             'Collections, Stats, Blacklist and Downloads have their buttons on the start page now.',
@@ -29809,7 +30387,7 @@
     // (3.33.1) Blocked stays blocked, here too: blacklisted or muted posts aren't in
     // the feed, "blur, with Show" ones are covered, as in the popup
     function feedBlock(thumb) {
-        const hit = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb));
+        const hit = poolHits(blockedTagsOf(thumb._s34Tags || thumbTagList(thumb)), thumb);
         return { hit, mode: blockModeOf(hit) };
     }
     function feedCover(x, hit) {
@@ -30093,7 +30671,8 @@
 
         // look-alikes
         const la = typeof laMatchesOf === 'function' && CONFIG.lookAlikeMarks ? laMatchesOf(x.id) : [];
-        if (la.length) { const b = sh.appendChild(add('button', 's34-fs-la', '≈ ' + la.length + ' look-alike' + (la.length === 1 ? '' : 's'))); b.type = 'button'; b.dataset.fd = 'la'; }
+        const vers = typeof laVersionsOf === 'function' && CONFIG.lookAlikeMarks ? laVersionsOf(x.id) : []; // (3.39)
+        if (la.length || vers.length) { const b = sh.appendChild(add('button', 's34-fs-la', [la.length ? '≈ ' + la.length + ' look-alike' + (la.length === 1 ? '' : 's') : '', vers.length ? '◐ ' + vers.length + ' version' + (vers.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · '))); b.type = 'button'; b.dataset.fd = 'la'; }
 
         // the tags, by kind; a tap searches for it
         const groups = [['artist', 'Artists'], ['character', 'Characters'], ['copyright', 'From'], ['general', 'Tags'], ['metadata', 'Meta']];
@@ -30483,7 +31062,7 @@
         const st = popupState;
         if (!st) return;
         const all = popupTagList(st);
-        let hit = st.blockShown ? [] : blockedTagsOf(all);
+        let hit = st.blockShown ? [] : poolHits(blockedTagsOf(all), st.thumb);
         // (Beta 3.10) a soft-blocked thumbnail you already uncovered: only other tags cover it
         if (hit.length && st.thumb && st.thumb.classList.contains('s34-bl-unblur')) { const soft = getSoftTags(); hit = hit.filter(t => !soft.has(t)); }
         const stage = st.overlay.querySelector('.s34-pv-stage');

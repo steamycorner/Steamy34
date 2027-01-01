@@ -4,21 +4,20 @@
     //  - rule34's thumbnail of a video is one frame it picked, so two uploads
     //    of the same video (or a still from it) rarely share it - look-alikes
     //    never found videos.
-    //  - steamy34 now reads the start of the video file itself: one request
-    //    for a part of it, never the whole video. The length comes from the
-    //    file's header; with "Find look-alikes" on, a few frames from the
-    //    first seconds get a fingerprint too, and a match on any of them counts.
+    //  - steamy34 reads small parts of the video file itself, never all of it:
+    //    its index (the length, and where each frame is). (3.39) With "Find
+    //    look-alikes" on also 9 single frames from all over its length, for the
+    //    finder in 23m: about 0.4 MB per video (it was 3 MB from the start only).
     //  - Only videos that are on screen, one at a time, once per video (kept
     //    on this device). Setting videoLength: 'always' | 'hover' | 'off'.
     // ======================================================================
-    const VP_KEY = 'steamy34_videoinfo';   // { id: { d: seconds, f: ['hex', …], t: when, x: how often it couldn't be read } }
+    const VP_KEY = 'steamy34_videoinfo';   // { id: { d: seconds, t: when, x: how often it couldn't be read, nd: no length in it } }
     const VP_LIMIT = 20000;
     const VP_HEAD = 384 * 1024;            // enough for the header (length) of most videos
-    const VP_FRAMES = 3 * 1024 * 1024;     // a few seconds of video, for the frames
-    const VP_TIMES = [0.5, 1.5, 3, 5, 8, 12, 18, 25]; // seconds from the start (the same in every upload of a video)
+    const VP_WEBM = 3 * 1024 * 1024;       // a webm has no index at hand: its first few seconds
     let vpData = null, vpSaveTimer = null;
     function vpLoad() {
-        if (!vpData) { try { const v = GM_getValue(VP_KEY, {}); vpData = v && typeof v === 'object' ? v : {}; } catch (e) { vpData = {}; } }
+        if (!vpData) { try { const v = GM_getValue(VP_KEY, {}); vpData = v && typeof v === 'object' ? v : {}; } catch (e) { vpData = {}; } for (const k in vpData) if (vpData[k] && vpData[k].f) { delete vpData[k].f; delete vpData[k].ft; } } // ((3.39) the frames from before)
         return vpData;
     }
     function vpSave() {
@@ -30,7 +29,6 @@
         }, 800);
     }
     function videoLengthOf(id) { const v = vpLoad()[String(id)]; return v && v.d > 0 ? v.d : 0; }
-    function videoFramesOf(id) { const v = vpLoad()[String(id)]; return v && Array.isArray(v.f) ? v.f : []; }
     function videoLengthText(s) {
         if (!s) return '';
         s = Math.max(1, Math.round(s));
@@ -62,6 +60,8 @@
 
     // A part of a file: range = 'bytes=0-N' (the start) or 'bytes=-N' (the end).
     // Gives up when the server sends far more than asked (it ignored the range).
+    let vpTraffic = 0; // (bytes of video read on this page)
+    let vpRest = 0, vpRests = 0; // ((3.39) the server said "too many": no video is read until then)
     function vpGet(url, range, most) {
         return new Promise(resolve => {
             let req = null, done = false;
@@ -73,10 +73,12 @@
                     onprogress: e => { if (e && e.loaded > most * 1.5) { try { req && req.abort && req.abort(); } catch (x) {} end(null); } },
                     onload: async r => {
                         try {
+                            if (r.status === 429 || r.status === 503) { if (Date.now() > vpRest) vpRest = Date.now() + 60000 * Math.min(10, ++vpRests); return end(null); }
                             if (!(r.status === 206 || r.status === 200) || !r.response) return end(null);
                             let buf = r.response;
                             if (buf instanceof Blob) buf = await buf.arrayBuffer();
                             if (!(buf instanceof ArrayBuffer) || buf.byteLength < 16) return end(null);
+                            vpTraffic += buf.byteLength;
                             const m = /content-range:\s*bytes\s+\d+-\d+\/(\d+)/i.exec(r.responseHeaders || '');
                             end({ buf, total: m ? +m[1] : r.status === 200 ? buf.byteLength : 0, whole: r.status === 200 });
                         } catch (e) { end(null); }
@@ -87,74 +89,118 @@
         });
     }
 
-    // Fingerprints of a few frames of the part we have (a video element on a
-    // blob of it - the page's own canvas may read those)
-    async function vpFrames(buf, type, playable) {
-        const url = URL.createObjectURL(new Blob([buf], { type }));
-        const v = document.createElement('video');
-        v.muted = true; v.playsInline = true; v.preload = 'auto';
-        const once = (ev, ms) => new Promise(r => {
-            const t = setTimeout(() => r(false), ms);
-            const ok = () => { clearTimeout(t); v.removeEventListener('error', bad); r(true); };
-            const bad = () => { clearTimeout(t); v.removeEventListener(ev, ok); r(false); };
-            v.addEventListener(ev, ok, { once: true });
-            v.addEventListener('error', bad, { once: true });
-        });
-        const out = { f: [], ft: [], g: [] };
-        try {
-            v.src = url;
-            if (!(await once('loadeddata', 8000))) return out;
-            if (isFinite(v.duration) && v.duration > 0) out.d = v.duration; // ((3.33.2) the browser reads a .webm's length)
-            let until = playable;
-            if (!until) { try { const b = v.buffered; until = b.length ? b.end(b.length - 1) : 0; } catch (e) {} }
-            if (!until && isFinite(v.duration)) until = v.duration;
-            const times = VP_TIMES.filter(t => t < until - 0.05);
-            if (!times.length) times.push(0);
-            for (const t of times) {
-                if (Math.abs(v.currentTime - t) > 0.01) { v.currentTime = t; if (!(await once('seeked', 4000))) break; }
-                const h = await laHashBlob(v);
-                if (h && h !== '-' && !out.f.includes(h)) { out.f.push(h); out.ft.push(t); out.g.push(await laDetailBlob(v) || ''); }
-            }
-        } catch (e) {} finally {
-            try { v.removeAttribute('src'); v.load(); } catch (e) {}
-            URL.revokeObjectURL(url);
+    // (3.28.3, a cleanup) "Data saver" on (phones, metered connections): only the
+    // small start of each video for its length - no frames
+    const vpSaveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+    // ---- (3.39) What the look-alikes know of each video ----
+    // { id: { d: seconds, i: names the video track, u: '/images/…/….mp4', f: [[second, fingerprints], …], t: when, e: 1 = couldn't be read } }
+    const LA_VID_KEY = 'steamy34_la_vids', LA_VID_LIMIT = 8000;
+    let laVids = null, laVidTimer = null;
+    const laVidSeen = new Set(); // (posts on this page that are videos)
+    function laVidLoad() {
+        if (!laVids) { try { const v = GM_getValue(LA_VID_KEY, {}); laVids = v && typeof v === 'object' ? v : {}; } catch (e) { laVids = {}; } }
+        return laVids;
+    }
+    function laVidPut(id, rec) {
+        laVidLoad()[id] = rec;
+        laIdx.vfresh.push(String(id));
+        if (laVidTimer) return;
+        laVidTimer = setTimeout(() => {
+            laVidTimer = null;
+            const d = laVidLoad();
+            try { const now = GM_getValue(LA_VID_KEY, {}); if (now && typeof now === 'object') Object.keys(now).forEach(k => { if (!d[k]) { d[k] = now[k]; laIdx.vfresh.push(k); } }); } catch (e) {} // (another tab's)
+            const ks = Object.keys(d);
+            if (ks.length > LA_VID_LIMIT) ks.sort((a, b) => (d[a].t || 0) - (d[b].t || 0)).slice(0, ks.length - LA_VID_LIMIT).forEach(k => delete d[k]);
+            try { GM_setValue(LA_VID_KEY, d); } catch (e) {}
+        }, 1500);
+    }
+    const laIsVideo = id => laVidSeen.has(id) || !!laVidLoad()[id] || !!vpLoad()[id];
+    const laVidOpened = new WeakMap();
+    function laVidOpen(rec) { // … as the finder wants it
+        let v = laVidOpened.get(rec);
+        if (!v) laVidOpened.set(rec, v = { d: rec.d || 0, id: rec.i || '', f: (rec.f || []).map(([t, h]) => ({ t, h: laFinder.unpack(h) })) });
+        return v;
+    }
+    // Bytes from … to of a file (head: the start of it, already here)
+    const vpPart = (url, head) => async (from, to) => {
+        if (head && to <= head.byteLength) return head.slice(from, to);
+        const r = await vpGet(url, 'bytes=' + from + '-' + (to - 1), to - from);
+        return r && (r.whole ? r.buf.slice(from, to) : r.buf);
+    };
+    // The videos opened last stay open for the closer look
+    const laVidLive = new Map();
+    function laVidKeep(id, v) { laVidLive.delete(id); laVidLive.set(id, v); if (laVidLive.size > 6) laVidLive.delete(laVidLive.keys().next().value); }
+    // got: the start of the file → opened for the finder (its index, or a webm's first seconds), null: can't be read
+    async function laVidStart(url, got) {
+        if (vpKind(got.buf) === 'video/mp4') {
+            const m = await laFinder.openMp4(vpPart(url, got.buf), got.total || Infinity);
+            return m && { d: m.d, id: m.id, m };
         }
-        return out;
+        const r = got.whole ? got : await vpGet(url, 'bytes=0-' + (VP_WEBM - 1), VP_WEBM);
+        return r && laFinder.openWebm(r.buf, r.whole || (r.total > 0 && r.buf.byteLength >= r.total));
+    }
+    async function laVidRead(id, url, got) {
+        let v = null;
+        try { v = await laVidStart(url, got); if (v && v.m) v.f = await laFinder.frames(v.m, laFinder.spread(v.d)); } catch (e) { v = null; }
+        if (Date.now() < vpRest) return null; // (stopped half way: another time)
+        if (!v) { laVidPut(id, { e: 1, f: [], t: Date.now() }); return null; }
+        laVidPut(id, { d: Math.round(v.d * 1000) / 1000, i: v.id, u: new URL(url).pathname, t: Date.now(),
+            f: v.f.filter(p => p.sd >= 6).map(p => [Math.round(p.t * 1000) / 1000, laFinder.pack(p.h)]) }); // (one colour all over says nothing)
+        v.f = laVidOpen(laVidLoad()[id]).f;
+        laVidKeep(id, v);
+        return v;
+    }
+    // A known video opened again, for the closer look at a pair (23j); null: not possible now
+    async function laVidAgain(id) {
+        if (laVidLive.has(id)) { const v = laVidLive.get(id); laVidKeep(id, v); return v; }
+        let rec = laVidLoad()[id];
+        if (!rec && vpWanted(id)) {
+            const m = /\/thumbnails\/+([^/]+)\/+thumbnail_([^./?]+)\./i.exec(laThumbsLoad()[id] || '');
+            if (!m) return null;
+            await vpProbe(id, hostsFor('video').flatMap(h => ['mp4', 'webm'].map(x => `${h}/images/${m[1]}/${m[2]}.${x}`)));
+            if (laVidLive.has(id)) return laVidLive.get(id);
+        }
+        rec = laVidLoad()[id];
+        if (!rec || rec.e || !rec.u) return null;
+        for (const h of hostsFor('video')) {
+            if (cloudflarePaused()) return null;
+            const got = await vpGet(h + rec.u, 'bytes=0-65535', 65536);
+            if (!got || !vpKind(got.buf)) continue;
+            const v = await laVidStart(h + rec.u, got).catch(() => null);
+            if (!v) return null;
+            v.f = laVidOpen(rec).f;
+            laVidKeep(id, v);
+            return v;
+        }
+        return null;
     }
 
-    // (3.28.3, a cleanup) "Data saver" on (phones, metered connections): only the
-    // small start of each video for its length - no frames (3 MB each)
-    const vpSaveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
-    // (3.28.3, a cleanup) a video whose frame grids were trimmed away is read again
-    const vpGridsGone = id => { try { return !vpDetLoad()[id]; } catch (e) { return false; } };
-    // Read one video: its length (and frames when look-alikes are on) - kept
-    async function vpProbe(id, img) {
-        const known = vpLoad()[id] || {};
-        const wantFrames = CONFIG.lookAlikeMarks && (!known.ft || vpGridsGone(id)) && !vpSaveData(); // ((3.28) ft: frames with their moments + colour grids)
-        const most = wantFrames ? VP_FRAMES : VP_HEAD;
+    // Does the look-alike search still want this video? (one that couldn't be read: again after a week)
+    const laVidWanted = id => { const r = laVidLoad()[id]; return CONFIG.lookAlikeMarks && !vpSaveData() && (!r || (!!r.e && Date.now() - (r.t || 0) > 7 * 864e5)); };
+    // Read one video: its length (and its frames when look-alikes are on) - kept
+    const vpReading = new Map();
+    function vpProbe(id, urls) {
+        if (!vpReading.has(id)) vpReading.set(id, vpProbeNow(id, urls).finally(() => vpReading.delete(id)));
+        return vpReading.get(id);
+    }
+    async function vpProbeNow(id, urls) {
+        const known = vpLoad()[id] || {}, frames = laVidWanted(id), most = frames ? 65536 : VP_HEAD;
         let got = null, url = '';
-        for (const u of mediaCandidates(img, true)) {
+        for (const u of urls) {
             if (typeof cloudflarePaused === 'function' && cloudflarePaused()) return false;
             const r = await vpGet(u, 'bytes=0-' + (most - 1), most);
             if (r && vpKind(r.buf)) { got = r; url = u; break; }
         }
         const rec = Object.assign({}, known, { t: Date.now() });
+        if (!got && Date.now() < vpRest) return false; // (not the video's fault)
         if (!got) { rec.x = (known.x || 0) + 1; vpLoad()[id] = rec; vpSave(); return false; }
         try { rememberMediaHost('video', url); } catch (e) {}
-        const type = vpKind(got.buf);
-        let d = known.d || mp4Duration(got.buf);
+        const type = vpKind(got.buf), vid = frames ? await laVidRead(id, url, got) : null;
+        let d = known.d || (vid && vid.d) || mp4Duration(got.buf);
         // the header can sit at the end of the file: read the end too
         if (!d && type === 'video/mp4' && !got.whole) {
             const tail = await vpGet(url, 'bytes=-' + VP_HEAD, VP_HEAD);
             if (tail) d = mp4Duration(tail.buf);
-        }
-        if (wantFrames) {
-            const part = got.whole ? 1 : got.total ? got.buf.byteLength / got.total : 0;
-            const playable = d && part ? d * Math.min(1, part) * (part < 1 ? 0.85 : 1) : 0;
-            const fr = await vpFrames(got.buf, type, playable);
-            rec.f = fr.f; rec.ft = fr.ft;
-            if (!d && fr.d && (got.whole || type !== 'video/mp4')) d = fr.d;
-            vpDetSet(id, fr.g);
         }
         if (d) { rec.d = Math.round(d * 10) / 10; delete rec.nd; }
         else rec.nd = Date.now(); // (3.33.2) no length in it: not loaded again for a month
@@ -185,7 +231,7 @@
         // couldn't read it: again after an hour, a day, then every week ((3.38) was a week at
         // once - when rule34 was down for a moment, those videos had no length for a week)
         if (v.x) return Date.now() - (v.t || 0) > (v.x > 2 ? 7 * 864e5 : v.x > 1 ? 864e5 : 36e5);
-        return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || (CONFIG.lookAlikeMarks && (!v.ft || vpGridsGone(id)) && !vpSaveData());
+        return (CONFIG.videoLength !== 'off' && !v.d && Date.now() - (v.nd || 0) > 30 * 864e5) || laVidWanted(id);
     };
     function scanVideoThumbs(thumbs) {
         if (CONFIG.videoLength === 'off' && !CONFIG.lookAlikeMarks) return;
@@ -206,6 +252,7 @@
             if (!img || !isVideoThumb(img)) return;
             const id = String(t._s34Id || thumbPostId(t) || '');
             if (!id) return;
+            laVidSeen.add(id);
             vpPaint(t);
             if (vpWanted(id) && vpSeen) vpSeen.observe(t);
         });
@@ -215,12 +262,12 @@
         vpBusy = true;
         try {
             while (vpQueue.length) {
-                while (typeof cloudflarePaused === 'function' && cloudflarePaused()) await new Promise(r => setTimeout(r, 3000));
+                while (cloudflarePaused() || Date.now() < vpRest) await new Promise(r => setTimeout(r, 3000));
                 const t = vpQueue.shift(), img = t.querySelector('img');
                 const id = String(t._s34Id || thumbPostId(t) || '');
                 if (!img || !id) continue;
                 let ok = false;
-                try { ok = await vpProbe(id, img); } catch (e) {}
+                try { ok = await vpProbe(id, mediaCandidates(img, true)); } catch (e) {}
                 document.querySelectorAll(`span.thumb#s${id}`).forEach(vpPaint);
                 vpPaint(t);
                 if (ok && CONFIG.lookAlikeMarks && typeof laRepaintSoon === 'function') laRepaintSoon();

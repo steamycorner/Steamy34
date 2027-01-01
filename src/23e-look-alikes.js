@@ -1,9 +1,8 @@
     // ======================================================================
     //  (3.25, a Discord wish) Look-alikes - the same picture uploaded more
-    //  than once. Each thumbnail gets a small fingerprint (a "difference
-    //  hash": 64 bits of "is this spot brighter than the one to its right",
-    //  from a 9 × 8 grey copy). Two uploads of one picture give nearly the
-    //  same 64 bits even when one is bigger, re-saved or slightly cropped.
+    //  than once. Each thumbnail gets a small fingerprint ((3.39) made and
+    //  compared by the finder in 23m: smaller, re-saved, cropped or framed
+    //  copies are found, other versions are told apart).
     //  - Collections: "Find look-alikes" groups them, with each one's tag
     //    count and score, the best-tagged one marked - keep it, take the
     //    rest out (Undo).
@@ -13,11 +12,12 @@
     //  read rule34's pictures); only the fingerprints are kept, on this
     //  device. Nothing is sent anywhere.
     // ======================================================================
-    const LA_KEY = 'steamy34_lookalikes';
-    const LA_LIMIT = 30000;     // fingerprints kept (16 characters each)
-    const LA_GROUP = 6;         // at most this many of the 64 bits differ: the same picture
-    const LA_WARN = 5;          // a bit stricter for the download question
+    const LA_KEY = 'steamy34_la_prints';        // post → its fingerprints as text ('-': one colour all over)
+    const LA_OLD_KEY = 'steamy34_lookalikes';   // ((3.39) the small ones from before, see laUpgrade)
+    const LA_LIMIT = 30000;     // fingerprints kept (about 165 characters each)
+    const LA_ROUGH = 16;        // so few of the 256 bits apart: the same picture, also when nothing better can be looked at
     const LA_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="11" height="13" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-5"/></svg>';
+    const LA_CUT_CHARS = 121;   // … the first ones are the cut-outs' (11 × 11), then 43 for each fingerprint
     let laHashes = null, laSaveTimer = null;
 
     function laLoad() {
@@ -26,15 +26,22 @@
         }
         return laHashes;
     }
+    // (every new one goes into the search, too: 23f)
+    const laNewNow = new Set(); // (made on this page)
+    function laPut(id, text) { laLoad()[id] = text; laIdx.fresh.push(String(id)); }
     function laSave() {
         clearTimeout(laSaveTimer);
         laSaveTimer = setTimeout(() => {
             const h = laLoad();
+            // ((3.39) what another tab found meanwhile stays)
+            try { const now = GM_getValue(LA_KEY, {}); if (now && typeof now === 'object') Object.keys(now).forEach(k => { if (!h[k]) laPut(k, now[k]); }); } catch (e) {}
             const ids = Object.keys(h);
-            // ((3.29) what you downloaded goes last: old posts have the lowest numbers, and those went first)
+            // ((3.29) what you downloaded goes last: old posts have the lowest numbers, and those went first -
+            // (3.39) so did the ones you're just looking at)
             if (ids.length > LA_LIMIT) {
                 const dl = downloaded || loadDownloaded();
-                ids.filter(k => !dl[k]).concat(ids.filter(k => dl[k])).slice(0, ids.length - LA_LIMIT).forEach(k => delete h[k]);
+                const rank = k => (laNewNow.has(k) ? 2 : dl[k] ? 1 : 0);
+                [0, 1, 2].flatMap(r => ids.filter(k => rank(k) === r)).slice(0, ids.length - LA_LIMIT).forEach(k => delete h[k]);
             }
             try { GM_setValue(LA_KEY, h); } catch (e) {}
         }, 500);
@@ -63,83 +70,80 @@
         });
     }
 
-    // The fingerprint of one picture: 16 hex characters, '-' for a plain one
-    // (one colour all over - those would all look alike)
-    async function laHashBlob(blob) {
+    // A picture's file → its print (with the small picture itself), null: can't be read
+    async function laPrintBlob(blob) {
         let bmp;
         try { bmp = await createImageBitmap(blob); } catch (e) { return null; }
-        // first 72 × 64 (smooth), then each 8 × 8 block averaged → 9 × 8
-        const c = document.createElement('canvas');
-        c.width = 72; c.height = 64;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.imageSmoothingEnabled = true;
-        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
-        g.drawImage(bmp, 0, 0, 72, 64);
-        try { bmp.close(); } catch (e) {}
-        let d;
-        try { d = g.getImageData(0, 0, 72, 64).data; } catch (e) { return null; }
-        const lum = new Float64Array(72);
-        for (let y = 0; y < 64; y++) for (let x = 0; x < 72; x++) {
-            const i = (y * 72 + x) * 4;
-            lum[(y >> 3) * 9 + (x >> 3)] += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-        }
-        let hi = 0, lo = 0, ones = 0, spread = 0;
-        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-            const a = lum[y * 9 + x], b = lum[y * 9 + x + 1];
-            spread = Math.max(spread, Math.abs(a - b) / 64);
-            if (a > b) { const n = y * 8 + x; ones++; if (n < 32) hi |= 1 << n; else lo |= 1 << (n - 32); }
-        }
-        if (spread < 2) return '-';
-        return (hi >>> 0).toString(16).padStart(8, '0') + (lo >>> 0).toString(16).padStart(8, '0');
+        try { return laFinder.print(bmp); } catch (e) { return null; } finally { try { bmp.close(); } catch (e) {} }
+    }
+    // … as the text that's kept
+    const laPrintText = p => (p.sd < 6 ? '-' : laFinder.packCuts(p) + laFinder.pack(p.h));
+    // The last prints with their small pictures stay in memory for the closer look (23j); a post's
+    // thumbnail is loaded again when it's needed later
+    const laPics = new Map(), laPicWait = new Map(), LA_PICS = isPhoneLayout() ? 80 : 240;
+    function laPicKeep(id, p) {
+        laPics.delete(id); laPics.set(id, p);
+        if (laPics.size > LA_PICS) laPics.delete(laPics.keys().next().value);
+    }
+    function laPicOf(id, thumb, timeout) {
+        id = String(id);
+        if (laPics.has(id)) { const p = laPics.get(id); laPicKeep(id, p); return Promise.resolve(p); }
+        if (laPicWait.has(id)) return laPicWait.get(id);
+        const job = (async () => {
+            const url = laThumbUrl(thumb || laThumbsLoad()[id] || '');
+            const blob = url && await laFetch(url, timeout);
+            const p = blob && await laPrintBlob(blob);
+            if (p) laPicKeep(id, p);
+            return p || null;
+        })().catch(() => null).finally(() => laPicWait.delete(id));
+        laPicWait.set(id, job);
+        return job;
     }
 
     // The fingerprint of a post (kept), loading its thumbnail when it's new
     async function laHashOf(id, thumb, timeout) {
         const h = laLoad();
         if (id && h[id]) return h[id];
-        const url = laThumbUrl(thumb);
-        if (!url) return null;
-        const blob = await laFetch(url, timeout);
-        if (!blob) return null;
-        const v = await laHashBlob(blob);
-        if (v && id) { h[id] = v; laSave(); }
+        const p = await laPicOf(id, thumb, timeout);
+        if (!p) return null;
+        const v = laPrintText(p);
+        if (id && !h[id]) { laNewNow.add(String(id)); laPut(id, v); laSave(); }
         return v;
     }
 
-    function laBits(v) {
-        let n = v >>> 0;
-        n = n - ((n >>> 1) & 0x55555555);
-        n = (n & 0x33333333) + ((n >>> 2) & 0x33333333);
-        return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
-    }
-    function laParse(hex) {
-        if (!hex || hex === '-') return null;
-        const p = [parseInt(hex.slice(0, 8), 16) >>> 0, parseInt(hex.slice(8), 16) >>> 0];
-        const ones = laBits(p[0]) + laBits(p[1]);
-        p.weak = ones < 8 || ones > 56; // (a mostly plain picture - white background, a sketch: few bits say anything)
-        return p;
-    }
-    function laDist(a, b) { return laBits(a[0] ^ b[0]) + laBits(a[1] ^ b[1]); }
-    // the same picture? Plain ones have to match much closer
-    function laSame(a, b, max) { const d = laDist(a, b); return d <= (a.weak || b.weak ? Math.min(2, max) : max) ? d : -1; }
-
-    // items: [{ id, hash }] → groups (lists of items) of look-alikes, biggest first
-    function laGroups(items, max) {
-        const list = items.map(it => ({ it, p: laParse(it.hash) })).filter(x => x.p || laOwnSame(x.it.id).size);
-        const parent = list.map((_, i) => i);
-        const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
-        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-            if (laOwnSame(list[i].it.id).has(String(list[j].it.id)) || list[i].p && list[j].p && laSame(list[i].p, list[j].p, max) >= 0 && laVarOf(laPairKey(String(list[i].it.id), String(list[j].it.id))) !== 0) { const a = find(i), b = find(j); if (a !== b) parent[b] = a; } // ((3.28) not a variant)
+    // (3.39) The fingerprints from before can't be compared with the new ones. Most posts get
+    // theirs again while you browse; what you downloaded or collected is done here, quietly: one
+    // small thumbnail a second, going on where it stopped. The old list is the to-do list.
+    async function laUpgrade() {
+        if (!CONFIG.lookAlikeWarn && !CONFIG.lookAlikeMarks) return;
+        let old = null;
+        try { old = GM_getValue(LA_OLD_KEY, null); } catch (e) {}
+        if (!old || typeof old !== 'object') return;
+        const pics = Object.assign({}, laThumbsLoad(), getDlThumbs()), mine = laHaveSet();
+        getCollections().forEach(c => c.posts.forEach(p => { if (p.thumb && !pics[p.id]) pics[p.id] = p.thumb; }));
+        const todo = Object.keys(old).filter(id => mine.has(id) && !laLoad()[id] && laThumbUrl(pics[id])).sort((a, b) => a - b);
+        const keep = () => { try { if (todo.length) GM_setValue(LA_OLD_KEY, Object.fromEntries(todo.map(id => [id, 1]))); else GM_deleteValue(LA_OLD_KEY); } catch (e) {} };
+        keep();
+        for (let n = 1; todo.length; n++) {
+            while (document.hidden || cloudflarePaused() || vpSaveData()) await pause(5000);
+            const id = todo.pop();
+            await laHashOf(id, pics[id]).catch(() => null);
+            if (n % 20 === 0 || !todo.length) keep();
+            await pause(1000);
         }
+    }
+    setTimeout(() => laUpgrade().catch(() => {}), 20000);
+
+    // items: [{ id }], pairs: the pairs that are the same picture ("a|b") → groups (lists of items), biggest first
+    function laGroups(items, same) {
+        const at = new Map(items.map((it, i) => [String(it.id), i])), parent = items.map((_, i) => i);
+        const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+        const tie = (a, b) => { if (at.has(a) && at.has(b)) { const x = find(at.get(a)), y = find(at.get(b)); if (x !== y) parent[y] = x; } };
+        same.forEach(([a, b]) => tie(a, b));
+        items.forEach(it => laOwnSame(it.id).forEach(k => tie(String(it.id), k)));
         const by = new Map();
-        list.forEach((x, i) => { const r = find(i); if (!by.has(r)) by.set(r, []); by.get(r).push(x); });
-        return Array.from(by.values()).filter(g => g.length > 1).map(g => {
-            let far = 0;
-            g.forEach(a => g.forEach(b => { if (a.p && b.p) far = Math.max(far, laDist(a.p, b.p)); }));
-            const out = g.map(x => x.it);
-            out.far = far;
-            return out;
-        }).sort((a, b) => b.length - a.length);
+        items.forEach((it, i) => { const r = find(i); if (!by.has(r)) by.set(r, []); by.get(r).push(it); });
+        return Array.from(by.values()).filter(g => g.length > 1).sort((a, b) => b.length - a.length);
     }
 
     // Tag count and score from the tags a post was saved with
@@ -172,6 +176,7 @@
             return Array.from(byId.values());
         }
 
+        let same = []; // the pairs that are the same picture
         async function scan() {
             job.stop = false; // ((3.33.2) a new look isn't "stopped early" because the last one was)
             const posts = gather();
@@ -207,18 +212,24 @@
             if (!w.overlay.isConnected) return;
             posts.forEach(p => { p.hash = h[p.id] || ''; });
             // (3.28) the finer check for each pair that looks alike: a variant isn't the same picture
-            const parsed = posts.map(p => laParse(p.hash)), pairs = [], hints = {};
+            const hints = {}, ids = new Set(posts.map(p => String(p.id))), pairs = new Map();
             posts.forEach(p => { if (p.thumb) hints[String(p.id)] = p.thumb; });
-            for (let i = 0; i < posts.length; i++) for (let j = i + 1; j < posts.length; j++)
-                if (parsed[i] && parsed[j] && laSame(parsed[i], parsed[j], LA_GROUP) >= 0) pairs.push([String(posts[i].id), String(posts[j].id)]);
-            if (pairs.length) { text.textContent = 'Checking the details…'; await laVerdictsFor(pairs, hints, () => job.stop || !w.overlay.isConnected); }
+            text.textContent = 'Comparing…';
+            for (const p of posts) {
+                if (!w.overlay.isConnected) return;
+                await laSearchSlow(String(p.id));
+                laNear(String(p.id)).forEach(x => { if (ids.has(x.id)) pairs.set(laPairKey(String(p.id), x.id), x); });
+            }
+            const list = Array.from(pairs.keys(), k => k.split('|'));
+            if (list.length) { text.textContent = 'Checking the details…'; await laVerdictsFor(list, hints, () => job.stop || !w.overlay.isConnected); }
             if (!w.overlay.isConnected) return;
+            same = list.filter(([a, b]) => laSays(a, b, pairs.get(a + '|' + b).d) === 1);
             render(posts, { stopped: job.stop, failed, noThumb: posts.filter(p => !p.thumb && !h[p.id]).length });
         }
 
         function render(posts, info) {
             w.body.replaceChildren();
-            const groups = laGroups(posts, LA_GROUP);
+            const groups = laGroups(posts, same);
             const head = document.createElement('div');
             head.className = 's34-la-head';
             const looked = posts.filter(p => p.hash).length;
@@ -252,7 +263,7 @@
             const top = document.createElement('div');
             top.className = 's34-la-gtop';
             const t = document.createElement('b');
-            t.textContent = `${g.length} uploads` + (g.far <= 2 ? ' of the same picture' : ' that look the same');
+            t.textContent = `${g.length} uploads of the same picture`;
             const keep = document.createElement('button');
             keep.type = 'button';
             keep.className = 's34-btn s34-la-keep';
@@ -362,23 +373,19 @@
     // Waits at most ~2.5 s for this post's picture; slower: no question.
     async function lookAlikeDownloaded(id, thumbSrc) {
         if (!CONFIG.lookAlikeWarn || !CONFIG.trackDownloads || !thumbSrc) return null;
-        const h = laLoad();
         const dl = (downloaded || loadDownloaded());
         // (3.37) you said yourself it's the same as one you have
         const told = Array.from(laOwnSame(id)).find(k => dl[k] && laBetterOf(k) !== String(id));
         if (told) { let thumb = ''; try { thumb = getDlThumbs()[told] || ''; } catch (e) {} return { id: told, dist: 0, thumb }; }
-        const have = Object.keys(dl).filter(k => k !== String(id) && h[k] && h[k] !== '-' && laBetterOf(k) !== String(id));
-        if (!have.length) return null;
-        const mine = laParse(await Promise.race([laHashOf(id, thumbSrc, 2500), new Promise(r => setTimeout(() => r(null), 2600))]));
-        if (!mine) return null;
+        const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+        if (!(await within(laHashOf(id, thumbSrc, 2500), 2600))) return null;
+        laSearch(String(id));
+        const near = laNear(String(id)).filter(x => dl[x.id] && laBetterOf(x.id) !== String(id));
         let best = null;
-        const near = [];
-        have.forEach(k => { const d = laSame(mine, laParse(h[k]), LA_WARN); if (d >= 0) near.push({ id: k, dist: d }); });
-        near.sort((a, b) => a.dist - b.dist);
         // (3.28) a variant of what you have (futa version, other clothes …) doesn't ask
-        for (const c of near.slice(0, 3)) {
-            const v = await Promise.race([laVerdict(id, c.id, { [String(id)]: thumbSrc }), new Promise(r => setTimeout(() => r(null), 2500))]);
-            if (v !== 0) { best = c; break; }
+        for (const c of near.slice(0, 4)) {
+            await within(laVerdict(id, c.id, { [String(id)]: thumbSrc }).catch(() => null), 2500);
+            if (laSays(id, c.id, c.d) === 1) { best = { id: c.id, dist: c.d }; break; }
         }
         if (best) { try { best.thumb = getDlThumbs()[best.id] || ''; } catch (e) { best.thumb = ''; } }
         return best;

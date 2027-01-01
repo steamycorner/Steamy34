@@ -211,7 +211,7 @@
         const st = popupState;
         if (!st) return;
         const all = popupTagList(st);
-        let hit = st.blockShown ? [] : blockedTagsOf(all);
+        let hit = st.blockShown ? [] : poolHits(blockedTagsOf(all), st.thumb);
         // (Beta 3.10) a soft-blocked thumbnail you already uncovered: only other tags cover it
         if (hit.length && st.thumb && st.thumb.classList.contains('s34-bl-unblur')) { const soft = getSoftTags(); hit = hit.filter(t => !soft.has(t)); }
         const stage = st.overlay.querySelector('.s34-pv-stage');

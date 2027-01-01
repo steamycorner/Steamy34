@@ -214,6 +214,16 @@
     // ADDING A VERSION: put it on top here and update @version + the
     // console line at the end of the file.
     const CHANGELOG = [
+        { v: 'Beta 3.39', date: '2027-01-01', notify: true, items: [
+            'Look-alikes are rebuilt from the ground up. The same upload is found when it is smaller, saved again, cropped, brighter, or has a border or a watermark.',
+            'Videos: the same video is found with or without sound, in another size, as a webm, with the start cut off or an intro in front. steamy34 looks at frames from its whole length now, not only the first seconds, and reads less for it: about 0.4 MB per video, a few MB more when two look alike.',
+            'New mark ◐: other versions of a picture or video (other clothes, a text, one part changed). They are never greyed out and count as new. "View look-alikes" lists them under "Other versions". Don\'t want it? Settings → Downloads → "Mark other versions too".',
+            'A wrong version? "✓ The same" in View look-alikes puts it right.',
+            'Your own answers and ★ stay. steamy34 looks at the pictures once more, so the marks come back while you browse; your downloads and collections are done quietly in the background.'
+        ] },
+        { v: 'Beta 3.38.1', date: '2026-12-31', notify: false, items: [
+            'Pools: a line on top says how many of its posts your blacklist hides. "Show them" shows them in that pool and is remembered for it – everywhere else they stay hidden.'
+        ] },
         { v: 'Beta 3.38', date: '2026-12-30', notify: true, items: [
             '♥, download, collection and "viewed" right on the posts of the start page and the Following window (G), without opening them. On a phone: hold a post.',
             'Collections, Stats, Blacklist and Downloads have their buttons on the start page now.',

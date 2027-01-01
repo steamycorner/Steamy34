@@ -6,6 +6,10 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 
 > **About the code.** steamy34 is designed by steamycorner, a designer (web design, corporate identity, 3D) rather than a programmer. The code is written with AI (Claude), and bug fixes are made the same way, so mistakes are possible. Each version is tested before release. Problems can be reported on Discord or in the Feedback tab.
 
+> **New in Beta 3.39: look-alikes, rebuilt.** The same upload is found when it's smaller, cropped, framed or saved again – and the same video with or without sound, in another size, or with the start cut off. Other versions (other clothes, a text, one part changed) get their own ◐ mark.
+>
+> **New in 3.38.1: pools.** A line on top of a pool says how many of its posts your blacklist hides, and "Show them" shows them in that pool only.
+>
 > **New in Beta 3.38: less clicking.** ♥, download, collection and "viewed" sit right on the posts of the start page and the Following window. Collections, Stats, Blacklist and Downloads have buttons on the start page. Compare has a volume slider, and in View look-alikes a click on a picture opens it. The length of a video no longer goes away under the mouse.
 >
 > **New in Beta 3.37: compare any two posts.** Press Q, tick two and click "⇆ Compare". Say "The same picture" and both get the ≈ mark, also when steamy34 didn't see it itself. "★ Better" marks the version you'd rather have, and downloading the other one offers it. Two videos no longer freeze in Compare, and the "keeps freezing" message only comes for freezes you can feel.
@@ -94,7 +98,7 @@ An all-in-one upgrade for rule34.xxx: a cleaner look, a popup viewer, a much eas
 - Hides viewed, downloaded or **collected** posts if you like – or greys them out in place; a post you open never jumps away
 - Collections: your own folders of posts – optionally on all your devices (their posts are favourited too, so they're on your phone). With one collection (or "the one used last") the button saves straight away. **Watch later** is ready-made; **"Out once downloaded"** takes posts out when you download them
 - Collection tools: search, shuffle, pick a cover, sort the posts or drag them into your own order, add a note, find deleted posts (with your API key)
-- **Look-alikes:** the same picture or video uploaded again gets a ≈ mark – click it for every upload, oldest first. Grey them out if you like, find them in your collections and keep the best-tagged one; downloading one you already have asks first. Compared on your device, nothing is sent anywhere
+- **Look-alikes:** the same picture or video uploaded again gets a ≈ mark, another version of it (other clothes, a text …) a ◐ – click it for every upload, oldest first. Grey them out if you like, find them in your collections and keep the best-tagged one; downloading one you already have asks first. Compared on your device, nothing is sent anywhere
 - **Import saved posts** from another app or site into a collection (a .json export or a list of links)
 - **Search and shuffle your favourites** – on your favourites page, by tags or post number
 - **Batch select** (Q): tick posts, then download them, put them into a collection or – on your favourites page – unfavourite them in one go. Also on other people's favourites pages (since 3.27.3). The ♥ / 👁 / ⬇ on a ticked thumbnail work for every ticked post

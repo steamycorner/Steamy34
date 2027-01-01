@@ -40,9 +40,10 @@ All parts share one scope (the script is one big function), so a part can use an
 | `26b-following-popup` | The Following window: circles, header, grid of the newest posts (G) |
 | `26c-home` | Home: rule34's start page in two columns (search, continue, recent, following) |
 | `15b-sharp-thumbs` | (3.34.1) Phones: rule34's medium picture on top of the thumbnail for posts on screen |
-| `23j-look-alike-detail` | (3.28) Look-alikes: the finer colour check per pair (variants aren't the same), your own answers teach it |
+| `23m-look-alike-finder` | (3.39) **The look-alike matcher itself, on its own**: needs nothing from steamy34, only a browser – use it elsewhere if you like (how: the top of the file; same license). Fingerprints, lining two pictures up, an mp4's index, single frames of a video, the verdict: the same, another version, something else |
+| `23j-look-alike-detail` | (3.28, 3.39) Look-alikes: what the matcher says per pair is kept, your own answers win and teach it |
 | `23k-look-alike-compare` | (3.28) Compare two posts: slider / side by side, videos in sync, sound waveforms, your answer |
-| `23i-video-probe` | (3.28) Videos: length on the ▶ VID label and frames for look-alikes, read from the start of the file (a range) once per video |
+| `23i-video-probe` | (3.28, 3.39) Videos: length on the ▶ VID label and frames for look-alikes, read in small parts of the file (ranges) once per video |
 | `26o-phone-feed` | (3.28) Phones: the ▶ Feed – one post per screen, swipe up |
 | `26d-account` | My Account as tiles, Options in groups; rule34's theme / video server / suggestion settings |
 | `27-phone-start` | Phone menu, start-up (`init`), the logo, end of the main function |

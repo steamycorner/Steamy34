@@ -178,7 +178,7 @@
     // (3.33.1) Blocked stays blocked, here too: blacklisted or muted posts aren't in
     // the feed, "blur, with Show" ones are covered, as in the popup
     function feedBlock(thumb) {
-        const hit = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb));
+        const hit = poolHits(blockedTagsOf(thumb._s34Tags || thumbTagList(thumb)), thumb);
         return { hit, mode: blockModeOf(hit) };
     }
     function feedCover(x, hit) {
@@ -462,7 +462,8 @@
 
         // look-alikes
         const la = typeof laMatchesOf === 'function' && CONFIG.lookAlikeMarks ? laMatchesOf(x.id) : [];
-        if (la.length) { const b = sh.appendChild(add('button', 's34-fs-la', '≈ ' + la.length + ' look-alike' + (la.length === 1 ? '' : 's'))); b.type = 'button'; b.dataset.fd = 'la'; }
+        const vers = typeof laVersionsOf === 'function' && CONFIG.lookAlikeMarks ? laVersionsOf(x.id) : []; // (3.39)
+        if (la.length || vers.length) { const b = sh.appendChild(add('button', 's34-fs-la', [la.length ? '≈ ' + la.length + ' look-alike' + (la.length === 1 ? '' : 's') : '', vers.length ? '◐ ' + vers.length + ' version' + (vers.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · '))); b.type = 'button'; b.dataset.fd = 'la'; }
 
         // the tags, by kind; a tap searches for it
         const groups = [['artist', 'Artists'], ['character', 'Characters'], ['copyright', 'From'], ['general', 'Tags'], ['metadata', 'Meta']];

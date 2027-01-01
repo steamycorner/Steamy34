@@ -101,7 +101,7 @@
         const check = img => {
             const thumb = img.closest('span.thumb');
             if (!thumb || thumb.classList.contains('s34-bl-hidden')) return;
-            const hit = blockedTagsOf(thumbTags(img).trim(), extra);
+            const hit = poolHits(blockedTagsOf(thumbTags(img).trim(), extra), thumb);
             const mode = blockModeOf(hit);
             if (mode === 'hide') thumb.classList.add('s34-bl-hidden');
             else if (mode === 'soft') markSoft(thumb, hit);

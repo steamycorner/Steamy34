@@ -401,7 +401,7 @@
         const blocked = blockedTagSet();
         const ctx = tagBarContext();
         (thumbs || document.querySelectorAll('.image-list span.thumb')).forEach(thumb => {
-            const hits = blockedTagsOf(thumb._s34Tags || thumbTagList(thumb), blocked);
+            const hits = poolHits(blockedTagsOf(thumb._s34Tags || thumbTagList(thumb), blocked), thumb);
             let label = thumb.querySelector('.s34-bl-label');
 
             // (Beta 3.10) only soft-blocked tags: blurred with Show, also when it was hidden before
@@ -433,6 +433,7 @@
             if (thumb.dataset.s34Tagbar) renderTagBar(thumb, ctx); // update chip states (only if changed)
         });
         if (thumbs) return;
+        renderPoolLine(); // (3.38.1)
         if (popupState) renderPopupTags(); // popup viewer shows the same states
         if (feedState) feedRecheck(); // (3.33.1) and the phone feed
     }

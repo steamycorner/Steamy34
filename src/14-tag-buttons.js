@@ -130,6 +130,73 @@
             .map(t => unescapeHtml(String(t)).toLowerCase()).filter(t => t && s.has(t))));
     }
 
+    // (3.38.1, a Sleazy Fork wish) A pool is a set somebody put together: a line
+    // on top says how many of its posts the blacklist hides, "Show them" shows
+    // them - in this pool only, remembered for it. Its posts also open without
+    // the cover then (popup, phone feed, the post page while its address still
+    // names the pool). "Blur, with Show" tags stay blurred; everything outside
+    // the pool's own list (Following, Collections …) stays as strict as ever.
+    const POOL_SHOW_KEY = 'steamy34_pool_show'; // { pool number: when }
+    const poolHere = /^\d+$/.test(params.get(isPostView ? 'pool_id' : 'id') || '') && (isPostView || (params.get('page') === 'pool' && params.get('s') === 'show'))
+        ? params.get(isPostView ? 'pool_id' : 'id') : '';
+    let poolShowOn = null;
+    function poolShows() {
+        if (!poolHere) return false;
+        if (poolShowOn === null) { try { poolShowOn = !!(GM_getValue(POOL_SHOW_KEY, {}) || {})[poolHere]; } catch (e) { poolShowOn = false; } }
+        return poolShowOn;
+    }
+    function setPoolShows(on) {
+        poolShowOn = on;
+        try {
+            const all = Object.assign({}, GM_getValue(POOL_SHOW_KEY, {}) || {});
+            if (on) all[poolHere] = Date.now(); else delete all[poolHere];
+            const ids = Object.keys(all);
+            if (ids.length > 500) ids.sort((a, b) => all[a] - all[b]).slice(0, ids.length - 500).forEach(k => delete all[k]);
+            GM_setValue(POOL_SHOW_KEY, all);
+        } catch (e) {}
+    }
+    // The blacklisted tags that still count for a post. thumb: its thumbnail
+    // (only the pool's own list is let off), true: the post page itself
+    function poolHits(hit, thumb) {
+        if (!hit.length || !poolShows()) return hit;
+        if (thumb !== true && !(thumb && thumb.closest && thumb.closest('#pool-show'))) return hit;
+        const soft = getSoftTags(), mutes = getMutes();
+        return hit.filter(t => soft.has(t) && !(t in mutes));
+    }
+    function renderPoolLine() {
+        const box = !isPostView && poolHere && document.querySelector('#pool-show');
+        if (!box) return;
+        const set = blockedTagSet(), mutes = getMutes();
+        const n = Array.from(box.querySelectorAll('span.thumb')).filter(t => blockModeOf(blockedTagsOf(t._s34Tags || thumbTagList(t), set), mutes) === 'hide').length;
+        let line = box.querySelector('.s34-pool-line');
+        if (!n) { if (line) line.remove(); return; }
+        if (!line) {
+            line = document.createElement('div');
+            line.className = 's34-pool-line';
+            line.innerHTML = '<span></span><button type="button"></button>';
+            line.querySelector('button').addEventListener('click', () => { setPoolShows(!poolShows()); applyPoolShow(); });
+            const list = box.querySelector('.image-list');
+            if (list) list.before(line); else box.prepend(line);
+        }
+        const on = poolShows(), posts = n === 1 ? '1 post' : n + ' posts';
+        line.classList.toggle('s34-on', on);
+        line.querySelector('span').textContent = on ? posts + ' with blacklisted tags, shown in this pool' : posts + ' hidden by your blacklist';
+        line.querySelector('button').textContent = on ? (n === 1 ? 'Hide it' : 'Hide them') : (n === 1 ? 'Show it' : 'Show them');
+    }
+    function applyPoolShow() {
+        const set = blockedTagSet(), mutes = getMutes();
+        document.querySelectorAll('#pool-show span.thumb').forEach(t => {
+            const hit = poolHits(blockedTagsOf(t._s34Tags || thumbTagList(t), set), t), mode = blockModeOf(hit, mutes);
+            t.classList.toggle('s34-bl-hidden', mode === 'hide');
+            if (mode === 'soft') { markSoft(t, hit); return; }
+            t.classList.remove('s34-bl-marked', 's34-bl-soft', 's34-bl-unblur');
+            const label = t.querySelector('.s34-bl-label');
+            if (label) label.remove();
+        });
+        renderPoolLine();
+    }
+    if (poolHere && !isPostView) onReady(() => setTimeout(() => { try { renderPoolLine(); } catch (e) { console.warn('[steamy34] Pool line:', e); } }, 0));
+
     // (read very often while rendering: the merged list is kept until the
     // cookie or the stored list changes)
     let blMergeKey = null, blMergeFull = null, blMergeList = [];

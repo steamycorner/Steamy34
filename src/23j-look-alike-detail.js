@@ -1,33 +1,23 @@
     // ======================================================================
-    //  (3.28, from the user) Look-alikes: variants aren't the same picture
-    //  The fingerprint (23e) is a rough 8 × 8 light / dark pattern, so a futa
-    //  version or other clothes - the same drawing, changed in one part - came
-    //  out "the same". Two posts that look alike now get a second, finer look:
-    //  a 12 × 12 grid of colours. Re-uploads differ nowhere (only compression);
-    //  a variant differs clearly in a few spots. Videos: frames taken at the
-    //  same moment are compared, most of them decide.
-    //  (3.34) Pictures get a better ruler: 24 × 24 spots, brightness and colour
-    //  strength evened out first, a small crop or border allowed for, and only
-    //  the biggest clump of different spots counts. So a brighter or slightly
-    //  cropped copy is "the same", and one small changed part is a variant.
-    //  Frames of videos keep the 12 × 12 grid (a better one would mean loading
-    //  3 MB of every known video again).
-    //  What the finer look measured per pair is kept (steamy34_la_vd2), so the
-    //  line between "same" and "variant" can move later: (F21) your own
-    //  "Same picture" / "Alternative version" / "Not a look-alike" marks
-    //  (steamy34_la_user) win for their pair, and teach where that line is.
+    //  (3.28, from the user) Look-alikes: the closer look at a pair
+    //  The fingerprints (23e, 23i) only say which posts might belong together.
+    //  (3.39) The finder (23m) then lays one picture on the other, or the same
+    //  moments of two videos, and measures what still differs: nothing - the
+    //  same picture (1); a part of it - another version (0): other clothes, a
+    //  futa version, a text; else something different (-1).
+    //  What it measured per pair is kept (steamy34_la_vd3), so the line between
+    //  "same" and "version" can move later: (F21) your own "Same picture" /
+    //  "Alternative version" / "Not a look-alike" marks (steamy34_la_user) win
+    //  for their pair, and teach where that line is.
     // ======================================================================
-    const LA_DET_KEY = 'steamy34_la_pics';     // post → its thumbnail, 32 × 32 (only posts that had a look-alike)
-    const LA_VAR_KEY = 'steamy34_la_vd2';      // "a|b" → the measured differences (one per frame pair; pictures: one)
+    const LA_VAR_KEY = 'steamy34_la_vd3';      // "a|b" → [clump, clump on the finer grid, share of different spots, bits apart, kind]
+    //   kind: 0 two pictures, 1 two videos, 2 one of each (never more than a version), 3 two videos, only by their thumbnails
     const LA_USER_KEY = 'steamy34_la_user';    // "a|b" → your mark: 1 the same picture, 0 a variant / not a look-alike
-    const VP_DET_KEY = 'steamy34_videodetail'; // video → colour grids of its frames (lined up with its frame times)
     const LA_DET_MAX = 2;                      // the biggest clump of different spots that is still "the same picture"
-    const LA_PIC = 32, LA_CELLS = 24;          // the kept picture, and the grid it is compared with
-    const LA_SPOT = 60;                        // a spot differs: red, green and blue together, of 765
-    const LA_TRIES = [1, 0.97, 0.94, 0.9];     // how much of one picture is compared with the whole other one (crops, borders)
+    const LA_LOOK_MAX = isPhoneLayout() ? 80e6 : 400e6; // (bytes of video for closer looks, per page)
     const laStores = {};
-    // (3.34) What the old ruler measured means something else now: not kept. Your answers stay.
-    try { ['steamy34_la_detail', 'steamy34_la_vd'].forEach(k => { if (GM_getValue(k, null) !== null) GM_deleteValue(k); }); } catch (e) {}
+    // (3.39) What the older rulers measured means something else now: not kept. Your answers stay.
+    try { ['steamy34_la_detail', 'steamy34_la_vd', 'steamy34_la_vd2', 'steamy34_la_pics', 'steamy34_videodetail'].forEach(k => { if (GM_getValue(k, null) !== null) GM_deleteValue(k); }); } catch (e) {}
     function laStore(key) {
         if (!laStores[key]) { let v = {}; try { v = GM_getValue(key, {}) || {}; } catch (e) {} laStores[key] = { v: v && typeof v === 'object' ? v : {}, timer: null }; }
         return laStores[key].v;
@@ -55,9 +45,8 @@
         const u = laUserLoad(), m = laVarLoad(), samples = [];
         for (const k in u) {
             const d = m[k];
-            if (!Array.isArray(d) || !d.length) continue;
-            const s = d.slice().sort((a, b) => a - b);
-            samples.push({ d: s[Math.floor((s.length - 1) / 2)], same: u[k] === 1 });
+            if (!Array.isArray(d)) continue;
+            samples.push({ d: d[4] === 1 ? d[0] - 1 : Math.max(d[0], Math.ceil(d[1] / 8)), same: u[k] === 1 }); // (see sayPicture / sayVideo in 23m)
         }
         let best = LA_DET_MAX, err = Infinity;
         for (let t = 0; t <= 8; t++) {
@@ -66,26 +55,33 @@
         }
         return (laDetMaxCache = best);
     }
-    // 1 same, 0 variant, undefined not measured yet
+    // 1 same, 0 version, -1 something else, undefined not measured yet
     function laVarOf(key) {
-        const u = laUserLoad();
-        if (key in u) return u[key];
+        const u = laUserLoad(), not = laNotLoad()[key];
+        if (key in u) return u[key] === 1 ? 1 : not ? -1 : 0;
+        if (not) return -1;
         const d = laVarLoad()[key];
         if (!Array.isArray(d)) return undefined;
-        if (!d.length) return 1;
-        const t = laDetMax(), same = d.filter(x => x <= t).length;
-        return d.length - same > same ? 0 : 1;
+        const m = { c: d[0], f: d[1], all: d[2], h: d[3] }, line = laDetMax();
+        const v = d[4] === 1 ? laFinder.sayVideo(m, line) : laFinder.sayPicture(m, line);
+        return d[4] === 2 ? Math.min(0, v) : v;
     }
-    // (3.37) The posts you said are the same picture as this one
+    // … and when a pair couldn't be measured (a picture didn't load): nearly equal fingerprints count
+    function laSays(a, b, d) {
+        a = String(a); b = String(b);
+        const v = laVarOf(laPairKey(a, b));
+        return v !== undefined ? v : d > LA_ROUGH ? -1 : laIsVideo(a) !== laIsVideo(b) ? 0 : 1;
+    }
+    // (3.37) The posts you said are the same picture as this one ((3.39) say = 0: another version of it)
     let laOwnMap = null;
     const LA_NONE = new Set();
-    function laOwnSame(id) {
+    function laOwnSame(id, say = 1) {
         if (!laOwnMap) {
             laOwnMap = new Map();
-            const u = laUserLoad(), add = (a, b) => { if (!laOwnMap.has(a)) laOwnMap.set(a, new Set()); laOwnMap.get(a).add(b); };
-            for (const k in u) if (u[k] === 1) { const [a, b] = k.split('|'); if (a && b) { add(a, b); add(b, a); } }
+            const u = laUserLoad(), not = laNotLoad(), add = (a, b) => { if (!laOwnMap.has(a)) laOwnMap.set(a, new Set()); laOwnMap.get(a).add(b); };
+            for (const k in u) { if (not[k] && u[k] !== 1) continue; const s = u[k] === 1 ? '1:' : '0:', [a, b] = k.split('|'); if (a && b) { add(s + a, b); add(s + b, a); } }
         }
-        return laOwnMap.get(String(id)) || LA_NONE;
+        return laOwnMap.get(say + ':' + id) || LA_NONE;
     }
     // (3.37, a Discord wish) "★ Better": the one of two versions you'd rather have
     // (the one with sound, the bigger one …). Kept as: the other post → the better one
@@ -156,236 +152,87 @@
         if (!Array.isArray(laVarLoad()[key])) laMeasure(a, b).catch(() => {});
         if (typeof laRepaintSoon === 'function') laRepaintSoon();
     }
-    const vpDetLoad = () => laStore(VP_DET_KEY);
-    function vpDetSet(id, grids) { vpDetLoad()[id] = grids; laStoreSave(VP_DET_KEY, 1500, id); }
 
-    // A picture (blob) → 32 × 32 dots, one character each (5 bits of red, green and blue)
-    async function laPicBlob(src) {
-        let bmp;
-        try { bmp = await createImageBitmap(src); } catch (e) { return null; }
-        const S = LA_PIC, F = 3, c = document.createElement('canvas'); // (drawn 3 times as big, then averaged: the same in every browser)
-        c.width = c.height = S * F;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.imageSmoothingEnabled = true;
-        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
-        g.drawImage(bmp, 0, 0, S * F, S * F);
-        try { bmp.close(); } catch (e) {}
-        let d;
-        try { d = g.getImageData(0, 0, S * F, S * F).data; } catch (e) { return null; }
-        let out = '';
-        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-            let v = 0;
-            for (let q = 0; q < 3; q++) {
-                let sum = 0;
-                for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) sum += d[((y * F + j) * S * F + x * F + i) * 4 + q];
-                v = v * 32 + Math.round(sum / (F * F) / 255 * 31);
-            }
-            out += String.fromCharCode(0x4E00 + v);
-        }
-        return out;
+    // ---- Measuring ----
+    const laKind = (a, b) => { const x = laIsVideo(a), y = laIsVideo(b); return x && y ? 1 : x !== y ? 2 : 0; };
+    // Two videos: null = their files can't be compared (now)
+    async function laMeasureVideos(a, b) {
+        const ra = laVidLoad()[a], rb = laVidLoad()[b];
+        if (ra && rb && ra.i && ra.i === rb.i) return { c: 0, f: 0, all: 0, h: 0 }; // (the same video track: one may have no sound)
+        if (vpSaveData() || vpTraffic > LA_LOOK_MAX || Date.now() < vpRest) return null;
+        const x = await laVidAgain(a), y = x && await laVidAgain(b);
+        if (!y) return null;
+        const shifts = laFinder.likely(x, y);
+        return laFinder.closer(x, y, shifts.length ? shifts : laFinder.shiftsFor(x, y));
     }
-    // … and back, ready to compare: { s: the sums, g: its grids }
-    function laPicOpen(str) {
-        const px = new Float32Array(LA_PIC * LA_PIC * 3);
-        for (let i = 0; i < LA_PIC * LA_PIC; i++) {
-            const v = str.charCodeAt(i) - 0x4E00;
-            px[i * 3] = (v >> 10) * 255 / 31; px[i * 3 + 1] = ((v >> 5) & 31) * 255 / 31; px[i * 3 + 2] = (v & 31) * 255 / 31;
-        }
-        return { s: laSums(px), g: [] };
-    }
-    // The same picture as a video frame's grid (12 × 12), to compare it with one
-    function laPicOld(p) {
-        const g = laGrid(p.s, 1, 12);
-        let out = '';
-        for (let k = 0; k < g.length; k++) out += Math.min(15, Math.round(g[k] / 16)).toString(16);
-        return out;
-    }
-    // A small picture (S x S, r g b bytes) with running sums: the average colour of any
-    // rectangle of it is then a handful of additions (also with borders in the middle of a dot)
-    function laSums(px) {
-        const S = LA_PIC, W = S + 1, t = new Float64Array(W * W * 3);
-        for (let y = 0; y < S; y++) for (let q = 0; q < 3; q++) {
-            let row = 0;
-            for (let x = 0; x < S; x++) { row += px[(y * S + x) * 3 + q]; t[((y + 1) * W + x + 1) * 3 + q] = t[(y * W + x + 1) * 3 + q] + row; }
-        }
-        return t;
-    }
-    // G x G average colours of the picture's middle (z = 1: all of it, 0.9: without the outer 5% on each side)
-    function laGrid(sums, z, G) {
-        const S = LA_PIC, W = S + 1, side = S * z, step = side / G, o = (S - side) / 2;
-        const out = new Float32Array(G * G * 3), rows = new Float64Array((G + 1) * (G + 1) * 3);
-        for (let j = 0; j <= G; j++) {
-            const y = Math.min(S, o + j * step), y0 = Math.min(S - 1, Math.floor(y)), fy = y - y0;
-            for (let i = 0; i <= G; i++) {
-                const x = Math.min(S, o + i * step), x0 = Math.min(S - 1, Math.floor(x)), fx = x - x0;
-                const a = (y0 * W + x0) * 3, b = a + 3, c = a + W * 3, d = c + 3, r = (j * (G + 1) + i) * 3;
-                for (let q = 0; q < 3; q++) rows[r + q] = (sums[a + q] * (1 - fx) + sums[b + q] * fx) * (1 - fy) + (sums[c + q] * (1 - fx) + sums[d + q] * fx) * fy;
-            }
-        }
-        const area = step * step, L = (G + 1) * 3;
-        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) for (let q = 0; q < 3; q++) {
-            const r = (j * (G + 1) + i) * 3 + q;
-            out[(j * G + i) * 3 + q] = (rows[r + L + 3] - rows[r + L] - rows[r + 3] + rows[r]) / area;
-        }
-        return out;
-    }
-    // Two grids: brightness and colour strength evened out first (spots that differ a lot
-    // hardly count for that), then the biggest clump of clearly different spots
-    function laClump(a, b) {
-        const G = LA_CELLS, n = G * G, off = new Float32Array(n), w = new Float32Array(n);
-        for (let q = 0; q < 3; q++) {
-            let k = 1, add = 0;
-            w.fill(1);
-            for (let it = 0; it < 6; it++) {
-                let sw = 0, ma = 0, mb = 0, xx = 0, xy = 0;
-                for (let i = 0; i < n; i++) { sw += w[i]; ma += w[i] * a[i * 3 + q]; mb += w[i] * b[i * 3 + q]; }
-                ma /= sw; mb /= sw;
-                for (let i = 0; i < n; i++) { const u = a[i * 3 + q] - ma; xx += w[i] * u * u; xy += w[i] * u * (b[i * 3 + q] - mb); }
-                k = xx > 1 ? Math.min(1.6, Math.max(0.6, xy / xx)) : 1;
-                add = mb - k * ma;
-                for (let i = 0; i < n; i++) { const e = Math.abs(b[i * 3 + q] - (k * a[i * 3 + q] + add)); w[i] = e < 10 ? 1 : 10 / e; }
-            }
-            for (let i = 0; i < n; i++) off[i] += Math.abs(b[i * 3 + q] - Math.max(0, Math.min(255, k * a[i * 3 + q] + add)));
-        }
-        const todo = [];
-        let best = 0;
-        for (let i = 0; i < n; i++) {
-            if (off[i] <= LA_SPOT) continue;
-            let size = 0;
-            todo.push(i); off[i] = 0;
-            while (todo.length) {
-                const c = todo.pop(), x = c % G;
-                size++;
-                for (const m of [x ? c - 1 : -1, x < G - 1 ? c + 1 : -1, c - G, c + G]) if (m >= 0 && m < n && off[m] > LA_SPOT) { off[m] = 0; todo.push(m); }
-            }
-            best = Math.max(best, size);
-        }
-        return best;
-    }
-    // How different two pictures are: as they are, then one of them a little cropped (a border, a crop)
-    function laPicDiff(a, b) {
-        const grid = (p, i) => p.g[i] || (p.g[i] = laGrid(p.s, LA_TRIES[i], LA_CELLS));
-        let best = laClump(grid(a, 0), grid(b, 0));
-        for (let i = 1; i < LA_TRIES.length && best > 0; i++) best = Math.min(best, laClump(grid(a, i), grid(b, 0)), laClump(grid(a, 0), grid(b, i)));
-        return best;
-    }
-
-    // A video's current frame → 12 × 12 cells, R G B as one hex digit each
-    async function laDetailBlob(src) {
-        let bmp;
-        try { bmp = await createImageBitmap(src); } catch (e) { return null; }
-        const c = document.createElement('canvas');
-        c.width = 48; c.height = 48;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.imageSmoothingEnabled = true;
-        try { g.imageSmoothingQuality = 'high'; } catch (e) {}
-        g.drawImage(bmp, 0, 0, 48, 48);
-        try { bmp.close(); } catch (e) {}
-        let d;
-        try { d = g.getImageData(0, 0, 48, 48).data; } catch (e) { return null; }
-        const sum = new Float64Array(144 * 3);
-        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
-            const i = (y * 48 + x) * 4, cell = ((y >> 2) * 12 + (x >> 2)) * 3;
-            sum[cell] += d[i]; sum[cell + 1] += d[i + 1]; sum[cell + 2] += d[i + 2];
-        }
-        let out = '';
-        for (let k = 0; k < sum.length; k++) out += Math.min(15, Math.round(sum[k] / 16 / 16)).toString(16);
-        return out;
-    }
-    // Video frames: how many cells clearly differ (all three colours together, in 16 steps each)
-    function laDetDiff(a, b) {
-        if (!a || !b || a.length !== b.length) return 999;
-        let n = 0;
-        for (let i = 0; i < a.length; i += 3) {
-            const s = Math.abs(parseInt(a[i], 16) - parseInt(b[i], 16)) + Math.abs(parseInt(a[i + 1], 16) - parseInt(b[i + 1], 16)) + Math.abs(parseInt(a[i + 2], 16) - parseInt(b[i + 2], 16));
-            if (s >= 4) n++;
-        }
-        return n <= 1 ? n : n <= 3 ? 2 : n; // (3.34: up to 3 is "the same" here - said in the pictures' numbers)
-    }
-
-    // The small picture of a post's thumbnail (loaded again only for posts that had a look-alike)
-    const laDetWait = new Map();
-    function laPicDetail(id, hint) {
-        const d = laStore(LA_DET_KEY);
-        if (d[id]) return Promise.resolve(d[id]);
-        if (laDetWait.has(id)) return laDetWait.get(id);
-        const p = (async () => {
-            const url = laThumbUrl(hint || laThumbsLoad()[id] || '');
-            if (!url) return null;
-            const blob = await laFetch(url, 15000);
-            const g = blob && await laPicBlob(blob);
-            if (g) { d[id] = g; laStoreSave(LA_DET_KEY, 1200, id); }
-            return g || null;
-        })().catch(() => null).finally(() => laDetWait.delete(id));
-        laDetWait.set(id, p);
-        return p;
-    }
-    // Everything to compare of a post: its thumbnail, and a video's frames (with their moment)
-    async function laEntries(id, hint) {
-        const out = [], rec = typeof vpLoad === 'function' ? vpLoad()[id] : null, grids = vpDetLoad()[id];
-        if (rec && rec.ft && grids) rec.ft.forEach((t, i) => { if (grids[i]) out.push({ t, g: grids[i], h: laParse(rec.f[i]) }); });
-        const p = await laPicDetail(id, hint);
-        if (p) { const pic = laPicOpen(p); out.push({ t: 'p', p: pic, g: rec && rec.ft && grids ? laPicOld(pic) : '', h: laParse(laLoad()[id]) }); }
-        return out;
-    }
-
-    // Same picture (1), a variant (0), or can't tell (null - then the rough match stands)
-    async function laVerdict(a, b, hints) {
-        a = String(a); b = String(b);
-        const key = laPairKey(a, b);
-        if (Array.isArray(laVarLoad()[key]) || key in laUserLoad()) return laVarOf(key);
-        return await laMeasure(a, b, hints) ? laVarOf(key) : null;
+    // A picture that may be a still from a video: the video's frame that is nearest to it
+    async function laMeasureStill(id, p) {
+        const rec = laVidLoad()[id];
+        if (!rec || vpSaveData() || vpTraffic > LA_LOOK_MAX) return null;
+        const near = laVidOpen(rec).f.map(f => ({ t: f.t, d: Math.min(laFinder.far(f.h, p.h), laFinder.farCut(p, f.h)) })).sort((x, y) => x.d - y.d)[0];
+        if (!near || near.d > 88) return null;
+        const v = await laVidAgain(id), got = v && (v.m ? await laFinder.frames(v.m, [near.t]) : await v.at([near.t]));
+        return got && got[0] ? laFinder.compare(got[0], p) : null;
     }
     // Measures a pair and keeps it (also one you marked: it teaches the line). false: couldn't
     async function laMeasure(a, b, hints) {
-        const key = laPairKey(a, b), m = laVarLoad();
-        const [ea, eb] = await Promise.all([laEntries(a, hints && hints[a]), laEntries(b, hints && hints[b])]);
-        if (!ea.length || !eb.length) return false;
-        const diffs = [];
-        const fa = ea.filter(e => e.t !== 'p'), fb = eb.filter(e => e.t !== 'p');
-        // two videos: the frames of the same moment (only those that show the same scene)
-        fa.forEach(x => {
-            const y = fb.find(z => z.t === x.t);
-            if (!y || !x.h || !y.h || laSame(x.h, y.h, LA_GROUP) < 0) return;
-            diffs.push(laDetDiff(x.g, y.g));
-        });
-        if (!diffs.length) {
-            // pictures, or a picture and a video: the closest pair decides
-            let best = Infinity;
-            ea.forEach(x => eb.forEach(y => { if (x.h && y.h && laSame(x.h, y.h, LA_GROUP) < 0) return; best = Math.min(best, x.p && y.p ? laPicDiff(x.p, y.p) : laDetDiff(x.g || laPicOld(x.p), y.g || laPicOld(y.p))); }));
-            if (best === Infinity) return false;
-            diffs.push(best);
+        a = String(a); b = String(b);
+        let kind = laKind(a, b), m = kind === 1 ? await laMeasureVideos(a, b) : null;
+        if (!m) {
+            const [p, q] = await Promise.all([laPicOf(a, hints && hints[a]), laPicOf(b, hints && hints[b])]);
+            if (!p || !q) return false;
+            m = laFinder.compare(p, q);
+            if (kind === 2 && laFinder.sayPicture(m) === -1) m = await laMeasureStill(...(laIsVideo(a) ? [a, q] : [b, p])) || m;
+            if (kind === 1) { const x = videoLengthOf(a), y = videoLengthOf(b); kind = x && y && Math.abs(x - y) > Math.max(0.3, x * 0.02) ? 2 : 3; }
         }
-        m[key] = diffs;
+        const key = laPairKey(a, b);
+        laVarLoad()[key] = [m.c, m.f, Math.round(m.all * 1000) / 1000, m.h, kind];
         laStoreSave(LA_VAR_KEY, 20000, key);
         if (key in laUserLoad()) laDetMaxCache = null;
         return true;
     }
-
-    // Pairs the marks are waiting on: checked in the background, two at a time
-    const laVarTried = new Set(), laVarQueue = [], laVarQueued = new Set();
-    let laVarWorkers = 0;
-    function laPairKnown(a, b) {
-        const key = laPairKey(String(a), String(b)), v = laVarOf(key);
-        // (3.34: one you marked before the new ruler is measured once too, it teaches the line)
-        if (v !== undefined && (Array.isArray(laVarLoad()[key]) || laVarTried.has(key))) return v === 1;
-        if (laVarTried.has(key)) return true; // couldn't tell: the rough match stands
-        if (!laVarQueued.has(key)) { laVarQueued.add(key); laVarQueue.push([String(a), String(b)]); while (laVarWorkers < 2 && laVarQueue.length) laVarWork(); }
-        return v === undefined ? null : v === 1;
+    // 1, 0, -1, or null: can't tell
+    async function laVerdict(a, b, hints) {
+        const v = laVarOf(laPairKey(String(a), String(b)));
+        if (v !== undefined) return v;
+        return await laMeasure(a, b, hints) ? laVarOf(laPairKey(String(a), String(b))) : null;
     }
-    async function laVarWork() {
-        laVarWorkers++;
+
+    // Pairs the marks are waiting on: measured in the background - pictures two at a time, videos one
+    const laVarTried = new Set(), laVarQueued = new Set(), laVarQueue = [], laVidQueue = [], laVarBusy = { pics: 0, vids: 0 };
+    // Measured as what the two are known to be now? (a video's thumbnail can come long before the video)
+    function laMeasured(a, b) {
+        const d = laVarLoad()[laPairKey(a, b)];
+        if (!Array.isArray(d)) return false;
+        const kind = laKind(a, b);
+        return kind !== 1 ? d[4] === kind : d[4] === 1 || (d[4] !== 0 && !(laVidLoad()[a] && laVidLoad()[b]));
+    }
+    // d: how many bits apart. null: not known yet (it's on its way)
+    function laPairKnown(a, b, d) {
+        a = String(a); b = String(b);
+        const key = laPairKey(a, b);
+        if (laMeasured(a, b) || laVarTried.has(key)) return laSays(a, b, d);
+        if (!laVarQueued.has(key)) {
+            laVarQueued.add(key);
+            const vids = laKind(a, b) === 1;
+            (vids ? laVidQueue : laVarQueue).push([a, b]);
+            if (vids) { if (!laVarBusy.vids) laVarWork(laVidQueue, 'vids'); } else if (laVarBusy.pics < 2) laVarWork(laVarQueue, 'pics');
+        }
+        const v = laVarOf(key);
+        return v === undefined ? null : v;
+    }
+    async function laVarWork(queue, kind) {
+        laVarBusy[kind]++;
         try {
-            while (laVarQueue.length) {
+            while (queue.length) {
                 while (typeof cloudflarePaused === 'function' && cloudflarePaused()) await new Promise(r => setTimeout(r, 2000));
-                const [a, b] = laVarQueue.shift();
-                let ok = false;
-                try { ok = await laMeasure(a, b); } catch (e) {}
-                if (!ok) laVarTried.add(laPairKey(a, b));
-                if (typeof laRepaintSoon === 'function') laRepaintSoon();
+                const [a, b] = queue.shift(), key = laPairKey(a, b);
+                try { await laMeasure(a, b); } catch (e) {}
+                laVarTried.add(key); // (once per page)
+                laRepaintSoon();
                 await new Promise(r => setTimeout(r, 40));
             }
-        } finally { laVarWorkers--; }
+        } finally { laVarBusy[kind]--; }
     }
     // Wait for the answers of these pairs (Following counts, the download question, collections)
     async function laVerdictsFor(pairs, hints, stop) {
@@ -396,5 +243,6 @@
             let v = null;
             try { v = await laVerdict(a, b, hints); } catch (e) {}
             if (v == null) laVarTried.add(key);
+            await pause(0);
         }
     }
